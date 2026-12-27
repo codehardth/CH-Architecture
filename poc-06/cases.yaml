@@ -1,0 +1,117 @@
+# Expected decisions are test data. The engine receives only name and C# source.
+replay:
+  LocalArray: pass
+  LocalList: pass
+  ReadArray: pass
+  Array: block
+  AliasWrite: block
+  Ref: block
+  InputSetter: block
+  SharedList: block
+  MutateList: block
+  IndirectList: block
+  UnmarkedLocalArray: pass
+  Memory: block
+  LocalSeed: block
+  Culture: review
+  Clock: block
+probes:
+  FreshAlias:
+    expect: pass
+    code: 'public static int F(){var a=new int[1]; var b=a; b[0]=8; return a[0];}'
+  AliasChain:
+    expect: block
+    code: 'public static int F(int[] a){var b=a; var c=b; c[0]=8; return a[0];}'
+  RebindFresh:
+    expect: pass
+    code: 'public static int F(int[] a){var b=a; b=new int[1]; b[0]=1; return b[0];}'
+  RebindInput:
+    expect: block
+    code: 'public static int F(int[] a){var b=new int[1]; b=a; b[0]=1; return b[0];}'
+  OldAlias:
+    expect: block
+    code: 'public static void F(int[] a){var b=a; var c=b; b=new int[1]; c[0]=2;}'
+  OldFreshAlias:
+    expect: pass
+    code: 'public static int F(int[] a){var b=new int[1]; var c=b; b=a; c[0]=2; return c[0];}'
+  LocalHelper:
+    expect: pass
+    code: 'public static int F(){var x=new List<int>(); Push(x); return x.Count;} static void Push(List<int> t)=>t.Add(1);'
+  InputHelper:
+    expect: block
+    code: 'public static int F(List<int> x){Push(x); return x.Count;} static void Push(List<int> t)=>t.Add(1);'
+  BothContexts:
+    expect: block
+    code: 'public static void F(List<int> x){Push(new List<int>()); Push(x);} static void Push(List<int> t)=>t.Add(1);'
+  PassThrough:
+    expect: block
+    code: 'public static void F(int[] x){var a=Id(x); a[0]=7;} static int[] Id(int[] p)=>p;'
+  FreshFactory:
+    expect: pass
+    code: 'public static int F(){var q=Make(); q[0]=7; return q[0];} static int[] Make()=>new int[1];'
+  CrossTwoHelpers:
+    expect: block
+    code: 'public static void F(List<int> x)=>First(x); static void First(List<int> a)=>Second(a); static void Second(List<int> b)=>b.Clear();'
+  NestedInput:
+    expect: block
+    code: 'public static void F(Box b){var t=b.Values; t.Add(1);} public sealed class Box { public List<int> Values; }'
+  NestedLocal:
+    expect: pass
+    code: 'public static int F(){var b=new Box(); b.Values=new List<int>(); b.Values.Add(1); return b.Values.Count;} sealed class Box { public List<int> Values; }'
+  WrappedInput:
+    expect: block
+    code: 'public static void F(List<int> input){var b=new Box(); b.Values=input; b.Values.Clear();} sealed class Box { public List<int> Values; }'
+  PublishNested:
+    expect: block
+    code: 'public static void F(Box b){var t=new List<int>(); b.Values=t; t.Add(42);} public sealed class Box { public List<int> Values; }'
+  ReturnAlias:
+    expect: review
+    code: 'public static int[] F(){var t=new int[1]; var a=t; a[0]=1; return t;}'
+  ReturnNested:
+    expect: review
+    code: 'public static Box F(){var b=new Box(); b.Values=new List<int>(); b.Values.Add(2); return b;} public sealed class Box { public List<int> Values; }'
+  RetainOpaque:
+    expect: review
+    code: 'public static void F(Action<List<int>> save){var x=new List<int>(); save(x); x.Clear();}'
+  SharedArray:
+    expect: block
+    code: 'static readonly int[] Data=new int[1]; public static void F(){var a=Data; a[0]=1;}'
+  BothLocal:
+    expect: pass
+    code: 'public static int F(bool c){var a=c?new int[1]:new int[2]; a[0]=1; return a[0];}'
+  MayAlias:
+    expect: review
+    code: 'public static void F(bool c,int[] x){var z=c?x:new int[1]; z[0]=9;}'
+  BothExternal:
+    expect: block
+    code: 'public static void F(bool c,int[] x,int[] y){var z=c?x:y; z[0]=9;}'
+  IgnoreOtherEffects:
+    expect: block
+    code: 'public static int F(){var a=new int[1]; a[0]=DateTime.UtcNow.Day; return a[0];}'
+  CallbackAndWrite:
+    expect: block
+    code: 'public static void F(List<int> a,Action f){f(); a.Clear();}'
+  UnsupportedLoop:
+    expect: review
+    code: 'public static int F(int n){var x=new List<int>(); for(int i=0;i<n;i++)x.Add(i);return x.Count;}'
+  RecursiveHelper:
+    expect: review
+    code: 'public static int F(int n)=>n==0?0:F(n-1);'
+  UnknownCollection:
+    expect: review
+    code: 'public static void F(IList<int> items)=>items.Add(5);'
+  ReadOnlyList:
+    expect: pass
+    code: 'public static int F(List<int> items)=>items.Count;'
+  HiddenGetter:
+    expect: block
+    code: 'public static int F()=>Value; static int Value=>Environment.TickCount;'
+  ReceiverBeforeValue:
+    expect: block
+    code: 'public static void F(int[] a){var t=a; t[0]=(t=new int[1])[0];}'
+  CyclicReturn:
+    expect: review
+    code: 'public static Box F(){var b=new Box(); b.Next=b; return b;} public sealed class Box { public Box Next; }'
+  BranchAssignment:
+    expect: review
+    code: 'public static int F(bool c,int[] a){var t=a; return c?(t=new int[1])[0]:t[0];}'
