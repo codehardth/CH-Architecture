@@ -1,0 +1,23 @@
+# Review the actual messages in results/native.json before changing this mapping.
+# Format: rule -> reason that the reported obligation differs from a fixture verdict.
+csharpsquid:S1118: Utility class construction
+csharpsquid:S112: Exception specificity
+csharpsquid:S1121: Assignment in an expression
+csharpsquid:S1186: Empty method
+csharpsquid:S1481: Unused local
+csharpsquid:S1751: Loop count
+csharpsquid:S1854: Dead assignment
+csharpsquid:S2094: Empty type
+csharpsquid:S2325: Static member suggestion
+csharpsquid:S2681: Loop indentation
+csharpsquid:S3400: Constant suggestion
+csharpsquid:S6562: DateTimeKind selection
+typescript:S1128: Unused import
+typescript:S2137: Built-in name shadowing
+typescript:S2871: Sort comparator
+typescript:S6564: Redundant alias
+typescript:S7763: Re-export syntax
+# Related advice. Review these separately from exact policy matches.
+csharpsquid:S1104: related
+csharpsquid:S2223: related
+typescript:S6759: related
