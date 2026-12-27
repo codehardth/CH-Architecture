@@ -1,0 +1,51 @@
+asyncapi: 3.0.0
+info:
+  title: Order server
+  version: 1.0.0
+defaultContentType: application/json
+channels:
+  feed:
+    address: /events
+    x-transport: sse
+    messages:
+      created:
+        name: order.created
+        payload: &order
+          type: object
+          additionalProperties: false
+          required: [id, total, placedAt]
+          properties:
+            id: {type: string, minLength: 1}
+            total: {type: integer, minimum: 0}
+            placedAt: {type: string, format: date-time}
+  socket:
+    address: /socket
+    x-transport: ws
+    messages:
+      changed:
+        name: order.changed
+        payload: *order
+      subscribe:
+        name: order.subscribe
+        payload:
+          type: object
+          additionalProperties: false
+          required: [id]
+          properties:
+            id: {type: string, minLength: 1}
+operations:
+  publishCreated:
+    action: send
+    channel: {$ref: '#/channels/feed'}
+    messages:
+      - {$ref: '#/channels/feed/messages/created'}
+  publishChanged:
+    action: send
+    channel: {$ref: '#/channels/socket'}
+    messages:
+      - {$ref: '#/channels/socket/messages/changed'}
+  subscribe:
+    action: receive
+    channel: {$ref: '#/channels/socket'}
+    messages:
+      - {$ref: '#/channels/socket/messages/subscribe'}
