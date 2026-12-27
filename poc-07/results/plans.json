@@ -1,0 +1,337 @@
+{
+  "normal": {
+    "archunit": [
+      {
+        "from": "^src/core/",
+        "to": "^src/infra/"
+      },
+      {
+        "from": "^src/core/",
+        "to": "^src/ui/"
+      },
+      {
+        "from": "^src/infra/",
+        "to": "^src/ui/"
+      }
+    ],
+    "tsarch": [
+      {
+        "from": "^src/core/",
+        "to": "^src/infra/"
+      },
+      {
+        "from": "^src/core/",
+        "to": "^src/ui/"
+      },
+      {
+        "from": "^src/infra/",
+        "to": "^src/ui/"
+      }
+    ],
+    "cruiser": {
+      "validate": true,
+      "outputType": "json",
+      "tsPreCompilationDeps": true,
+      "tsConfig": {
+        "fileName": "tsconfig.json"
+      },
+      "ruleSet": {
+        "forbidden": [
+          {
+            "name": "core-to-infra",
+            "severity": "error",
+            "from": {
+              "path": "^src/core/"
+            },
+            "to": {
+              "path": "^src/infra/"
+            }
+          },
+          {
+            "name": "core-to-ui",
+            "severity": "error",
+            "from": {
+              "path": "^src/core/"
+            },
+            "to": {
+              "path": "^src/ui/"
+            }
+          },
+          {
+            "name": "infra-to-ui",
+            "severity": "error",
+            "from": {
+              "path": "^src/infra/"
+            },
+            "to": {
+              "path": "^src/ui/"
+            }
+          }
+        ]
+      }
+    },
+    "boundaries": {
+      "settings": {
+        "boundaries/elements": [
+          {
+            "type": "core",
+            "pattern": "src/core"
+          },
+          {
+            "type": "infra",
+            "pattern": "src/infra"
+          },
+          {
+            "type": "ui",
+            "pattern": "src/ui"
+          }
+        ],
+        "import/resolver": {
+          "typescript": {
+            "project": "tsconfig.json"
+          }
+        }
+      },
+      "rules": {
+        "boundaries/no-unknown-files": "error",
+        "boundaries/dependencies": [
+          "error",
+          {
+            "default": "allow",
+            "policies": [
+              {
+                "from": {
+                  "element": {
+                    "type": "core"
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "infra"
+                    }
+                  }
+                },
+                "message": "core-to-infra"
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "core"
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "ui"
+                    }
+                  }
+                },
+                "message": "core-to-ui"
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "infra"
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "ui"
+                    }
+                  }
+                },
+                "message": "infra-to-ui"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "flip": {
+    "archunit": [
+      {
+        "from": "^src/core/",
+        "to": "^src/infra/"
+      },
+      {
+        "from": "^src/core/",
+        "to": "^src/ui/"
+      },
+      {
+        "from": "^src/infra/",
+        "to": "^src/ui/"
+      },
+      {
+        "from": "^src/ui/",
+        "to": "^src/infra/"
+      }
+    ],
+    "tsarch": [
+      {
+        "from": "^src/core/",
+        "to": "^src/infra/"
+      },
+      {
+        "from": "^src/core/",
+        "to": "^src/ui/"
+      },
+      {
+        "from": "^src/infra/",
+        "to": "^src/ui/"
+      },
+      {
+        "from": "^src/ui/",
+        "to": "^src/infra/"
+      }
+    ],
+    "cruiser": {
+      "validate": true,
+      "outputType": "json",
+      "tsPreCompilationDeps": true,
+      "tsConfig": {
+        "fileName": "tsconfig.json"
+      },
+      "ruleSet": {
+        "forbidden": [
+          {
+            "name": "core-to-infra",
+            "severity": "error",
+            "from": {
+              "path": "^src/core/"
+            },
+            "to": {
+              "path": "^src/infra/"
+            }
+          },
+          {
+            "name": "core-to-ui",
+            "severity": "error",
+            "from": {
+              "path": "^src/core/"
+            },
+            "to": {
+              "path": "^src/ui/"
+            }
+          },
+          {
+            "name": "infra-to-ui",
+            "severity": "error",
+            "from": {
+              "path": "^src/infra/"
+            },
+            "to": {
+              "path": "^src/ui/"
+            }
+          },
+          {
+            "name": "ui-to-infra",
+            "severity": "error",
+            "from": {
+              "path": "^src/ui/"
+            },
+            "to": {
+              "path": "^src/infra/"
+            }
+          }
+        ]
+      }
+    },
+    "boundaries": {
+      "settings": {
+        "boundaries/elements": [
+          {
+            "type": "core",
+            "pattern": "src/core"
+          },
+          {
+            "type": "infra",
+            "pattern": "src/infra"
+          },
+          {
+            "type": "ui",
+            "pattern": "src/ui"
+          }
+        ],
+        "import/resolver": {
+          "typescript": {
+            "project": "tsconfig.json"
+          }
+        }
+      },
+      "rules": {
+        "boundaries/no-unknown-files": "error",
+        "boundaries/dependencies": [
+          "error",
+          {
+            "default": "allow",
+            "policies": [
+              {
+                "from": {
+                  "element": {
+                    "type": "core"
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "infra"
+                    }
+                  }
+                },
+                "message": "core-to-infra"
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "core"
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "ui"
+                    }
+                  }
+                },
+                "message": "core-to-ui"
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "infra"
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "ui"
+                    }
+                  }
+                },
+                "message": "infra-to-ui"
+              },
+              {
+                "from": {
+                  "element": {
+                    "type": "ui"
+                  }
+                },
+                "disallow": {
+                  "to": {
+                    "element": {
+                      "type": "infra"
+                    }
+                  }
+                },
+                "message": "ui-to-infra"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

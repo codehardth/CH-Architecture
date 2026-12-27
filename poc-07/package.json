@@ -1,0 +1,29 @@
+{
+  "name": "ch-architecture-poc-07",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "test": "node run.mjs --check",
+    "report": "node run.mjs"
+  },
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.77.0",
+    "archunit": "2.6.0",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-boundaries": "7.4.5",
+    "tsarch": "5.4.1",
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "archunit": {
+      "minimatch": "11.0.28"
+    }
+  }
+}
