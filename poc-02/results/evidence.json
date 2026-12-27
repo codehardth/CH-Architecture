@@ -1,0 +1,1234 @@
+{
+  "allow-SC": {
+    "CALM": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/storage/unique-id",
+          "message": "Node with ID 'storage' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": []
+    },
+    "ArchLinterNet": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "7b031ecadbb10fff9b1f091f583b3d15ec739d0ad2e1fdd12cdea7342c7f1647"
+  },
+  "allow-SD": {
+    "CALM": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/core/unique-id",
+          "message": "Node with ID 'core' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": []
+    },
+    "ArchLinterNet": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "07a41812411a8cc0aaa6937348604e062753e4c61025695de1c629e696c93d0a"
+  },
+  "allow-DC": {
+    "CALM": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/shell/unique-id",
+          "message": "Node with ID 'shell' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": []
+    },
+    "ArchLinterNet": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "ab63eda203cb44fb7c527369d02be2d5e886cfcdda7ac78975bf2a8919a4ca24"
+  },
+  "deny-CD": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/shell/unique-id",
+          "message": "Node with ID 'shell' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Core/Port.cs(5,46): warning AG002: Layer 'Core' must not depend on layer 'Storage': assembly 'Shop.Core' uses 'Shop.Storage.Port' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)",
+        "src/Shop.Core/Port.cs(5,51): warning AG002: Layer 'Core' must not depend on layer 'Storage': assembly 'Shop.Core' uses 'Shop.Storage.Port.Get()' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-core",
+          "contract_id": "assembly-core",
+          "source": "Shop.Core",
+          "forbidden_namespace": "Shop.Storage",
+          "forbidden_references": [
+            "Shop.Core -> Shop.Storage"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Core -> Shop.Storage: Shop.Core.Port does depend on \"Shop.Storage.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "a3325bc13da3e9a9e082119119428740e702740f6be2a90fdae85b0036c60985"
+  },
+  "deny-CS": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/storage/unique-id",
+          "message": "Node with ID 'storage' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Core/Port.cs(5,44): warning AG002: Layer 'Core' must not depend on layer 'Shell': assembly 'Shop.Core' uses 'Shop.Shell.Port' from 'Shop.Shell' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)",
+        "src/Shop.Core/Port.cs(5,49): warning AG002: Layer 'Core' must not depend on layer 'Shell': assembly 'Shop.Core' uses 'Shop.Shell.Port.Get()' from 'Shop.Shell' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-core",
+          "contract_id": "assembly-core",
+          "source": "Shop.Core",
+          "forbidden_namespace": "Shop.Shell",
+          "forbidden_references": [
+            "Shop.Core -> Shop.Shell"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Core -> Shop.Shell: Shop.Core.Port does depend on \"Shop.Shell.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "da353a48ff6a7e733fe849c9d4b2c8cea18aca343239bb9b52840903f85c280f"
+  },
+  "deny-DS": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/core/unique-id",
+          "message": "Node with ID 'core' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Storage/Port.cs(5,44): warning AG002: Layer 'Storage' must not depend on layer 'Shell': assembly 'Shop.Storage' uses 'Shop.Shell.Port' from 'Shop.Shell' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)",
+        "src/Shop.Storage/Port.cs(5,49): warning AG002: Layer 'Storage' must not depend on layer 'Shell': assembly 'Shop.Storage' uses 'Shop.Shell.Port.Get()' from 'Shop.Shell' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-storage",
+          "contract_id": "assembly-storage",
+          "source": "Shop.Storage",
+          "forbidden_namespace": "Shop.Shell",
+          "forbidden_references": [
+            "Shop.Storage -> Shop.Shell"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Storage -> Shop.Shell: Shop.Storage.Port does depend on \"Shop.Shell.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "2e0db1e4370ac44ea8e5794bfa4b8b75ccad8b7d3859c0c779ba7b0e61c983f7"
+  },
+  "alias": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/shell/unique-id",
+          "message": "Node with ID 'shell' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Core/Port.cs(6,33): warning AG002: Layer 'Core' must not depend on layer 'Storage': assembly 'Shop.Core' uses 'Shop.Storage.Port' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)",
+        "src/Shop.Core/Port.cs(6,39): warning AG002: Layer 'Core' must not depend on layer 'Storage': assembly 'Shop.Core' uses 'Shop.Storage.Port.Get()' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-core",
+          "contract_id": "assembly-core",
+          "source": "Shop.Core",
+          "forbidden_namespace": "Shop.Storage",
+          "forbidden_references": [
+            "Shop.Core -> Shop.Storage"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Core -> Shop.Storage: Shop.Core.Port does depend on \"Shop.Storage.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "3a466995139440355591903741e1ba6eb0bbda8fe74fd527bf10372a8ae22cfa"
+  },
+  "signature": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/storage/unique-id",
+          "message": "Node with ID 'storage' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Core/Port.cs(5,30): warning AG002: Layer 'Core' must not depend on layer 'Shell': assembly 'Shop.Core' uses 'Shop.Shell.Port' from 'Shop.Shell' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)",
+        "src/Shop.Core/Port.cs(5,51): warning AG002: Layer 'Core' must not depend on layer 'Shell': assembly 'Shop.Core' uses 'Shop.Shell.Port' from 'Shop.Shell' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-core",
+          "contract_id": "assembly-core",
+          "source": "Shop.Core",
+          "forbidden_namespace": "Shop.Shell",
+          "forbidden_references": [
+            "Shop.Core -> Shop.Shell"
+          ]
+        },
+        {
+          "detail_kind": "dependency",
+          "contract": "deny-core",
+          "contract_id": "deny-core",
+          "source": "Shop.Core.Port",
+          "forbidden_namespace": "Shop.Shell",
+          "forbidden_references": [
+            "Shop.Shell.Port"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Core -> Shop.Shell: Shop.Core.Port does depend on \"Shop.Shell.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "deny-core",
+          "contract_id": "deny-core",
+          "source": "Shop.Core.Port",
+          "forbidden_namespace": "Shop.Shell",
+          "forbidden_references": [
+            "Shop.Shell.Port"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "5e74716da0ebe4e2fc1bc9770d35aa027d59f39b4695c1139351738b674bd585"
+  },
+  "generic": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/shell/unique-id",
+          "message": "Node with ID 'shell' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Core/Port.cs(5,64): warning AG002: Layer 'Core' must not depend on layer 'Storage': assembly 'Shop.Core' uses 'Shop.Storage.Port' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-core",
+          "contract_id": "assembly-core",
+          "source": "Shop.Core",
+          "forbidden_namespace": "Shop.Storage",
+          "forbidden_references": [
+            "Shop.Core -> Shop.Storage"
+          ]
+        },
+        {
+          "detail_kind": "dependency",
+          "contract": "deny-core",
+          "contract_id": "deny-core",
+          "source": "Shop.Core.Port",
+          "forbidden_namespace": "Shop.Storage",
+          "forbidden_references": [
+            "Shop.Storage.Port"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Core -> Shop.Storage: Shop.Core.Port does depend on \"Shop.Storage.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "deny-core",
+          "contract_id": "deny-core",
+          "source": "Shop.Core.Port",
+          "forbidden_namespace": "Shop.Storage",
+          "forbidden_references": [
+            "Shop.Storage.Port"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "25938b933560d05bf81d883163bf2022933de18ec9f3205cf610bb7ef758f0c8"
+  },
+  "typeof": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/core/unique-id",
+          "message": "Node with ID 'core' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Storage/Port.cs(5,59): warning AG002: Layer 'Storage' must not depend on layer 'Shell': assembly 'Shop.Storage' uses 'Shop.Shell.Port' from 'Shop.Shell' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-storage",
+          "contract_id": "assembly-storage",
+          "source": "Shop.Storage",
+          "forbidden_namespace": "Shop.Shell",
+          "forbidden_references": [
+            "Shop.Storage -> Shop.Shell"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Storage -> Shop.Shell: Shop.Storage.Port does depend on \"Shop.Shell.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "8a21ca39ce7c8efefa1fd4d427d7f5368cb004a44386649704f3399831af05d6"
+  },
+  "model-only": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/shell/unique-id",
+          "message": "Node with ID 'shell' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": []
+    },
+    "ArchLinterNet": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "32c73691956e5e13c4935b38ddb4c9520f7ae452b8239400e8c2154968d0c82f"
+  },
+  "code-only": {
+    "CALM": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/storage/unique-id",
+          "message": "Node with ID 'storage' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Core/Port.cs(5,46): warning AG002: Layer 'Core' must not depend on layer 'Storage': assembly 'Shop.Core' uses 'Shop.Storage.Port' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)",
+        "src/Shop.Core/Port.cs(5,51): warning AG002: Layer 'Core' must not depend on layer 'Storage': assembly 'Shop.Core' uses 'Shop.Storage.Port.Get()' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-core",
+          "contract_id": "assembly-core",
+          "source": "Shop.Core",
+          "forbidden_namespace": "Shop.Storage",
+          "forbidden_references": [
+            "Shop.Core -> Shop.Storage"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Core -> Shop.Storage: Shop.Core.Port does depend on \"Shop.Storage.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "1a0579591d0a853820631a197b8e2ccab925b1028d8cb1ec202a7732a197c77a"
+  },
+  "unused-ref": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"storage\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/shell/unique-id",
+          "message": "Node with ID 'shell' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": []
+    },
+    "ArchLinterNet": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "a9a6a08db8007899589a8b9caf30a545e79f5371fdcd0fa446fba13edf179eb2"
+  },
+  "unmapped": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/nodes",
+          "message": "must NOT have more than 3 items"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/storage/unique-id",
+          "message": "Node with ID 'storage' is not referenced by any relationships."
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/orphan/unique-id",
+          "message": "Node with ID 'orphan' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "unmapped",
+      "exit": 1,
+      "evidence": [
+        "CSC : error AG000: Compiler architecture analysis is unavailable: Project 'src/Shop.Orphan/Shop.Orphan.csproj' must match exactly one module and one layer in YAML. (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#compiler-scope)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "mapped",
+          "contract_id": "mapped",
+          "source": "Shop.Orphan",
+          "forbidden_namespace": "uncovered namespace",
+          "forbidden_references": [
+            "Shop.Orphan.Port"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 1,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "mapped",
+          "contract_id": "mapped",
+          "source": "Shop.Orphan",
+          "forbidden_namespace": "uncovered namespace",
+          "forbidden_references": [
+            "Shop.Orphan.Port"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 1,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "009fa45eaa3c6fb7f65acd34861422ff94a9a738f02bba1a97389f8e1db8bda9"
+  },
+  "clock": {
+    "CALM": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/storage/unique-id",
+          "message": "Node with ID 'storage' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": []
+    },
+    "ArchLinterNet": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "2fe6f753bf4321c14f40d2440364f8ef531a6bd89a7617d43b396b5cf150e038"
+  },
+  "mutation": {
+    "CALM": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/storage/unique-id",
+          "message": "Node with ID 'storage' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": []
+    },
+    "ArchLinterNet": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "6daba3d179aa4c5b5ba82df481025fd1b785c8e7a54dfc3257e60c1312c6420b"
+  },
+  "flip": {
+    "CALM": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "severity": "error",
+          "code": "json-schema",
+          "path": "/relationships/edge/relationship-type",
+          "message": "must be equal to one of the allowed values (expected one of [{\"connects\":{\"source\":{\"node\":\"storage\"},\"destination\":{\"node\":\"core\"}}},{\"connects\":{\"source\":{\"node\":\"shell\"},\"destination\":{\"node\":\"core\"}}}])"
+        },
+        {
+          "severity": "warning",
+          "code": "architecture-nodes-must-be-referenced",
+          "path": "/nodes/core/unique-id",
+          "message": "Node with ID 'core' is not referenced by any relationships."
+        }
+      ]
+    },
+    "Guardian": {
+      "status": "reject",
+      "exit": 0,
+      "evidence": [
+        "src/Shop.Shell/Port.cs(5,46): warning AG002: Layer 'Shell' must not depend on layer 'Storage': assembly 'Shop.Shell' uses 'Shop.Storage.Port' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)",
+        "src/Shop.Shell/Port.cs(5,51): warning AG002: Layer 'Shell' must not depend on layer 'Storage': assembly 'Shop.Shell' uses 'Shop.Storage.Port.Get()' from 'Shop.Storage' (https://github.com/kbourzayq/arch-guard/blob/main/docs/rule-catalog.md#ag002-layer-dependencies)"
+      ]
+    },
+    "ArchLinterNet": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        {
+          "detail_kind": "dependency",
+          "contract": "assembly-shell",
+          "contract_id": "assembly-shell",
+          "source": "Shop.Shell",
+          "forbidden_namespace": "Shop.Storage",
+          "forbidden_references": [
+            "Shop.Shell -> Shop.Storage"
+          ]
+        }
+      ],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "ArchUnitNET": {
+      "status": "reject",
+      "exit": 1,
+      "evidence": [
+        "Shop.Shell -> Shop.Storage: Shop.Shell.Port does depend on \"Shop.Storage.Port\""
+      ],
+      "counts": {
+        "Shop.Core": 1,
+        "Shop.Storage": 1,
+        "Shop.Shell": 1
+      }
+    },
+    "namespaceOnly": {
+      "status": "pass",
+      "exit": 0,
+      "evidence": [],
+      "coverage": {
+        "covered": 3,
+        "excluded": 0,
+        "uncovered": 0,
+        "stale": 0,
+        "unknown": 0,
+        "optional_empty": 0
+      }
+    },
+    "input": "07a41812411a8cc0aaa6937348604e062753e4c61025695de1c629e696c93d0a"
+  }
+}

@@ -1,0 +1,155 @@
+# Each expectation is the exact set of diagnostic IDs across Core and Shell.
+- id: all-three
+  expect: []
+- id: combined-pattern
+  arms: 'Save or Review => 1, Reject => 0'
+  expect: []
+- id: guarded-with-backup
+  arms: 'Save s when s.Id > 0 => 1, Save => 2, Review => 3, Reject => 0'
+  expect: []
+- id: new-case-missing
+  arms: 'Save => 1, Reject => 0'
+  expect: [CS8509, DU001]
+- id: guarded-only
+  arms: 'Save s when s.Id > 0 => 1, Review => 2, Reject => 0'
+  expect: [CS8846, DU001]
+- id: discard-hides-review
+  arms: 'Save => 1, Reject => 0, _ => -1'
+  expect: [DU001, DU002]
+- id: var-catch-all
+  arms: 'var value => 0'
+  expect: [DU001, DU002]
+- id: empty-property-pattern
+  arms: '{} => 0'
+  expect: [DU001, DU002]
+- id: explicit-statement
+  statement: 'case Save s: return 1; case Reject r: return 0; case Review q: return 2;'
+  expect: []
+- id: partial-statement
+  statement: 'case Save s: return 1; case Reject r: return 0;'
+  expect: [DU001]
+- id: default-statement
+  statement: 'case Save s: return 1; default: return 0;'
+  expect: [DU001, DU002]
+- id: normal-int-switch
+  other: true
+  expect: []
+- id: namespace-alias
+  preamble: 'using Db = Shop.Storage.Sql.Row;'
+  extra: 'public union ReadResult(Db, Reject);'
+  expect: [DU003]
+- id: storage-assembly
+  storage: true
+  extra: 'public union ReadResult(Vendor.Row, Reject);'
+  expect: [DU003]
+- id: prefix-lookalike
+  extra: 'public union ReadResult(Shop.StorageLite.Row, Reject);'
+  expect: []
+- id: init-property
+  member: 'public string Name { get; init; } = "";'
+  expect: []
+- id: mutable-setter
+  member: 'public int Counter { get; set; }'
+  expect: [DU004]
+- id: mutable-field
+  member: 'public int Counter;'
+  expect: [DU004]
+- id: init-array
+  member: 'public int[] Items { get; init; } = [];'
+  expect: [DU004]
+- id: list-property
+  member: 'public System.Collections.Generic.List<int> Items { get; init; } = new();'
+  expect: [DU004, FC012U]
+- id: nested-state
+  extra: 'public sealed record Detail { public int Counter { get; set; } }'
+  member: 'public Detail? Info { get; init; }'
+  expect: [DU004]
+- id: nested-immutable
+  extra: 'public sealed record Detail(string Name);'
+  member: 'public Detail? Info { get; init; }'
+  expect: []
+- id: recursive-record
+  member: 'public Save? Next { get; init; }'
+  expect: []
+- id: executable-delegate
+  member: 'public System.Action? Send { get; init; }'
+  expect: [DU005]
+- id: hidden-capability
+  extra: 'public interface ISender { void Send(); } public sealed record Detail(ISender Transport);'
+  member: 'public Detail? Info { get; init; }'
+  expect: [DU005]
+- id: deferred-payload
+  member: 'public System.Collections.Generic.IEnumerable<int>? Values { get; init; }'
+  expect: [DU005]
+- id: computed-member
+  member: 'public int Next => Id + 1;'
+  expect: [DU005]
+- id: method-in-effect
+  member: 'public int GetId() => Id;'
+  expect: [DU005]
+- id: wrong-return
+  method: 'public static object Decide(int id) => new Save(id);'
+  expect: [DU005]
+- id: task-return
+  method: 'public static System.Threading.Tasks.Task<OrderEffect> Decide(int id) => throw new System.Exception();'
+  expect: [DU005, FC012U]
+- id: missing-entry
+  method: 'public static OrderEffect Choose(int id) => new Save(id);'
+  expect: [DU000]
+- id: ambient-time
+  method: 'public static OrderEffect Decide(int id) => new Save(System.DateTime.UtcNow.Year);'
+  expect: [FC012]
+- id: mutate-input
+  method: 'public static OrderEffect Decide(int[] ids) { ids[0]++; return new Save(ids[0]); }'
+  expect: [FC012]
+- id: hidden-io
+  method: 'public static OrderEffect Decide(int id) { Write(id); return new Save(id); } private static void Write(int id) => System.Console.WriteLine(id);'
+  expect: [FC012]
+- id: shell-io
+  shell: 'public static void Send(int id) => System.Console.WriteLine(id);'
+  expect: []
+- id: effect-with-io
+  member: 'public void Send() => System.Console.WriteLine(Id);'
+  expect: [DU005, FC012]
+- id: fully-covered-with-default
+  statement: 'case Save s: return 1; case Reject r: return 0; case Review q: return 2; default: return -1;'
+  expect: [DU002]
+- id: opaque-callback
+  method: 'public static OrderEffect Decide(System.Func<int> getId) => new Save(getId());'
+  expect: [FC012U]
+- id: union-in-list
+  member: 'public System.Collections.Generic.List<Shop.Storage.Sql.Row>? Items { get; init; }'
+  expect: [DU003, DU004]
+- id: hidden-clock-in-property
+  member: 'public int Year => System.DateTime.UtcNow.Year;'
+  expect: [DU005, FC012]
+- id: mutable-base
+  extra: 'public record DetailsBase { public int Count { get; set; } } public sealed record Details : DetailsBase;'
+  member: 'public Details? Info { get; init; }'
+  expect: [DU004, DU005]
+# These pairs change one policy value at a time on the same inputs.
+- id: relax-coverage
+  sameAs: partial-statement
+  set: {unions.exhaustiveMatching: optional}
+  expect: []
+- id: relax-discard
+  sameAs: discard-hides-review
+  set: {unions.allowDiscardPattern: true}
+  expect: [DU001]
+- id: relax-boundary
+  sameAs: storage-assembly
+  set: {unions.allowInfrastructureCases: true}
+  expect: []
+- id: relax-mutation
+  sameAs: mutable-setter
+  set: {unions.allowMutableState: true}
+  expect: []
+- id: relax-effect
+  sameAs: executable-delegate
+  set: {effects.representation: unchecked}
+  expect: []
+
+- id: misbound-assembly
+  sameAs: all-three
+  set: {coreAssembly: Shop.Other}
+  expect: [DU000]
