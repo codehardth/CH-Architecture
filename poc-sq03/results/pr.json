@@ -1,0 +1,35 @@
+[
+  {
+    "case": "pure",
+    "exit": 0,
+    "entries": 1,
+    "findings": 0,
+    "status": "pass"
+  },
+  {
+    "case": "effect",
+    "exit": 1,
+    "entries": 1,
+    "findings": 1,
+    "status": "block"
+  },
+  {
+    "case": "opaque",
+    "exit": 3,
+    "entries": 1,
+    "findings": 1,
+    "status": "review"
+  },
+  {
+    "case": "absent-entry",
+    "exit": 2,
+    "reason": "scan incomplete",
+    "status": "check-failed"
+  },
+  {
+    "case": "timeout",
+    "exit": 2,
+    "reason": "timeout",
+    "status": "check-failed"
+  }
+]
