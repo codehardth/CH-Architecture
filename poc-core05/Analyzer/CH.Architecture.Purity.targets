@@ -1,4 +1,13 @@
 <Project>
+  <!-- Tell the analyzer where the compiler puts source generator output. -->
+  <PropertyGroup>
+    <ChArchGeneratedPath>$(IntermediateOutputPath)</ChArchGeneratedPath>
+    <ChArchGeneratedPath Condition="'$(EmitCompilerGeneratedFiles)' == 'true' and '$(CompilerGeneratedFilesOutputPath)' != ''">$(CompilerGeneratedFilesOutputPath)</ChArchGeneratedPath>
+    <ChArchGeneratedPath>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(ChArchGeneratedPath)'))</ChArchGeneratedPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="ChArchGeneratedPath" />
+  </ItemGroup>
   <!-- Only the selected project may produce the report for this invocation. -->
   <Target Name="ChArchitectureReport" BeforeTargets="CoreCompile"
           Condition="'$(ChArchProject)' == '$(MSBuildProjectFullPath)' and '$(ChArchReport)' != ''">

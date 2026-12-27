@@ -77,12 +77,14 @@ internal sealed class Node(string path, ParsingEvent token)
         return node;
     }
 
-    public Node Map(string required)
+    public bool Has(string key) => fields.ContainsKey(key);
+
+    public Node Map(string required, string? optional = null)
     {
         if (token is not MappingStart) throw Error("SPEC004", "Expected mapping");
         var names = required.Split(' ');
         foreach (var (key, mark) in keys)
-            if (!names.Contains(key)) throw new SpecError("SPEC003", Child(key), mark, "Unknown key");
+            if (!names.Contains(key) && key != optional) throw new SpecError("SPEC003", Child(key), mark, "Unknown key");
         foreach (var name in names)
             if (!fields.ContainsKey(name))
                 throw new SpecError("SPEC003", Child(name), token.Start, "Missing required key");

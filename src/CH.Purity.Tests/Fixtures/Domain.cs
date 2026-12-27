@@ -60,3 +60,32 @@ public sealed class Tariff
     public Tariff? Other { get => null; init { if (value != null) value.rate = 1; } }
     public int Later() => later?.Invoke() ?? 0;
 }
+
+// An entity in the usual style: private setters, filled by a factory or a constructor.
+public class Contract
+{
+    static int created;
+    readonly int[] shared = [0];
+    Func<int>? later;
+    int plain;
+    Contract() { }
+    public Contract(int id) { this.Id = id; Title = "new"; plain = id; plain += 1; }
+    public Contract(Contract other, int id) { other.Id = id; }
+    public Contract(string title) { later = () => this.Id = 1; Title = title; }
+    public Contract(string title, int count) { shared[0] = count; Title = title; }
+    public Contract(int[] target, int id) { void Store() => this.Id = id; Store(); target[0] = id; }
+    public Contract(decimal net) { Counted = (int)net; }
+    public Contract(string title, bool open) { Title = title; Open = open; }
+    public int Id { get; private set; }
+    public string Title { get; private set; } = "";
+    public int Counted { get => plain; private set { plain = value; created++; } }
+    public virtual bool Open { get; set; }
+    public Contract? Parent { get; set; }
+    public static Contract Create(int id, string title) => new() { Id = id, Title = title };
+    public static Contract CreateCounted(int n) => new() { Counted = n };
+    public static Contract CreateOpen() => new() { Open = true };
+    public static Contract Rename(Contract c, string title) { c.Title = title; return c; }
+    public void Close(string title) => this.Title = title;
+    public int Later() => later?.Invoke() ?? 0;
+}
+public sealed class Binder(Contract inner) { public Contract Inner { get; } = inner; public Contract? Extra { get; set; } }

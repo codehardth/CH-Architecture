@@ -161,6 +161,9 @@ fixtures,Asserted,pure,pass
 fixtures,AssertedText,pure,pass
 fixtures,InitAccessors,pure,pass
 fixtures,Installments,pure,block
+fixtures,EntityFactory,pure,pass
+fixtures,EntityConstructor,pure,pass
+fixtures,NewInsideNew,pure,pass
 fixtures,UsingDispose,effect,block
 fixtures,UsingBlock,effect,block
 fixtures,DisposeInput,effect,block
@@ -218,6 +221,16 @@ fixtures,InitCountsInstances,effect,block
 fixtures,InitWritesElement,effect,block
 fixtures,InitDefersWrite,effect,block
 fixtures,InitWritesOther,effect,block
+fixtures,InnerInitializer,effect,block
+fixtures,ConstructorWritesOther,effect,block
+fixtures,ConstructorDefersWrite,effect,block
+fixtures,ConstructorWritesElement,effect,block
+fixtures,ConstructorLocalFunction,effect,block
+fixtures,SetterCountsInConstructor,effect,block
+fixtures,SetterCountsInInitializer,effect,block
+fixtures,ExistingEntity,effect,block
+fixtures,MutatingMethod,effect,block
+fixtures,ClockInInitializer,effect,block
 fixtures,InjectedDelegate,opaque,review
 fixtures,DeferredInput,opaque,review
 fixtures,DeferredCast,opaque,review
@@ -234,3 +247,6 @@ fixtures,InjectedGroup,opaque,review
 fixtures,InterfaceCount,opaque,review
 fixtures,AggregateInput,opaque,review
 fixtures,GenericGuard,opaque,review
+fixtures,VirtualSetter,opaque,review
+fixtures,VirtualSetterInConstructor,opaque,review
+fixtures,ExternalSetter,opaque,review

@@ -122,3 +122,28 @@ public static partial class Cases
     public static int Review_SortedSetLinqCount(SortedSet<int> xs) => xs.Count();
     public static int Pass_HashSetCount(HashSet<int> xs) => xs.Count;
 }
+
+// Construction owns the new object, not what a ref field or another object points to.
+public ref struct AliasedField(ref int storage)
+{
+    public ref int Target = ref storage;
+    public int Owned;
+    public ref int Through => ref Target;
+}
+public struct Assigned { public int Value; public Assigned(int v) { Value = v; } }
+public class Node { public Node? Next { get; set; } public int Value { get; set; } }
+public sealed class Chain : Node { public Chain(Node next, int v) { Next = next; Next.Value = v; } }
+public sealed class Link : Node { public Link(int v) { base.Value = v; } }
+
+public static partial class Cases
+{
+    public static int Block_InitializerThroughRef(int[] xs) { var a = new AliasedField(ref xs[0]) { Target = 9 }; return a.Owned; }
+    public static int Block_InitializerThroughRefProperty(int[] xs) { var a = new AliasedField(ref xs[0]) { Through = 9 }; return a.Owned; }
+    public static Assigned Pass_StructConstructor(int v) => new(v);
+    public static Chain Block_ConstructorWritesArgument(Node next) => new(next, 1);
+    public static Link Pass_BaseProperty(int v) => new(v);
+    public static Node Block_NestedInitializer(Node shared) => new Node { Next = shared }.Next is { } n ? new Chain(n, 2) { Next = { Value = 3 } } : shared;
+    public static Node Block_ExistingObject(Node shared) { shared.Value = 1; return shared; }
+    public static Node Block_LocalAlias(Node shared) { var local = shared; local.Value = 1; return local; }
+    public static T Block_GenericNew<T>() where T : Node, new() => new T { Value = 1 };
+}
