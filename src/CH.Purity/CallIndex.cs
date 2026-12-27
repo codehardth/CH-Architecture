@@ -70,6 +70,24 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                             }
                             triggers.Add(new Link(key, Init(type,false), "instance-init", At(t.Identifier.GetLocation())));
                         }
+                        // Generated Deconstruct reads every positional property, including discarded values.
+                        foreach (var m in type.GetMembers("Deconstruct").OfType<IMethodSymbol>())
+                            if (type.IsRecord && m.IsImplicitlyDeclared)
+                            {
+                                var from = Key(m);
+                                nodes.Add(from);
+                                var site = At(t.Identifier.GetLocation());
+                                foreach (var parameter in m.Parameters)
+                                {
+                                    IMethodSymbol? getter = null;
+                                    for (var record = type; record != null && getter == null; record = record.BaseType)
+                                        getter = record.GetMembers(parameter.Name).OfType<IPropertySymbol>().FirstOrDefault()?.GetMethod;
+                                    if (getter == null || getter.IsAbstract ||
+                                        (getter.IsVirtual || getter.IsOverride) && !getter.IsSealed && !type.IsSealed)
+                                        findings.Add(new Finding(from, "FC012U", "Unresolved positional getter: " + parameter.Name, site, false));
+                                    else calls.Add(new Link(from, Key(getter), "positional-get", site));
+                                }
+                            }
                         foreach (var prop in type.GetMembers().OfType<IPropertySymbol>())
                             if (prop.IsImplicitlyDeclared || prop.DeclaringSyntaxReferences.Any(r =>
                                 r.GetSyntax() is ParameterSyntax))
@@ -218,6 +236,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                     $"Outside analyzed source: {display}. Inspect the",StringComparison.Ordinal))
                     resolved.Add(finding);
         }
+        foreach (var (method, kind) in ImplicitCalls.Of(op)) Follow(method, kind);
         switch (op)
         {
             case IAnonymousFunctionOperation:

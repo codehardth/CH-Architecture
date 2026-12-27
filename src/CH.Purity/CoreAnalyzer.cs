@@ -26,7 +26,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             OperationKind.DynamicInvocation, OperationKind.DynamicMemberReference, OperationKind.DynamicIndexerAccess,
             OperationKind.DynamicObjectCreation, OperationKind.FunctionPointerInvocation, OperationKind.EventAssignment,
             OperationKind.Argument, OperationKind.Lock, OperationKind.Await, OperationKind.AddressOf,
-            OperationKind.Binary, OperationKind.Unary, OperationKind.Conversion);
+            OperationKind.Binary, OperationKind.Unary, OperationKind.Conversion,
+            OperationKind.Loop, OperationKind.RecursivePattern);
         context.RegisterSymbolAction(c =>
         {
             if (c.Symbol is IFieldSymbol { IsStatic:true, IsConst:false, IsReadOnly:false, IsImplicitlyDeclared:false }
@@ -50,17 +51,29 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         type == "System.Globalization.CultureInfo" && name.StartsWith("Current", StringComparison.Ordinal) ||
         type == "System.TimeZoneInfo" && name == "Local";
 
+    // Storage that belongs to this call. Writing an out parameter returns a value, and the caller's
+    // argument is checked where the call is made.
+    static bool IsLocal(IOperation target) => target switch
+    {
+        ILocalReferenceOperation { Local.RefKind:RefKind.None } or IDiscardOperation => true,
+        IParameterReferenceOperation { Parameter.RefKind:RefKind.None or RefKind.Out } => true,
+        IDeclarationExpressionOperation d => IsLocal(d.Expression),
+        ITupleOperation t => t.Elements.All(IsLocal),
+        _ => false
+    };
+
     static void Check(OperationAnalysisContext c)
     {
         var op = c.Operation;
         if (op.Syntax.FirstAncestorOrSelf<Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax>() != null) return;
         void Flag(DiagnosticDescriptor d, string why, string? detail=null) =>
             c.ReportDiagnostic(Diagnostic.Create(d, op.Syntax.GetLocation(), why, detail ?? op.Kind.ToString()));
+        foreach (var (method, _) in ImplicitCalls.Of(op)) Classify(method);
+        if (op is ILoopOperation or IRecursivePatternOperation) return;
         if (op is IAssignmentOperation or IIncrementOrDecrementOperation)
         {
             var target = op is IAssignmentOperation a ? a.Target : ((IIncrementOrDecrementOperation)op).Target;
-            if (target is ILocalReferenceOperation { Local.RefKind:RefKind.None }
-                or IParameterReferenceOperation { Parameter.RefKind:RefKind.None }) return;
+            if (IsLocal(target)) return;
             if (target is IPropertyReferenceOperation { Property.SetMethod.IsInitOnly:true }) return;
             if (target is IFieldReferenceOperation { Field.IsReadOnly:true, Field.IsStatic:false }
                 && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
@@ -68,6 +81,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             else Flag(Block,"Non-local write (strict policy)",target.Syntax.ToString());
             return;
         }
+        if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value)) return;
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out })
         { Flag(Review,"Writable alias"); return; }
         if (op is IEventAssignmentOperation or ILockOperation)
@@ -87,33 +101,38 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             IConversionOperation v => v.OperatorMethod,
             _ => null
         };
-        if (member is null || member is IFieldSymbol { IsConst:true }) return;
-        var owner = member.ContainingType;
-        var ns = owner.ContainingNamespace.ToDisplayString();
-        var type = owner.OriginalDefinition.ToDisplayString();
-        var display = member.ToDisplayString();
-        if (Forbidden(ns,type,member.Name))
-        { Flag(Block,"Restricted API",display); return; }
-        if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
-        { Flag(Block,"Mutable global read",display); return; }
-        if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
-            member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
-        { Flag(Review,"Runtime dispatch",display); return; }
-        if (member is IFieldSymbol { IsStatic:true, IsReadOnly:true } field &&
-            !field.Type.IsValueType && field.Type.SpecialType != SpecialType.System_String)
-        { Flag(Review,"Shared reference",display); return; }
-        // Every source body in this compilation is independently analyzed, even unused helpers.
-        if (SymbolEqualityComparer.Default.Equals(c.Compilation.Assembly,member.ContainingAssembly)) return;
-        if (member is IMethodSymbol { MethodKind:MethodKind.BuiltinOperator }) return;
-        if (SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly,
-            c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly))
+        if (member != null) Classify(member);
+
+        void Classify(ISymbol member)
         {
-            if (type is "System.Math" or "System.MathF" ||
-                owner.SpecialType == SpecialType.System_String && member.Name is "Length" or "Chars" ||
-                owner.SpecialType == SpecialType.System_Decimal && member.Name.StartsWith("op_",StringComparison.Ordinal) ||
-                type == "System.DateTime" && member.Name is "DayOfWeek" or "Year" or "Month" or "Day" ||
-                owner.SpecialType == SpecialType.System_Object && member.Name == ".ctor") return;
+            if (member is IFieldSymbol { IsConst:true }) return;
+            var owner = member.ContainingType;
+            var ns = owner.ContainingNamespace.ToDisplayString();
+            var type = owner.OriginalDefinition.ToDisplayString();
+            var display = member.ToDisplayString();
+            if (Forbidden(ns,type,member.Name))
+            { Flag(Block,"Restricted API",display); return; }
+            if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
+            { Flag(Block,"Mutable global read",display); return; }
+            if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
+                member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
+            { Flag(Review,"Runtime dispatch",display); return; }
+            if (member is IFieldSymbol { IsStatic:true, IsReadOnly:true } field &&
+                !field.Type.IsValueType && field.Type.SpecialType != SpecialType.System_String)
+            { Flag(Review,"Shared reference",display); return; }
+            // Every source body in this compilation is independently analyzed, even unused helpers.
+            if (SymbolEqualityComparer.Default.Equals(c.Compilation.Assembly,member.ContainingAssembly)) return;
+            if (member is IMethodSymbol { MethodKind:MethodKind.BuiltinOperator }) return;
+            if (SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly,
+                c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly))
+            {
+                if (type is "System.Math" or "System.MathF" ||
+                    owner.SpecialType == SpecialType.System_String && member.Name is "Length" or "Chars" ||
+                    owner.SpecialType == SpecialType.System_Decimal && member.Name.StartsWith("op_",StringComparison.Ordinal) ||
+                    type == "System.DateTime" && member.Name is "DayOfWeek" or "Year" or "Month" or "Day" ||
+                    owner.SpecialType == SpecialType.System_Object && member.Name == ".ctor") return;
+            }
+            Flag(Review,"Outside analyzed source",display);
         }
-        Flag(Review,"Outside analyzed source",display);
     }
 }

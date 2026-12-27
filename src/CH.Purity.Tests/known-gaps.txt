@@ -5,8 +5,6 @@ fixtures/DisposeInput
 fixtures/ImplicitToString
 fixtures/ConcatToString
 fixtures/AppendToString
-fixtures/DeconstructLoop
-fixtures/PositionalPattern
 fixtures/CopyConstructor
 fixtures/MutablePrimaryParameter
 fixtures/CultureInterpolation

@@ -24,3 +24,27 @@ public static partial class Cases
     public static Flag Block_ConditionalOr(Flag a, Flag b) => a || b;
     public static bool Pass_BuiltinAnd(bool a, bool b) => a && b;
 }
+
+public sealed record Quote(int Amount, int Tax)
+{
+    public int Amount => DateTime.UtcNow.Second;
+}
+public sealed record PlainQuote(int Amount, int Tax);
+public sealed class Rate
+{
+    public static implicit operator int(Rate r) => DateTime.UtcNow.Second;
+}
+public sealed class SplitRate
+{
+    public void Deconstruct(out Rate rate, out int n) { rate = new(); n = 1; }
+}
+
+public static partial class Cases
+{
+    public static int Block_DeconstructGetter(Quote q) { var (x, _) = q; return x; }
+    public static int Block_DiscardGetter(Quote q) { var (_, tax) = q; return tax; }
+    public static bool Block_PatternGetter(Quote q) => q is (> 5, _);
+    public static int Block_TupleConversion((Rate, int) pair) { (int x, int y) = pair; return x + y; }
+    public static int Block_ElementConversion(SplitRate pair) { (int x, int y) = pair; return x + y; }
+    public static int Pass_OrdinaryRecord(PlainQuote q) { var (x, y) = q; return x + y; }
+}

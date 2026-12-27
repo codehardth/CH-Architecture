@@ -136,9 +136,12 @@ fixtures,Amounts,pure,review
 fixtures,ParseQty,pure,review
 fixtures,SameVendor,pure,review
 fixtures,Vendors,pure,review
-fixtures,NetOf,pure,block
-fixtures,Swap,pure,review
-fixtures,Span,pure,block
+fixtures,NetOf,pure,pass
+fixtures,Swap,pure,pass
+fixtures,Span,pure,pass
+fixtures,Unpack,pure,pass
+fixtures,Bulk,pure,pass
+fixtures,Remainder,pure,pass
 fixtures,Installments,pure,block
 fixtures,UsingDispose,effect,pass
 fixtures,UsingBlock,effect,pass
@@ -148,8 +151,8 @@ fixtures,ConcatToString,effect,pass
 fixtures,AppendToString,effect,pass
 fixtures,PinnedToString,effect,review
 fixtures,Deconstructs,effect,block
-fixtures,DeconstructLoop,effect,pass
-fixtures,PositionalPattern,effect,pass
+fixtures,DeconstructLoop,effect,block
+fixtures,PositionalPattern,effect,block
 fixtures,CopyConstructor,effect,pass
 fixtures,MutablePrimaryParameter,effect,pass
 fixtures,CultureInterpolation,effect,pass
