@@ -19,7 +19,7 @@ The .NET 11 Core has two pure entry points. Each consumes immutable values and r
 | Review | 3 | Unresolved finding requiring review |
 | Pass | 0 | No blocking condition or outstanding review |
 
-The first cause at the highest priority is returned. The full input evidence remains with the caller. A missing result cannot yield a pass.
+The first cause at the highest priority is returned. The full input evidence remains with the caller. A missing layer or check slot cannot yield a pass. A missing analyzer can, because the evidence has no field for which analyzers ran. The caller must report that case as AR006.
 
 ### FCIS
 
@@ -72,7 +72,7 @@ JSON
 | CORE01 differential replay | All 16,492 tokens match the original answer key byte for byte on two runs. All four process exits verified separately. |
 | POC-04 replay | 32 matched decisions from recorded evidence and reconstructed YAML variants. 4 pass, 1 review, 18 block and 9 check-failed. Expected verdicts are withheld from the Shell. |
 | Independent graph oracle | [Tests](Tests/Program.cs) compare all 512 directed three-layer graphs to transitive closure, finding 487 cyclic graphs. |
-| 22 targeted probes | Includes graph-only decisions, a change to expected uses, diagnostic precedence, missing observations, malformed JSON and wrong profile. |
+| 25 targeted probes | Includes graph-only decisions, a change to expected uses, diagnostic precedence, missing observations, malformed JSON, undecodable text and wrong profile. |
 | Repeatability | Same values after an intervening different decision. Input snapshots unchanged on both paths. |
 | Union exhaustiveness | A disposable copy of the real Shell omits CheckFailed. The build must fail specifically with CS8509. |
 | Purity | Clean builds bracket a clock read (FC012), unknown callback (FC012U) and the advisory array-length check. |
@@ -81,4 +81,4 @@ The test-only `gate <spec> --batch` transport takes a JSON array of cases and re
 
 ## Limits
 
-The engine trusts normalized analyzer evidence. It does not run scanners, verify evidence provenance or infer missing compiler diagnostics. Replay exercises the policy over recorded observations. A fabricated clean report could still pass. CORE04 is the proposed place to define plugin contracts and failure handling. The current graph is fixed to three roles. The purity check covers the compiled Core, with wider framework self-checks planned for CORE06.
+The engine trusts normalized analyzer evidence. It does not run scanners, verify evidence provenance or infer missing compiler diagnostics. Replay exercises the policy over recorded observations. A fabricated clean report could still pass. CORE04 is the proposed place to define plugin contracts, analyzer coverage and failure handling. The current graph is fixed to three roles. The purity check covers the compiled Core, with wider framework self-checks planned for CORE06.

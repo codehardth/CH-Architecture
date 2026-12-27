@@ -7,8 +7,15 @@ namespace Architecture.Shell;
 
 internal static class EvidenceReader
 {
+    // The parser accepts invalid UTF-8 and lone surrogates. Reading the text is what fails.
+    private static string Decode(Func<string?> read)
+    {
+        try { return read()!; }
+        catch (InvalidOperationException) { throw new FormatException(); }
+    }
+
     private static string Text(JsonElement element) =>
-        element.ValueKind == JsonValueKind.String ? element.GetString()! : throw new FormatException();
+        element.ValueKind == JsonValueKind.String ? Decode(element.GetString) : throw new FormatException();
 
     private static JsonElement.ArrayEnumerator Array(JsonElement element) =>
         element.ValueKind == JsonValueKind.Array ? element.EnumerateArray() : throw new FormatException();
@@ -31,7 +38,10 @@ internal static class EvidenceReader
         if (element.ValueKind != JsonValueKind.Object) throw new FormatException();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var field in element.EnumerateObject())
-            if (!names.Contains(field.Name) || !seen.Add(field.Name)) throw new FormatException();
+        {
+            var name = Decode(() => field.Name);
+            if (!names.Contains(name) || !seen.Add(name)) throw new FormatException();
+        }
     }
 
     private static Edges? ReadLayer(JsonElement map, string layer)

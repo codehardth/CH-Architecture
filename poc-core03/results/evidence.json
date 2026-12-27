@@ -96,6 +96,24 @@
       "source": "evidence",
       "status": "check-failed"
     },
+    "invalid-utf8": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "lone-surrogate-field": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "lone-surrogate-slot": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
     "missing-use": {
       "exit": 1,
       "reason": "AR005",

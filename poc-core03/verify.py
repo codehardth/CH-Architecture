@@ -247,6 +247,19 @@ def probes(directory):
     )
     probe("bad-json", b"{", "check-failed", "invalid-json")
     probe("empty-input", b"", "check-failed", "invalid-json")
+    # Well-formed JSON whose text cannot be decoded.
+    data = clean()
+    data["diagnostics"] = [dict(id="X", severity="error")]
+    raw = json.dumps(data).encode()
+    for name, before, after in [
+        ("invalid-utf8", b'"X"', b'"\xff"'),
+        ("lone-surrogate-field", b'"observedUses"', b'"\\ud800"'),
+    ]:
+        require(raw.count(before) == 1, name)
+        probe(name, raw.replace(before, after), "check-failed", "invalid-shape")
+    results["lone-surrogate-slot"] = cli(
+        "gate", GATE, [["\ud800", "pass", 0]], "check-failed", "invalid-shape"
+    )
     results["bad-gate-spec"] = cli("gate", spec, [], "check-failed", "SPEC003")
     # Same complete inventory, one changed declaration, no supplied analyzer findings.
     changed = directory / "intent.yaml"
