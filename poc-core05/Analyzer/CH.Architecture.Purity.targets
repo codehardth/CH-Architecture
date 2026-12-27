@@ -1,0 +1,11 @@
+<Project>
+  <!-- Only the selected project may produce the report for this invocation. -->
+  <Target Name="ChArchitectureReport" BeforeTargets="CoreCompile"
+          Condition="'$(ChArchProject)' == '$(MSBuildProjectFullPath)' and '$(ChArchReport)' != ''">
+    <Error Condition="'$(TargetFrameworks)' != ''" Text="ch-arch requires a single target framework." />
+    <PropertyGroup>
+      <ErrorLog>$(ChArchReport),version=2.1</ErrorLog>
+      <ReportAnalyzer>true</ReportAnalyzer>
+    </PropertyGroup>
+  </Target>
+</Project>

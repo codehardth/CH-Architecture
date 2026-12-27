@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>ch-arch</ToolCommandName>
+    <Description>Initialize and check an FCIS Core project with CH.Architecture.</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../poc-core03/Core/Core.csproj" />
+    <Compile Include="../../poc-core02/Reader/Document.cs" />
+    <Compile Include="../../poc-core04/Host/*.cs" Exclude="../../poc-core04/Host/Program.cs" />
+    <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
+  </ItemGroup>
+</Project>

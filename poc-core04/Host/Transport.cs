@@ -35,7 +35,7 @@ internal static class Transport
         var info = new ProcessStartInfo(plugin.Executable)
         {
             // Resolve the built-in adapters from the checkout that contains this build.
-            WorkingDirectory = Path.GetFullPath("../../../../", AppContext.BaseDirectory),
+            WorkingDirectory = plugin.WorkingDirectory ?? Path.GetFullPath("../../../../", AppContext.BaseDirectory),
             UseShellExecute = false, RedirectStandardInput = true,
             RedirectStandardOutput = true, RedirectStandardError = true
         };

@@ -1,0 +1,18 @@
+<Project>
+  <Import Project="../poc-core01/Directory.Build.props" />
+  <PropertyGroup>
+    <!-- NuGet caches packages by version, so every CI build needs its own. -->
+    <ChArchBuild Condition="'$(ChArchBuild)' == ''">$(GITHUB_RUN_NUMBER)</ChArchBuild>
+    <Version>0.1.0-core05.1</Version>
+    <Version Condition="'$(ChArchBuild)' != ''">$(Version).$(ChArchBuild)</Version>
+    <Authors>CodeHard</Authors>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/codehardth/CH-Architecture</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory).work/feed</PackageOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)PACKAGE.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

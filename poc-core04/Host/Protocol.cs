@@ -5,8 +5,9 @@ using Architecture.Specification;
 
 namespace Architecture.Plugins;
 
-internal sealed record Plugin(string Id, string Executable, string[] Arguments);
-internal sealed record Job(string Slot, Plugin Plugin, string[] Required, object Inputs);
+internal sealed record Plugin(string Id, string Executable, string[] Arguments, string? WorkingDirectory = null);
+internal sealed record Job(string Slot, Plugin Plugin, string[] Required, object Inputs,
+    Action<string, string, JsonElement>? VerifyEvidence = null);
 
 internal static class Registry
 {
@@ -124,7 +125,7 @@ internal static class Protocol
             return new(new(job.Slot, status, exit), job.Plugin.Id, [], evidence, "plugin-failure");
         }
         Require(Exact(covered, job.Required), "missing-coverage");
-        Coverage.Verify(job.Slot, status, evidence);
+        (job.VerifyEvidence ?? Coverage.Verify)(job.Slot, status, evidence);
         return new(new(job.Slot, status, exit), job.Plugin.Id, job.Required, evidence, null);
     }
 }
