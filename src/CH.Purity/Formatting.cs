@@ -6,6 +6,8 @@ namespace CH.Architecture;
 /// <summary>Values turned into text by interpolation or concatenation.</summary>
 public static class Formatting
 {
+    public const string Culture = "Culture-dependent formatting";
+
     /// <param name="Doubt">Why a person must look, or null.</param>
     /// <param name="ToStringCall">The method that will run, when it is known.</param>
     public readonly record struct Value(string? Doubt, IMethodSymbol? ToStringCall, bool Exact = false);
@@ -47,10 +49,14 @@ public static class Formatting
         // Policy choice: a plain integer passes. Its negative sign does vary by culture (sv-SE uses U+2212), but
         // flagging every {count} would bury the findings that matter. Pin the culture where the text is parsed again.
         if (type.SpecialType is >= SpecialType.System_SByte and <= SpecialType.System_UInt64)
-            return string.IsNullOrEmpty(format) || format[0] is 'D' or 'd' or 'X' or 'x' or 'B' or 'b' ? default : new("Culture-dependent formatting", null);
+            return string.IsNullOrEmpty(format) || format[0] is 'D' or 'd' or 'X' or 'x' or 'B' or 'b' ? default : new(Culture, null);
+        // Invariant culture cannot pin the local UTC offset.
+        if (type.SpecialType == SpecialType.System_DateTime && format != null &&
+            (format is "U" or "o" or "O" || format.AsSpan().ContainsAny('z', 'K')))
+            return new("Format can depend on the time zone", null);
         if (type.SpecialType is SpecialType.System_Decimal or SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_DateTime
             || name is "System.DateOnly" or "System.TimeOnly" or "System.DateTimeOffset")
-            return new("Culture-dependent formatting", null);
+            return new(Culture, null);
         if (type is not INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct } || type.SpecialType == SpecialType.System_Object ||
             usesFormattable && type.AllInterfaces.Any(i => i.ToDisplayString() == "System.IFormattable"))
             return new("Formatting decided at run time", null);

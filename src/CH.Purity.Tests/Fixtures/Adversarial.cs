@@ -78,3 +78,24 @@ public static partial class Cases
     public static string Block_HiddenConcat(Shadow x) => "" + x;
     public static string Pass_ExplicitHiddenMethod(Shadow x) => x.ToString();
 }
+
+public static partial class Cases
+{
+    public static int Review_InnerIterator(IEnumerable<int>[] xs) => xs.SelectMany(x => x).Sum();
+    public static int Review_CapturedIterator(int[] xs, IEnumerable<int> ys) => xs.SelectMany(_ => ys).Sum();
+    public static int Review_InnerQuery(IEnumerable<int>[] xs) => (from g in xs from n in g select n).Sum();
+    public static int Pass_InnerArray(int[][] xs) => xs.SelectMany(x => x).Sum();
+    public static int Review_GroupKeys(IGrouping<int, int>[] xs) => xs.Sum(g => g.Key);
+    public static int Review_GroupEnumeration(IGrouping<int, int>[] xs) => xs.Sum(g => g.Count());
+    public static int Pass_KnownGroups(int[] xs) => xs.GroupBy(i => i).Sum(g => g.Key);
+    public static DateTime Review_Calendar(Calendar cal) => new DateTime(2001, 1, 1, cal);
+    public static DateOnly Review_DateOnlyCalendar(Calendar cal) => new DateOnly(2001, 1, 1, cal);
+    public static DateTime Pass_Date() => new DateTime(2001, 1, 1);
+    public static string Review_NullCulture(string s) => s.Replace("I", "@", true, null);
+    public static string Pass_InvariantReplace(string s) => s.Replace("I", "@", true, CultureInfo.InvariantCulture);
+    public static string Review_InnerConcat(double x) => string.Create(CultureInfo.InvariantCulture, $"{("amount " + x)}");
+    public static string Review_InnerFormat(double x) => string.Create(CultureInfo.InvariantCulture, $"{($"amt {x}")}");
+    public static string Review_Zone(DateTime d) => string.Create(CultureInfo.InvariantCulture, $"{d:zzz}");
+    public static string Review_ZoneKind(DateTime d) => string.Create(CultureInfo.InvariantCulture, $"{d:K}");
+    public static string Pass_InvariantNumber(double x) => string.Create(CultureInfo.InvariantCulture, $"{x:N2}");
+}

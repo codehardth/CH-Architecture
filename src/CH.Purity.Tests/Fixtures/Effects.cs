@@ -49,4 +49,12 @@ public static class Effects
     public static int CustomKey(ImmutableDictionary<Eq, int> map, Eq key) => map[key];
     public static int CustomDistinct(ImmutableArray<Holder> xs) => xs.Distinct().Count();
     public static Ranked? CustomOrder(ImmutableArray<Ranked> xs) => xs.Max();
+    public static bool CultureComparison(string a, string b) => a.StartsWith(b);
+    public static bool CurrentComparison(string a, string b) => a.Equals(b, StringComparison.CurrentCulture);
+    public static string JoinObjects(ImmutableArray<object> xs) => string.Join(",", xs);
+    public static string JoinGeneric(ImmutableArray<Stamp> xs) => string.Join(",", xs);
+    public static int[] Shuffled(ImmutableArray<int> xs) => xs.ToArray().Shuffle().ToArray();
+    public static bool CustomValue(ImmutableDictionary<int, Eq> map, Eq v) => map.ContainsValue(v);
+    public static int CustomGroup(ImmutableArray<Holder> xs) => xs.GroupBy(x => x.Value).Count();
+    public static string NestedHandler(ImmutableArray<double> xs) => string.Create(CultureInfo.InvariantCulture, $"{xs.Count(x => $"{x}" == "")}");
 }

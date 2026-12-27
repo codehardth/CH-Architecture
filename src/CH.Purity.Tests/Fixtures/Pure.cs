@@ -44,5 +44,10 @@ public static class Pure
     public static int Remainder(int a, int b) { Divide(a, b, out var rest); return rest; }
     static void Divide(int a, int b, out int rest) => rest = a % b;
     public static char CheckDigit(string s) => s[^1];
+    public static int NamedQuery(ImmutableArray<Line> lines) { var bulk = lines.Where(l => l.Qty > 1); return bulk.Sum(l => l.Qty); }
+    public static string Skus(ImmutableArray<Line> lines) => string.Join(", ", lines.Select(l => l.Sku));
+    public static bool IsPrNumber(string s) => s.StartsWith("PR-", StringComparison.Ordinal);
+    public static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    public static int ByKey(ImmutableArray<Bid> bids) => bids.GroupBy(b => new { b.Vendor.TaxId, b.SubmittedAt.Year }).Count();
     public static int[] Installments(int total, int n) { var a = new int[n]; for (var i = 0; i < n; i++) a[i] = total / n; a[n - 1] += total % n; return a; }
 }
