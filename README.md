@@ -19,6 +19,8 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-09 · REST contracts](poc-09/README.md) | Which OpenAPI changes break existing clients and examples? | Node 24 | [30 scenarios](poc-09/results/outcomes.md) |
 | [POC-10 · gRPC contracts](poc-10/README.md) | Which Protobuf changes break generated clients and streaming modes? | Node 24 | [29 scenarios](poc-10/results/outcomes.md) |
 | [POC-SQ01 · Native comparison](poc-sq01/README.md) | Which findings overlap with SonarQube Community Build? | 11.0.101 + Node 24 | [Comparison](poc-sq01/results/outcomes.md) |
+| [POC-11 · SSE and WebSocket](poc-11/README.md) | Do observed messages conform to channel, direction and schema? | Node 24 | [39 scenarios](poc-11/results/outcomes.md) |
+| [POC-SQ02 · External issues](poc-sq02/README.md) | Do imported findings retain their locations and call paths? | 11.0.101 + Python 3.12 | [Three layouts](poc-sq02/results/outcomes.md) |
 | [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
@@ -39,15 +41,24 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-POC-11 and POC-SQ02 run in parallel. The contract, database and SonarQube tracks will inform POC-13. The planned checks below are separate from the current POC-04 gate.
+**Active in parallel** · POC-13 (critical) and POC-SQ03 (high). POC-AI01 follows these experiments. POC-12 is deferred and does not block the unified gate. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-11 | SSE and WebSocket contracts | Can AsyncAPI and JSON Schema checks validate event names, payloads and direction? |
-| POC-12 | GraphQL contracts | Which schema changes invalidate actual queries, mutations or subscriptions? |
+| POC-12 | GraphQL contracts · Deferred (low) | Which schema changes invalidate actual queries, mutations or subscriptions? |
 | POC-13 | Unified full-stack architecture gate | Can one specification drive backend, frontend and contract checks with consistent evidence and exit codes? |
-| POC-14 | Real-world validation | What are the detection rates, false positives, coverage gaps and costs on existing repositories? |
+| POC-14 | Real-world validation · High | What are the detection rates, false positives, coverage gaps and costs on existing repositories? |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
+
+### AI coding and architecture governance
+
+| Stage | Experiment | Priority | Research question |
+|---|---|---|---|
+| POC-AI01 | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
+| POC-AI02 | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
+| POC-AI03 | AI-generated code adversarial testing | High | Which plausible generated changes pass unit tests yet violate architecture? |
+| POC-AI04 | Architecture drift detection | High | Can we trace changes in dependencies and accepted risks over successive revisions? |
+| POC-AI05 | Agent feedback and automated repair | High | Can agents repair findings and verify the result without weakening the policy? |
 
 ### Database track
 
@@ -67,7 +78,6 @@ Keep CH verdicts available locally and on pull requests. Compare native detectio
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-SQ02 | Generic Issue Report exporter | Can we preserve rule IDs, locations and evidence in [external issues](https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/importing-external-issues/generic-issue-import-format) while keeping policy in CH? |
 | POC-SQ03 | Quality Gate and CI | How do imported issues affect the main-branch gate? Test pull request enforcement independently, including review, scanner failure and timeout. |
 | POC-SQ04 | Combined analysis | What extra coverage remains after matching native and imported findings by cause and location? Retain both sources for audit. |
 
