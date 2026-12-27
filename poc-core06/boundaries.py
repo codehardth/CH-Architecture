@@ -23,6 +23,7 @@ class Rejected(Exception):
         self.rule = rule
         self.status = status
         self.detail = detail
+        self.actual = None
         super().__init__(f"{status} {rule} · {detail}")
 
 
@@ -61,12 +62,12 @@ def policy(text):
     projects = data["projects"]
     for path, spec in projects.items():
         require(
-            set(spec) <= {"role", "references", "links", "packages"}
+            set(spec) <= {"role", "references", "links", "packages", "frameworks"}
             and spec["role"] in {"core", "shell", "tests", "analyzer"},
             path,
             "SPEC003",
         )
-        for key in ("references", "links", "packages"):
+        for key in ("references", "links", "packages", "frameworks"):
             values = spec.get(key, [])
             require(
                 type(values) is list
@@ -80,6 +81,7 @@ def policy(text):
             require(
                 not spec.get("references")
                 and not spec.get("packages")
+                and not spec.get("frameworks")
                 and all(
                     p == "poc-core02/Core/*.cs" and path == CORES[2]
                     for p in spec.get("links", [])
@@ -149,7 +151,7 @@ def evaluate(root, path, spec):
         project.name,
         "-p:Configuration=Release",
         "-getProperty:TargetFramework,TreatWarningsAsErrors,RunAnalyzers,RunAnalyzersDuringBuild",
-        "-getItem:ProjectReference,PackageReference,Reference,Compile,Analyzer",
+        "-getItem:ProjectReference,PackageReference,FrameworkReference,Reference,Compile,Analyzer",
     ]
     data = json.loads(run(command, project.parent))
     props, items = data["Properties"], data["Items"]
@@ -211,8 +213,17 @@ def evaluate(root, path, spec):
         "AR004",
         "block",
     )
+    # Catch both an explicit reference and one implied by another SDK, such as Microsoft.NET.Sdk.Web.
+    frameworks = sorted(x["Identity"] for x in items["FrameworkReference"])
+    require(
+        frameworks == sorted(["Microsoft.NETCore.App", *spec.get("frameworks", [])]),
+        f"{path} unexpected shared frameworks {frameworks}",
+        "AR004",
+        "block",
+    )
     return dict(
         role=spec["role"],
+        frameworks=frameworks,
         references=sorted(references),
         analyzers=analyzers,
         packages=packages,

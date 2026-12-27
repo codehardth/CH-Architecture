@@ -174,7 +174,52 @@ def reject(probes, name, expected, check, detail=None):
     raise Rejected("AR006", f"Undetected mutation: {name}")
 
 
-def challenge_graph(root, projects, probes):
+def canary(root, projects, probes):
+    """Execution telemetry alone cannot reveal an analyzer that runs but reports nothing."""
+    path = CORES[2]
+    with edit(
+        (root / path).parent / "ClockCanary.cs",
+        "public static class ClockCanary { " + CLOCK + " }\n",
+    ):
+        reject(
+            probes,
+            "native-clock",
+            ("block", "FC012"),
+            lambda: native(root, path, projects[path]),
+            "ClockCanary.cs:1",
+        )
+
+
+def differences(old, new, path=""):
+    if isinstance(old, dict) and isinstance(new, dict):
+        for key in sorted(old.keys() | new.keys()):
+            where = f"{path} > {key}" if path else key
+            if key not in new:
+                yield f"{where} missing"
+            elif key not in old:
+                yield f"{where} added"
+            else:
+                yield from differences(old[key], new[key], where)
+    elif old != new:
+        if isinstance(old, list) and isinstance(new, list):
+            added = [x for x in new if x not in old]
+            removed = [x for x in old if x not in new]
+            if added or removed:
+                yield f"{path} added {added} removed {removed}"
+                return
+        yield f"{path} was {old} now {new}"
+
+
+def compare(recorded, actual):
+    changes = list(differences(recorded, actual))
+    if changes:
+        detail = "Snapshot differs. " + " | ".join(changes[:10])
+        if len(changes) > 10:
+            detail += f" | and {len(changes) - 10} more"
+        raise Rejected("AR006", detail)
+
+
+def challenge_graph(root, projects, observed, probes):
     path = CORES[2]
     file = root / path
     original = file.read_text()
@@ -218,6 +263,30 @@ def challenge_graph(root, projects, probes):
         ),
     ):
         reject(probes, "analyzer-as-runtime", ("block", "AR004"), graph)
+    shell = "poc-core03/Shell/Shell.csproj"
+    content = (root / shell).read_text()
+    for name, changed in [
+        (
+            "shell-framework",
+            content.replace(
+                "</Project>",
+                '<ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup></Project>',
+            ),
+        ),
+        (
+            "shell-web-sdk",
+            content.replace('"Microsoft.NET.Sdk"', '"Microsoft.NET.Sdk.Web"'),
+        ),
+    ]:
+        require(changed != content, name)
+        with edit(root / shell, changed):
+            reject(
+                probes,
+                name,
+                ("block", "AR004"),
+                lambda: evaluate(root, shell, projects[shell]),
+                "Microsoft.AspNetCore.App",
+            )
     with edit(file.parent / "Extra.csproj", '<Project Sdk="Microsoft.NET.Sdk"/>'):
         reject(
             probes,
@@ -247,15 +316,33 @@ def challenge_graph(root, projects, probes):
             lambda: native(root, path, projects[path]),
             "non-platform compiler references ['Analyzer']",
         )
-    canary = file.parent / "ClockCanary.cs"
-    with edit(canary, "public static class ClockCanary { " + CLOCK + " }\n"):
+    # The rules still execute and leave telemetry here. Only the canary shows they went silent.
+    rules = root / "src/CH.Purity/CoreAnalyzer.cs"
+    entry = "        var op = c.Operation;\n"
+    code = rules.read_text()
+    require(code.count(entry) == 1, "Cannot locate analyzer entry point")
+    with edit(
+        rules,
+        code.replace(
+            entry, entry + "        if (op.Kind != OperationKind.None) return;\n"
+        ),
+    ):
         reject(
             probes,
-            "native-clock",
-            ("block", "FC012"),
-            lambda: native(root, path, projects[path]),
-            "ClockCanary.cs:1",
+            "silent-analyzer",
+            ("check-failed", "AR006"),
+            lambda: canary(root, projects, {}),
+            "Undetected mutation: native-clock",
         )
+    stale = json.loads(json.dumps(observed))
+    stale[path]["sources"].remove("poc-core03/Core/Gate.cs")
+    reject(
+        probes,
+        "stale-snapshot",
+        ("check-failed", "AR006"),
+        lambda: compare(dict(projects=stale), dict(projects=observed)),
+        f"projects > {path} > sources added ['poc-core03/Core/Gate.cs']",
+    )
     weakened = POLICY.read_text().replace("role: core", "role: shell", 1)
     reject(
         probes, "relabelled-core", ("check-failed", "SPEC004"), lambda: policy(weakened)
@@ -347,8 +434,9 @@ def verify(record, checks_only):
         work = Path(tmp)
         cli, env = install(work)
         root = copy_sources(work)
+        canary(root, projects, probes)
         if not checks_only:
-            challenge_graph(root, projects, probes)
+            challenge_graph(root, projects, graph, probes)
         reports = {}
         for path in CORES:
             initialize(root, path, cli, env)
@@ -372,10 +460,11 @@ def verify(record, checks_only):
         if record:
             SNAPSHOT.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
         else:
-            require(
-                json.loads(SNAPSHOT.read_text()) == result,
-                "Snapshot differs. Review the actual graph and probe results.",
-            )
+            try:
+                compare(json.loads(SNAPSHOT.read_text()), result)
+            except Rejected as e:
+                e.actual = result
+                raise
     return result
 
 
@@ -385,7 +474,7 @@ def main():
     modes.add_argument(
         "--check",
         action="store_true",
-        help="Evaluate and scan without the mutation suite",
+        help="Evaluate and scan with one injected clock read, without the full mutation suite",
     )
     modes.add_argument(
         "--record",
@@ -399,6 +488,8 @@ def main():
         report = verify(args.record, args.check)
     except Rejected as e:
         report = dict(status=e.status, rule=e.rule, detail=e.detail)
+        if e.actual is not None:
+            report["actual"] = e.actual
     except Exception as e:
         report = dict(
             status="check-failed", rule="AR006", detail=f"{type(e).__name__} · {e}"

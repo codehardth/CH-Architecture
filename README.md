@@ -63,7 +63,7 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | [POC-CORE04](poc-core04/README.md) | Analyzer plugin protocol | [48 probes and two live scans](poc-core04/results/evidence.json) with a .NET 11 host, Python and Node.js adapters, coverage checks and failure handling |
 | [POC-CORE05](poc-core05/README.md) | CH.Architecture CLI and distribution | [Installation evidence](poc-core05/results/evidence.json) for a .NET tool, NuGet analyzer, repeatable init, text, JSON and SARIF output |
 | CORE05 adoption check | [Install in a different repository in five minutes](#five-minute-installation-goal) | Timed clean checkout, real diagnostic, successful repair and reproducible CI setup |
-| [POC-CORE06](poc-core06/README.md) | Self-hosting | [12 projects and 18 deliberate violations](poc-core06/results/evidence.json) covering boundaries, source and package builds, analyzer removal and suppressed findings |
+| [POC-CORE06](poc-core06/README.md) | Self-hosting | [12 projects and 22 deliberate violations](poc-core06/results/evidence.json) covering boundaries, source and package builds, analyzer removal and suppressed findings |
 
 ### Five-minute installation goal
 

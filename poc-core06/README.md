@@ -13,13 +13,13 @@ python3 -m pip install PyYAML==6.0.3
 python3 poc-core06/verify.py --check
 ```
 
-The command inspects the project graph, rebuilds the three Cores and runs the installed tool. Omit `--check` for the full CI suite, including mutation tests, clean reruns and a comparison with the committed evidence.
+The command inspects the project graph, rebuilds the three Cores, injects one clock read into a disposable copy and runs the installed tool. The clock read must be reported, so an analyzer that runs without reporting anything fails here too. Omit `--check` for the full CI suite, including every mutation test, clean reruns and a comparison with the committed evidence.
 
 ```bash
 python3 poc-core06/verify.py
 ```
 
-Read `poc-core06/.work/report.json` for the current result. The exit code is 0 for pass, 1 for a policy block, 2 for incomplete verification and 3 for review. The checked projects promote warnings to errors, so FC012U currently blocks. It indicates unresolved behavior. CI treats every nonzero exit as failure and uploads the current report, including on failure.
+Read `poc-core06/.work/report.json` for the current result. The exit code is 0 for pass, 1 for a policy block, 2 for incomplete verification and 3 for review. The checked projects promote warnings to errors, so FC012U currently blocks. It indicates unresolved behavior. CI treats every nonzero exit as failure and uploads the current report, including on failure. When only the committed evidence is out of date, `detail` lists the differences and `actual` holds the complete current result.
 
 ## What is enforced
 
@@ -28,7 +28,7 @@ Read `poc-core06/.work/report.json` for the current result. The exit code is 0 f
 | CORE01 Core | The comparison fixture's Gate.Decide remains isolated. |
 | CORE02 Core | Typed specification and Consistency.Validate stay free of YAML and file access. |
 | CORE03 Core | Engine.Decide and DecidePurity compile the CORE02 model as linked source. No runtime project, assembly or package references are allowed in these three Cores beyond platform references. |
-| Five Shell projects | CORE01 CLI, CORE02 Reader, CORE03 Shell, CORE04 Host and CORE05 CLI may orchestrate I/O. Their project edges, linked C# files and direct dependencies must match the manifest. |
+| Five Shell projects | CORE01 CLI, CORE02 Reader, CORE03 Shell, CORE04 Host and CORE05 CLI may orchestrate I/O. Their project edges, linked C# files, packages and shared frameworks must match the manifest. A shared framework such as ASP.NET Core needs a `frameworks` entry, whether it comes from a reference or from another SDK. |
 | Two analyzer builds and two test projects | The source and packaged analyzers must compile the repository's CH.Purity sources. Roslyn references belong to those analyzer builds. Tests have declared project edges. |
 
 The graph covers 12 projects and 29 distinct repository C# files in this snapshot. The same file may be compiled into more than one assembly. [boundaries.py](boundaries.py) compares the Release items evaluated by MSBuild, including imports, with the declared inventory. It checks local source inclusion independently of the project's Compile list. A reference with OutputItemType=Analyzer must also set ReferenceOutputAssembly=false.
@@ -42,11 +42,11 @@ The graph covers 12 projects and 29 distinct repository C# files in this snapsho
 
 | Deliberate change | Expected outcome | Cases |
 | --- | --- | ---: |
-| Imported Release-only Core → Shell edge, package in Core, analyzer as runtime dependency, DLL added immediately before compilation | AR004 · block | 4 |
+| Imported Release-only Core → Shell edge, package in Core, analyzer as runtime dependency, DLL added immediately before compilation, ASP.NET Core in Shell through a reference or the Web SDK | AR004 · block | 6 |
 | Linked Shell file, excluded Core source, unlisted project | AR003 · block | 3 |
 | Clock read during source build, clock read and file I/O through the package | FC012 · block | 3 |
 | Invocation through an opaque callback | FC012U · block | 1 |
-| Missing source analyzer, late removal before compilation, removed package analyzer, suppressed generated clock read, NoWarn | AR006 · check-failed | 5 |
+| Missing source analyzer, late removal before compilation, removed package analyzer, analyzer that runs but reports nothing, suppressed generated clock read, NoWarn, outdated evidence | AR006 · check-failed | 7 |
 | Relabelled Core or duplicate YAML version | SPEC004 or SPEC002 · check-failed | 2 |
 
 Each mutation is applied to a temporary copy or an in-memory policy and must be rejected by its expected rule. The suite checks the diagnostic location for the seeded C# operations. All three clean CLI scans must pass again after the mutations. A failed probe fails the suite.

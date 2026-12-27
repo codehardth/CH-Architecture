@@ -113,6 +113,22 @@
       "rule": "AR006",
       "status": "check-failed"
     },
+    "shell-framework": {
+      "rule": "AR004",
+      "status": "block"
+    },
+    "shell-web-sdk": {
+      "rule": "AR004",
+      "status": "block"
+    },
+    "silent-analyzer": {
+      "rule": "AR006",
+      "status": "check-failed"
+    },
+    "stale-snapshot": {
+      "rule": "AR006",
+      "status": "check-failed"
+    },
     "suppressed-generated-clock": {
       "rule": "AR006",
       "status": "check-failed"
@@ -129,6 +145,9 @@
         "Microsoft.CodeAnalysis",
         "Microsoft.CodeAnalysis.CSharp"
       ],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [],
       "references": [],
       "role": "analyzer",
@@ -144,6 +163,9 @@
     "poc-core01/Cli/Cli.csproj": {
       "analyzers": [],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [],
       "references": [
         "poc-core01/Core/Core.csproj"
@@ -158,6 +180,9 @@
         "poc-core01/Analyzer/Analyzer.csproj"
       ],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [],
       "references": [],
       "role": "core",
@@ -170,6 +195,9 @@
         "poc-core01/Analyzer/Analyzer.csproj"
       ],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [],
       "references": [],
       "role": "core",
@@ -181,6 +209,9 @@
     "poc-core02/Reader/Reader.csproj": {
       "analyzers": [],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [
         "YamlDotNet"
       ],
@@ -199,6 +230,9 @@
         "poc-core01/Analyzer/Analyzer.csproj"
       ],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [],
       "references": [],
       "role": "core",
@@ -213,6 +247,9 @@
     "poc-core03/Shell/Shell.csproj": {
       "analyzers": [],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [
         "YamlDotNet"
       ],
@@ -230,6 +267,9 @@
     "poc-core03/Tests/Tests.csproj": {
       "analyzers": [],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [],
       "references": [
         "poc-core03/Core/Core.csproj"
@@ -242,6 +282,9 @@
     "poc-core04/Host/Host.csproj": {
       "analyzers": [],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [
         "YamlDotNet"
       ],
@@ -261,6 +304,9 @@
     "poc-core04/Tests/ProtocolTests.csproj": {
       "analyzers": [],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [],
       "references": [
         "poc-core04/Host/Host.csproj"
@@ -275,6 +321,9 @@
       "binaries": [
         "Microsoft.CodeAnalysis",
         "Microsoft.CodeAnalysis.CSharp"
+      ],
+      "frameworks": [
+        "Microsoft.NETCore.App"
       ],
       "packages": [],
       "references": [],
@@ -291,6 +340,9 @@
     "poc-core05/Cli/CH.Architecture.csproj": {
       "analyzers": [],
       "binaries": [],
+      "frameworks": [
+        "Microsoft.NETCore.App"
+      ],
       "packages": [
         "YamlDotNet"
       ],
