@@ -1,0 +1,33 @@
+name: POC-AI02 regression
+on:
+  pull_request:
+    paths:
+      - 'poc-ai02/**'
+      - '.github/workflows/poc-ai02.yml'
+      - 'poc-08/package*.json'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: poc-ai02
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - run: python3 -m pip install -r requirements.txt
+      - run: npm ci --ignore-scripts --prefix ../poc-08
+      - run: python3 -m unittest -v
+      - run: python3 benchmark.py
