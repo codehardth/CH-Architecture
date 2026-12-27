@@ -43,7 +43,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-**Active** · POC-CORE01 evaluates the framework implementation. [POC-AI01](https://github.com/codehardth/CH-Architecture/pull/21) and [POC-AI02](https://github.com/codehardth/CH-Architecture/pull/22) have separate draft PRs. POC-12 remains deferred. The existing POC-04 gate remains available independently.
+**Next** · [POC-CORE02](#framework-implementation) follows the [CORE01 decision](poc-core01/ADR-CORE01-001.md). [POC-AI01](https://github.com/codehardth/CH-Architecture/pull/21) and [POC-AI02](https://github.com/codehardth/CH-Architecture/pull/22) have separate draft PRs. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
@@ -53,11 +53,11 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ### Framework implementation
 
-Compare the two candidates before committing to the proposed .NET track. Keep existing language-specific analyzers and reproducible experiments available. Start checking the framework against its own rules in CORE01 and expand that coverage in CORE06.
+CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. CORE06 expands the first self-check to the framework.
 
 | Stage | Experiment | Evidence needed |
 |---|---|---|
-| POC-CORE01 | Python vs C# .NET 11 | One suite, correctness, startup and warm performance, memory, deployment, maintainability, a self-check and an ADR |
+| [POC-CORE01](poc-core01/README.md) | Python vs C# .NET 11 | [16,492 cases](poc-core01/results/correctness.json), [benchmarks](poc-core01/results/benchmark.json), deployment, maintainability, CH.Purity self-check and [ADR](poc-core01/ADR-CORE01-001.md) |
 | POC-CORE02 | Strongly typed architecture specification | YAML to C# domain model with invalid configuration fixtures and useful diagnostics |
 | POC-CORE03 | Functional policy engine | Pure functions and discriminated unions that preserve all four gate outcomes |
 | POC-CORE04 | Analyzer plugin protocol | Versioned multi-language contracts with capability and failure handling |

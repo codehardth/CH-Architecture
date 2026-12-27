@@ -1,0 +1,31 @@
+name: POC-CORE01 shared decisions and self-check
+on:
+  pull_request:
+    paths:
+      - 'poc-core01/**'
+      - 'src/CH.Purity/**'
+      - 'poc-13/gate.py'
+      - 'poc-13/results/evidence.json'
+      - '.github/workflows/poc-core01.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: poc-core01
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - run: python3 -m pip install PyYAML==6.0.3
+      - run: python3 selfcheck.py
+      - run: python3 suite.py
