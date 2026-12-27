@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.work/
+__pycache__/
+.venv/
+src/R/
+src/Y/

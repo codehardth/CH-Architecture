@@ -1,0 +1,12 @@
+version: 1
+scope: FunctionalCore
+# Decision policy, not Roslyn configuration. Edit policy and run python3 score.py.
+policy:
+  error: block
+  warning: review
+  info: review
+  unresolved_action: review   # block or review
+  explicit_unknown: [FC012U, PUR011]
+  max_silent_misses: 0
+  max_pure_blocks: 0
+  require_opaque_review: true

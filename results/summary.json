@@ -1,0 +1,413 @@
+{
+  "Y": {
+    "main": {
+      "table": {
+        "effect": {
+          "block": 31,
+          "review": 0,
+          "silent": 2
+        },
+        "pure": {
+          "block": 9,
+          "review": 0,
+          "silent": 18
+        },
+        "opaque": {
+          "block": 2,
+          "review": 0,
+          "silent": 7
+        },
+        "policy": {
+          "block": 2,
+          "review": 0,
+          "silent": 1
+        }
+      },
+      "gate": "FAIL",
+      "n": 72,
+      "unknown_only": 0
+    },
+    "original": {
+      "table": {
+        "effect": {
+          "block": 11,
+          "review": 0,
+          "silent": 1
+        },
+        "pure": {
+          "block": 1,
+          "review": 0,
+          "silent": 2
+        },
+        "opaque": {
+          "block": 1,
+          "review": 0,
+          "silent": 3
+        },
+        "policy": {
+          "block": 2,
+          "review": 0,
+          "silent": 1
+        }
+      },
+      "gate": "FAIL",
+      "n": 22,
+      "unknown_only": 0
+    },
+    "extra": {
+      "table": {
+        "effect": {
+          "block": 20,
+          "review": 0,
+          "silent": 1
+        },
+        "pure": {
+          "block": 8,
+          "review": 0,
+          "silent": 16
+        },
+        "opaque": {
+          "block": 1,
+          "review": 0,
+          "silent": 4
+        },
+        "policy": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 50,
+      "unknown_only": 0
+    },
+    "unmarked": {
+      "table": {
+        "effect": {
+          "block": 0,
+          "review": 0,
+          "silent": 2
+        },
+        "pure": {
+          "block": 0,
+          "review": 0,
+          "silent": 2
+        },
+        "opaque": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        },
+        "policy": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 4,
+      "unknown_only": 0
+    },
+    "all": {
+      "table": {
+        "effect": {
+          "block": 31,
+          "review": 0,
+          "silent": 4
+        },
+        "pure": {
+          "block": 9,
+          "review": 0,
+          "silent": 20
+        },
+        "opaque": {
+          "block": 2,
+          "review": 0,
+          "silent": 7
+        },
+        "policy": {
+          "block": 2,
+          "review": 0,
+          "silent": 1
+        }
+      },
+      "gate": "FAIL",
+      "n": 76,
+      "unknown_only": 0
+    }
+  },
+  "R": {
+    "main": {
+      "table": {
+        "effect": {
+          "block": 23,
+          "review": 0,
+          "silent": 10
+        },
+        "pure": {
+          "block": 13,
+          "review": 0,
+          "silent": 14
+        },
+        "opaque": {
+          "block": 7,
+          "review": 0,
+          "silent": 2
+        },
+        "policy": {
+          "block": 2,
+          "review": 0,
+          "silent": 1
+        }
+      },
+      "gate": "FAIL",
+      "n": 72,
+      "unknown_only": 0
+    },
+    "original": {
+      "table": {
+        "effect": {
+          "block": 8,
+          "review": 0,
+          "silent": 4
+        },
+        "pure": {
+          "block": 2,
+          "review": 0,
+          "silent": 1
+        },
+        "opaque": {
+          "block": 3,
+          "review": 0,
+          "silent": 1
+        },
+        "policy": {
+          "block": 2,
+          "review": 0,
+          "silent": 1
+        }
+      },
+      "gate": "FAIL",
+      "n": 22,
+      "unknown_only": 0
+    },
+    "extra": {
+      "table": {
+        "effect": {
+          "block": 15,
+          "review": 0,
+          "silent": 6
+        },
+        "pure": {
+          "block": 11,
+          "review": 0,
+          "silent": 13
+        },
+        "opaque": {
+          "block": 4,
+          "review": 0,
+          "silent": 1
+        },
+        "policy": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 50,
+      "unknown_only": 0
+    },
+    "unmarked": {
+      "table": {
+        "effect": {
+          "block": 0,
+          "review": 0,
+          "silent": 2
+        },
+        "pure": {
+          "block": 0,
+          "review": 0,
+          "silent": 2
+        },
+        "opaque": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        },
+        "policy": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 4,
+      "unknown_only": 0
+    },
+    "all": {
+      "table": {
+        "effect": {
+          "block": 23,
+          "review": 0,
+          "silent": 12
+        },
+        "pure": {
+          "block": 13,
+          "review": 0,
+          "silent": 16
+        },
+        "opaque": {
+          "block": 7,
+          "review": 0,
+          "silent": 2
+        },
+        "policy": {
+          "block": 2,
+          "review": 0,
+          "silent": 1
+        }
+      },
+      "gate": "FAIL",
+      "n": 76,
+      "unknown_only": 0
+    }
+  },
+  "CH": {
+    "main": {
+      "table": {
+        "effect": {
+          "block": 28,
+          "review": 5,
+          "silent": 0
+        },
+        "pure": {
+          "block": 3,
+          "review": 8,
+          "silent": 16
+        },
+        "opaque": {
+          "block": 2,
+          "review": 6,
+          "silent": 1
+        },
+        "policy": {
+          "block": 3,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 72,
+      "unknown_only": 19
+    },
+    "original": {
+      "table": {
+        "effect": {
+          "block": 11,
+          "review": 1,
+          "silent": 0
+        },
+        "pure": {
+          "block": 0,
+          "review": 0,
+          "silent": 3
+        },
+        "opaque": {
+          "block": 1,
+          "review": 3,
+          "silent": 0
+        },
+        "policy": {
+          "block": 3,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "PASS",
+      "n": 22,
+      "unknown_only": 4
+    },
+    "extra": {
+      "table": {
+        "effect": {
+          "block": 17,
+          "review": 4,
+          "silent": 0
+        },
+        "pure": {
+          "block": 3,
+          "review": 8,
+          "silent": 13
+        },
+        "opaque": {
+          "block": 1,
+          "review": 3,
+          "silent": 1
+        },
+        "policy": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 50,
+      "unknown_only": 15
+    },
+    "unmarked": {
+      "table": {
+        "effect": {
+          "block": 2,
+          "review": 0,
+          "silent": 0
+        },
+        "pure": {
+          "block": 1,
+          "review": 0,
+          "silent": 1
+        },
+        "opaque": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        },
+        "policy": {
+          "block": 0,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 4,
+      "unknown_only": 0
+    },
+    "all": {
+      "table": {
+        "effect": {
+          "block": 30,
+          "review": 5,
+          "silent": 0
+        },
+        "pure": {
+          "block": 4,
+          "review": 8,
+          "silent": 17
+        },
+        "opaque": {
+          "block": 2,
+          "review": 6,
+          "silent": 1
+        },
+        "policy": {
+          "block": 3,
+          "review": 0,
+          "silent": 0
+        }
+      },
+      "gate": "FAIL",
+      "n": 76,
+      "unknown_only": 19
+    }
+  }
+}

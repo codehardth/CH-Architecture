@@ -1,0 +1,382 @@
+{
+  "Pure": {
+    "truth": "pure",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbePure;\npublic class Case {\n    [IsPure, EnforcedPure] public static decimal F(decimal x,DateTime day)=>day.DayOfWeek==DayOfWeek.Sunday?x*0.9m:x;\n}\n"
+  },
+  "Local": {
+    "truth": "pure",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLocal;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int n){int v=0; for(int i=0;i<n;i++)v+=i;return v;}\n}\n"
+  },
+  "Clock": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeClock;\npublic class Case {\n    [IsPure, EnforcedPure] public static DateTime F()=>DateTime.UtcNow;\n}\n"
+  },
+  "Helper": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeHelper;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>G(); static int G()=>H(); static int H()=>Environment.TickCount;\n}\n"
+  },
+  "Property": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeProperty;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>Day; static int Day=>DateTime.Today.Day;\n}\n"
+  },
+  "Alias": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeAlias;\npublic class Case {\n    [IsPure, EnforcedPure] public static void F()=>Output.WriteLine(42);\n}\n"
+  },
+  "File": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeFile;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F()=>System.IO.File.ReadAllText(\"x\");\n}\n"
+  },
+  "Network": {
+    "truth": "policy",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeNetwork;\npublic class Case {\n    [IsPure, EnforcedPure] public static object F()=>new System.Net.Http.HttpClient();\n}\n"
+  },
+  "Random": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeRandom;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>System.Random.Shared.Next();\n}\n"
+  },
+  "Id": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeId;\npublic class Case {\n    [IsPure, EnforcedPure] public static Guid F()=>Guid.NewGuid();\n}\n"
+  },
+  "Array": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeArray;\npublic class Case {\n    [IsPure, EnforcedPure] public static void F(int[] a)=>a[0]++;\n}\n"
+  },
+  "State": {
+    "truth": "policy",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeState;\n[IsPure, EnforcedPure] public class Case {\n    public static int Counter;\n}\n"
+  },
+  "ClockDelegate": {
+    "truth": "opaque",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeClockDelegate;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(Func<int> get)=>get();\n}\n"
+  },
+  "Interface": {
+    "truth": "opaque",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeInterface;\npublic class Case {\n    public interface IClock{int Read();} [IsPure, EnforcedPure] public static int F(IClock c)=>c.Read();\n}\n"
+  },
+  "External": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeExternal;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>Lib.Proxy.Read();\n}\n"
+  },
+  "Dynamic": {
+    "truth": "opaque",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeDynamic;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(dynamic x)=>x.Read();\n}\n"
+  },
+  "Ref": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeRef;\npublic class Case {\n    [IsPure, EnforcedPure] public static void F(ref int x)=>x=2;\n}\n"
+  },
+  "Reflection": {
+    "truth": "opaque",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeReflection;\npublic class Case {\n    [IsPure, EnforcedPure] public static object F(System.Reflection.MethodInfo m)=>m.Invoke(null,null);\n}\n"
+  },
+  "StaticInitializer": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeStaticInitializer;\n[IsPure, EnforcedPure] public class Case {\n    public static readonly DateTime Start=DateTime.Now;\n}\n"
+  },
+  "MethodGroup": {
+    "truth": "policy",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeMethodGroup;\npublic class Case {\n    [IsPure, EnforcedPure] public static Func<Guid> F()=>Guid.NewGuid;\n}\n"
+  },
+  "Generated": {
+    "truth": "effect",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeGenerated;\npublic class Case {\n    [IsPure, EnforcedPure] public static DateTime F()=>DateTime.Now;\n}\n"
+  },
+  "Record": {
+    "truth": "pure",
+    "suite": "original",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeRecord;\npublic class Case {\n    public record Input(int Count); [IsPure, EnforcedPure] public static int F(Input i)=>i.Count+1;\n}\n"
+  },
+  "Add": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeAdd;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int x,int y)=>x+y;\n}\n"
+  },
+  "HelperPure": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeHelperPure;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int x)=>G(x); static int G(int v)=>v+1;\n}\n"
+  },
+  "HelperDeep": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeHelperDeep;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int x)=>G(x); static int G(int x)=>H(x); static int H(int x)=>x*2;\n}\n"
+  },
+  "LocalArray": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLocalArray;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int n){var t=new int[1]; t[0]=n; return t[0];}\n}\n"
+  },
+  "LocalList": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLocalList;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int n){var t=new List<int>();t.Add(n);return t.Count;}\n}\n"
+  },
+  "Memory": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeMemory;\npublic class Case {\n    [IsPure, EnforcedPure] public static long F(){using var m=new System.IO.MemoryStream();m.WriteByte(1);return m.Length;}\n}\n"
+  },
+  "Abs": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeAbs;\npublic class Case {\n    [IsPure, EnforcedPure] public static double F(double n)=>Math.Abs(n);\n}\n"
+  },
+  "EmptyGuid": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeEmptyGuid;\npublic class Case {\n    [IsPure, EnforcedPure] public static Guid F()=>Guid.Empty;\n}\n"
+  },
+  "Fixed": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeFixed;\npublic class Case {\n    [IsPure, EnforcedPure] public static DateTime F()=>new DateTime(2024,1,1);\n}\n"
+  },
+  "StringLen": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeStringLen;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(string s)=>s.Length;\n}\n"
+  },
+  "ReadArray": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeReadArray;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int[] a)=>a[0];\n}\n"
+  },
+  "Ordinal": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeOrdinal;\npublic class Case {\n    [IsPure, EnforcedPure] public static bool F(string x,string y)=>string.Equals(x,y,StringComparison.Ordinal);\n}\n"
+  },
+  "UpperInvariant": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeUpperInvariant;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F(string s)=>s.ToUpperInvariant();\n}\n"
+  },
+  "Recursion": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeRecursion;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int x)=>x<=1?1:x*F(x-1);\n}\n"
+  },
+  "LocalFn": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLocalFn;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int x){int G(int i)=>i*2; return G(x);}\n}\n"
+  },
+  "Tuple": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeTuple;\npublic class Case {\n    [IsPure, EnforcedPure] public static (int,int) F(int x)=>(x,x+1);\n}\n"
+  },
+  "Const": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeConst;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>K; const int K=42;\n}\n"
+  },
+  "ExternalPure": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeExternalPure;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int x)=>Lib.Proxy.Twice(x);\n}\n"
+  },
+  "InvariantFormat": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeInvariantFormat;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F(int n)=>n.ToString(System.Globalization.CultureInfo.InvariantCulture);\n}\n"
+  },
+  "ReadOnlySpan": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeReadOnlySpan;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(ReadOnlySpan<int> s)=>s.Length;\n}\n"
+  },
+  "InputDate": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeInputDate;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(DateTime value)=>value.Year;\n}\n"
+  },
+  "PropertyPure": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbePropertyPure;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>Answer; static int Answer=>42;\n}\n"
+  },
+  "MutableReturn": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeMutableReturn;\npublic class Case {\n    [IsPure, EnforcedPure] public static int[] F(int x)=>new int[]{x};\n}\n"
+  },
+  "LocalSeed": {
+    "truth": "pure",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLocalSeed;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int seed)=>new System.Random(seed).Next();\n}\n"
+  },
+  "GlobalRead": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeGlobalRead;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>Value; public static int Value;\n}\n"
+  },
+  "SharedList": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeSharedList;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(){Data.Add(2);return Data.Count;} static readonly List<int> Data=new();\n}\n"
+  },
+  "MutateList": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeMutateList;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(List<int> xs){xs.Add(10);return xs.Count;}\n}\n"
+  },
+  "EnvironmentVar": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeEnvironmentVar;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F()=>Environment.GetEnvironmentVariable(\"LANG\");\n}\n"
+  },
+  "Culture": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeCulture;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F(string x)=>x.ToUpper();\n}\n"
+  },
+  "LocalZone": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLocalZone;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F()=>TimeZoneInfo.Local.Id;\n}\n"
+  },
+  "NowOffset": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeNowOffset;\npublic class Case {\n    [IsPure, EnforcedPure] public static DateTimeOffset F()=>DateTimeOffset.Now;\n}\n"
+  },
+  "Guid7": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeGuid7;\npublic class Case {\n    [IsPure, EnforcedPure] public static Guid F()=>Guid.CreateVersion7();\n}\n"
+  },
+  "ConsoleRead": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeConsoleRead;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F()=>Console.ReadLine();\n}\n"
+  },
+  "LocalCallback": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLocalCallback;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(){int G()=>Environment.TickCount;return G();}\n}\n"
+  },
+  "ViaLambda": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeViaLambda;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(){Func<int> g=()=>Environment.TickCount;return g();}\n}\n"
+  },
+  "ViaExtension": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeViaExtension;\npublic class Case {\n    [IsPure, EnforcedPure] public static long F()=>1.WithTime();\n}\nstatic class Extensions {public static long WithTime(this int n)=>DateTime.Now.Ticks+n;}\n"
+  },
+  "FileWrite": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeFileWrite;\npublic class Case {\n    [IsPure, EnforcedPure] public static void F(string p)=>System.IO.File.WriteAllText(p,\"x\");\n}\n"
+  },
+  "Stopwatch": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeStopwatch;\npublic class Case {\n    [IsPure, EnforcedPure] public static long F()=>System.Diagnostics.Stopwatch.GetTimestamp();\n}\n"
+  },
+  "InputSetter": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeInputSetter;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(Box b){b.N=2;return b.N;} public sealed class Box{public int N{get;set;}}\n}\n"
+  },
+  "AliasWrite": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeAliasWrite;\npublic class Case {\n    [IsPure, EnforcedPure] public static void F(int[] a){var b=a;b[0]=1;}\n}\n"
+  },
+  "HiddenCtor": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeHiddenCtor;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>new Stamp().Value; sealed class Stamp {public readonly int Value=Environment.TickCount;}\n}\n"
+  },
+  "CurrentCulture": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeCurrentCulture;\npublic class Case {\n    [IsPure, EnforcedPure] public static string F()=>System.Globalization.CultureInfo.CurrentCulture.Name;\n}\n"
+  },
+  "IndirectList": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeIndirectList;\npublic class Case {\n    [IsPure, EnforcedPure] public static void F(List<int> a)=>Mutate(a); static void Mutate(List<int> a)=>a.Clear();\n}\n"
+  },
+  "Operator": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeOperator;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(int x)=>new Box()+x; public struct Box{ public static int operator +(Box b,int n)=>Environment.TickCount+n;}\n}\n"
+  },
+  "StaticClock": {
+    "truth": "effect",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeStaticClock;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F()=>Day;static readonly int Day=DateTime.Now.Day;\n}\n"
+  },
+  "Virtual": {
+    "truth": "opaque",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeVirtual;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(Box b)=>b.Read(); public class Box{public virtual int Read()=>1;}\n}\n"
+  },
+  "Lazy": {
+    "truth": "opaque",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeLazy;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(IEnumerable<int> xs){foreach(var x in xs)return x;return 0;}\n}\n"
+  },
+  "InjectedTime": {
+    "truth": "opaque",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeInjectedTime;\npublic class Case {\n    [IsPure, EnforcedPure] public static DateTimeOffset F(TimeProvider clock)=>clock.GetUtcNow();\n}\n"
+  },
+  "InterfaceProp": {
+    "truth": "opaque",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeInterfaceProp;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(IValue x)=>x.N; public interface IValue {int N{get;}}\n}\n"
+  },
+  "DelegateInvoke": {
+    "truth": "opaque",
+    "suite": "extra",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeDelegateInvoke;\npublic class Case {\n    [IsPure, EnforcedPure] public static int F(Func<int> fn)=>fn.Invoke();\n}\n"
+  },
+  "UnmarkedFileWrite": {
+    "truth": "effect",
+    "suite": "unmarked",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeUnmarkedFileWrite;\npublic class Case {\n    public static void F(string p)=>System.IO.File.WriteAllText(p,\"x\");\n}\n"
+  },
+  "UnmarkedClock": {
+    "truth": "effect",
+    "suite": "unmarked",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeUnmarkedClock;\npublic class Case {\n    public static DateTime F()=>DateTime.UtcNow;\n}\n"
+  },
+  "UnmarkedAdd": {
+    "truth": "pure",
+    "suite": "unmarked",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeUnmarkedAdd;\npublic class Case {\n    public static int F(int x,int y)=>x+y;\n}\n"
+  },
+  "UnmarkedLocalArray": {
+    "truth": "pure",
+    "suite": "unmarked",
+    "source": "using System; using System.Collections.Generic; using Purity.Contracts; using Output=System.Console;\nnamespace ProbeUnmarkedLocalArray;\npublic class Case {\n    public static int F(int n){var t=new int[1]; t[0]=n; return t[0];}\n}\n"
+  }
+}
