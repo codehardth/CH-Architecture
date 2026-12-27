@@ -2,7 +2,7 @@
 
 Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The experiments also test REST compatibility and database access rules.
 
-**เริ่มที่ [POC-04](poc-04/README.md)** เพื่อทดลองตรวจสถาปัตยกรรมจาก YAML ไฟล์เดียว ส่วน POC-01 ถึง POC-03 เก็บชุดทดสอบและผลเปรียบเทียบแต่ละด้านไว้ให้รันซ้ำ
+**เริ่มที่ [POC-CORE05](poc-core05/README.md)** เพื่อติดตั้ง CLI และตรวจ FC012/FC012U ในโปรเจกต์ C# ของคุณ หรือใช้ [POC-04](poc-04/README.md) เพื่อทดลองตรวจสถาปัตยกรรมสามเลเยอร์จาก YAML ไฟล์เดียว
 
 ## Experiments
 
@@ -43,7 +43,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-**Next** · POC-CORE05 will package the [plugin host](poc-core04/README.md) and CLI for external repositories. [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
+**Next** · POC-CORE06 will check the framework’s own architecture. The [CORE05 preview](poc-core05/README.md) packages the Core purity check for other repositories. [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
@@ -61,13 +61,13 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [96 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
 | [POC-CORE03](poc-core03/README.md) | Functional policy engine | [C# union decisions](poc-core03/results/evidence.json) across 16,492 gate cases, 32 FCIS replays, 512 graphs and 25 additional probes |
 | [POC-CORE04](poc-core04/README.md) | Analyzer plugin protocol | [48 probes and two live scans](poc-core04/results/evidence.json) with a .NET 11 host, Python and Node.js adapters, coverage checks and failure handling |
-| POC-CORE05 | CH.Architecture CLI and distribution | Installable .NET tool, NuGet analyzer, project initialization, stable diagnostics and exit codes, JSON and SARIF output |
+| [POC-CORE05](poc-core05/README.md) | CH.Architecture CLI and distribution | [Installation evidence](poc-core05/results/evidence.json) for a .NET tool, NuGet analyzer, repeatable init, text, JSON and SARIF output |
 | CORE05 adoption check | [Install in a different repository in five minutes](#five-minute-installation-goal) | Timed clean checkout, real diagnostic, successful repair and reproducible CI setup |
 | POC-CORE06 | Self-hosting | Enforce the framework's architecture on its own projects and demonstrate detection of seeded violations in CI |
 
 ### Five-minute installation goal
 
-After CORE05, a developer should be able to install CH.Architecture and verify enforcement in an existing, independent repository in **five minutes or less**. This is an acceptance target. The commands below are proposed interfaces.
+After CORE05, a developer should be able to install CH.Architecture and verify enforcement in an existing, independent repository in **five minutes or less**. The [automated trial](poc-core05/results/evidence.json) exercises a separate fixture repository with a local package feed. Adoption time in an existing application with manual edits remains a POC-14 measurement.
 
 1. Begin with a clean checkout of a working application, its supported SDK and access to the package feed. No CH packages are cached or installed. No framework checkout, POC scripts or manual source copying are needed.
 2. Start timing at the first installation command. Install the .NET tool, run `ch-arch init --template fcis` to add the NuGet analyzer and an editable policy, then run `ch-arch check`. Preserve existing project configuration and verify a second init is safe.

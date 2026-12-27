@@ -1,0 +1,48 @@
+name: POC-CORE05 install and check
+on:
+  pull_request:
+    paths: &inputs
+      - 'poc-core05/**'
+      - 'poc-core04/Host/**'
+      - 'poc-core03/Core/**'
+      - 'poc-core03/Directory.Build.props'
+      - 'poc-core02/Core/**'
+      - 'poc-core02/Reader/Document.cs'
+      - 'poc-core01/Analyzer/**'
+      - 'poc-core01/Directory.Build.props'
+      - 'src/CH.Purity/**'
+      - '.github/workflows/poc-core05.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adoption:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: poc-core05
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pack and exercise isolated consumer repositories
+        run: python3 -u verify.py
+      - name: Stage the tested package pair
+        run: |
+          mkdir "$RUNNER_TEMP/ch-architecture"
+          cp .work/feed/*.nupkg .work/timings.json README.md "$RUNNER_TEMP/ch-architecture/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CH-Architecture-CORE05
+          path: ${{ runner.temp }}/ch-architecture/
+          if-no-files-found: error

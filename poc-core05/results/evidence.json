@@ -1,0 +1,83 @@
+{
+  "budgetSeconds": 300,
+  "check": [
+    "ch-arch",
+    "check",
+    "--format",
+    "json"
+  ],
+  "feed": "local folder",
+  "init": [
+    "ch-arch",
+    "init",
+    "--template",
+    "fcis"
+  ],
+  "install": [
+    "dotnet",
+    "tool",
+    "install",
+    "CH.Architecture",
+    "--version",
+    "0.1.0-core05.1",
+    "--tool-path",
+    "../tools"
+  ],
+  "package": "0.1.0-core05.1",
+  "platform": "Linux x86_64",
+  "regressions": [
+    "shell-not-analyzed",
+    "native-build",
+    "text",
+    "sarif",
+    "unresolved-review",
+    "unresolved-block",
+    "pragma",
+    "no-warn",
+    "disabled-analyzer",
+    "editorconfig",
+    "compiler-error",
+    "removed-analyzer",
+    "removed-package",
+    "unknown",
+    "traversal",
+    "duplicate",
+    "invalid-sarif",
+    "no-policy",
+    "ambiguous-init",
+    "central-management",
+    "version-conflict",
+    "multi-target",
+    "explicit-project",
+    "usage"
+  ],
+  "sdk": "11.0.101",
+  "seconds": {
+    "cold": 13.428,
+    "warm": 12.242
+  },
+  "sequence": [
+    "pass",
+    {
+      "covered": [
+        "FC012",
+        "FC012U"
+      ],
+      "diagnostics": [
+        {
+          "column": 43,
+          "file": "src/Shop Core/Price rule.cs",
+          "id": "FC012",
+          "line": 3,
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "severity": "error"
+        }
+      ],
+      "exit": 1,
+      "project": "src/Shop Core/Shop.Core.csproj",
+      "schema": "ch.architecture/1",
+      "status": "block"
+    },
+    "pass"
+  ]
+}

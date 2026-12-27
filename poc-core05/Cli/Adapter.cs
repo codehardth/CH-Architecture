@@ -1,0 +1,83 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Architecture.Plugins;
+using Architecture.Policy;
+
+namespace ChArch;
+
+internal static class Adapter
+{
+    private const string Name = "ch.purity";
+    private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+
+    private static (string Status, int Exit) Decide(Policy policy, Receipt receipt) =>
+        Engine.DecidePurity(policy.Unresolved, [.. receipt.Diagnostics.Select(d => new Finding(d.Id, d.Severity))]) switch
+        {
+            Pass => ("pass", 0), Review => ("review", 3), Block => ("block", 1), CheckFailed => ("check-failed", 2)
+        };
+
+    // Run as a built-in ch.analyzer/1 child. No executable is selected by YAML.
+    public static async Task<int> Serve()
+    {
+        var request = JsonSerializer.Deserialize<Request>(Console.In.ReadToEnd(), JsonSerializerOptions.Web)!;
+        if (request is not { Protocol: "ch.analyzer/1", Plugin: Name, Slot: "purity" }) return 2;
+        var reply = new Dictionary<string, object>
+        {
+            ["protocol"] = request.Protocol, ["plugin"] = Name, ["operation"] = request.Operation,
+            ["id"] = request.Id, ["slot"] = request.Slot, ["manifestSha256"] = request.ManifestSha256
+        };
+        int exit = 0;
+        if (request.Operation == "describe") reply["capabilities"] = Compiler.Required;
+        else if (request.Operation == "check")
+        {
+            try
+            {
+                var (policy, bytes) = Configuration.Read();
+                if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
+                var receipt = await Compiler.Build(policy.Project);
+                var decision = Decide(policy, receipt);
+                exit = decision.Exit;
+                reply["status"] = decision.Status;
+                reply["covered"] = receipt.Rules;
+                reply["evidence"] = receipt;
+            }
+            catch (Exception e)
+            {
+                exit = 2;
+                reply["status"] = "check-failed";
+                reply["covered"] = Array.Empty<string>();
+                reply["evidence"] = new { error = e is Problem ? e.Message : "Invalid compiler evidence or build failure." };
+            }
+        }
+        else return 2;
+        Console.WriteLine(JsonSerializer.Serialize(reply, JsonSerializerOptions.Web));
+        return exit;
+    }
+
+    public static async Task<Report> Check()
+    {
+        var (policy, bytes) = Configuration.Read();
+        var plugin = new Plugin(Name, "dotnet", [typeof(Adapter).Assembly.Location, "--adapter"], Environment.CurrentDirectory);
+        Receipt? receipt = null;
+        void Verify(string slot, string status, JsonElement evidence)
+        {
+            var value = evidence.Deserialize<Receipt>(JsonSerializerOptions.Web);
+            Protocol.Require(value is { Rules: not null, Diagnostics: not null } &&
+                value.Project == policy.Project && value.Rules.SequenceEqual(Compiler.Required) &&
+                value.Diagnostics.All(d => d is { Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } &&
+                    (d.Id == "FC012" && d.Severity == "error" ||
+                     d.Id == "FC012U" && d.Severity is "warning" or "error")) &&
+                (value.BuildExit != 0) == value.Diagnostics.Any(d => d.Severity == "error") &&
+                Decide(policy, value).Status == status, "purity-evidence");
+            receipt = value;
+        }
+        var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify), Hash(bytes));
+        if (receipt == null)
+        {
+            var reason = result.Evidence is { } data && data.TryGetProperty("error", out var error) ?
+                error.GetString() : result.Failure;
+            return Report.Failure(new("AR006", "error", reason ?? "Incomplete purity check."), policy.Project);
+        }
+        return new(result.Check.Status, result.Check.Exit, policy.Project, result.Covered, receipt.Diagnostics);
+    }
+}

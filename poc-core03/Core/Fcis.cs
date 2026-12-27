@@ -10,6 +10,16 @@ public sealed record Evidence(Graph References, Graph Uses, ImmutableArray<Findi
 
 public static partial class Engine
 {
+    // A single Core project can supply purity evidence without claiming to observe a layer graph.
+    public static Decision DecidePurity(Unresolved mode, ImmutableArray<Finding> findings)
+    {
+        if (findings.IsDefault || mode is not (Unresolved.Review or Unresolved.Block))
+            return new CheckFailed("purity", "invalid-evidence");
+        Decision result = new Pass();
+        foreach (var finding in findings) result = Stronger(result, Classify(finding, mode));
+        return result;
+    }
+
     public static Decision Decide(FcisV1 spec, Evidence evidence)
     {
         if (spec is null || Consistency.Validate(spec) is not null)
