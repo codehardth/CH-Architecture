@@ -1,0 +1,5 @@
+{
+  "name": "ch-architecture-poc02",
+  "private": true,
+  "dependencies": {"@finos/calm-cli":"1.77.2"}
+}

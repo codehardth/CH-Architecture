@@ -1,0 +1,19 @@
+# Independent oracle: what is allowed in the supplied model and in the source?
+# File syntax: caller>target. Each mode chooses one small piece of C#.
+allow-SC: {code: Shell>Core, model: Shell>Core, mode: call, group: pairs, expect: [pass, pass]}
+allow-SD: {code: Shell>Storage, model: Shell>Storage, mode: call, group: pairs, expect: [pass, pass]}
+allow-DC: {code: Storage>Core, model: Storage>Core, mode: call, group: pairs, expect: [pass, pass]}
+deny-CD: {code: Core>Storage, model: Core>Storage, mode: call, group: pairs, expect: [reject, reject]}
+deny-CS: {code: Core>Shell, model: Core>Shell, mode: call, group: pairs, expect: [reject, reject]}
+deny-DS: {code: Storage>Shell, model: Storage>Shell, mode: call, group: pairs, expect: [reject, reject]}
+alias: {code: Core>Storage, model: Core>Storage, mode: alias, group: shape, expect: [reject, reject]}
+signature: {code: Core>Shell, model: Core>Shell, mode: signature, group: shape, expect: [reject, reject]}
+generic: {code: Core>Storage, model: Core>Storage, mode: generic, group: shape, expect: [reject, reject]}
+typeof: {code: Storage>Shell, model: Storage>Shell, mode: typeof, group: shape, expect: [reject, reject]}
+model-only: {code: Shell>Core, model: Core>Storage, mode: call, group: drift, expect: [reject, pass]}
+code-only: {code: Core>Storage, model: Shell>Core, mode: call, group: drift, expect: [pass, reject]}
+unused-ref: {code: Core>Storage, model: Core>Storage, mode: unused, group: scope, expect: [reject, probe]}
+unmapped: {code: Shell>Core, model: Shell>Core, mode: unmapped, group: scope, expect: [reject, probe]}
+clock: {code: Shell>Core, model: Shell>Core, mode: clock, group: effect, expect: [pass, probe]}
+mutation: {code: Shell>Core, model: Shell>Core, mode: mutation, group: effect, expect: [pass, probe]}
+flip: {code: Shell>Storage, model: Shell>Storage, mode: call, group: switch, expect: [reject, reject]}

@@ -1,0 +1,54 @@
+version: 2
+name: Shop architecture
+layers:
+  core:
+    namespace: Shop.Core
+  storage:
+    namespace: Shop.Storage
+  shell:
+    namespace: Shop.Shell
+analysis:
+  target_assemblies:
+  - Shop.Core
+  - Shop.Storage
+  - Shop.Shell
+  assembly_search_paths:
+  - artifacts
+  configuration: Release
+  coverage: error
+contracts:
+  strict:
+  - id: deny-core
+    name: deny-core
+    source: core
+    forbidden:
+    - storage
+    - shell
+    reason: Dependencies must follow Shop layer policy.
+  - id: deny-storage
+    name: deny-storage
+    source: storage
+    forbidden:
+    - shell
+    reason: Dependencies must follow Shop layer policy.
+  strict_assembly_dependency:
+  - id: assembly-core
+    name: assembly-core
+    source: Shop.Core
+    forbidden:
+    - Shop.Storage
+    - Shop.Shell
+    reason: Enforce direct assembly references.
+  - id: assembly-storage
+    name: assembly-storage
+    source: Shop.Storage
+    forbidden:
+    - Shop.Shell
+    reason: Enforce direct assembly references.
+  strict_coverage:
+  - id: mapped
+    name: mapped
+    scope: namespace
+    roots:
+    - namespace: Shop
+    reason: Every Shop namespace must have an owner.

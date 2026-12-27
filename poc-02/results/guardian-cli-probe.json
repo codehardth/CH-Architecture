@@ -1,0 +1,24 @@
+{
+  "tool": "ArchitectureGuardian.Cli",
+  "version": "0.6.0",
+  "fixture": "deny-CD",
+  "command": "archguard scan Shop.slnx --configuration Release --policy architecture.guardian.yaml --trusted --format json",
+  "exit": 2,
+  "status": "incomplete",
+  "gateOutcome": "notEvaluated",
+  "issues": [
+    {
+      "code": "workspace-diagnostic",
+      "message": "Failure: [BuildHost] The BuildHost process is not responding. Process output:"
+    },
+    {
+      "code": "workspace-load-failed",
+      "message": "Shop.slnx: Exception: The build host was started but we were unable to connect to it's pipe. The process exited with 137. Process output:"
+    },
+    {
+      "code": "repository-mapping-invalid",
+      "message": "Cannot resolve a policy against an empty project inventory."
+    }
+  ],
+  "scored": false
+}
