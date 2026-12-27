@@ -1,0 +1,1734 @@
+{
+  "Y": {
+    "Pure": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 81
+      }
+    ],
+    "Local": [],
+    "Clock": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 65
+      }
+    ],
+    "Helper": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "Property": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "Alias": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "File": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 69
+      }
+    ],
+    "Network": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Constructor is not pure",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "Random": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 65
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 72
+      }
+    ],
+    "Id": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 57
+      }
+    ],
+    "Array": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "State": [],
+    "ClockDelegate": [],
+    "Interface": [],
+    "External": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 61
+      }
+    ],
+    "Dynamic": [],
+    "Ref": [],
+    "Reflection": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 86
+      }
+    ],
+    "StaticInitializer": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "MethodGroup": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 63
+      }
+    ],
+    "Generated": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 65
+      }
+    ],
+    "Record": [],
+    "Add": [],
+    "HelperPure": [],
+    "HelperDeep": [],
+    "LocalArray": [],
+    "LocalList": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Cast from generic argument type Int32 to constraint type Object is impure\nError casting\nFrom: System.Int32\nTo: System.Object\nRelevant methods: \nSystem.Object.ToString",
+        "line": 4,
+        "column": 77
+      }
+    ],
+    "Memory": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Constructor is not pure",
+        "line": 4,
+        "column": 63
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 94
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 116
+      }
+    ],
+    "Abs": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 67
+      }
+    ],
+    "EmptyGuid": [],
+    "Fixed": [],
+    "StringLen": [],
+    "ReadArray": [],
+    "Ordinal": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 76
+      }
+    ],
+    "UpperInvariant": [],
+    "Recursion": [],
+    "LocalFn": [],
+    "Tuple": [],
+    "Const": [],
+    "ExternalPure": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 66
+      }
+    ],
+    "InvariantFormat": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 61
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Cast is impure\nError casting\nFrom: System.Globalization.CultureInfo\nTo: System.IFormatProvider\nRelevant methods: \nSystem.IFormatProvider.GetFormat\nSystem.Object.Equals\nSystem.Object.GetHashCode\nSystem.Object.ToString",
+        "line": 4,
+        "column": 70
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Cast is impure\nError casting\nFrom: System.Globalization.CultureInfo\nTo: System.IFormatProvider\nRelevant methods: \nSystem.IFormatProvider.GetFormat\nSystem.Object.Equals\nSystem.Object.GetHashCode\nSystem.Object.ToString",
+        "line": 4,
+        "column": 103
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 103
+      }
+    ],
+    "ReadOnlySpan": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 72
+      }
+    ],
+    "InputDate": [],
+    "PropertyPure": [],
+    "MutableReturn": [],
+    "LocalSeed": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Constructor is not pure",
+        "line": 4,
+        "column": 59
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 83
+      }
+    ],
+    "GlobalRead": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Read access to non-readonly and non-const and non-input parameter based field",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "SharedList": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Cast from generic argument type Int32 to constraint type Object is impure\nError casting\nFrom: System.Int32\nTo: System.Object\nRelevant methods: \nSystem.Object.ToString",
+        "line": 4,
+        "column": 50
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 55
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 74
+      }
+    ],
+    "MutateList": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Cast from generic argument type Int32 to constraint type Object is impure\nError casting\nFrom: System.Int32\nTo: System.Object\nRelevant methods: \nSystem.Object.ToString",
+        "line": 4,
+        "column": 62
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 65
+      }
+    ],
+    "EnvironmentVar": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 66
+      }
+    ],
+    "Culture": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 64
+      }
+    ],
+    "LocalZone": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 67
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 73
+      }
+    ],
+    "NowOffset": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 77
+      }
+    ],
+    "Guid7": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 57
+      }
+    ],
+    "ConsoleRead": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 62
+      }
+    ],
+    "LocalCallback": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 71
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 88
+      }
+    ],
+    "ViaLambda": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 78
+      }
+    ],
+    "ViaExtension": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "FileWrite": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 75
+      }
+    ],
+    "Stopwatch": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 81
+      }
+    ],
+    "InputSetter": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 57
+      }
+    ],
+    "AliasWrite": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 66
+      }
+    ],
+    "HiddenCtor": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Constructor is not pure",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "CurrentCulture": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 87
+      },
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 102
+      }
+    ],
+    "IndirectList": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 63
+      }
+    ],
+    "Operator": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Operator is impure",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "StaticClock": [],
+    "Virtual": [],
+    "Lazy": [],
+    "InjectedTime": [
+      {
+        "id": "PurityAnalyzer",
+        "severity": "error",
+        "message": "Method is impure",
+        "line": 4,
+        "column": 86
+      }
+    ],
+    "InterfaceProp": [],
+    "DelegateInvoke": [],
+    "UnmarkedFileWrite": [],
+    "UnmarkedClock": [],
+    "UnmarkedAdd": [],
+    "UnmarkedLocalArray": []
+  },
+  "R": {
+    "Pure": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'DateTime.DayOfWeek'",
+        "line": 4,
+        "column": 77
+      }
+    ],
+    "Local": [],
+    "Clock": [
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'System.DateTime.UtcNow'",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "Helper": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.G()'",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "Property": [],
+    "Alias": [
+      {
+        "id": "PUR003",
+        "severity": "error",
+        "message": "Method 'F' marked as pure performs I/O operation via 'Console.WriteLine(int)'",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "File": [
+      {
+        "id": "PUR003",
+        "severity": "error",
+        "message": "Method 'F' marked as pure performs I/O operation via 'File.ReadAllText(string)'",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "Network": [
+      {
+        "id": "PUR003",
+        "severity": "error",
+        "message": "Method 'F' marked as pure performs I/O operation via 'new HttpClient()'",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "Random": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Random.Shared'",
+        "line": 4,
+        "column": 51
+      },
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'Random.Next()'",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "Id": [
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'System.Guid.NewGuid'",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "Array": [],
+    "State": [],
+    "ClockDelegate": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Func<int>.Invoke()'",
+        "line": 4,
+        "column": 64
+      }
+    ],
+    "Interface": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.IClock.Read()'",
+        "line": 4,
+        "column": 96
+      }
+    ],
+    "External": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Proxy.Read()'",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "Dynamic": [],
+    "Ref": [
+      {
+        "id": "PUR007",
+        "severity": "error",
+        "message": "Method 'F' marked as pure has ref parameter 'x'",
+        "line": 4,
+        "column": 57
+      }
+    ],
+    "Reflection": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'MethodBase.Invoke(object?, object?[]?)'",
+        "line": 4,
+        "column": 84
+      },
+      {
+        "id": "PUR009",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses reflection via 'MethodBase.Invoke(object?, object?[]?)'",
+        "line": 4,
+        "column": 84
+      }
+    ],
+    "StaticInitializer": [],
+    "MethodGroup": [
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'System.Guid.NewGuid'",
+        "line": 4,
+        "column": 58
+      }
+    ],
+    "Generated": [],
+    "Record": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.Input.Count'",
+        "line": 4,
+        "column": 90
+      }
+    ],
+    "Add": [],
+    "HelperPure": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.G(int)'",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "HelperDeep": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.G(int)'",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "LocalArray": [],
+    "LocalList": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'List<int>.Add(int)'",
+        "line": 4,
+        "column": 77
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'List<int>.Count'",
+        "line": 4,
+        "column": 93
+      }
+    ],
+    "Memory": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'MemoryStream.WriteByte(byte)'",
+        "line": 4,
+        "column": 92
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'MemoryStream.Length'",
+        "line": 4,
+        "column": 114
+      }
+    ],
+    "Abs": [],
+    "EmptyGuid": [],
+    "Fixed": [],
+    "StringLen": [],
+    "ReadArray": [],
+    "Ordinal": [],
+    "UpperInvariant": [],
+    "Recursion": [],
+    "LocalFn": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'G(int)'",
+        "line": 4,
+        "column": 81
+      }
+    ],
+    "Tuple": [],
+    "Const": [],
+    "ExternalPure": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Proxy.Twice(int)'",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "InvariantFormat": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'int.ToString(IFormatProvider?)'",
+        "line": 4,
+        "column": 59
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'CultureInfo.InvariantCulture'",
+        "line": 4,
+        "column": 70
+      }
+    ],
+    "ReadOnlySpan": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'ReadOnlySpan<int>.Length'",
+        "line": 4,
+        "column": 70
+      }
+    ],
+    "InputDate": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'DateTime.Year'",
+        "line": 4,
+        "column": 65
+      }
+    ],
+    "PropertyPure": [],
+    "MutableReturn": [
+      {
+        "id": "PUR005",
+        "severity": "error",
+        "message": "Method 'F' marked as pure returns mutable type 'int[]'. Consider using 'ImmutableArray<int>' instead.",
+        "line": 4,
+        "column": 42
+      }
+    ],
+    "LocalSeed": [
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'Random.Next()'",
+        "line": 4,
+        "column": 59
+      },
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'new Random()'",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "GlobalRead": [],
+    "SharedList": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'List<int>.Add(int)'",
+        "line": 4,
+        "column": 50
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'List<int>.Count'",
+        "line": 4,
+        "column": 69
+      }
+    ],
+    "MutateList": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'List<int>.Add(int)'",
+        "line": 4,
+        "column": 62
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'List<int>.Count'",
+        "line": 4,
+        "column": 80
+      },
+      {
+        "id": "PUR006",
+        "severity": "error",
+        "message": "Method 'F' marked as pure mutates parameter 'xs'",
+        "line": 4,
+        "column": 62
+      }
+    ],
+    "EnvironmentVar": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Environment.GetEnvironmentVariable(string)'",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "Culture": [],
+    "LocalZone": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'TimeZoneInfo.Id'",
+        "line": 4,
+        "column": 54
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'TimeZoneInfo.Local'",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "NowOffset": [
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'System.DateTimeOffset.Now'",
+        "line": 4,
+        "column": 62
+      }
+    ],
+    "Guid7": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Guid.CreateVersion7()'",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "ConsoleRead": [
+      {
+        "id": "PUR003",
+        "severity": "error",
+        "message": "Method 'F' marked as pure performs I/O operation via 'Console.ReadLine()'",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "LocalCallback": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'G()'",
+        "line": 4,
+        "column": 88
+      },
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'System.Environment.TickCount'",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "ViaLambda": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Func<int>.Invoke()'",
+        "line": 4,
+        "column": 95
+      },
+      {
+        "id": "PUR004",
+        "severity": "error",
+        "message": "Method 'F' marked as pure uses non-deterministic operation 'System.Environment.TickCount'",
+        "line": 4,
+        "column": 66
+      }
+    ],
+    "ViaExtension": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'int.WithTime()'",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "FileWrite": [
+      {
+        "id": "PUR003",
+        "severity": "error",
+        "message": "Method 'F' marked as pure performs I/O operation via 'File.WriteAllText(string, string?)'",
+        "line": 4,
+        "column": 60
+      }
+    ],
+    "Stopwatch": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Stopwatch.GetTimestamp()'",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "InputSetter": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.Box.N'",
+        "line": 4,
+        "column": 55
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.Box.N'",
+        "line": 4,
+        "column": 68
+      },
+      {
+        "id": "PUR006",
+        "severity": "error",
+        "message": "Method 'F' marked as pure mutates parameter 'b'",
+        "line": 4,
+        "column": 55
+      }
+    ],
+    "AliasWrite": [],
+    "HiddenCtor": [],
+    "CurrentCulture": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'CultureInfo.Name'",
+        "line": 4,
+        "column": 54
+      },
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'CultureInfo.CurrentCulture'",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "IndirectList": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.Mutate(List<int>)'",
+        "line": 4,
+        "column": 63
+      }
+    ],
+    "Operator": [],
+    "StaticClock": [],
+    "Virtual": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.Box.Read()'",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "Lazy": [],
+    "InjectedTime": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'TimeProvider.GetUtcNow()'",
+        "line": 4,
+        "column": 80
+      }
+    ],
+    "InterfaceProp": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Case.IValue.N'",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "DelegateInvoke": [
+      {
+        "id": "PUR002",
+        "severity": "error",
+        "message": "Method 'F' marked as pure calls non-pure method 'Func<int>.Invoke()'",
+        "line": 4,
+        "column": 63
+      }
+    ],
+    "UnmarkedFileWrite": [],
+    "UnmarkedClock": [],
+    "UnmarkedAdd": [],
+    "UnmarkedLocalArray": []
+  },
+  "CH": {
+    "Pure": [],
+    "Local": [],
+    "Clock": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "Helper": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 93
+      }
+    ],
+    "Property": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTime.Today. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 72
+      }
+    ],
+    "Alias": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Console.WriteLine(int). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "File": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.IO.File.ReadAllText(string). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "Network": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Net.Http.HttpClient.HttpClient(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "Random": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Random.Next(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 51
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Random.Shared. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "Id": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "Array": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "State": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Mutable static or external declaration: ProbeState.Case.Counter. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 23
+      }
+    ],
+    "ClockDelegate": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 64
+      }
+    ],
+    "Interface": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Runtime dispatch: ProbeInterface.Case.IClock.Read(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 96
+      }
+    ],
+    "External": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: Lib.Proxy.Read(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "Dynamic": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Indirect or asynchronous operation: DynamicInvocation. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 60
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Indirect or asynchronous operation: DynamicMemberReference. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 60
+      }
+    ],
+    "Ref": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 61
+      }
+    ],
+    "Reflection": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Reflection.MethodBase.Invoke(object?, object?[]?). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 84
+      }
+    ],
+    "StaticInitializer": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 43
+      }
+    ],
+    "MethodGroup": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 58
+      }
+    ],
+    "Generated": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "Record": [],
+    "Add": [],
+    "HelperPure": [],
+    "HelperDeep": [],
+    "LocalArray": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Non-local write (strict policy): t[0]. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 73
+      }
+    ],
+    "LocalList": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 61
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 77
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 93
+      }
+    ],
+    "Memory": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.IO.MemoryStream.MemoryStream(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 63
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.IO.MemoryStream.WriteByte(byte). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 92
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.IO.MemoryStream.Length. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 114
+      }
+    ],
+    "Abs": [],
+    "EmptyGuid": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Guid.Empty. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "Fixed": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.DateTime.DateTime(int, int, int). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "StringLen": [],
+    "ReadArray": [],
+    "Ordinal": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: string.Equals(string?, string?, System.StringComparison). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 69
+      }
+    ],
+    "UpperInvariant": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: string.ToUpperInvariant(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 62
+      }
+    ],
+    "Recursion": [],
+    "LocalFn": [],
+    "Tuple": [],
+    "Const": [],
+    "ExternalPure": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: Lib.Proxy.Twice(int). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "InvariantFormat": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: int.ToString(System.IFormatProvider?). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 59
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Globalization.CultureInfo.InvariantCulture. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 70
+      }
+    ],
+    "ReadOnlySpan": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.ReadOnlySpan<int>.Length. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 70
+      }
+    ],
+    "InputDate": [],
+    "PropertyPure": [],
+    "MutableReturn": [],
+    "LocalSeed": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Random.Next(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 59
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Random.Random(int). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "GlobalRead": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Mutable static or external declaration: ProbeGlobalRead.Case.Value. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 76
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Mutable global read: ProbeGlobalRead.Case.Value. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 51
+      }
+    ],
+    "SharedList": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 113
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 50
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Shared reference: ProbeSharedList.Case.Data. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 50
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 69
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Shared reference: ProbeSharedList.Case.Data. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 69
+      }
+    ],
+    "MutateList": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 62
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 80
+      }
+    ],
+    "EnvironmentVar": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Environment.GetEnvironmentVariable(string). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "Culture": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: string.ToUpper(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 62
+      }
+    ],
+    "LocalZone": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.TimeZoneInfo.Id. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 54
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.TimeZoneInfo.Local. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "NowOffset": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTimeOffset.Now. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 62
+      }
+    ],
+    "Guid7": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Guid.CreateVersion7(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "ConsoleRead": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Console.ReadLine(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "LocalCallback": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "ViaLambda": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 66
+      },
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 95
+      }
+    ],
+    "ViaExtension": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.DateTime.Ticks. Inspect the implementation or move the boundary to Shell",
+        "line": 6,
+        "column": 67
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+        "line": 6,
+        "column": 67
+      }
+    ],
+    "FileWrite": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.IO.File.WriteAllText(string, string?). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 60
+      }
+    ],
+    "Stopwatch": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Diagnostics.Stopwatch.GetTimestamp(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 52
+      }
+    ],
+    "InputSetter": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Non-local write (strict policy): b.N. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 55
+      }
+    ],
+    "AliasWrite": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Non-local write (strict policy): b[0]. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 66
+      }
+    ],
+    "HiddenCtor": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 116
+      }
+    ],
+    "CurrentCulture": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Runtime dispatch: System.Globalization.CultureInfo.Name. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 54
+      },
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Globalization.CultureInfo.CurrentCulture. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 54
+      }
+    ],
+    "IndirectList": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Clear(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 107
+      }
+    ],
+    "Operator": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 131
+      }
+    ],
+    "StaticClock": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 79
+      }
+    ],
+    "Virtual": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Runtime dispatch: ProbeVirtual.Case.Box.Read(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 56
+      }
+    ],
+    "Lazy": [],
+    "InjectedTime": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.TimeProvider.GetUtcNow(). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 80
+      }
+    ],
+    "InterfaceProp": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Runtime dispatch: ProbeInterfaceProp.Case.IValue.N. Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 59
+      }
+    ],
+    "DelegateInvoke": [
+      {
+        "id": "FC012U",
+        "severity": "warning",
+        "message": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+        "line": 4,
+        "column": 63
+      }
+    ],
+    "UnmarkedFileWrite": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.IO.File.WriteAllText(string, string?). Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 37
+      }
+    ],
+    "UnmarkedClock": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 33
+      }
+    ],
+    "UnmarkedAdd": [],
+    "UnmarkedLocalArray": [
+      {
+        "id": "FC012",
+        "severity": "error",
+        "message": "Non-local write (strict policy): t[0]. Pass values to Core and perform effects in Shell",
+        "line": 4,
+        "column": 50
+      }
+    ]
+  }
+}

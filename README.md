@@ -1,0 +1,41 @@
+# CH-Architecture
+
+Can a C# team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? This repository collects reproducible experiments on purity, dependency direction, union handling and build enforcement.
+
+**เริ่มที่ [POC-04](poc-04/README.md)** เพื่อทดลองตรวจสถาปัตยกรรมจาก YAML ไฟล์เดียว ส่วน POC-01 ถึง POC-03 เก็บชุดทดสอบและผลเปรียบเทียบแต่ละด้านไว้ให้รันซ้ำ
+
+## Experiments
+
+| Experiment | Question | SDK | Evidence |
+|---|---|---|---|
+| [POC-01 · Purity](poc-01/README.md) | Which operations do three Roslyn analyzers flag? | 10.0.100 | [72-case comparison](poc-01/results/matrix.csv) |
+| [POC-02 · Dependencies](poc-02/README.md) | What changes when the model and implementation disagree? | 10.0.100 | [17 fixtures across four tools](poc-02/results/outcomes.md) |
+| [POC-03 · C# 15 unions](poc-03/README.md) | Can the compiler and analyzers prevent missing cases and executable payloads? | 11.0.101 | [47 cases](poc-03/results/outcomes.md) |
+| [POC-04 · Unified policy](poc-04/README.md) | Can a single specification catch violations and missing checks? | 11.0.101 | [32 scenarios](poc-04/results/outcomes.md) |
+
+Each experiment pins its own SDK. Enter the relevant directory before running commands. Keep the full checkout because POC-04 builds the POC-03 analyzers. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
+
+## Try the gate
+
+Use a trusted Linux checkout with Python 3.12 and .NET SDK 11.0.101. MSBuild can run custom project targets.
+
+```bash
+cd poc-04
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 gate.py --json
+```
+
+The coordinator distinguishes pass (0), block (1), incomplete check (2) and human review (3). Read the [policy](poc-04/architecture.yaml) and [scope limits](poc-04/README.md#limits) before using the results. A clean scan cannot prove that every path is pure.
+
+## Roadmap
+
+| Stage | Research question |
+|---|---|
+| POC-05 | Can a call graph trace indirect effects to Core entry points across assemblies and identify where analysis stops? |
+| POC-06 | Which mutations escape through aliases, shared objects or nested payloads? |
+| POC-07 | How accurately do drift checks work on real repositories? |
+| POC-08 | How can coding agents use the same policy and diagnostic evidence during edits? |
+
+[License](LICENSE)
