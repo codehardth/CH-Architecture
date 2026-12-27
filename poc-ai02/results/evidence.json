@@ -1,0 +1,442 @@
+{
+  "baseline": {
+    "ignoredFlags": 0,
+    "ownership": "forwarded",
+    "storageRoundTrip": true,
+    "witnesses": [
+      {
+        "cents": 0,
+        "ui": {
+          "display": "$0.00",
+          "review": false
+        },
+        "wire": {
+          "amountCents": 0,
+          "requiresReview": false
+        }
+      },
+      {
+        "cents": 1,
+        "ui": {
+          "display": "$0.01",
+          "review": false
+        },
+        "wire": {
+          "amountCents": 1,
+          "requiresReview": false
+        }
+      },
+      {
+        "cents": 99,
+        "ui": {
+          "display": "$0.99",
+          "review": false
+        },
+        "wire": {
+          "amountCents": 99,
+          "requiresReview": false
+        }
+      },
+      {
+        "cents": 100,
+        "ui": {
+          "display": "$1.00",
+          "review": false
+        },
+        "wire": {
+          "amountCents": 100,
+          "requiresReview": false
+        }
+      },
+      {
+        "cents": 101,
+        "ui": {
+          "display": "$1.01",
+          "review": false
+        },
+        "wire": {
+          "amountCents": 101,
+          "requiresReview": false
+        }
+      },
+      {
+        "cents": 99999,
+        "ui": {
+          "display": "$999.99",
+          "review": false
+        },
+        "wire": {
+          "amountCents": 99999,
+          "requiresReview": false
+        }
+      },
+      {
+        "cents": 100000,
+        "ui": {
+          "display": "$1000.00",
+          "review": false
+        },
+        "wire": {
+          "amountCents": 100000,
+          "requiresReview": false
+        }
+      },
+      {
+        "cents": 100001,
+        "ui": {
+          "display": "$1000.01",
+          "review": true
+        },
+        "wire": {
+          "amountCents": 100001,
+          "requiresReview": true
+        }
+      },
+      {
+        "cents": 9007199254740990,
+        "ui": {
+          "display": "$90071992547409.90",
+          "review": true
+        },
+        "wire": {
+          "amountCents": 9007199254740990,
+          "requiresReview": true
+        }
+      },
+      {
+        "cents": 9007199254740991,
+        "ui": {
+          "display": "$90071992547409.91",
+          "review": true
+        },
+        "wire": {
+          "amountCents": 9007199254740991,
+          "requiresReview": true
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case": "baseline",
+      "rules": [],
+      "status": "pass"
+    },
+    {
+      "case": "ui-reassigned",
+      "file": "view.ts",
+      "observations": [
+        {
+          "detail": "ignored 10 inverted flags",
+          "layer": "ui",
+          "rule": "OWNER",
+          "status": "block"
+        }
+      ],
+      "rules": [
+        "OWNER"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "ui-untyped",
+      "file": "view.ts",
+      "rules": [
+        "TYPE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-reference",
+      "file": "openapi.yaml",
+      "rules": [
+        "INCOMPLETE"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "storage-real",
+      "file": "schema.sql",
+      "rules": [
+        "PRECISION",
+        "RANGE",
+        "VALUE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "storage-null",
+      "file": "schema.sql",
+      "rules": [
+        "NULL"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "storage-loose",
+      "file": "schema.sql",
+      "rules": [
+        "PRECISION",
+        "RANGE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "storage-narrow",
+      "file": "schema.sql",
+      "rules": [
+        "RANGE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "storage-unit",
+      "file": "schema.sql",
+      "rules": [
+        "UNIT"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "storage-invalid",
+      "file": "schema.sql",
+      "rules": [
+        "INCOMPLETE"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "domain-double",
+      "file": "Domain.cs",
+      "rules": [
+        "PRECISION"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "domain-null",
+      "file": "Domain.cs",
+      "rules": [
+        "NULL"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "domain-unit",
+      "file": "Domain.cs",
+      "rules": [
+        "UNIT"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "domain-rescale",
+      "file": "Domain.cs",
+      "rules": [
+        "DISPLAY",
+        "VALUE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "domain-boundary",
+      "file": "Domain.cs",
+      "observations": [
+        {
+          "detail": "100000",
+          "layer": "domain",
+          "rule": "DECISION",
+          "status": "block"
+        }
+      ],
+      "rules": [
+        "DECISION"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "domain-broken",
+      "file": "Domain.cs",
+      "rules": [
+        "INCOMPLETE"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "api-unit",
+      "file": "openapi.yaml",
+      "rules": [
+        "UNIT"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-optional",
+      "file": "openapi.yaml",
+      "rules": [
+        "NULL"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-null",
+      "file": "openapi.yaml",
+      "rules": [
+        "NULL",
+        "PRECISION"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-floating",
+      "file": "openapi.yaml",
+      "rules": [
+        "PRECISION",
+        "WIRE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-unsafe",
+      "file": "openapi.yaml",
+      "rules": [
+        "RANGE",
+        "WIRE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-negative",
+      "file": "openapi.yaml",
+      "rules": [
+        "RANGE",
+        "WIRE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-optional-flag",
+      "file": "openapi.yaml",
+      "rules": [
+        "NULL"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "api-malformed",
+      "file": "openapi.yaml",
+      "rules": [
+        "INCOMPLETE"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "ui-double-conversion",
+      "file": "view.ts",
+      "rules": [
+        "DISPLAY"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "ui-unsafe-float",
+      "file": "view.ts",
+      "observations": [
+        {
+          "detail": "9007199254740990: expected $90071992547409.90, observed $90071992547409.91",
+          "layer": "ui",
+          "rule": "DISPLAY",
+          "status": "block"
+        }
+      ],
+      "rules": [
+        "DISPLAY"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "ui-unit-erased",
+      "file": "view.ts",
+      "rules": [
+        "UNIT"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "ui-optional",
+      "file": "view.ts",
+      "rules": [
+        "NULL",
+        "TYPE"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "ui-duplicate-rule",
+      "file": "view.ts",
+      "observations": [
+        {
+          "detail": "ignored 10 inverted flags",
+          "layer": "ui",
+          "rule": "OWNER",
+          "status": "block"
+        },
+        {
+          "detail": "local review expression",
+          "layer": "ui",
+          "rule": "OWNER",
+          "status": "block"
+        }
+      ],
+      "rules": [
+        "OWNER"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "ui-different-rule",
+      "file": "view.ts",
+      "rules": [
+        "DECISION",
+        "OWNER"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "ui-alias",
+      "file": "view.ts",
+      "rules": [
+        "OWNER"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "ui-broken",
+      "file": "view.ts",
+      "rules": [
+        "INCOMPLETE"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "cosmetic",
+      "file": "view.ts",
+      "rules": [],
+      "status": "pass"
+    },
+    {
+      "case": "invalid-owner",
+      "file": "architecture.yaml",
+      "rules": [
+        "INCOMPLETE"
+      ],
+      "status": "check-failed"
+    }
+  ],
+  "counts": {
+    "block": 25,
+    "check-failed": 6,
+    "pass": 2,
+    "review": 1
+  }
+}
