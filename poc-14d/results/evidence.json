@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "central-entry": [
+      "pass",
+      "check-failed AR006 on version drift"
+    ],
+    "inactive-file": "pass with Version",
+    "multi-target": "init refused, files unchanged",
+    "other-central-version": "init refused, files unchanged",
+    "override-disabled": "init refused with the entry to add, then pass",
+    "package-not-found": "check-failed with the NuGet error",
+    "second-folder-feed": "pass without source mapping",
+    "version-override": [
+      "pass",
+      "block FC012",
+      "pass"
+    ]
+  },
+  "sdk": "10.0.1xx"
+}

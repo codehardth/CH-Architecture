@@ -18,9 +18,10 @@ WORK = HERE / ".work"
 BASE = ElementTree.parse(HERE / "Directory.Build.props").findtext(".//Version")
 
 
+# Run in each project's directory. Analyzer/global.json selects the .NET 10 SDK, the CLI needs C# 15.
 def package_version(project, *options):
-    query = ["dotnet", "msbuild", project, "-getProperty:Version", *options]
-    return subprocess.check_output(query, cwd=HERE, text=True).strip()
+    query = ["dotnet", "msbuild", "-getProperty:Version", *options]
+    return subprocess.check_output(query, cwd=HERE / project, text=True).strip()
 
 
 # CI adds its run number. The recorded evidence keeps the base version.
@@ -90,10 +91,10 @@ def pack():
             "build number missing from version",
         )
     for project in ["Analyzer", "Cli"]:
-        invoke(["dotnet", "restore", project, "--locked-mode"], HERE)
-        invoke(["dotnet", "pack", project, "-c", "Release", "--no-restore"], HERE)
+        invoke(["dotnet", "restore", "--locked-mode"], HERE / project)
+        invoke(["dotnet", "pack", "-c", "Release", "--no-restore"], HERE / project)
     for name, asset in [
-        ("CH.Architecture", "tools/net11.0/any/CH.Architecture.dll"),
+        ("CH.Architecture", "tools/net10.0/any/CH.Architecture.dll"),
         ("CH.Architecture.Purity", "analyzers/dotnet/cs/CH.Architecture.Purity.dll"),
     ]:
         package = WORK / "feed" / f"{name}.{VERSION}.nupkg"
@@ -454,11 +455,14 @@ def regressions(repo, env, block):
     require(not policy.exists() and project.read_bytes() == xml, "ambiguous init")
     passed.append("ambiguous-init")
     central = repo / "Directory.Packages.props"
-    central.write_text("<Project />")
+    # NuGet rejects the pinned Version already in this project once versions are managed centrally.
+    central.write_text(
+        "<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>"
+    )
     invoke(INIT + ["--project", CORE], repo, env, 2)
     require(
         not policy.exists() and project.read_bytes() == xml,
-        "central package policy modified",
+        "project modified under central package management",
     )
     central.unlink()
     passed.append("central-management")

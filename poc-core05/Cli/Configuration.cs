@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -114,8 +115,36 @@ internal static class Configuration
         return (policy, bytes);
     }
 
-    // Keep comments, formatting, BOM and line endings. Validate the XML before preparing either write.
-    private static (string Original, string Updated) Prepare(string path)
+    private static readonly string Pinned = $"[{Version}]";
+
+    // What NuGet will do with a reference, including everything that imported files decide.
+    private sealed record Packages(bool Managed, bool Override, string[] Central, string File);
+
+    private static async Task<Packages> Evaluate(string project)
+    {
+        using var child = Process.Start(new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
+            ArgumentList = { "msbuild", project, "-nologo", "-getItem:PackageVersion",
+                "-getProperty:TargetFrameworks,ManagePackageVersionsCentrally,CentralPackageVersionOverrideEnabled,DirectoryPackagesPropsPath" }
+        }) ?? throw new Problem("CLI003", "Could not start dotnet msbuild.");
+        var output = child.StandardOutput.ReadToEndAsync();
+        await Task.WhenAll(output, child.StandardError.BaseStream.CopyToAsync(Stream.Null), child.WaitForExitAsync());
+        if (child.ExitCode != 0)
+            throw new Problem("CLI003", "Could not evaluate " + project + ". " + (Compiler.FirstError(await output) ?? "Run dotnet build on it first."));
+        using var doc = JsonDocument.Parse(await output);
+        string Property(string name) => doc.RootElement.GetProperty("Properties").GetProperty(name).GetString() ?? "";
+        if (Property("TargetFrameworks").Length != 0) throw new Problem("CLI003", "Select a single-target Core project.");
+        return new(Property("ManagePackageVersionsCentrally").Equals("true", StringComparison.OrdinalIgnoreCase),
+            !Property("CentralPackageVersionOverrideEnabled").Equals("false", StringComparison.OrdinalIgnoreCase),
+            [.. doc.RootElement.GetProperty("Items").GetProperty("PackageVersion").EnumerateArray()
+                .Where(i => Package.Equals(i.GetProperty("Identity").GetString(), StringComparison.OrdinalIgnoreCase))
+                .Select(i => i.TryGetProperty("Version", out var v) ? v.GetString() ?? "" : "")],
+            Property("DirectoryPackagesPropsPath") is { Length: > 0 } file
+                ? Path.GetRelativePath(".", file).Replace('\\', '/') : "Directory.Packages.props");
+    }
+
+    private static (string Text, XElement Root) Load(string path)
     {
         var text = Utf8.GetString(File.ReadAllBytes(path));
         var doc = XDocument.Parse(text.TrimStart('\uFEFF'));
@@ -125,25 +154,48 @@ internal static class Configuration
             throw new Problem("CLI003", "Expected a UTF-8 SDK-style project.");
         if (root.Descendants("TargetFrameworks").Any())
             throw new Problem("CLI003", "Select a single-target Core project.");
-        // This template pins the package in the project. Leave central version policies untouched.
-        for (var dir = new FileInfo(path).Directory; dir != null; dir = dir.Parent)
-            if (File.Exists(Path.Combine(dir.FullName, "Directory.Packages.props")))
-                throw new Problem("CLI003", "Central package management is unsupported by this template.");
+        return (text, root);
+    }
+
+    // The attribute that pins the version: Version, VersionOverride, or empty when Directory.Packages.props does.
+    // Null means there is no reference yet.
+    private static string? Reference(XElement root)
+    {
         var refs = root.Descendants("PackageReference")
             .Where(e => e.Attributes().Any(a => a.Value.Equals(Package, StringComparison.OrdinalIgnoreCase))).ToArray();
-        var version = $"[{Version}]";
-        if (refs.Length != 0)
+        if (refs.Length == 0) return null;
+        if (refs is [var package] && (string?)package.Attribute("Include") == Package &&
+            (string?)package.Attribute("PrivateAssets") == "all" && !package.HasElements &&
+            package.Parent?.Name == "ItemGroup" && package.Parent.Parent == root && package.Parent.Attribute("Condition") == null)
         {
-            if (refs is [var package] && (string?)package.Attribute("Include") == Package &&
-                (string?)package.Attribute("Version") == version && (string?)package.Attribute("PrivateAssets") == "all" &&
-                package.Attributes().Count() == 3 && !package.HasElements &&
-                package.Parent?.Name == "ItemGroup" && package.Parent.Parent == root &&
-                package.Parent.Attribute("Condition") == null)
-                return (text, text);
-            throw new Problem("CLI003", $"Conflicting analyzer reference. This CLI needs {Package} with Version=\"{version}\". Update or remove the existing reference, then rerun ch-arch init --template fcis.");
+            var rest = package.Attributes().Where(a => a.Name != "Include" && a.Name != "PrivateAssets").ToArray();
+            if (rest.Length == 0) return "";
+            if (rest is [var pin] && pin.Name.ToString() is "Version" or "VersionOverride" && rest[0].Value == Pinned)
+                return rest[0].Name.ToString();
         }
+        throw Conflict("the existing reference in the project");
+    }
+
+    private static Problem Conflict(string where) => new("CLI003",
+        $"This CLI needs {Package} at version {Pinned}. Update or remove {where}, then rerun ch-arch init --template fcis.");
+
+    // Keep comments, formatting, BOM and line endings. Validate the XML before preparing either write.
+    private static async Task<(string Original, string Updated)> Prepare(string path)
+    {
+        var (text, root) = Load(path);
+        var existing = Reference(root);
+        var packages = await Evaluate(path);
+        if (packages.Central.Any(v => v != Pinned)) throw Conflict("its entry in " + packages.File);
+        // A central entry wins because the team put it there. Otherwise pin in the project and leave shared files alone.
+        var pin = !packages.Managed ? "Version" : packages.Central.Length > 0 ? "" : "VersionOverride";
+        if (pin == "VersionOverride" && !packages.Override)
+            throw new Problem("CLI003", $"Version overrides are disabled here. Add <PackageVersion Include=\"{Package}\" Version=\"{Pinned}\" /> to {packages.File}, then rerun ch-arch init --template fcis.");
+        if (existing == pin || existing == "VersionOverride" && packages is { Managed: true, Override: true }) return (text, text);
+        if (existing != null) throw Conflict("the existing reference in the project");
+
         var nl = text.Contains("\r\n") ? "\r\n" : "\n";
-        var item = $"  <ItemGroup>{nl}    <PackageReference Include=\"{Package}\" Version=\"{version}\" PrivateAssets=\"all\" />{nl}  </ItemGroup>{nl}";
+        var version = pin.Length == 0 ? "" : $" {pin}=\"{Pinned}\"";
+        var item = $"  <ItemGroup>{nl}    <PackageReference Include=\"{Package}\"{version} PrivateAssets=\"all\" />{nl}  </ItemGroup>{nl}";
         var end = text.LastIndexOf("</Project>", StringComparison.Ordinal);
         string updated;
         if (root.IsEmpty)
@@ -154,25 +206,29 @@ internal static class Configuration
         else if (end >= 0)
             updated = text.Insert(end, (end > 0 && text[end - 1] == '\n' ? "" : nl) + item);
         else throw new Problem("CLI003", "Unsupported project closing tag.");
-        var changed = XDocument.Parse(updated.TrimStart('\uFEFF')).Root!;
-        if (!changed.Elements("ItemGroup").Elements("PackageReference").Any(e => (string?)e.Attribute("Include") == Package))
+        if (Reference(XDocument.Parse(updated.TrimStart('\uFEFF')).Root!) != pin)
             throw new Problem("CLI003", "Could not add analyzer reference safely.");
         return (text, updated);
     }
 
-    public static void RequireReference(string project)
+    public static async Task RequireReference(string project)
     {
-        var (before, after) = Prepare(project);
-        if (before != after) throw new Problem("AR006", $"Missing {Package}. Run ch-arch init --template fcis.");
+        var pin = Reference(Load(project).Root) ??
+            throw new Problem("AR006", $"Missing {Package}. Run ch-arch init --template fcis.");
+        // The project file alone cannot show a version that lives in Directory.Packages.props.
+        if (pin.Length != 0) return;
+        var packages = await Evaluate(project);
+        if (!packages.Managed || packages.Central.Length == 0 || packages.Central.Any(v => v != Pinned))
+            throw Conflict("its entry in " + packages.File);
     }
 
-    public static string Init(string? selected)
+    public static async Task<string> Init(string? selected)
     {
         var existing = File.Exists(FileName) ? Read().Policy : null;
         var project = Project(selected ?? existing?.Project ?? Select());
         if (existing != null && existing.Project != project)
             throw new Problem("CLI003", "Existing policy selects a different project.");
-        var (before, after) = Prepare(project);
+        var (before, after) = await Prepare(project);
         var staged = project + "." + Guid.NewGuid().ToString("N") + ".tmp";
         var created = false;
         try

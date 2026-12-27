@@ -19,7 +19,7 @@ try
 {
     if (args is ["init", "--template", "fcis"] or ["init", "--template", "fcis", "--project", _])
     {
-        var project = Configuration.Init(args.Length == 5 ? args[4] : null);
+        var project = await Configuration.Init(args.Length == 5 ? args[4] : null);
         Console.WriteLine($"Configured {project} with architecture.yaml. Run ch-arch check.");
         return 0;
     }

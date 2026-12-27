@@ -19,7 +19,7 @@ internal static class Compiler
 
     public static async Task<Receipt> Build(string project, Entity[] entities)
     {
-        Configuration.RequireReference(project);
+        await Configuration.RequireReference(project);
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
         try
         {
@@ -35,16 +35,27 @@ internal static class Compiler
                     "-getProperty:ChArchGeneratedPath", "-getItem:Compile", "-getResultOutputFile:" + evaluated }
             };
             using var child = Process.Start(info) ?? throw new Problem("AR006", "Could not start dotnet build.");
-            // Build output may contain arbitrary text and must never enter the JSON channel.
-            await Task.WhenAll(child.StandardOutput.BaseStream.CopyToAsync(Stream.Null),
+            // Build output may contain arbitrary text and must never enter the JSON channel as is.
+            var output = child.StandardOutput.ReadToEndAsync();
+            await Task.WhenAll(output,
                 child.StandardError.BaseStream.CopyToAsync(Stream.Null), child.WaitForExitAsync());
             if (!File.Exists(report))
-                throw new Problem("AR006", "No compiler report. Check package restore, the selected target and dotnet build -c Release.");
+                throw new Problem("AR006", "No compiler report. " + (FirstError(await output) ??
+                    "Check package restore, the selected target and dotnet build -c Release."));
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
             return Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)]) with { Generators = Generators(run, evaluated) };
         }
         finally { temp.Delete(recursive: true); }
+    }
+
+    // One bounded line, such as a restore failure, so that the reader need not repeat the build.
+    public static string? FirstError(string output)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(output, @"\berror ([A-Z]+[0-9]+: [^\r\n]+)");
+        if (!match.Success) return null;
+        var text = System.Text.RegularExpressions.Regex.Replace(match.Groups[1].Value, @"\s*\[[^\]]*proj\]\s*$", "");
+        return text.Length > 400 ? text[..400] + "…" : text;
     }
 
     private static Diagnostic Locate(JsonElement row, string id, string severity)
