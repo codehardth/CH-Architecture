@@ -1,0 +1,102 @@
+# Golden verdicts are kept outside the analysis. Changes target the baseline document.
+unchanged: { expect: pass }
+description:
+  set: { info.description: Public order API }
+  expect: pass
+optional-input:
+  set: { components.schemas.NewOrder.properties.source: {type: string} }
+  expect: pass
+allow-jpy:
+  set: { components.schemas.NewOrder.properties.currency.enum: [THB, USD, JPY] }
+  expect: pass
+lower-input-min:
+  set: { components.schemas.NewOrder.properties.amount.minimum: 0 }
+  expect: pass
+extra-output:
+  set: { components.schemas.Order.properties.tax: {type: integer} }
+  response: {id: o-9, amount: 11, status: accepted, tax: 1}
+  expect: pass
+narrow-output:
+  set: { components.schemas.Order.properties.status.enum: [accepted] }
+  expect: pass
+optional-query:
+  set:
+    paths./orders.post.parameters: [{in: query, name: verbose, schema: {type: boolean}}]
+  expect: pass
+required-query:
+  set:
+    'paths./orders/{id}.get.parameters':
+      - {in: path, name: id, required: true, schema: {type: string}}
+      - {in: query, name: region, required: true, schema: {type: string}}
+  expect: block
+require-note:
+  set: { components.schemas.NewOrder.required: [sku, amount, currency, note] }
+  expect: block
+reject-usd:
+  set: { components.schemas.NewOrder.properties.currency.enum: [THB] }
+  expect: block
+raise-input-min:
+  set: { components.schemas.NewOrder.properties.amount.minimum: 3 }
+  expect: block
+shorten-note:
+  set: { components.schemas.NewOrder.properties.note.maxLength: 2 }
+  expect: block
+request-type:
+  set: { components.schemas.NewOrder.properties.amount: {type: string} }
+  expect: block
+rename-output:
+  delete: [components.schemas.Order.properties.amount]
+  set:
+    components.schemas.Order.properties.total: {type: integer}
+    components.schemas.Order.required: [id, total, status]
+  response: {id: o-3, total: 99, status: accepted}
+  expect: block
+output-type:
+  set: { components.schemas.Order.properties.amount: {type: string} }
+  response: {id: o-3, amount: "99", status: accepted}
+  expect: block
+optional-output:
+  set: { components.schemas.Order.required: [id, status] }
+  response: {id: o-4, status: pending}
+  expect: block
+new-status:
+  set: { components.schemas.Order.properties.status.enum: [accepted, pending, rejected] }
+  response: {id: o-5, amount: 2, status: rejected}
+  expect: block
+negative-output:
+  set: { components.schemas.Order.properties.amount.minimum: -5 }
+  response: {id: o-1, amount: -1, status: accepted}
+  expect: block
+drop-get:
+  delete: ['paths./orders/{id}']
+  expect: block
+drop-unconsumed:
+  delete: [paths./reports]
+  expect: block
+rename-operation:
+  set: { 'paths./orders/{id}.get.operationId': fetchOrder }
+  expect: block
+change-status:
+  move: ['paths./orders.post.responses.201', 'paths./orders.post.responses.202']
+  expect: block
+change-media:
+  move: ['paths./orders.post.responses.201.content.application/json','paths./orders.post.responses.201.content.application/xml']
+  expect: block
+drop-optional-output:
+  delete: [components.schemas.Order.properties.tracking]
+  expect: review
+implementation-drift:
+  response: {id: o-1, amount: "oops", status: accepted}
+  expect: block
+invalid-ref:
+  set: { 'paths./orders.post.requestBody.content.application/json.schema.$ref': '#/components/schemas/Missing' }
+  expect: check-failed
+external-ref:
+  set: { 'paths./orders.post.requestBody.content.application/json.schema.$ref': 'other.yaml#/Order' }
+  expect: check-failed
+invalid-document:
+  delete: [info.version]
+  expect: check-failed
+duplicate-operation:
+  set: { 'paths./orders/{id}.get.operationId': placeOrder }
+  expect: check-failed

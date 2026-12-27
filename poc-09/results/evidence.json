@@ -1,0 +1,568 @@
+{
+  "baseHash": "421e7d89253e8e1438c35028b2c90dbf6e06c7698c3d93c6310d2042075f0809",
+  "clientHash": "9783e596873fa823fb4e2b200df8a5d9c1ee26b6f666713bff0ff5ba10bf8e82",
+  "rows": {
+    "unchanged": {
+      "hash": "421e7d89253e8e1438c35028b2c90dbf6e06c7698c3d93c6310d2042075f0809",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "description": {
+      "hash": "9f0a47a48c70e228ed5e83eb9503627e177a6b10541c18b7b9167e5322ba3282",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "optional-input": {
+      "hash": "370ac8213c8898941d2b28933c925767d2d621cf478d15c808481dcb6cdd2d23",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "allow-jpy": {
+      "hash": "1e8a108db09b3e6ea6cbe515edca0ad3aea6340faae96018e9aeb2c8fdd79fb1",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "lower-input-min": {
+      "hash": "4a861e483d01a4d92249813d143706b5d34106679075500f831c9f5292a30292",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "extra-output": {
+      "hash": "542c9cb0bc2a9f0f0715bfb395a23e171e3adf636ca63bf01dfd5242f3cfed97",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "narrow-output": {
+      "hash": "a87a690daf2da1166ec8e311e283a2f922d62591ae44e07529dd4a108fec9bd6",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "optional-query": {
+      "hash": "f3e6231b5d8ef648ff7fb26d8c636e91185dc3ef59ec8fa37232242d5705bfd0",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "pass"
+    },
+    "required-query": {
+      "hash": "fde578fdd4d20eb08478ca7cc972ea894e78bce7a3810f72060f83c0be311deb",
+      "diff": [
+        {
+          "id": "new-required-request-parameter",
+          "level": "ERR",
+          "text": "added the new required `query` request parameter `region`",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        }
+      ],
+      "wire": [],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2741",
+          "line": 10,
+          "column": 14,
+          "text": "Property 'query' is missing in type '{ path: { id: string; }; }' but required in type '{ query: { region: string; }; header?: undefined; path: { id: string; }; cookie?: undefined; }'."
+        }
+      ],
+      "status": "block"
+    },
+    "require-note": {
+      "hash": "a8bb6ce6fbd5db52bca28bae641b0cf03f6525980ed4ed4b86984078c0303fda",
+      "diff": [
+        {
+          "id": "request-property-became-required",
+          "level": "ERR",
+          "text": "the request property `note` became required",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "candidate-rejects-request",
+          "index": 0,
+          "error": "data must have required property 'note'"
+        }
+      ],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2741",
+          "line": 6,
+          "column": 14,
+          "text": "Property 'note' is missing in type '{ sku: string; amount: number; currency: \"THB\"; }' but required in type '{ sku: string; amount: number; currency: \"THB\" | \"USD\"; note: string; }'."
+        }
+      ],
+      "status": "block"
+    },
+    "reject-usd": {
+      "hash": "d523a94bafdf1862e09c7c0707d6f4e783f1893835da79d25f7ecb72076a4360",
+      "diff": [
+        {
+          "id": "request-property-enum-value-removed",
+          "level": "ERR",
+          "text": "removed the enum value `USD` of the request property `currency`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "candidate-rejects-request",
+          "index": 1,
+          "error": "data/currency must be equal to one of the allowed values"
+        }
+      ],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2322",
+          "line": 9,
+          "column": 29,
+          "text": "Type '\"USD\"' is not assignable to type '\"THB\"'."
+        }
+      ],
+      "status": "block"
+    },
+    "raise-input-min": {
+      "hash": "88ea448ce95505e1148a73f5eba3772d39ce14e3eb613e56e57903d70e3fe9e2",
+      "diff": [
+        {
+          "id": "request-property-min-increased",
+          "level": "ERR",
+          "text": "the `amount` request property's min was increased to `3.00`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "candidate-rejects-request",
+          "index": 0,
+          "error": "data/amount must be >= 3"
+        }
+      ],
+      "watch": [],
+      "compiler": [],
+      "status": "block"
+    },
+    "shorten-note": {
+      "hash": "771eff4ffb1d1f76058ffe46b050996cf17288a4244236b54f6eaf16745d4e95",
+      "diff": [
+        {
+          "id": "request-property-max-length-decreased",
+          "level": "ERR",
+          "text": "the `note` request property's maxLength was decreased to `2`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "candidate-rejects-request",
+          "index": 1,
+          "error": "data/note must NOT have more than 2 characters"
+        }
+      ],
+      "watch": [],
+      "compiler": [],
+      "status": "block"
+    },
+    "request-type": {
+      "hash": "46a31c63eabe7d58e995e9d21b4338e30d258d29eb8380e7306754763d42b8fa",
+      "diff": [
+        {
+          "id": "request-property-type-changed",
+          "level": "ERR",
+          "text": "the `amount` request property `type` changed from `integer` to `string`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "candidate-rejects-request",
+          "index": 0,
+          "error": "data/amount must be string"
+        },
+        {
+          "step": "candidate-rejects-request",
+          "index": 1,
+          "error": "data/amount must be string"
+        }
+      ],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2322",
+          "line": 7,
+          "column": 17,
+          "text": "Type 'number' is not assignable to type 'string'."
+        },
+        {
+          "code": "TS2322",
+          "line": 9,
+          "column": 18,
+          "text": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "status": "block"
+    },
+    "rename-output": {
+      "hash": "98b2e4bd85938965e3291cfbc375c64be79aa68c3baa3d1019292cc343bc1346",
+      "diff": [
+        {
+          "id": "response-required-property-removed",
+          "level": "ERR",
+          "text": "removed the required property `amount` from the response with the `200` status",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        },
+        {
+          "id": "response-required-property-removed",
+          "level": "ERR",
+          "text": "removed the required property `amount` from the response with the `201` status",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "old-client-rejects-response",
+          "index": 0,
+          "error": "data must have required property 'amount'"
+        }
+      ],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2339",
+          "line": 16,
+          "column": 33,
+          "text": "Property 'amount' does not exist on type '{ id: string; status: \"pending\" | \"accepted\"; tracking?: string | undefined; total: number; }'."
+        }
+      ],
+      "status": "block"
+    },
+    "output-type": {
+      "hash": "780c6ffac3efef494a9901a2454abfdd5667a1f98395f19ab0a5eebccf2c6888",
+      "diff": [
+        {
+          "id": "response-property-min-unset",
+          "level": "ERR",
+          "text": "the `amount` response property's min was unset from `0.00` for the response status `200`",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        },
+        {
+          "id": "response-property-min-unset",
+          "level": "ERR",
+          "text": "the `amount` response property's min was unset from `0.00` for the response status `201`",
+          "operation": "POST",
+          "path": "/orders"
+        },
+        {
+          "id": "response-property-type-changed",
+          "level": "ERR",
+          "text": "the `amount` response's property `type` changed from `integer` to `string` for status `200`",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        },
+        {
+          "id": "response-property-type-changed",
+          "level": "ERR",
+          "text": "the `amount` response's property `type` changed from `integer` to `string` for status `201`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "old-client-rejects-response",
+          "index": 0,
+          "error": "data/amount must be integer"
+        }
+      ],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2551",
+          "line": 16,
+          "column": 40,
+          "text": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+        }
+      ],
+      "status": "block"
+    },
+    "optional-output": {
+      "hash": "aa87da443dcd793552043bdffa1d39a07bd8ae12d48758515ea07e08a145ede9",
+      "diff": [
+        {
+          "id": "response-property-became-optional",
+          "level": "ERR",
+          "text": "the response property `amount` became optional for the status `200`",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        },
+        {
+          "id": "response-property-became-optional",
+          "level": "ERR",
+          "text": "the response property `amount` became optional for the status `201`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "old-client-rejects-response",
+          "index": 0,
+          "error": "data must have required property 'amount'"
+        }
+      ],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS18048",
+          "line": 16,
+          "column": 27,
+          "text": "'order.amount' is possibly 'undefined'."
+        }
+      ],
+      "status": "block"
+    },
+    "new-status": {
+      "hash": "cc02ae29d06055e84541746d39b229eb386e24886d453bd541a3dbf6c9648e10",
+      "diff": [
+        {
+          "id": "response-property-enum-value-added",
+          "level": "ERR",
+          "text": "added the new `rejected` enum value to the `status` response property for the response status `200`",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        },
+        {
+          "id": "response-property-enum-value-added",
+          "level": "ERR",
+          "text": "added the new `rejected` enum value to the `status` response property for the response status `201`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "old-client-rejects-response",
+          "index": 0,
+          "error": "data/status must be equal to one of the allowed values"
+        }
+      ],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2322",
+          "line": 15,
+          "column": 9,
+          "text": "Type '\"pending\" | \"rejected\" | \"accepted\"' is not assignable to type '\"pending\" | \"accepted\"'.   Type '\"rejected\"' is not assignable to type '\"pending\" | \"accepted\"'."
+        }
+      ],
+      "status": "block"
+    },
+    "negative-output": {
+      "hash": "2f98b55a59e6115a70a162575218447c3c5ece9985ffd742954981dd1de8c71d",
+      "diff": [
+        {
+          "id": "response-property-min-decreased",
+          "level": "ERR",
+          "text": "the `amount` response property's min was decreased from `0.00` to `-5.00` for the response status `200`",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        },
+        {
+          "id": "response-property-min-decreased",
+          "level": "ERR",
+          "text": "the `amount` response property's min was decreased from `0.00` to `-5.00` for the response status `201`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [
+        {
+          "step": "old-client-rejects-response",
+          "index": 0,
+          "error": "data/amount must be >= 0"
+        }
+      ],
+      "watch": [],
+      "compiler": [],
+      "status": "block"
+    },
+    "drop-get": {
+      "hash": "b776f91e7e5845f4d7e4de35dc2909490d8eb5a507dab8055b2debeabd5ba10d",
+      "diff": [
+        {
+          "id": "api-path-removed-without-deprecation",
+          "level": "ERR",
+          "text": "API path removed without deprecation",
+          "operation": "GET",
+          "path": "/orders/{id}"
+        }
+      ],
+      "wire": [],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2339",
+          "line": 5,
+          "column": 19,
+          "text": "Property '/orders/{id}' does not exist on type 'paths'."
+        },
+        {
+          "code": "TS2339",
+          "line": 12,
+          "column": 33,
+          "text": "Property 'readOrder' does not exist on type 'operations'."
+        }
+      ],
+      "status": "block"
+    },
+    "drop-unconsumed": {
+      "hash": "4845fa9e01a32456b64b13e8fa55dd32e20ca7ced9d5f80a867c045653c92a35",
+      "diff": [
+        {
+          "id": "api-path-removed-without-deprecation",
+          "level": "ERR",
+          "text": "API path removed without deprecation",
+          "operation": "GET",
+          "path": "/reports"
+        }
+      ],
+      "wire": [],
+      "watch": [],
+      "compiler": [],
+      "status": "block"
+    },
+    "rename-operation": {
+      "hash": "fe4a75579bf7918a8317ab1ce24e5437df4e124266a9b345c23e7140bd2236cf",
+      "diff": [],
+      "wire": [],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2339",
+          "line": 12,
+          "column": 33,
+          "text": "Property 'readOrder' does not exist on type 'operations'."
+        }
+      ],
+      "status": "block"
+    },
+    "change-status": {
+      "hash": "5f0674ba91225e156c6a6790eb19f1f5e6b8ac6bf2aad29c011fcf3d87817f54",
+      "diff": [
+        {
+          "id": "response-success-status-removed",
+          "level": "ERR",
+          "text": "removed the success response with the status `201`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2339",
+          "line": 11,
+          "column": 43,
+          "text": "Property '201' does not exist on type '{ 202: { headers: { [name: string]: unknown; }; content: { \"application/json\": { id: string; amount: number; status: \"pending\" | \"accepted\"; tracking?: string | undefined; }; }; }; }'."
+        }
+      ],
+      "status": "block"
+    },
+    "change-media": {
+      "hash": "a13c4ec830131fa42044a887a5e68a2d56b47b4440c976be3b4719d65998dd4d",
+      "diff": [
+        {
+          "id": "response-media-type-removed",
+          "level": "ERR",
+          "text": "removed the media type `application/json` for the response with the status `201`",
+          "operation": "POST",
+          "path": "/orders"
+        }
+      ],
+      "wire": [],
+      "watch": [],
+      "compiler": [
+        {
+          "code": "TS2339",
+          "line": 11,
+          "column": 59,
+          "text": "Property 'application/json' does not exist on type '{ \"application/xml\": { id: string; amount: number; status: \"pending\" | \"accepted\"; tracking?: string | undefined; }; }'."
+        }
+      ],
+      "status": "block"
+    },
+    "drop-optional-output": {
+      "hash": "c9fb3d9477e9923f38204b38714993200d60f7071673d1dcac0d4651bfe9183b",
+      "diff": [],
+      "wire": [],
+      "watch": [
+        "tracking"
+      ],
+      "compiler": [],
+      "status": "review"
+    },
+    "implementation-drift": {
+      "hash": "421e7d89253e8e1438c35028b2c90dbf6e06c7698c3d93c6310d2042075f0809",
+      "diff": [],
+      "wire": [
+        {
+          "step": "provider-drift",
+          "index": 0,
+          "error": "data/amount must be integer"
+        }
+      ],
+      "watch": [],
+      "compiler": [],
+      "status": "block"
+    },
+    "invalid-ref": {
+      "failure": "Missing $ref pointer \"#/components/schemas/Missing\". Token \"Missing\" does not exist.",
+      "status": "check-failed"
+    },
+    "external-ref": {
+      "failure": "external reference",
+      "status": "check-failed"
+    },
+    "invalid-document": {
+      "failure": "Swagger schema validation failed. #/info must have required property 'version'",
+      "status": "check-failed"
+    },
+    "duplicate-operation": {
+      "failure": "duplicate operationId placeOrder",
+      "status": "check-failed"
+    }
+  }
+}
