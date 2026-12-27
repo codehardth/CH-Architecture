@@ -43,6 +43,13 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             translate(self.data, ROOT)
 
+    def test_scan_report(self):
+        # scan.py --json writes the run itself, without the evidence wrapper.
+        self.assertEqual(translate(self.default, ROOT), translate(self.data, ROOT))
+        failed = dict(status="check-failed", message="Missing entry")
+        with self.assertRaisesRegex(ValueError, "Missing entry"):
+            translate(failed, ROOT)
+
     def test_trace(self):
         finding = self.entries["floating"]["issues"][0]
         item = next(

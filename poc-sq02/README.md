@@ -29,7 +29,14 @@ cmp results/report.json /tmp/ch-sq02-report.json
 python3 compare.py
 ```
 
-The exporter accepts `--input` and `--root`. Exit 0 indicates successful translation even for a blocking policy result. Invalid input exits 2 with no partial report on stdout. Run the upstream CH gate separately. The offline comparison checks all three frozen results. To require complete preservation for one normalized file, run `python3 compare.py results/single.json`.
+The exporter accepts `--input` and `--root`. The input can be the committed evidence or a fresh report from the POC-05 scanner. The scan needs the setup in [POC-05](../poc-05/README.md) and exits 1 for the deliberately unsafe demo.
+
+```sh
+(cd ../poc-05 && python3 scan.py --json) > /tmp/scan.json || true
+python3 export.py --input /tmp/scan.json > /tmp/ch-sq02-report.json
+```
+
+A failed scan is rejected with its message instead of producing an empty report. Exit 0 indicates successful translation even for a blocking policy result. Invalid input exits 2 with no partial report on stdout. Run the upstream CH gate separately. The offline comparison checks all three frozen results. To require complete preservation for one normalized file, run `python3 compare.py results/single.json`.
 
 ## Live reproduction
 

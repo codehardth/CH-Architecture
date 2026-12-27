@@ -1,4 +1,4 @@
-"""Translate POC-05 default traces to SonarQube generic external issues."""
+"""Translate a POC-05 scan report to SonarQube generic external issues."""
 
 import argparse
 import json
@@ -65,7 +65,10 @@ def verdict(statuses):
 
 def translate(data, root):
     root = root.resolve(strict=True)
-    run = data["default"]
+    # The committed evidence keeps several runs. scan.py writes a single one.
+    run = data["default"] if "default" in data else data
+    if run["status"] == "check-failed":
+        raise ValueError("Scan failed: " + run.get("message", "no reason given"))
     entries = run["entries"]
     if not entries or run["status"] != verdict([x["status"] for x in entries.values()]):
         raise ValueError("Incomplete run")
