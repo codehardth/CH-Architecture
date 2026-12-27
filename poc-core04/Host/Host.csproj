@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ProtocolTests" />
+    <Compile Include="../../poc-core02/Reader/Document.cs" />
+    <Compile Include="../../poc-core02/Reader/Binding.cs" />
+    <ProjectReference Include="../../poc-core03/Core/Core.csproj" />
+    <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
+  </ItemGroup>
+</Project>
