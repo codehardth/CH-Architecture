@@ -43,7 +43,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-**Next** · POC-CORE04 will define how analyzers supply evidence to the [functional policy engine](poc-core03/README.md). [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
+**Active** · POC-CORE04 will define how analyzers supply evidence to the [functional policy engine](poc-core03/README.md). [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
@@ -61,8 +61,20 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [96 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
 | [POC-CORE03](poc-core03/README.md) | Functional policy engine | [C# union decisions](poc-core03/results/evidence.json) across 16,492 gate cases, 32 FCIS replays, 512 graphs and 25 additional probes |
 | POC-CORE04 | Analyzer plugin protocol | Versioned multi-language contracts with capability, analyzer coverage and failure handling |
-| POC-CORE05 | CH.Architecture CLI | Installable .NET tool with stable diagnostics and CI exit codes |
+| POC-CORE05 | CH.Architecture CLI and distribution | Installable .NET tool, NuGet analyzer, project initialization, stable diagnostics and exit codes, JSON and SARIF output |
+| CORE05 adoption check | [Install in a different repository in five minutes](#five-minute-installation-goal) | Timed clean checkout, real diagnostic, successful repair and reproducible CI setup |
 | POC-CORE06 | Self-hosting | Enforce the framework's architecture on its own projects and demonstrate detection of seeded violations in CI |
+
+### Five-minute installation goal
+
+After CORE05, a developer should be able to install CH.Architecture and verify enforcement in an existing, independent repository in **five minutes or less**. This is an acceptance target. The commands below are proposed interfaces.
+
+1. Begin with a clean checkout of a working application, its supported SDK and access to the package feed. No CH packages are cached or installed. No framework checkout, POC scripts or manual source copying are needed.
+2. Start timing at the first installation command. Install the .NET tool, run `ch-arch init --template fcis` to add the NuGet analyzer and an editable policy, then run `ch-arch check`. Preserve existing project configuration and verify a second init is safe.
+3. Confirm a clean baseline, introduce a temporary clock read in Core, verify FC012 with a source location and a nonzero exit, then remove it. Stop the timer on a clean rerun. Include downloads, restore, build and any manual edits.
+4. Record elapsed time, exact commands, environment and any failures for each trial. Repeat on a fresh machine or runner and publish the results with POC-14. Report cold and warm timings separately.
+
+Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will test changed-file feedback and guidance for Claude Code and Codex while preserving the full CI gate.
 
 ### AI coding and architecture governance
 
