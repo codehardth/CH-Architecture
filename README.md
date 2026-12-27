@@ -1,6 +1,6 @@
 # CH-Architecture
 
-Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The next two tracks study service contracts and database access.
+Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The experiments also test REST compatibility and database access rules.
 
 **เริ่มที่ [POC-04](poc-04/README.md)** เพื่อทดลองตรวจสถาปัตยกรรมจาก YAML ไฟล์เดียว ส่วน POC-01 ถึง POC-03 เก็บชุดทดสอบและผลเปรียบเทียบแต่ละด้านไว้ให้รันซ้ำ
 
@@ -16,6 +16,8 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-06 · Alias and escape analysis](poc-06/README.md) | Can the same helper mutate a fresh object and a borrowed one safely? | 11.0.101 | [48 probes](poc-06/results/outcomes.md) |
 | [POC-07 · Frontend architecture](poc-07/README.md) | Which TypeScript dependencies do four tools detect under one policy? | Node 24 | [32 importers](poc-07/results/outcomes.md) |
 | [POC-08 · Frontend purity](poc-08/README.md) | Can we trace hidden effects through helpers and distinguish database calls from data? | Node 24 | [65 probes](poc-08/results/outcomes.md) |
+| [POC-09 · REST contracts](poc-09/README.md) | Which OpenAPI changes break existing clients and examples? | Node 24 | [30 scenarios](poc-09/results/outcomes.md) |
+| [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
@@ -35,11 +37,10 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-POC-09 and POC-DB01 run in parallel. Results from the database track will inform POC-13. The planned checks below are separate from the current POC-04 gate.
+POC-10 and POC-SQ01 run in parallel. The contract, database and SonarQube tracks will inform POC-13. The planned checks below are separate from the current POC-04 gate.
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-09 | REST contracts | Can OpenAPI checks identify incompatible changes between providers and consumers? |
 | POC-10 | gRPC contracts | Can Buf detect Protobuf breaks, and can Connect-ES and gRPC-Web clients use the declared RPC and streaming modes? |
 | POC-11 | SSE and WebSocket contracts | Can AsyncAPI and JSON Schema checks validate event names, payloads and direction? |
 | POC-12 | GraphQL contracts | Which schema changes invalidate actual queries, mutations or subscriptions? |
@@ -53,11 +54,21 @@ POC-09 and POC-DB01 run in parallel. Results from the database track will inform
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-DB01 | Database access and dependency rules | Can Core receive a database client, ORM entity or repository indirectly? Can we restrict direct driver use to Infrastructure? |
 | POC-DB02 | RDBMS schema and migration compatibility | Can PostgreSQL and other relational migrations preserve constraints and support old and new readers and writers? |
 | POC-DB03 | NoSQL document and schema validation | Do MongoDB collection validators, stored documents and writers agree across versions? |
 | POC-DB04 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
 | POC-DB05 | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
 | POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
+
+### SonarQube Community Build track
+
+Keep CH verdicts available locally and on pull requests. Compare native detection first. Importing CH findings into the baseline would hide gaps and double-count detections. Use a separate project for the combined run.
+
+| Stage | Experiment | Research question |
+|---|---|---|
+| POC-SQ01 | Native comparison | On shared fixtures, which architecture violations do Community Build and CH detect independently? Separate unrelated findings, unsupported inputs, reviews and failed checks from false positives and misses. |
+| POC-SQ02 | Generic Issue Report exporter | Can we preserve rule IDs, locations and evidence in [external issues](https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/importing-external-issues/generic-issue-import-format) while keeping policy in CH? |
+| POC-SQ03 | Quality Gate and CI | How do imported issues affect the main-branch gate? Test pull request enforcement independently, including review, scanner failure and timeout. |
+| POC-SQ04 | Combined analysis | What extra coverage remains after matching native and imported findings by cause and location? Retain both sources for audit. |
 
 [License](LICENSE)
