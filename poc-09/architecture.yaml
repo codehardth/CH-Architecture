@@ -1,0 +1,12 @@
+version: 1
+baseline: contract.yaml
+consumer: consumer.ts
+severity: { ERR: block, WARN: review }
+requests:
+  - { sku: TEA, amount: 2, currency: THB }
+  - { sku: RICE, amount: 5, currency: USD, note: gift }
+responses:
+  - { id: o-7, amount: 2, status: accepted }
+  - { id: o-8, amount: 5, status: pending, tracking: T1 }
+# These fields are optional on the wire, but used by another customer.
+watchResponseProperties: [tracking]
