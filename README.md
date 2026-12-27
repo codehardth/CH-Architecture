@@ -1,6 +1,6 @@
 # CH-Architecture
 
-Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? The first five experiments cover C# purity, dependency direction, union handling and build enforcement. The roadmap extends the work to TypeScript and service contracts.
+Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The next two tracks study service contracts and database access.
 
 **เริ่มที่ [POC-04](poc-04/README.md)** เพื่อทดลองตรวจสถาปัตยกรรมจาก YAML ไฟล์เดียว ส่วน POC-01 ถึง POC-03 เก็บชุดทดสอบและผลเปรียบเทียบแต่ละด้านไว้ให้รันซ้ำ
 
@@ -13,8 +13,11 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-03 · C# 15 unions](poc-03/README.md) | Can the compiler and analyzers prevent missing cases and executable payloads? | 11.0.101 | [47 cases](poc-03/results/outcomes.md) |
 | [POC-04 · Unified policy](poc-04/README.md) | Can a single specification catch violations and missing checks? | 11.0.101 | [32 scenarios](poc-04/results/outcomes.md) |
 | [POC-05 · Interprocedural purity](poc-05/README.md) | Which Core entry points reach a prohibited operation across assemblies? | 11.0.101 | [33 entry points and 72 replay cases](poc-05/results/outcomes.md) |
+| [POC-06 · Alias and escape analysis](poc-06/README.md) | Can the same helper mutate a fresh object and a borrowed one safely? | 11.0.101 | [48 probes](poc-06/results/outcomes.md) |
+| [POC-07 · Frontend architecture](poc-07/README.md) | Which TypeScript dependencies do four tools detect under one policy? | Node 24 | [32 importers](poc-07/results/outcomes.md) |
+| [POC-08 · Frontend purity](poc-08/README.md) | Can we trace hidden effects through helpers and distinguish database calls from data? | Node 24 | [65 probes](poc-08/results/outcomes.md) |
 
-Each experiment pins its own SDK. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
+Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
 ## Try the gate
 
@@ -32,13 +35,10 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-POC-06 and POC-07 run in parallel. Planned capabilities below are separate from the gate currently available in POC-04.
+POC-09 and POC-DB01 run in parallel. Results from the database track will inform POC-13. The planned checks below are separate from the current POC-04 gate.
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-06 | Alias and escape analysis | Can Roslyn distinguish writes to fresh local objects from writes through aliases, shared state and nested inputs? |
-| POC-07 | Comparative frontend architecture testing | On identical TypeScript fixtures, how do ArchUnitTS, ts-arch, dependency-cruiser and eslint-plugin-boundaries compare on detection, false alarms, configuration and YAML generation? |
-| POC-08 | Frontend purity | Which effects can ESLint Functional and React purity rules detect, and where would a custom TypeScript analyzer help? |
 | POC-09 | REST contracts | Can OpenAPI checks identify incompatible changes between providers and consumers? |
 | POC-10 | gRPC contracts | Can Buf detect Protobuf breaks, and can Connect-ES and gRPC-Web clients use the declared RPC and streaming modes? |
 | POC-11 | SSE and WebSocket contracts | Can AsyncAPI and JSON Schema checks validate event names, payloads and direction? |
@@ -46,5 +46,18 @@ POC-06 and POC-07 run in parallel. Planned capabilities below are separate from 
 | POC-13 | Unified full-stack architecture gate | Can one specification drive backend, frontend and contract checks with consistent evidence and exit codes? |
 | POC-14 | Real-world validation | What are the detection rates, false positives, coverage gaps and costs on existing repositories? |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
+
+### Database track
+
+[POC-08](poc-08/database.md) established the driver-call baseline. A read can depend on mutable state just as a write can change it. Access rules, schema compatibility and operational guarantees need different evidence.
+
+| Stage | Experiment | Research question |
+|---|---|---|
+| POC-DB01 | Database access and dependency rules | Can Core receive a database client, ORM entity or repository indirectly? Can we restrict direct driver use to Infrastructure? |
+| POC-DB02 | RDBMS schema and migration compatibility | Can PostgreSQL and other relational migrations preserve constraints and support old and new readers and writers? |
+| POC-DB03 | NoSQL document and schema validation | Do MongoDB collection validators, stored documents and writers agree across versions? |
+| POC-DB04 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
+| POC-DB05 | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
+| POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
 
 [License](LICENSE)
