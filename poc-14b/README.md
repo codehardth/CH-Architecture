@@ -37,7 +37,7 @@ From the repository root with Git, Python 3.12 and .NET SDK 11.0.101 run `python
 
 ## Replay on a private repository
 
-The [first domain trial](https://github.com/codehardth/CH-Architecture/pull/30) reported 737 self-mutations among 956 findings. The original project was unavailable for this experiment. The four reclassifications above measure fixture behavior only. The real review count and false-positive rate remain unknown.
+The four reclassifications above measure the checked-in fixture only. Evaluate a project's own entity list locally before making a policy decision. Keep raw findings and project-specific measurements private.
 
 1. Use a clean copy of a trusted application pinned to one commit with the matching CLI and analyzer installed. Record the commit, SDK and package version locally. Keep the same generator list and unresolved setting for both runs.
 2. Start with the default Strict manifest and run `ch-arch check --format json > strict.json`.

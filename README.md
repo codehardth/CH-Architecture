@@ -50,7 +50,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 | POC-12 | GraphQL contracts · Deferred (low) | Which schema changes invalidate actual queries, mutations or subscriptions? |
 | POC-14 | Real-world validation · High | Measure detection rates, false positives, coverage gaps and [installation effort](#five-minute-installation-goal) in existing applications. |
 | [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30) | Generated code and object initialization · Complete | Summarize generator output, retain counts for accepted generators, distinguish construction from mutation and verify physical source identity under `#line`. |
-| [POC-14B](poc-14b/README.md) | Entity mutation and purity profiles · Fixture verified | [24 cases](poc-14b/results/evidence.json) produced 25 findings in each profile. Pragmatic moved four to review. Strict remains the default. Replay on the original domain project is pending. |
+| [POC-14B](poc-14b/README.md) | Entity mutation and purity profiles · Fixture verified | [24 cases](poc-14b/results/evidence.json) produced 25 findings in each profile. Pragmatic moved four to review. Strict remains the default. |
 | POC-14C | Large reports · High | Preserve counts, locations and the strongest decision when reports exceed the process output limit. Test bounded transfer and incomplete results. |
 | POC-14D | Central package management and .NET 10 SDK · High | Test installation, restore and enforcement in an unmodified repository using Directory.Packages.props and a .NET 10 toolchain. |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
