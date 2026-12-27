@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace ChArch;
 
 internal sealed record Generated(string Generator, int Findings, int Forbidden, bool Accepted);
-internal sealed record Purity(string Profile, int NativeBuildExit);
+internal sealed record Purity(string Profile, int ScanBuildExit);
 internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics,
     Generated[]? Generated = null, Purity? Purity = null)
 {
@@ -54,7 +54,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             Console.WriteLine(JsonSerializer.Serialize(format == "json" ? this : Sarif(), options));
             return;
         }
-        if (Purity != null) Console.WriteLine($"{Purity.Profile} · native build exit {Purity.NativeBuildExit}");
+        if (Purity != null) Console.WriteLine($"{Purity.Profile} · scan build exit {Purity.ScanBuildExit} · dotnet build reports findings as information");
         foreach (var d in Diagnostics)
         {
             var location = d.File == null ? "" : $"{d.File}({d.Line},{d.Column}): ";

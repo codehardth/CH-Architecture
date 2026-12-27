@@ -17,6 +17,72 @@ PRAGMATIC = (HERE / "pragmatic.yaml").read_text()
 CASES = (HERE / "Cases.cs").read_text()
 
 
+BUILD = ["dotnet", "build", cli.CORE, "-c", "Release", "-p:UseSharedCompilation=false"]
+
+
+def native_builds(repo, env, source, manifest, base):
+    """An ordinary build informs under Pragmatic and still fails under Strict. The scan sees every error."""
+    builds = {}
+
+    def build(name, policy, exit):
+        manifest.write_text(base + policy)
+        output = cli.invoke(BUILD, repo, env, exit)
+        require(("error FC012" in output) == (exit == 1), (name, output[-1500:]))
+        builds[name] = exit
+
+    flow = "purity: {profile: 'pragmatic', entities: [Shop.Order]}\n"
+    build("default", "", 1)
+    build("strict", STRICT, 1)
+    build("commented", STRICT + "# profile: pragmatic\n", 1)
+    build("pragmatic", PRAGMATIC, 0)
+    build("pragmatic-flow", flow, 0)
+    # FC012U is promoted here, and the fixture's own compiler warnings would be too.
+    source.write_text("""namespace Shop;
+public class Order { int n; public int Add() => ++n; public int Call(System.Func<int> f) => f(); }
+""")
+    props = repo / "Directory.Build.props"
+    props.write_text(
+        "<Project><PropertyGroup><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>")
+    build("strict-warnings-as-errors", STRICT, 1)
+    build("pragmatic-warnings-as-errors", PRAGMATIC, 0)
+    props.unlink()
+    # A project cannot carry the informational severity into the scan.
+    targets = repo / "Directory.Build.targets"
+    targets.write_text("<Project><PropertyGroup><ChArchAdvisory>true</ChArchAdvisory></PropertyGroup></Project>")
+    cli.scan(repo, env, "check-failed", "AR006")
+    targets.unlink()
+    return builds
+
+
+def entity_names(repo, env, source, manifest, base):
+    """A name that matches no eligible class is reported at its line in the policy."""
+    source.write_text("""namespace Shop;
+public class Order { int n; public void Add() => n++; }
+public struct Price { int n; }
+public class Box<T> { public class Inner { } }
+""")
+    policy = "purity:\n  profile: pragmatic\n  entities:\n"
+    first = len((base + policy).splitlines()) + 1
+    names = ["Shop.Oder", "Shop.Order", "Shop.Price", "Shop.Box", "System.String"]
+    manifest.write_text(base + policy + "".join(f"    - {n}\n" for n in names))
+    report = json.loads(cli.invoke(cli.CHECK, repo, env, 3))
+    unknown = {d["line"] - first: d for d in report["diagnostics"] if d["id"] == "SPEC007"}
+    require(sorted(unknown) == [0, 2, 3, 4], report)
+    for index, d in unknown.items():
+        require(d["file"] == "architecture.yaml" and d["column"] == 7
+                and d["severity"] == "warning"
+                and d["message"].startswith(names[index] + " has no effect"), d)
+    require([d["id"] for d in report["diagnostics"] if d["id"] != "SPEC007"] == ["FC012M"], report)
+    # The mistake must stay visible when nothing else is wrong, and it follows the unresolved setting.
+    source.write_text("namespace Shop; public class Order { }")
+    manifest.write_text(base + PRAGMATIC.replace("Shop.Order", "Shop.Oder"))
+    cli.scan(repo, env, "review", "SPEC007")
+    manifest.write_text(base.replace("unresolved: review", "unresolved: block")
+                        + PRAGMATIC.replace("Shop.Order", "Shop.Oder"))
+    cli.scan(repo, env, "block", "SPEC007")
+    return [names[i] for i in sorted(unknown)]
+
+
 def compare(root):
     shutil.copytree(cli.WORK / "feed", root / "feed")
     repo = cli.fixture(root)
@@ -35,7 +101,7 @@ def compare(root):
         require(source.read_text() == CASES, "source changed")
         reports.append(report)
     strict, pragmatic = reports
-    native = {"profile": "pragmatic", "nativeBuildExit": 1}
+    native = {"profile": "pragmatic", "scanBuildExit": 1}
     require("purity" not in strict and pragmatic["purity"] == native, reports)
     expected = {}
     for number, line in enumerate(CASES.splitlines(), 1):
@@ -67,10 +133,14 @@ def compare(root):
         else:
             require(d in strict["diagnostics"], d)
 
+    evidence["nativeBuildExits"] = native_builds(repo, env, source, manifest, base)
     source.write_text("namespace Shop; public class Order { int n; public void Add() => n++; }")
-    for policy in ("", STRICT, PRAGMATIC.replace("Shop.Order", "Other.Order")):
+    for policy in ("", STRICT):
         manifest.write_text(base + policy)
         cli.scan(repo, env, "block", "FC012")
+    manifest.write_text(base + PRAGMATIC.replace("Shop.Order", "Other.Order"))
+    other = json.loads(cli.invoke(cli.CHECK, repo, env, 1))
+    require([d["id"] for d in other["diagnostics"]] == ["SPEC007", "FC012"], other)
     manifest.write_text(base + PRAGMATIC)
     review = cli.scan(repo, env, "review", "FC012M")
     require(review["purity"] == native, review)
@@ -83,9 +153,9 @@ def compare(root):
     evidence["selfOnly"] = {"status": review["status"], "exit": review["exit"], **review["purity"]}
 
     manifest.write_text(base + PRAGMATIC)
-    source.write_text(cli.ENTITY)
+    source.write_text("namespace Shop;\n" + cli.ENTITY.replace("Item", "Order"))
     clean = cli.scan(repo, env, "pass")
-    require(clean["purity"]["nativeBuildExit"] == 0, clean)
+    require(clean["purity"]["scanBuildExit"] == 0, clean)
     source.write_text("namespace Shop; public class Order { int n; public void Add() => n++ }")
     cli.scan(repo, env, "check-failed", "AR006")
     invalid = [
@@ -101,6 +171,7 @@ def compare(root):
         manifest.write_text(base + "purity: " + policy + "\n")
         cli.scan(repo, env, "check-failed", error)
     evidence["invalidPoliciesRejected"] = len(invalid)
+    evidence["unknownEntities"] = entity_names(repo, env, source, manifest, base)
     return evidence
 
 

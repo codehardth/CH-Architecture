@@ -8,13 +8,16 @@ internal sealed record Diagnostic(string Id, string Severity, string Message, st
     string? SelfType = null);
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
 internal sealed record Generator(string Name, int Findings, int Forbidden, Diagnostic First);
-internal sealed record Receipt(string Project, int BuildExit, string[] Rules, Diagnostic[] Diagnostics, Generator[] Generators);
+internal sealed record Receipt(string Project, int BuildExit, string[] Rules, Diagnostic[] Diagnostics, Generator[] Generators,
+    Unmatched[] Unmatched);
+// A name in the purity policy that no eligible class carries.
+internal sealed record Unmatched(string Name, string Reason);
 
 internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
-    public static async Task<Receipt> Build(string project, string[] entities)
+    public static async Task<Receipt> Build(string project, Entity[] entities)
     {
         Configuration.RequireReference(project);
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
@@ -28,6 +31,7 @@ internal static class Compiler
                 ArgumentList = { "build", project, "--configuration", "Release", "--no-incremental",
                     "--nologo", "--verbosity", "quiet", "-m:1", "-p:UseSharedCompilation=false",
                     "-p:ChArchProject=" + Path.GetFullPath(project), "-p:ChArchReport=" + report,
+                    "-p:ChArchEntities=" + string.Join('|', entities.Select(e => e.Name)),
                     "-getProperty:ChArchGeneratedPath", "-getItem:Compile", "-getResultOutputFile:" + evaluated }
             };
             using var child = Process.Start(info) ?? throw new Problem("AR006", "Could not start dotnet build.");
@@ -38,7 +42,7 @@ internal static class Compiler
                 throw new Problem("AR006", "No compiler report. Check package restore, the selected target and dotnet build -c Release.");
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
-            return Read(run, project, child.ExitCode, entities) with { Generators = Generators(run, evaluated) };
+            return Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)]) with { Generators = Generators(run, evaluated) };
         }
         finally { temp.Delete(recursive: true); }
     }
@@ -156,12 +160,19 @@ internal static class Compiler
             }
         }
         var findings = new List<Diagnostic>();
+        var unmatched = new List<Unmatched>();
         foreach (var row in run.GetProperty("results").EnumerateArray())
         {
             var id = row.GetProperty("ruleId").GetString()!;
             var severity = row.TryGetProperty("level", out var l) ? l.GetString()! : "warning";
             if (id.StartsWith("AD", StringComparison.Ordinal) || id is "CS8032" or "CS8034" or "CS9057")
                 throw new Problem("AR006", "Analyzer failure " + id);
+            if (id == "FC012E")
+            {
+                var parts = row.GetProperty("message").GetProperty("text").GetString()!.Split(": ", 2);
+                unmatched.Add(new(parts[0], parts[1]));
+                continue;
+            }
             if (!Required.Contains(id))
             {
                 if (severity == "error") throw new Problem("AR006", "Compilation failed with " + id + ". Run dotnet build -c Release.");
@@ -180,6 +191,6 @@ internal static class Compiler
         }
         if ((exit != 0) != findings.Any(d => d.Severity == "error"))
             throw new Problem("AR006", "Build exit disagrees with analyzer results. Run dotnet build -c Release.");
-        return new(project, exit, Required, Sort(findings).ToArray(), []);
+        return new(project, exit, Required, Sort(findings).ToArray(), [], [.. unmatched.OrderBy(u => u.Name, StringComparer.Ordinal)]);
     }
 }

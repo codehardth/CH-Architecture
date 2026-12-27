@@ -13,7 +13,8 @@ internal sealed class Problem(string code, string message, Diagnostic[]? diagnos
     public Diagnostic[] Diagnostics => diagnostics ?? [];
 }
 
-internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, string[] ReviewEntities);
+internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, Entity[] ReviewEntities);
+internal sealed record Entity(string Name, int Line, int Column);
 
 internal static class Configuration
 {
@@ -65,7 +66,7 @@ internal static class Configuration
         throw new Problem("CLI002", "Cannot identify one Core project. Use --project path/to/Core.csproj.");
     }
 
-    private static string[] ReviewEntities(Node root)
+    private static Entity[] ReviewEntities(Node root)
     {
         if (!root.Has("purity")) return [];
         var purity = root["purity"].Map("profile", "entities");
@@ -75,15 +76,15 @@ internal static class Configuration
             return [];
         }
         purity.Map("profile entities");
-        var names = new List<string>();
+        var names = new List<Entity>();
         foreach (var entry in purity["entities"].Sequence())
         {
             var name = entry.Text();
             if (name.Split('.').Any(s => s.Length == 0 || char.IsAsciiDigit(s[0]) ||
                 s.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_')))
                 throw entry.Error("SPEC004", "Expected an exact entity type name");
-            if (names.Contains(name)) throw entry.Error("SPEC006", "Duplicate entity");
-            names.Add(name);
+            if (names.Any(e => e.Name == name)) throw entry.Error("SPEC006", "Duplicate entity");
+            names.Add(new(name, (int)entry.At.Line, (int)entry.At.Column));
         }
         if (names.Count == 0) throw purity.Error("SPEC004", "Choose at least one entity");
         return [.. names];

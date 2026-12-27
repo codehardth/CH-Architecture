@@ -193,6 +193,15 @@
   },
   "fixture": "Cases.cs",
   "invalidPoliciesRejected": 7,
+  "nativeBuildExits": {
+    "commented": 1,
+    "default": 1,
+    "pragmatic": 0,
+    "pragmatic-flow": 0,
+    "pragmatic-warnings-as-errors": 0,
+    "strict": 1,
+    "strict-warnings-as-errors": 1
+  },
   "profiles": {
     "pragmatic": {
       "FC012": 19,
@@ -208,8 +217,14 @@
   },
   "selfOnly": {
     "exit": 3,
-    "nativeBuildExit": 1,
     "profile": "pragmatic",
+    "scanBuildExit": 1,
     "status": "review"
-  }
+  },
+  "unknownEntities": [
+    "Shop.Oder",
+    "Shop.Price",
+    "Shop.Box",
+    "System.String"
+  ]
 }

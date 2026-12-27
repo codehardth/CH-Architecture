@@ -4,9 +4,14 @@
     <ChArchGeneratedPath>$(IntermediateOutputPath)</ChArchGeneratedPath>
     <ChArchGeneratedPath Condition="'$(EmitCompilerGeneratedFiles)' == 'true' and '$(CompilerGeneratedFilesOutputPath)' != ''">$(CompilerGeneratedFilesOutputPath)</ChArchGeneratedPath>
     <ChArchGeneratedPath>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(ChArchGeneratedPath)'))</ChArchGeneratedPath>
+    <!-- Under the pragmatic profile ch-arch check decides, so an ordinary build only informs.
+         The scan itself sets ChArchReport and always sees the original severities. -->
+    <ChArchPolicy>$([MSBuild]::GetPathOfFileAbove('architecture.yaml', '$(MSBuildProjectDirectory)'))</ChArchPolicy>
+    <ChArchAdvisory></ChArchAdvisory>
+    <ChArchAdvisory Condition="'$(ChArchReport)' == '' and '$(ChArchPolicy)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(ChArchPolicy)')), '(?m)^[^#\r\n]*\bprofile:\s*.?pragmatic\b'))">true</ChArchAdvisory>
   </PropertyGroup>
   <ItemGroup>
-    <CompilerVisibleProperty Include="ChArchGeneratedPath" />
+    <CompilerVisibleProperty Include="ChArchGeneratedPath;ChArchAdvisory;ChArchEntities" />
   </ItemGroup>
   <!-- Only the selected project may produce the report for this invocation. -->
   <Target Name="ChArchitectureReport" BeforeTargets="CoreCompile"

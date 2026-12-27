@@ -13,7 +13,7 @@ The [24 annotated cases](Cases.cs) produced 25 findings in each run. A single li
 
 The four changes were an auto-property assignment, an increment, a compound assignment and the assignment in `Total = DateTime.UtcNow.Day`. The clock read in that last expression still blocked the check. The harness compares file, line, column and multiplicity and checks the unchanged diagnostics.
 
-On a separate project containing only a direct self-write, Strict blocked (exit 1) and Pragmatic requested review (exit 3). Both are nonzero. With `unresolved: block` both blocked. Native compilation still emitted FC012 as an error. The CLI preserves the raw compiler receipt and reports the native exit under `purity.nativeBuildExit` in JSON and `runs[0].properties.purity.nativeBuildExit` in SARIF. Clean construction passed. Compilation errors and seven malformed policies failed the check (exit 2).
+On a separate project containing only a direct self-write, Strict blocked (exit 1) and Pragmatic requested review (exit 3). Both are nonzero. With `unresolved: block` both blocked. The scan always compiles with the original severities, so FC012 remains an error in its evidence. The CLI reports that exit under `purity.scanBuildExit` in JSON and `runs[0].properties.purity.scanBuildExit` in SARIF. Clean construction passed. Compilation errors and seven malformed policies failed the check (exit 2).
 
 ## Policy decision
 
@@ -25,11 +25,22 @@ purity:
   entities: [Shop.Order]
 ```
 
-The list matches exact, case-sensitive type names including their namespace. This experiment supports top-level, non-generic classes with simple ASCII names. An unrecognized type name has no effect. Empty lists, duplicates, wildcards and extra policy keys are rejected. Explicit Strict takes only `profile: strict`.
+The list matches exact, case-sensitive type names including their namespace. This experiment supports top-level, non-generic classes with simple ASCII names. A name that matches no eligible class has no effect and gives SPEC007 at its line in the manifest. That warning alone results in review, or in block with `unresolved: block`. Empty lists, duplicates, wildcards and extra policy keys are rejected. Explicit Strict takes only `profile: strict`.
 
 Roslyn attaches the owning type to a direct write to an instance field or a non-virtual auto-property declared on that class in an ordinary instance method. The CLI maps only matching FC012 entries to FC012M. A reviewer must still check whether the instance has escaped, whether other code shares it, and whether the transition preserves invariants. Ownership of the storage alone cannot answer those questions.
 
-Writes through an argument, alias, captured instance, array, ref parameter, static field or nested reference remain blocked in the fixture. Custom setters, base members and virtual dispatch receive no exception. Generator handling and construction retain the rules from [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30). This policy cannot turn a forbidden write into a pass or make a failing native build succeed.
+Writes through an argument, alias, captured instance, array, ref parameter, static field or nested reference remain blocked in the fixture. Custom setters, base members and virtual dispatch receive no exception. Generator handling and construction retain the rules from [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30). This policy cannot turn a forbidden write into a pass.
+
+## Ordinary builds
+
+With 956 errors in the first real domain layer, a team could install the analyzer but no longer compile. Under Pragmatic an ordinary `dotnet build` therefore reports every purity finding as information, also with `TreatWarningsAsErrors`. **`ch-arch check` becomes the only gate**, so run it in CI. A clock read in Core no longer stops a local build.
+
+| Manifest | `dotnet build` with a forbidden operation | `ch-arch check` |
+| --- | --- | --- |
+| Default or Strict | fails | block |
+| Pragmatic | succeeds | block |
+
+The package looks for the nearest `architecture.yaml` in the project directory or above it and reads only the profile name. The scan ignores that setting. A project that forces the informational severity into the scan fails with AR006.
 
 ## Reproduce
 

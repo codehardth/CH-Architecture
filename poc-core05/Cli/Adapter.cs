@@ -12,13 +12,22 @@ internal static class Adapter
 
     // Validate the original build receipt before projecting it into the CLI policy report.
     private static Diagnostic Apply(Policy policy, Diagnostic d) =>
-        d is { Id: "FC012", Severity: "error", SelfType: string name } && policy.ReviewEntities.Contains(name)
+        d is { Id: "FC012", Severity: "error", SelfType: string name } && policy.ReviewEntities.Any(e => e.Name == name)
             ? d with { Id = "FC012M", Severity = "warning",
-                Message = $"Review direct state change in {name}. Check ownership and invariants. Native FC012 remains an error." }
+                Message = $"Review direct state change in {name}. Check ownership and invariants." }
             : d;
 
+    // A misspelled or renamed entity would otherwise look like a policy that does nothing.
+    private static IEnumerable<Diagnostic> Unknown(Policy policy, Receipt receipt) =>
+        from u in receipt.Unmatched
+        let entity = policy.ReviewEntities.Single(e => e.Name == u.Name)
+        orderby entity.Line, entity.Column
+        select new Diagnostic("SPEC007", "warning", $"{u.Name} has no effect, {u.Reason}.",
+            Configuration.FileName, entity.Line, entity.Column);
+
     // One entry per generator that the policy has not accepted. Its warning follows the unresolved setting.
-    private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. receipt.Diagnostics.Select(d => Apply(policy, d)),
+    private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. Unknown(policy, receipt),
+        .. receipt.Diagnostics.Select(d => Apply(policy, d)),
         .. receipt.Generators.Where(g => !policy.AcceptedGenerators.Contains(g.Name)).Select(g => g.First with
         {
             Message = $"{g.Name} generated code with {g.Findings} findings, {g.Forbidden} of them forbidden operations. " +
@@ -81,13 +90,15 @@ internal static class Adapter
         void Verify(string slot, string status, JsonElement evidence)
         {
             var value = evidence.Deserialize<Receipt>(JsonSerializerOptions.Web);
-            Protocol.Require(value is { Rules: not null, Diagnostics: not null, Generators: not null } &&
+            Protocol.Require(value is { Rules: not null, Diagnostics: not null, Generators: not null, Unmatched: not null } &&
                 value.Project == policy.Project && value.Rules.SequenceEqual(Compiler.Required) &&
                 value.Diagnostics.All(d => d is { Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } &&
                     (d.Id == "FC012" && d.Severity == "error" ||
                      d.Id == "FC012U" && d.Severity is "warning" or "error")) &&
                 value.Generators.All(g => g is { Name.Length: > 0, Findings: > 0, Forbidden: >= 0,
                     First: { Id: "FC012G", Severity: "warning", Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } }) &&
+                value.Unmatched.All(u => u is { Reason.Length: > 0 } && policy.ReviewEntities.Any(e => e.Name == u.Name)) &&
+                value.Unmatched.DistinctBy(u => u.Name).Count() == value.Unmatched.Length &&
                 (value.BuildExit != 0) == value.Diagnostics.Any(d => d.Severity == "error") &&
                 Decide(policy, value).Status == status, "purity-evidence");
             receipt = value;

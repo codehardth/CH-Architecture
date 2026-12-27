@@ -18,6 +18,7 @@ internal sealed class Node(string path, ParsingEvent token)
     private readonly Dictionary<string, Mark> keys = new(StringComparer.Ordinal);
     private readonly List<Node> items = [];
     public Node this[string key] => fields[key];
+    public Mark At => token.Start;
     public SpecError Error(string code, string message) => new(code, path, token.Start, message);
     private string Child(string key) => path == "$" ? key : path + "." + key;
 
