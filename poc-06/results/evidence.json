@@ -1,0 +1,1353 @@
+{
+  "AliasChain": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): c[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 144
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 144,
+        "operation": "c[0]=8",
+        "origin": "input:a",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "AliasWrite": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 213
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 213,
+        "operation": "b[0]=1",
+        "origin": "input:a",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "Array": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 201
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 201,
+        "operation": "a[0]++",
+        "origin": "input:a",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "BothContexts": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 138
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 197
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 197,
+        "operation": "t.Add(1)",
+        "origin": "allocation:1@138",
+        "path": "F -> Push",
+        "reason": "List<int>.Add",
+        "status": "pass"
+      },
+      {
+        "offset": 197,
+        "operation": "t.Add(1)",
+        "origin": "input:x",
+        "path": "F -> Push",
+        "reason": "List<int>.Add",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "BothExternal": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): z[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 157
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 157,
+        "operation": "z[0]=9",
+        "origin": "input:x|input:y",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "BothLocal": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 155
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 155,
+        "operation": "a[0]=1",
+        "origin": "allocation:3@130",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "BranchAssignment": {
+    "baseline": [],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 155,
+        "operation": "c?(t=new int[1])[0]:t[0]",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "branch-dependent rebinding",
+        "status": "review"
+      }
+    ],
+    "strict": "pass"
+  },
+  "CallbackAndWrite": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Runtime dispatch: System.Action.Invoke(). Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 146
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Clear(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 151
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 146,
+        "operation": "f()",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unmodeled call",
+        "status": "review"
+      },
+      {
+        "offset": 151,
+        "operation": "a.Clear()",
+        "origin": "input:a",
+        "path": "F",
+        "reason": "List<int>.Clear",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "Clock": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 198
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 198,
+        "operation": "DateTime.UtcNow",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported PropertyReference",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "CrossTwoHelpers": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Clear(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 223
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 223,
+        "operation": "b.Clear()",
+        "origin": "input:x",
+        "path": "F -> First -> Second",
+        "reason": "List<int>.Clear",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "Culture": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: string.ToUpper(). Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 206
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 206,
+        "operation": "x.ToUpper()",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unmodeled call",
+        "status": "review"
+      }
+    ],
+    "strict": "review"
+  },
+  "CyclicReturn": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b.Next. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 138
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 138,
+        "operation": "b.Next=b",
+        "origin": "allocation:1@127",
+        "path": "F",
+        "reason": "field write",
+        "status": "pass"
+      },
+      {
+        "offset": 99,
+        "operation": "public static Box F(){var b=new Box(); b.Next=b; return b;}",
+        "origin": "allocation:1@127",
+        "path": "F",
+        "reason": "returned mutable object",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "FreshAlias": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 146
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 146,
+        "operation": "b[0]=8",
+        "origin": "allocation:1@125",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "FreshFactory": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): q[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 135
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 135,
+        "operation": "q[0]=7",
+        "origin": "allocation:1@178",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "HiddenGetter": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 147
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 122,
+        "operation": "Value",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported PropertyReference",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "IgnoreOtherEffects": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 145
+      },
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 150
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 150,
+        "operation": "DateTime.UtcNow.Day",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported PropertyReference",
+        "status": "review"
+      },
+      {
+        "offset": 145,
+        "operation": "a[0]=DateTime.UtcNow.Day",
+        "origin": "allocation:1@133",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "IndirectList": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Clear(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 256
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 256,
+        "operation": "a.Clear()",
+        "origin": "input:a",
+        "path": "F -> Mutate",
+        "reason": "List<int>.Clear",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "InputHelper": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 147
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 188
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 188,
+        "operation": "t.Add(1)",
+        "origin": "input:x",
+        "path": "F -> Push",
+        "reason": "List<int>.Add",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "InputSetter": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b.N. Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 203
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 203,
+        "operation": "b.N=2",
+        "origin": "input:b",
+        "path": "F",
+        "reason": "property write",
+        "status": "block"
+      },
+      {
+        "offset": 216,
+        "operation": "b.N",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported PropertyReference",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "LocalArray": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): t[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 220
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 220,
+        "operation": "t[0]=n",
+        "origin": "allocation:1@208",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "LocalHelper": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 126
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 159
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 200
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 200,
+        "operation": "t.Add(1)",
+        "origin": "allocation:1@126",
+        "path": "F -> Push",
+        "reason": "List<int>.Add",
+        "status": "pass"
+      }
+    ],
+    "strict": "review"
+  },
+  "LocalList": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 207
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 223
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 239
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 223,
+        "operation": "t.Add(n)",
+        "origin": "allocation:1@207",
+        "path": "F",
+        "reason": "List<int>.Add",
+        "status": "pass"
+      }
+    ],
+    "strict": "review"
+  },
+  "LocalSeed": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.Random.Next(). Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 205
+      },
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.Random.Random(int). Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 205
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 205,
+        "operation": "new System.Random(seed)",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported ObjectCreation",
+        "status": "review"
+      },
+      {
+        "offset": 205,
+        "operation": "new System.Random(seed).Next()",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unmodeled call",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "MayAlias": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): z[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 154
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 138,
+        "operation": "c?x:new int[1]",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "ambiguous branch",
+        "status": "review"
+      },
+      {
+        "offset": 154,
+        "operation": "z[0]=9",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "array write",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "Memory": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.IO.MemoryStream.MemoryStream(). Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 206
+      },
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.IO.MemoryStream.WriteByte(byte). Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 235
+      },
+      {
+        "id": "FC012",
+        "message": "Restricted API: System.IO.MemoryStream.Length. Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 257
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 194,
+        "operation": "using var m=new System.IO.MemoryStream();",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported UsingDeclaration",
+        "status": "review"
+      },
+      {
+        "offset": 235,
+        "operation": "m.WriteByte(1)",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unmodeled call",
+        "status": "review"
+      },
+      {
+        "offset": 257,
+        "operation": "m.Length",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported PropertyReference",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "MutateList": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 209
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 227
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 209,
+        "operation": "xs.Add(10)",
+        "origin": "input:xs",
+        "path": "F",
+        "reason": "List<int>.Add",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "NestedInput": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 142
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 142,
+        "operation": "t.Add(1)",
+        "origin": "input:b.Values",
+        "path": "F",
+        "reason": "List<int>.Add",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "NestedLocal": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b.Values. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 137
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 146
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 163
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 187
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 137,
+        "operation": "b.Values=new List<int>()",
+        "origin": "allocation:1@126",
+        "path": "F",
+        "reason": "field write",
+        "status": "pass"
+      },
+      {
+        "offset": 163,
+        "operation": "b.Values.Add(1)",
+        "origin": "allocation:2@146",
+        "path": "F",
+        "reason": "List<int>.Add",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "OldAlias": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): c[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 157
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 157,
+        "operation": "c[0]=2",
+        "origin": "input:a",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "OldFreshAlias": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): c[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 161
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 161,
+        "operation": "c[0]=2",
+        "origin": "allocation:1@135",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "PassThrough": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 141
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 141,
+        "operation": "a[0]=7",
+        "origin": "input:x",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "PublishNested": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 134
+      },
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b.Values. Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 151
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 163
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 151,
+        "operation": "b.Values=t",
+        "origin": "input:b",
+        "path": "F",
+        "reason": "field write",
+        "status": "block"
+      },
+      {
+        "offset": 151,
+        "operation": "b.Values=t",
+        "origin": "allocation:1@134",
+        "path": "F",
+        "reason": "published through field",
+        "status": "review"
+      },
+      {
+        "offset": 163,
+        "operation": "t.Add(42)",
+        "origin": "allocation:1@134",
+        "path": "F",
+        "reason": "List<int>.Add",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "ReadArray": {
+    "baseline": [],
+    "candidate": "pass",
+    "events": [],
+    "strict": "pass"
+  },
+  "ReadOnlyList": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 137
+      }
+    ],
+    "candidate": "pass",
+    "events": [],
+    "strict": "review"
+  },
+  "RebindFresh": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 150
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 150,
+        "operation": "b[0]=1",
+        "origin": "allocation:1@138",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "RebindInput": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 150
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 150,
+        "operation": "b[0]=1",
+        "origin": "input:a",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "ReceiverBeforeValue": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): t[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 145
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 145,
+        "operation": "t[0]=(t=new int[1])[0]",
+        "origin": "input:a",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "RecursiveHelper": {
+    "baseline": [],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 137,
+        "operation": "F(n-1)",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "recursive or exhausted call budget",
+        "status": "review"
+      },
+      {
+        "offset": 130,
+        "operation": "n==0?0:F(n-1)",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "ambiguous branch",
+        "status": "review"
+      }
+    ],
+    "strict": "pass"
+  },
+  "Ref": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
+        "modeled": false,
+        "offset": 201
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 201,
+        "operation": "x=2",
+        "origin": "input:x",
+        "path": "F",
+        "reason": "write via ref/out",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "RetainOpaque": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 150
+      },
+      {
+        "id": "FC012U",
+        "message": "Runtime dispatch: System.Action<System.Collections.Generic.List<int>>.Invoke(System.Collections.Generic.List<int>). Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 167
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Clear(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 176
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 167,
+        "operation": "save(x)",
+        "origin": "allocation:1@150",
+        "path": "F",
+        "reason": "passed to opaque call",
+        "status": "review"
+      },
+      {
+        "offset": 167,
+        "operation": "save(x)",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unmodeled call",
+        "status": "review"
+      },
+      {
+        "offset": 176,
+        "operation": "x.Clear()",
+        "origin": "allocation:1@150",
+        "path": "F",
+        "reason": "List<int>.Clear",
+        "status": "review"
+      }
+    ],
+    "strict": "review"
+  },
+  "ReturnAlias": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 149
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 149,
+        "operation": "a[0]=1",
+        "origin": "allocation:1@128",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      },
+      {
+        "offset": 98,
+        "operation": "public static int[] F(){var t=new int[1]; var a=t; a[0]=1; return t;}",
+        "origin": "allocation:1@128",
+        "path": "F",
+        "reason": "returned mutable object",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "ReturnNested": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b.Values. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 138
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 147
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 164
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 138,
+        "operation": "b.Values=new List<int>()",
+        "origin": "allocation:1@127",
+        "path": "F",
+        "reason": "field write",
+        "status": "pass"
+      },
+      {
+        "offset": 164,
+        "operation": "b.Values.Add(2)",
+        "origin": "allocation:2@147",
+        "path": "F",
+        "reason": "List<int>.Add",
+        "status": "pass"
+      },
+      {
+        "offset": 99,
+        "operation": "public static Box F(){var b=new Box(); b.Values=new List<int>(); b.Values.Add(2); return b;}",
+        "origin": "allocation:1@127",
+        "path": "F",
+        "reason": "returned mutable object",
+        "status": "review"
+      },
+      {
+        "offset": 99,
+        "operation": "public static Box F(){var b=new Box(); b.Values=new List<int>(); b.Values.Add(2); return b;}",
+        "origin": "allocation:2@147",
+        "path": "F",
+        "reason": "returned mutable object",
+        "status": "review"
+      }
+    ],
+    "strict": "block"
+  },
+  "SharedArray": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Shared reference: ExtraSharedArray.Case.Data. Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 166
+      },
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 172
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 172,
+        "operation": "a[0]=1",
+        "origin": "static:Data",
+        "path": "F",
+        "reason": "array write",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  },
+  "SharedList": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 197
+      },
+      {
+        "id": "FC012U",
+        "message": "Shared reference: ProbeSharedList.Case.Data. Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 197
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 216
+      },
+      {
+        "id": "FC012U",
+        "message": "Shared reference: ProbeSharedList.Case.Data. Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 216
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 260
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 197,
+        "operation": "Data.Add(2)",
+        "origin": "static:Data",
+        "path": "F",
+        "reason": "List<int>.Add",
+        "status": "block"
+      }
+    ],
+    "strict": "review"
+  },
+  "UnknownCollection": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Runtime dispatch: System.Collections.Generic.ICollection<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 144
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 144,
+        "operation": "items.Add(5)",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unmodeled call",
+        "status": "review"
+      }
+    ],
+    "strict": "review"
+  },
+  "UnmarkedLocalArray": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): t[0]. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 205
+      }
+    ],
+    "candidate": "pass",
+    "events": [
+      {
+        "offset": 205,
+        "operation": "t[0]=n",
+        "origin": "allocation:1@193",
+        "path": "F",
+        "reason": "array write",
+        "status": "pass"
+      }
+    ],
+    "strict": "block"
+  },
+  "UnsupportedLoop": {
+    "baseline": [
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 135
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell",
+        "modeled": false,
+        "offset": 172
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Count. Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 188
+      }
+    ],
+    "candidate": "review",
+    "events": [
+      {
+        "offset": 152,
+        "operation": "for(int i=0;i<n;i++)x.Add(i);",
+        "origin": "unresolved",
+        "path": "F",
+        "reason": "unsupported Loop",
+        "status": "review"
+      }
+    ],
+    "strict": "review"
+  },
+  "WrappedInput": {
+    "baseline": [
+      {
+        "id": "FC012",
+        "message": "Non-local write (strict policy): b.Values. Pass values to Core and perform effects in Shell",
+        "modeled": true,
+        "offset": 154
+      },
+      {
+        "id": "FC012U",
+        "message": "Outside analyzed source: System.Collections.Generic.List<int>.Clear(). Inspect the implementation or move the boundary to Shell",
+        "modeled": true,
+        "offset": 170
+      }
+    ],
+    "candidate": "block",
+    "events": [
+      {
+        "offset": 154,
+        "operation": "b.Values=input",
+        "origin": "allocation:1@143",
+        "path": "F",
+        "reason": "field write",
+        "status": "pass"
+      },
+      {
+        "offset": 170,
+        "operation": "b.Values.Clear()",
+        "origin": "input:input",
+        "path": "F",
+        "reason": "List<int>.Clear",
+        "status": "block"
+      }
+    ],
+    "strict": "block"
+  }
+}
