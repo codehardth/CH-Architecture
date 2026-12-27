@@ -1,0 +1,236 @@
+# C# snippets are members of a static class in a real Roslyn compilation for each layer.
+# Other declarations can be added alongside the class using types.
+dotnet:
+  core-values:
+    layer: Core
+    code: 'public static int Decide(int amount) => amount * 2;'
+    expect: pass
+  sql-description:
+    layer: Core
+    code: 'public static string Decide() => "SELECT 1";'
+    expect: pass
+  local-query:
+    layer: Core
+    code: 'public static int Decide() => Query(2); static int Query(int x) => x*2;'
+    expect: pass
+  same-name:
+    layer: Core
+    types: 'public record MongoClient(int Count);'
+    code: 'public static int Decide(MongoClient x) => x.Count;'
+    expect: pass
+  ado-read:
+    layer: Core
+    code: 'public static object? Decide(System.Data.Common.DbCommand c) => c.ExecuteScalar();'
+    expect: block
+    rule: DB001
+  ado-write:
+    layer: Core
+    code: 'public static int Decide(System.Data.Common.DbCommand c) => c.ExecuteNonQuery();'
+    expect: block
+    rule: DB001
+  npgsql-create:
+    layer: Core
+    code: 'public static object Decide() => new Npgsql.NpgsqlConnection();'
+    expect: block
+    rule: DB001
+  npgsql-alias:
+    layer: Core
+    uses: 'using Conn = Npgsql.NpgsqlConnection;'
+    code: 'public static void Decide(Conn db) => db.Open();'
+    expect: block
+    rule: DB001
+  mongo-read:
+    layer: Core
+    types: 'public record Row(int Id);'
+    code: 'public static object Decide(MongoDB.Driver.IMongoCollection<Row> db) => db.FindAsync<Row>(MongoDB.Driver.FilterDefinition<Row>.Empty);'
+    expect: block
+    rule: DB001
+  mongo-write:
+    layer: Core
+    code: 'public static void Decide(MongoDB.Driver.IMongoCollection<Row> c) => c.InsertOne(new Row(1));'
+    types: 'public record Row(int Id);'
+    expect: block
+    rule: DB001
+  redis-get:
+    layer: Core
+    code: 'public static object Decide(StackExchange.Redis.IDatabase db) => db.StringGet("orders:7");'
+    expect: block
+    rule: DB001
+  redis-write:
+    layer: Shell
+    code: 'public static bool Execute(StackExchange.Redis.IDatabase db) => db.KeyDelete("orders:7");'
+    expect: block
+    rule: DB001
+  ef-save:
+    layer: Core
+    code: 'public static int Decide(Microsoft.EntityFrameworkCore.DbContext ctx) => ctx.SaveChanges();'
+    expect: block
+    rule: DB001
+  ef-extension:
+    layer: Core
+    uses: 'using Microsoft.EntityFrameworkCore;'
+    types: 'public record Row(int Id);'
+    code: 'public static object Decide(IQueryable<Row> q) => q.ToListAsync();'
+    expect: block
+    rule: DB001
+  private-helper:
+    layer: Core
+    code: 'public static void Decide() => Flush(); private static void Flush() => new Npgsql.NpgsqlConnection().Open();'
+    expect: block
+    rule: DB001
+  constructor-injection:
+    layer: Core
+    types: 'public sealed class Cart { public Cart(Npgsql.NpgsqlConnection db) {} }'
+    expect: block
+    rule: DB002
+  nested-type:
+    layer: Core
+    code: 'public static void Decide(List<Func<MongoDB.Driver.IMongoDatabase[]>> x) {}'
+    expect: block
+    rule: DB002
+  redis-type-only:
+    layer: Shell
+    code: 'public static Type Describe() => typeof(StackExchange.Redis.IDatabase);'
+    expect: block
+    rule: DB002
+  unused-driver-alias:
+    layer: Core
+    uses: 'using Pg = Npgsql.NpgsqlConnection;'
+    expect: block
+    rule: DB002
+  ef-type-only:
+    layer: Core
+    code: 'public static void Decide(Microsoft.EntityFrameworkCore.DbContext c) {}'
+    expect: block
+    rule: DB002
+  entity-attribute:
+    layer: Core
+    types: '[System.ComponentModel.DataAnnotations.Schema.Table("orders")] public record Order(int Id);'
+    expect: block
+    rule: DB003
+  nested-entity:
+    layer: Core
+    code: 'public static int Decide(List<Shop.Infrastructure.OrderRow> items) => items.Count;'
+    expect: block
+    rule: DB003
+  via-adapter:
+    layer: Core
+    code: 'public static int Decide() => Shop.Infrastructure.Store.Read();'
+    expect: block
+    rule: DB002
+  repository-interface:
+    layer: Core
+    types: 'public interface IOrders { int Read(); }'
+    code: 'public static int Decide(IOrders store) => store.Read();'
+    expect: review
+    rule: DB001U
+  hidden-delegate:
+    layer: Core
+    code: 'public static int Decide(Func<int> load) => load();'
+    expect: review
+    rule: DB001U
+  deferred-query:
+    layer: Core
+    code: 'public static int Decide(IQueryable<int> lines) => lines.Count();'
+    expect: review
+    rule: DB001U
+  shell-adapter:
+    layer: Shell
+    code: 'public static int Execute() => Shop.Core.Logic.Decide(Shop.Infrastructure.Store.Read());'
+    expect: pass
+  infra-ado:
+    layer: Infrastructure
+    code: 'public static int Execute(System.Data.Common.DbCommand c) => c.ExecuteNonQuery();'
+    expect: pass
+  infra-redis:
+    layer: Infrastructure
+    code: 'public static bool Execute(StackExchange.Redis.IDatabase db) => db.KeyDelete("orders:7");'
+    expect: pass
+  infra-mongo:
+    layer: Infrastructure
+    code: 'public static void Decide(MongoDB.Driver.IMongoCollection<Row> c) => c.InsertOne(new Row(1));'
+    types: 'public record Row(int Id);'
+    expect: pass
+  infra-ef:
+    layer: Infrastructure
+    code: 'public static int Execute(Microsoft.EntityFrameworkCore.DbContext ctx) => ctx.SaveChanges();'
+    expect: pass
+  infra-pg:
+    layer: Infrastructure
+    code: 'public static void Execute(Npgsql.NpgsqlConnection db) => db.Open();'
+    expect: pass
+typescript:
+  ts-sql-value:
+    layer: Core
+    code: 'export function decide(id:number){return {sql:"SELECT * FROM orders WHERE id=$1",values:[id]}}'
+    expect: pass
+  ts-same-name:
+    layer: Core
+    code: 'const c={query:(n:number)=>n*2}; export function decide(){return c.query(2)}'
+    expect: pass
+  ts-pg-read:
+    layer: Core
+    code: 'import type { Pool as Warehouse } from "pg"; export function decide(c:Warehouse){return c.query("SELECT 1")}'
+    expect: block
+    rule: DB001
+  ts-pg-type:
+    layer: Core
+    code: 'import type {Pool} from "pg"; export type Leaky={load:()=>Promise<Pool[]>};'
+    expect: block
+    rule: DB002
+  ts-pg-helper:
+    layer: Core
+    code: 'import type { Pool } from "pg"; function read(p:Pool){return p.query("SELECT 1")} export function decide(p:Pool){return read(p)}'
+    expect: block
+    rule: DB001
+  ts-mongo-write:
+    layer: Shell
+    code: 'import type { Collection } from "mongodb"; export function execute(c:Collection){return c.insertOne({id:1})}'
+    expect: block
+    rule: DB001
+  ts-mongo-read:
+    layer: Core
+    code: 'import type { Collection } from "mongodb"; export function decide(c:Collection){return c.findOne({id:1})}'
+    expect: block
+    rule: DB001
+  ts-mongo-reexport:
+    layer: Core
+    code: 'export type { MongoClient as Cache } from "mongodb";'
+    expect: block
+    rule: DB002
+  ts-redis-read:
+    layer: Core
+    code: 'import type { RedisClientType } from "redis"; export function decide(c:RedisClientType){return c.get("order:1")}'
+    expect: block
+    rule: DB001
+  ts-redis-importtype:
+    layer: Core
+    code: 'export type Leak = import("redis").RedisClientType;'
+    expect: block
+    rule: DB002
+  ts-deferred:
+    layer: Core
+    code: 'export function decide(repo:{query():number}){return repo.query()}'
+    expect: review
+    rule: DB001U
+  ts-cross-layer:
+    layer: Core
+    code: 'import {read} from "./Infrastructure"; export function decide(){return read()}'
+    expect: block
+    rule: DB002
+  ts-shell-adapter:
+    layer: Shell
+    code: 'import {read} from "./Infrastructure"; export function execute(){return read()}'
+    expect: pass
+  ts-infra-pg:
+    layer: Infrastructure
+    code: 'import type { Pool as Warehouse } from "pg"; export function decide(c:Warehouse){return c.query("SELECT 1")}'
+    expect: pass
+  ts-infra-mongo:
+    layer: Infrastructure
+    code: 'import type { Collection } from "mongodb"; export function execute(c:Collection){return c.insertOne({id:1})}'
+    expect: pass
+  ts-infra-redis:
+    layer: Infrastructure
+    code: 'import type { RedisClientType } from "redis"; export function decide(c:RedisClientType){return c.get("order:1")}'
+    expect: pass

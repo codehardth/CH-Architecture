@@ -1,0 +1,1031 @@
+{
+  "normal": {
+    "ado-read": {
+      "findings": [
+        {
+          "column": 69,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "ado operation DbCommand.ExecuteScalar",
+          "rule": "DB001",
+          "text": "c.ExecuteScalar()"
+        },
+        {
+          "column": 53,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "ado type System.Data.Common.DbCommand",
+          "rule": "DB002",
+          "text": "DbCommand"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "09808bb0983a98a7a563dc201cf07f10a790834f33b4a793ea6ab4ee97af8869",
+      "status": "block"
+    },
+    "ado-write": {
+      "findings": [
+        {
+          "column": 65,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "ado operation DbCommand.ExecuteNonQuery",
+          "rule": "DB001",
+          "text": "c.ExecuteNonQuery()"
+        },
+        {
+          "column": 49,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "ado type System.Data.Common.DbCommand",
+          "rule": "DB002",
+          "text": "DbCommand"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "3faa67a146b159338488f56ca5148020c900057eb1cd22b86c0157781599a3e8",
+      "status": "block"
+    },
+    "constructor-injection": {
+      "findings": [
+        {
+          "column": 47,
+          "file": "Core.cs",
+          "line": 7,
+          "owner": "Cart",
+          "reason": "postgres type Npgsql.NpgsqlConnection",
+          "rule": "DB002",
+          "text": "NpgsqlConnection"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "d8bc89ca927617f1d62d17a7602b42ea682c0c705eeaa8e0e648fd2216505236",
+      "status": "block"
+    },
+    "core-values": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "db36b13d65e538449e4c5be6fd7dac42cc42db8e0d56a68f573683a393510633",
+      "status": "pass"
+    },
+    "deferred-query": {
+      "findings": [
+        {
+          "column": 30,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "Deferred query provider",
+          "rule": "DB001U",
+          "text": "IQueryable<int>"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "a7becf4dae8271112193122159d36795e23c9525f7f70c8a88d3bb967812aebc",
+      "status": "review"
+    },
+    "ef-extension": {
+      "findings": [
+        {
+          "column": 55,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "ef operation EntityFrameworkQueryableExtensions.ToListAsync",
+          "rule": "DB001",
+          "text": "q.ToListAsync()"
+        },
+        {
+          "column": 33,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "Deferred query provider",
+          "rule": "DB001U",
+          "text": "IQueryable<Row>"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "dd3c484350a44f582f3c0bf5c4fd33f01e9db9a08761f9cbea1d58997657a22f",
+      "status": "block"
+    },
+    "ef-save": {
+      "findings": [
+        {
+          "column": 78,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "ef operation DbContext.SaveChanges",
+          "rule": "DB001",
+          "text": "ctx.SaveChanges()"
+        },
+        {
+          "column": 60,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "ef type Microsoft.EntityFrameworkCore.DbContext",
+          "rule": "DB002",
+          "text": "DbContext"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "9c555959eb58b4e13ecf0f2aa04a048f15a2b976539a04c37feacfa19cc320f8",
+      "status": "block"
+    },
+    "ef-type-only": {
+      "findings": [
+        {
+          "column": 61,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "ef type Microsoft.EntityFrameworkCore.DbContext",
+          "rule": "DB002",
+          "text": "DbContext"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "b2ba16017577b9cd06515e36867ad118964e5e9a59bb7c9344eda70dd25fb223",
+      "status": "block"
+    },
+    "entity-attribute": {
+      "findings": [
+        {
+          "column": 2,
+          "file": "Core.cs",
+          "line": 7,
+          "owner": "Order",
+          "reason": "Persistence attribute TableAttribute",
+          "rule": "DB003",
+          "text": "System.ComponentModel.DataAnnotations.Schema.Table(\"orders\")"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "6312bdb6b13c42f5f47d9d0072bfa955936587ba0fa0172c2a9887079956ef3f",
+      "status": "block"
+    },
+    "hidden-delegate": {
+      "findings": [
+        {
+          "column": 49,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "Unresolved dispatch Func.Invoke",
+          "rule": "DB001U",
+          "text": "load()"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "2b04c328ce3d55441d4e3ca94c0075409c47b3eaa7b9d1ad01142d2051dc2740",
+      "status": "review"
+    },
+    "infra-ado": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Infrastructure",
+      "sourceSha256": "cb7545a9131bc508f71fbcdf901492e1b340bcbff81b6b34bf56f590bd043d82",
+      "status": "pass"
+    },
+    "infra-ef": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Infrastructure",
+      "sourceSha256": "fb4da0c02e30e0bad165510116aee54db3edcd9fada9d348e15dd5c4bc5a90e8",
+      "status": "pass"
+    },
+    "infra-mongo": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Infrastructure",
+      "sourceSha256": "ec56ba74c4bad902184e517ffb1fa0255318274ab87861487df8e5d2f9d53afa",
+      "status": "pass"
+    },
+    "infra-pg": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Infrastructure",
+      "sourceSha256": "4d038c0923684290f111885d64354ff479602f16ed25d9f2f6a0c65570cd0242",
+      "status": "pass"
+    },
+    "infra-redis": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Infrastructure",
+      "sourceSha256": "db39c4488c1061920a36ed4ae5ae7a2bbc7c7d6741c03016ba9b5e317d9b839e",
+      "status": "pass"
+    },
+    "local-query": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "c6f3eec31d4047a98156589b6e140e16161695a44686d662bc7d43bfc66df205",
+      "status": "pass"
+    },
+    "mongo-read": {
+      "findings": [
+        {
+          "column": 77,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "mongo operation IMongoCollection.FindAsync",
+          "rule": "DB001",
+          "text": "db.FindAsync<Row>(MongoDB.Driver.FilterDefinition<Row>.Empty)"
+        },
+        {
+          "column": 95,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "mongo operation FilterDefinition.Empty",
+          "rule": "DB001",
+          "text": "MongoDB.Driver.FilterDefinition<Row>.Empty"
+        },
+        {
+          "column": 48,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "mongo type MongoDB.Driver.IMongoCollection<TDocument>",
+          "rule": "DB002",
+          "text": "IMongoCollection<Row>"
+        },
+        {
+          "column": 110,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "mongo type MongoDB.Driver.FilterDefinition<TDocument>",
+          "rule": "DB002",
+          "text": "FilterDefinition<Row>"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "2e8b3ddd57638b3bb0d71f8b77a63ef7deade2ef90c8098faee1027d1da5e8e2",
+      "status": "block"
+    },
+    "mongo-write": {
+      "findings": [
+        {
+          "column": 74,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "mongo operation IMongoCollection.InsertOne",
+          "rule": "DB001",
+          "text": "c.InsertOne(new Row(1))"
+        },
+        {
+          "column": 46,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "mongo type MongoDB.Driver.IMongoCollection<TDocument>",
+          "rule": "DB002",
+          "text": "IMongoCollection<Row>"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "9e0a2e3c4479e6cf140186f3eb90b8ac19f2681e89f1ecdad991bdf0d76415a4",
+      "status": "block"
+    },
+    "nested-entity": {
+      "findings": [
+        {
+          "column": 55,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "Forbidden layer Shop.Infrastructure",
+          "rule": "DB002",
+          "text": "OrderRow"
+        },
+        {
+          "column": 55,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "Mapped entity OrderRow",
+          "rule": "DB003",
+          "text": "OrderRow"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "0e507b299942e06c5f183f2873506e62e0f060cec941e08561496369b313c9cc",
+      "status": "block"
+    },
+    "nested-type": {
+      "findings": [
+        {
+          "column": 56,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "mongo type MongoDB.Driver.IMongoDatabase",
+          "rule": "DB002",
+          "text": "IMongoDatabase"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "07a9e5bd0920e80593206000fa650369d0f97036329b8ea266ca26ed39b1720f",
+      "status": "block"
+    },
+    "npgsql-alias": {
+      "findings": [
+        {
+          "column": 43,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "postgres operation NpgsqlConnection.Open",
+          "rule": "DB001",
+          "text": "db.Open()"
+        },
+        {
+          "column": 21,
+          "file": "Core.cs",
+          "line": 5,
+          "owner": "",
+          "reason": "postgres type Npgsql.NpgsqlConnection",
+          "rule": "DB002",
+          "text": "NpgsqlConnection"
+        },
+        {
+          "column": 31,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "postgres type Npgsql.NpgsqlConnection",
+          "rule": "DB002",
+          "text": "Conn"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "a4b03f30cef45af5cb703868f387cde7cb1250a58212060ca904ded8caab06a0",
+      "status": "block"
+    },
+    "npgsql-create": {
+      "findings": [
+        {
+          "column": 38,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "postgres operation NpgsqlConnection constructor",
+          "rule": "DB001",
+          "text": "new Npgsql.NpgsqlConnection()"
+        },
+        {
+          "column": 49,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "postgres type Npgsql.NpgsqlConnection",
+          "rule": "DB002",
+          "text": "NpgsqlConnection"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "cc82e3b9a984503daecf12800184af3f3c4be83fb8fefb558633e61ce6c648e1",
+      "status": "block"
+    },
+    "private-helper": {
+      "findings": [
+        {
+          "column": 76,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Flush",
+          "reason": "postgres operation NpgsqlConnection constructor",
+          "rule": "DB001",
+          "text": "new Npgsql.NpgsqlConnection()"
+        },
+        {
+          "column": 76,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Flush",
+          "reason": "postgres operation NpgsqlConnection.Open",
+          "rule": "DB001",
+          "text": "new Npgsql.NpgsqlConnection().Open()"
+        },
+        {
+          "column": 87,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Flush",
+          "reason": "postgres type Npgsql.NpgsqlConnection",
+          "rule": "DB002",
+          "text": "NpgsqlConnection"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "7fc4e1c0cb7823bd5a3348d98c92d7867f2a70f10d4aaf8cf9f00dadd49f6899",
+      "status": "block"
+    },
+    "redis-get": {
+      "findings": [
+        {
+          "column": 70,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "redis operation IDatabase.StringGet",
+          "rule": "DB001",
+          "text": "db.StringGet(\"orders:7\")"
+        },
+        {
+          "column": 53,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "redis type StackExchange.Redis.IDatabase",
+          "rule": "DB002",
+          "text": "IDatabase"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "3091acce1e17004d52c82d992fd7f28aeea377fa0eb403b4963441033664204c",
+      "status": "block"
+    },
+    "redis-type-only": {
+      "findings": [
+        {
+          "column": 65,
+          "file": "Shell.cs",
+          "line": 10,
+          "owner": "Describe",
+          "reason": "redis type StackExchange.Redis.IDatabase",
+          "rule": "DB002",
+          "text": "IDatabase"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Shell",
+      "sourceSha256": "d83c0af35235793ec498911ee10516f1abdb19dc4ccb46f2839089da58385ca8",
+      "status": "block"
+    },
+    "redis-write": {
+      "findings": [
+        {
+          "column": 69,
+          "file": "Shell.cs",
+          "line": 10,
+          "owner": "Execute",
+          "reason": "redis operation IDatabase.KeyDelete",
+          "rule": "DB001",
+          "text": "db.KeyDelete(\"orders:7\")"
+        },
+        {
+          "column": 52,
+          "file": "Shell.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "redis type StackExchange.Redis.IDatabase",
+          "rule": "DB002",
+          "text": "IDatabase"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Shell",
+      "sourceSha256": "191969bd31f6653e7a40dfd1e740ca6a8117005d76e3d02d2374e20d06faebda",
+      "status": "block"
+    },
+    "repository-interface": {
+      "findings": [
+        {
+          "column": 48,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "Unresolved dispatch IOrders.Read",
+          "rule": "DB001U",
+          "text": "store.Read()"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "54e2030d4a4b0d4a42a67126579dbf35ff7598f3468088dc4e9df670ca97a09e",
+      "status": "review"
+    },
+    "same-name": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "f8ca4fc8bd603272cad410d56cd585dc364ef44bc4b22e04bcbc0523e7ef86ab",
+      "status": "pass"
+    },
+    "shell-adapter": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Shell",
+      "sourceSha256": "aa7ea1bd6a7b62582bb4b36e79bc0b18ff432f3914c6379ebeb775b18ff04955",
+      "status": "pass"
+    },
+    "sql-description": {
+      "findings": [],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "165336cebe2b8299a685b5f4bd2b11e0c32a3bdf84f7900894e6017f4d86de63",
+      "status": "pass"
+    },
+    "ts-cross-layer": {
+      "findings": [
+        {
+          "column": 20,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "Forbidden layer Infrastructure",
+          "rule": "DB002",
+          "text": "\"./Infrastructure\""
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "41a7dae0cf28106a155847b8952d90f73278999e7a814ce9dab52e1ba23e6a92",
+      "status": "block"
+    },
+    "ts-deferred": {
+      "findings": [
+        {
+          "column": 54,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "Unresolved dispatch repo.query",
+          "rule": "DB001U",
+          "text": "repo.query()"
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "baf762eb6fe615220ee8db3d19a4ba30d4ae3dd0e523bde68e008e54001c8a36",
+      "status": "review"
+    },
+    "ts-infra-mongo": {
+      "findings": [],
+      "language": "typescript",
+      "layer": "Infrastructure",
+      "sourceSha256": "498718ff5ffa88443fef0c9db73a01c877d9e0d234bbdbf79de3a60f7d46d25d",
+      "status": "pass"
+    },
+    "ts-infra-pg": {
+      "findings": [],
+      "language": "typescript",
+      "layer": "Infrastructure",
+      "sourceSha256": "a5a407b337c1b7792e504e4569b3bedb03583fc13d4e70bb49e66d172108f6e6",
+      "status": "pass"
+    },
+    "ts-infra-redis": {
+      "findings": [],
+      "language": "typescript",
+      "layer": "Infrastructure",
+      "sourceSha256": "745e616f37548d65bbb52f617dec91fe72fc2c0e94d38c6255c213235352101e",
+      "status": "pass"
+    },
+    "ts-mongo-read": {
+      "findings": [
+        {
+          "column": 33,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "mongo module mongodb",
+          "rule": "DB002",
+          "text": "\"mongodb\""
+        },
+        {
+          "column": 88,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "mongo operation c.findOne",
+          "rule": "DB001",
+          "text": "c.findOne({id:1})"
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "56b9c8e3df293cf5e963680ac11fc503175db5923b1f6dd5142a1f6cf04256d0",
+      "status": "block"
+    },
+    "ts-mongo-reexport": {
+      "findings": [
+        {
+          "column": 43,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "mongo module mongodb",
+          "rule": "DB002",
+          "text": "\"mongodb\""
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "c395a0d713c260b4d0cf72a39ade876f2ade8060723a98ac62540a7bfc02c013",
+      "status": "block"
+    },
+    "ts-mongo-write": {
+      "findings": [
+        {
+          "column": 33,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "mongo module mongodb",
+          "rule": "DB002",
+          "text": "\"mongodb\""
+        },
+        {
+          "column": 89,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "mongo operation c.insertOne",
+          "rule": "DB001",
+          "text": "c.insertOne({id:1})"
+        }
+      ],
+      "language": "typescript",
+      "layer": "Shell",
+      "sourceSha256": "498718ff5ffa88443fef0c9db73a01c877d9e0d234bbdbf79de3a60f7d46d25d",
+      "status": "block"
+    },
+    "ts-pg-helper": {
+      "findings": [
+        {
+          "column": 27,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "postgres module pg",
+          "rule": "DB002",
+          "text": "\"pg\""
+        },
+        {
+          "column": 62,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "postgres operation p.query",
+          "rule": "DB001",
+          "text": "p.query(\"SELECT 1\")"
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "4bcfba0a85af9e0491632305bc1cd7ed3ab5ab2103372cde8762a8a56c432286",
+      "status": "block"
+    },
+    "ts-pg-read": {
+      "findings": [
+        {
+          "column": 40,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "postgres module pg",
+          "rule": "DB002",
+          "text": "\"pg\""
+        },
+        {
+          "column": 89,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "postgres operation c.query",
+          "rule": "DB001",
+          "text": "c.query(\"SELECT 1\")"
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "a5a407b337c1b7792e504e4569b3bedb03583fc13d4e70bb49e66d172108f6e6",
+      "status": "block"
+    },
+    "ts-pg-type": {
+      "findings": [
+        {
+          "column": 25,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "postgres module pg",
+          "rule": "DB002",
+          "text": "\"pg\""
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "41477be7cad5fc4c13758d4d87ca30c57205fc54871b1934604c5e8e63465a45",
+      "status": "block"
+    },
+    "ts-redis-importtype": {
+      "findings": [
+        {
+          "column": 27,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "redis module redis",
+          "rule": "DB002",
+          "text": "\"redis\""
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "7499b884aab315e1348348a5c3673ffa2b9249a53d2b23d7457b704ef072b89e",
+      "status": "block"
+    },
+    "ts-redis-read": {
+      "findings": [
+        {
+          "column": 38,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "redis module redis",
+          "rule": "DB002",
+          "text": "\"redis\""
+        },
+        {
+          "column": 96,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "redis operation c.get",
+          "rule": "DB001",
+          "text": "c.get(\"order:1\")"
+        }
+      ],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "745e616f37548d65bbb52f617dec91fe72fc2c0e94d38c6255c213235352101e",
+      "status": "block"
+    },
+    "ts-same-name": {
+      "findings": [],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "256bec6eb424a7f18d2059b2955954b107cf008adc68b718c20688da4d5a4135",
+      "status": "pass"
+    },
+    "ts-shell-adapter": {
+      "findings": [],
+      "language": "typescript",
+      "layer": "Shell",
+      "sourceSha256": "1d60a9674eb2da3e31222168d0f48ee1792cb45eed9436c729d9373c5bd1acce",
+      "status": "pass"
+    },
+    "ts-sql-value": {
+      "findings": [],
+      "language": "typescript",
+      "layer": "Core",
+      "sourceSha256": "d97e58b9f6a85ae11254d807d7f0d94a1f30d7ef740ae52f843f19622e5ac4b0",
+      "status": "pass"
+    },
+    "unused-driver-alias": {
+      "findings": [
+        {
+          "column": 19,
+          "file": "Core.cs",
+          "line": 5,
+          "owner": "",
+          "reason": "postgres type Npgsql.NpgsqlConnection",
+          "rule": "DB002",
+          "text": "NpgsqlConnection"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "98c5b6a2d8e8f701117d344b0ca50e67fb01d164baa4ea84f0d709804aef2b2e",
+      "status": "block"
+    },
+    "via-adapter": {
+      "findings": [
+        {
+          "column": 35,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "Forbidden layer Shop.Infrastructure",
+          "rule": "DB002",
+          "text": "Shop.Infrastructure.Store.Read()"
+        },
+        {
+          "column": 55,
+          "file": "Core.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "Forbidden layer Shop.Infrastructure",
+          "rule": "DB002",
+          "text": "Store"
+        }
+      ],
+      "language": "dotnet",
+      "layer": "Core",
+      "sourceSha256": "f8ab6781310a804ef52e30fb8e48b84c7d18f71546bffd63dc0250494786fcc9",
+      "status": "block"
+    }
+  },
+  "strictChanges": {
+    "infra-ado": {
+      "findings": [
+        {
+          "column": 66,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Execute",
+          "reason": "ado operation DbCommand.ExecuteNonQuery",
+          "rule": "DB001",
+          "text": "c.ExecuteNonQuery()"
+        },
+        {
+          "column": 50,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "ado type System.Data.Common.DbCommand",
+          "rule": "DB002",
+          "text": "DbCommand"
+        }
+      ],
+      "sourceSha256": "cb7545a9131bc508f71fbcdf901492e1b340bcbff81b6b34bf56f590bd043d82",
+      "status": "block"
+    },
+    "infra-ef": {
+      "findings": [
+        {
+          "column": 79,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Execute",
+          "reason": "ef operation DbContext.SaveChanges",
+          "rule": "DB001",
+          "text": "ctx.SaveChanges()"
+        },
+        {
+          "column": 61,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "ef type Microsoft.EntityFrameworkCore.DbContext",
+          "rule": "DB002",
+          "text": "DbContext"
+        }
+      ],
+      "sourceSha256": "fb4da0c02e30e0bad165510116aee54db3edcd9fada9d348e15dd5c4bc5a90e8",
+      "status": "block"
+    },
+    "infra-mongo": {
+      "findings": [
+        {
+          "column": 74,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Decide",
+          "reason": "mongo operation IMongoCollection.InsertOne",
+          "rule": "DB001",
+          "text": "c.InsertOne(new Row(1))"
+        },
+        {
+          "column": 46,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "mongo type MongoDB.Driver.IMongoCollection<TDocument>",
+          "rule": "DB002",
+          "text": "IMongoCollection<Row>"
+        }
+      ],
+      "sourceSha256": "ec56ba74c4bad902184e517ffb1fa0255318274ab87861487df8e5d2f9d53afa",
+      "status": "block"
+    },
+    "infra-pg": {
+      "findings": [
+        {
+          "column": 63,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Execute",
+          "reason": "postgres operation NpgsqlConnection.Open",
+          "rule": "DB001",
+          "text": "db.Open()"
+        },
+        {
+          "column": 39,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "postgres type Npgsql.NpgsqlConnection",
+          "rule": "DB002",
+          "text": "NpgsqlConnection"
+        }
+      ],
+      "sourceSha256": "4d038c0923684290f111885d64354ff479602f16ed25d9f2f6a0c65570cd0242",
+      "status": "block"
+    },
+    "infra-redis": {
+      "findings": [
+        {
+          "column": 69,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Execute",
+          "reason": "redis operation IDatabase.KeyDelete",
+          "rule": "DB001",
+          "text": "db.KeyDelete(\"orders:7\")"
+        },
+        {
+          "column": 52,
+          "file": "Infrastructure.cs",
+          "line": 10,
+          "owner": "Probe",
+          "reason": "redis type StackExchange.Redis.IDatabase",
+          "rule": "DB002",
+          "text": "IDatabase"
+        }
+      ],
+      "sourceSha256": "db39c4488c1061920a36ed4ae5ae7a2bbc7c7d6741c03016ba9b5e317d9b839e",
+      "status": "block"
+    },
+    "ts-infra-mongo": {
+      "findings": [
+        {
+          "column": 33,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "mongo module mongodb",
+          "rule": "DB002",
+          "text": "\"mongodb\""
+        },
+        {
+          "column": 89,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "mongo operation c.insertOne",
+          "rule": "DB001",
+          "text": "c.insertOne({id:1})"
+        }
+      ],
+      "sourceSha256": "498718ff5ffa88443fef0c9db73a01c877d9e0d234bbdbf79de3a60f7d46d25d",
+      "status": "block"
+    },
+    "ts-infra-pg": {
+      "findings": [
+        {
+          "column": 40,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "postgres module pg",
+          "rule": "DB002",
+          "text": "\"pg\""
+        },
+        {
+          "column": 89,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "postgres operation c.query",
+          "rule": "DB001",
+          "text": "c.query(\"SELECT 1\")"
+        }
+      ],
+      "sourceSha256": "a5a407b337c1b7792e504e4569b3bedb03583fc13d4e70bb49e66d172108f6e6",
+      "status": "block"
+    },
+    "ts-infra-redis": {
+      "findings": [
+        {
+          "column": 38,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "redis module redis",
+          "rule": "DB002",
+          "text": "\"redis\""
+        },
+        {
+          "column": 96,
+          "file": "probe.ts",
+          "line": 1,
+          "reason": "redis operation c.get",
+          "rule": "DB001",
+          "text": "c.get(\"order:1\")"
+        }
+      ],
+      "sourceSha256": "745e616f37548d65bbb52f617dec91fe72fc2c0e94d38c6255c213235352101e",
+      "status": "block"
+    }
+  }
+}
