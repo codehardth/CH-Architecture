@@ -75,6 +75,30 @@ feed("sse-utf8-error", [255], "block", "utf8");
 feed("sse-heartbeat", ": ping\n\n", "review", "no-event");
 feed("sse-truncated", sse().slice(0, -1), "review", "incomplete");
 feed("sse-pending-tail", sse() + "data: {", "review", "incomplete");
+feed(
+  "sse-event-without-data",
+  sse() + "event: order.deleted\n\n",
+  "review",
+  "undispatched",
+);
+feed(
+  "sse-misspelled-data",
+  sse() + sse().replace("data:", "dta:"),
+  "review",
+  "undispatched",
+);
+feed(
+  "sse-bad-after-undispatched",
+  "event: order.created\n\n" + sse({}),
+  "block",
+  "payload",
+);
+feed(
+  "sse-id-and-retry-only",
+  "retry: 3000\n\n" + sse() + "id: 9\n\n",
+  "pass",
+  "matched",
+);
 socket("ws-send", ws(), "pass", "matched");
 socket("ws-receive", ws(subscribe, subscription), "pass", "matched", "receive");
 socket("ws-reverse-send", ws(), "block", "direction", "receive");

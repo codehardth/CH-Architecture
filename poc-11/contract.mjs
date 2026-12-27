@@ -108,8 +108,20 @@ function sseEvents(chunks) {
   const parser = createParser({ onEvent: (e) => events.push(e) });
   for (const part of chunks) parser.feed(part);
   // A capture can end mid-event. Never count an undispatched tail as a pass.
-  const tail = chunks.join("").replaceAll(/\r\n?/g, "\n").split("\n\n").at(-1);
+  const blocks = chunks.join("").replaceAll(/\r\n?/g, "\n").split("\n\n");
+  const tail = blocks.pop();
   const pending = tail.split("\n").some((s) => s && !s.startsWith(":"));
+  // Clients silently drop a block without data. Blocks that only set id or retry are normal.
+  const dropped = blocks.some((block) => {
+    const fields = block
+      .split("\n")
+      .filter((s) => s && !s.startsWith(":"))
+      .map((s) => s.split(":", 1)[0]);
+    return (
+      !fields.includes("data") &&
+      fields.some((f) => !["id", "retry"].includes(f))
+    );
+  });
   const parsed = [];
   for (const e of events) {
     try {
@@ -118,7 +130,8 @@ function sseEvents(chunks) {
       return { error: "json" };
     }
   }
-  return { events: parsed, pending };
+  const doubt = dropped ? "undispatched" : pending ? "incomplete" : null;
+  return { events: parsed, doubt };
 }
 function result(status, reason, payloadOnly = null) {
   return { status, reason, payloadOnly };
@@ -150,7 +163,7 @@ export function check(
     transport === "sse" ? sseEvents(parts) : wsEvents(parts.join(""));
   if (frame.error) return result("block", frame.error);
   if (!frame.events.length)
-    return result("review", frame.pending ? "incomplete" : "no-event");
+    return result("review", frame.doubt ?? "no-event");
   // Deliberately weak comparator: would ANY declared schema accept each payload?
   const payloadOnly = frame.events.every((e) =>
     model.messages.some((m) => m.validate(e.data)),
@@ -165,7 +178,7 @@ export function check(
     if (!message.validate(e.data))
       return result("block", "payload", payloadOnly);
   }
-  return frame.pending
-    ? result("review", "incomplete", payloadOnly)
+  return frame.doubt
+    ? result("review", frame.doubt, payloadOnly)
     : result("pass", "matched", payloadOnly);
 }

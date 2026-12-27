@@ -1,8 +1,8 @@
 {
   "counts": {
-    "pass": 6,
-    "block": 22,
-    "review": 3,
+    "pass": 7,
+    "block": 23,
+    "review": 5,
     "check-failed": 4
   },
   "misses": 9,
@@ -165,6 +165,46 @@
       "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a646174613a207b",
       "status": "review",
       "reason": "incomplete",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-event-without-data",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a6576656e743a206f726465722e64656c657465640a0a",
+      "status": "review",
+      "reason": "undispatched",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-misspelled-data",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a6576656e743a206f726465722e637265617465640a6474613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "review",
+      "reason": "undispatched",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-bad-after-undispatched",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a0a6576656e743a206f726465722e637265617465640a646174613a207b7d0a0a",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": false
+    },
+    {
+      "id": "sse-id-and-retry-only",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "72657472793a20333030300a0a6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a69643a20390a0a",
+      "status": "pass",
+      "reason": "matched",
       "payloadOnly": true
     },
     {

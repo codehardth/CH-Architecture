@@ -1,6 +1,6 @@
 # Stream contract observations
 
-{"pass":6,"block":22,"review":3,"check-failed":4} · 9 blocked captures accepted by the payload-only comparator
+{"pass":7,"block":23,"review":5,"check-failed":4} · 9 blocked captures accepted by the payload-only comparator
 
 | Probe | Verdict | Reason | Any schema accepts |
 |---|---|---|---|
@@ -20,6 +20,10 @@
 | sse-heartbeat | review | no-event | n/a |
 | sse-truncated | review | incomplete | n/a |
 | sse-pending-tail | review | incomplete | true |
+| sse-event-without-data | review | undispatched | true |
+| sse-misspelled-data | review | undispatched | true |
+| sse-bad-after-undispatched | block | payload | false |
+| sse-id-and-retry-only | pass | matched | true |
 | ws-send | pass | matched | true |
 | ws-receive | pass | matched | true |
 | ws-reverse-send | block | direction | true |
