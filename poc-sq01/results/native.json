@@ -1,0 +1,1631 @@
+{
+  "server": "25.12.0.117093",
+  "profiles": {
+    "cs": [
+      "Sonar way",
+      321
+    ],
+    "ts": [
+      "Sonar way",
+      394
+    ]
+  },
+  "files": [
+    "db/ado-read.cs",
+    "db/ado-write.cs",
+    "db/constructor-injection.cs",
+    "db/core-values.cs",
+    "db/deferred-query.cs",
+    "db/ef-extension.cs",
+    "db/ef-save.cs",
+    "db/ef-type-only.cs",
+    "db/entity-attribute.cs",
+    "db/hidden-delegate.cs",
+    "db/infra-ado.cs",
+    "db/infra-ef.cs",
+    "db/infra-mongo.cs",
+    "db/infra-pg.cs",
+    "db/infra-redis.cs",
+    "db/local-query.cs",
+    "db/mongo-read.cs",
+    "db/mongo-write.cs",
+    "db/nested-entity.cs",
+    "db/nested-type.cs",
+    "db/npgsql-alias.cs",
+    "db/npgsql-create.cs",
+    "db/private-helper.cs",
+    "db/redis-get.cs",
+    "db/redis-type-only.cs",
+    "db/redis-write.cs",
+    "db/repository-interface.cs",
+    "db/same-name.cs",
+    "db/shell-adapter.cs",
+    "db/sql-description.cs",
+    "db/unused-driver-alias.cs",
+    "db/via-adapter.cs",
+    "modules/src/core/alias.ts",
+    "modules/src/core/barrel.ts",
+    "modules/src/core/core-infra.ts",
+    "modules/src/core/core-ui.ts",
+    "modules/src/core/default.ts",
+    "modules/src/core/domain/order/nested.ts",
+    "modules/src/core/index-file.ts",
+    "modules/src/core/lazy-alias.ts",
+    "modules/src/core/namespace.ts",
+    "modules/src/core/same-layer.ts",
+    "modules/src/core/side-effect.ts",
+    "modules/src/core/target/allowed-alias.ts",
+    "modules/src/core/target/allowed-nested.ts",
+    "modules/src/core/target/allowed-side.ts",
+    "modules/src/core/target/allowed-tsx.ts",
+    "modules/src/core/target/allowed-type.ts",
+    "modules/src/core/target/infra-core.ts",
+    "modules/src/core/target/same-layer.ts",
+    "modules/src/core/target/ui-core.ts",
+    "modules/src/core/type-only.ts",
+    "modules/src/core/type-reexport.ts",
+    "modules/src/core/type-reference.ts",
+    "modules/src/core/unused-value.ts",
+    "modules/src/infra/aliased-type.ts",
+    "modules/src/infra/allowed-alias.ts",
+    "modules/src/infra/domain/order/allowed-nested.ts",
+    "modules/src/infra/infra-core.ts",
+    "modules/src/infra/infra-ui.ts",
+    "modules/src/infra/lazy-view.ts",
+    "modules/src/infra/named-barrel.ts",
+    "modules/src/infra/renamed.ts",
+    "modules/src/infra/target/allowed-index/index.ts",
+    "modules/src/infra/target/allowed-lazy.ts",
+    "modules/src/infra/target/allowed-reexport.ts",
+    "modules/src/infra/target/barrel.ts",
+    "modules/src/infra/target/core-infra.ts",
+    "modules/src/infra/target/default.ts",
+    "modules/src/infra/target/index-file/index.ts",
+    "modules/src/infra/target/lazy-alias.ts",
+    "modules/src/infra/target/nested.ts",
+    "modules/src/infra/target/side-effect.ts",
+    "modules/src/infra/target/type-only.ts",
+    "modules/src/infra/target/type-reexport.ts",
+    "modules/src/infra/target/ui-infra.ts",
+    "modules/src/infra/target/unused-value.ts",
+    "modules/src/infra/tsx-view.tsx",
+    "modules/src/ui/allowed-index.ts",
+    "modules/src/ui/allowed-lazy.ts",
+    "modules/src/ui/allowed-reexport.ts",
+    "modules/src/ui/allowed-side.ts",
+    "modules/src/ui/allowed-tsx.tsx",
+    "modules/src/ui/allowed-type.ts",
+    "modules/src/ui/target/alias.ts",
+    "modules/src/ui/target/aliased-type.ts",
+    "modules/src/ui/target/core-ui.ts",
+    "modules/src/ui/target/infra-ui.ts",
+    "modules/src/ui/target/lazy-view.ts",
+    "modules/src/ui/target/named-barrel.ts",
+    "modules/src/ui/target/namespace.ts",
+    "modules/src/ui/target/renamed.ts",
+    "modules/src/ui/target/tsx-view.ts",
+    "modules/src/ui/target/type-reference.ts",
+    "modules/src/ui/ui-core.ts",
+    "modules/src/ui/ui-infra.ts",
+    "ownership/AliasChain.cs",
+    "ownership/BothContexts.cs",
+    "ownership/BothExternal.cs",
+    "ownership/BothLocal.cs",
+    "ownership/BranchAssignment.cs",
+    "ownership/CallbackAndWrite.cs",
+    "ownership/CrossTwoHelpers.cs",
+    "ownership/CyclicReturn.cs",
+    "ownership/FreshAlias.cs",
+    "ownership/FreshFactory.cs",
+    "ownership/HiddenGetter.cs",
+    "ownership/IgnoreOtherEffects.cs",
+    "ownership/InputHelper.cs",
+    "ownership/LocalHelper.cs",
+    "ownership/MayAlias.cs",
+    "ownership/NestedInput.cs",
+    "ownership/NestedLocal.cs",
+    "ownership/OldAlias.cs",
+    "ownership/OldFreshAlias.cs",
+    "ownership/PassThrough.cs",
+    "ownership/PublishNested.cs",
+    "ownership/ReadOnlyList.cs",
+    "ownership/RebindFresh.cs",
+    "ownership/RebindInput.cs",
+    "ownership/ReceiverBeforeValue.cs",
+    "ownership/RecursiveHelper.cs",
+    "ownership/RetainOpaque.cs",
+    "ownership/ReturnAlias.cs",
+    "ownership/ReturnNested.cs",
+    "ownership/SharedArray.cs",
+    "ownership/UnknownCollection.cs",
+    "ownership/UnsupportedLoop.cs",
+    "ownership/WrappedInput.cs",
+    "purity/Abs.cs",
+    "purity/Add.cs",
+    "purity/Alias.cs",
+    "purity/AliasWrite.cs",
+    "purity/Array.cs",
+    "purity/Clock.cs",
+    "purity/ClockDelegate.cs",
+    "purity/ConsoleRead.cs",
+    "purity/Const.cs",
+    "purity/Culture.cs",
+    "purity/CurrentCulture.cs",
+    "purity/DelegateInvoke.cs",
+    "purity/Dynamic.cs",
+    "purity/EmptyGuid.cs",
+    "purity/EnvironmentVar.cs",
+    "purity/External.cs",
+    "purity/ExternalPure.cs",
+    "purity/File.cs",
+    "purity/FileWrite.cs",
+    "purity/Fixed.cs",
+    "purity/GlobalRead.cs",
+    "purity/Guid7.cs",
+    "purity/Helper.cs",
+    "purity/HelperDeep.cs",
+    "purity/HelperPure.cs",
+    "purity/HiddenCtor.cs",
+    "purity/Id.cs",
+    "purity/IndirectList.cs",
+    "purity/InjectedTime.cs",
+    "purity/InputDate.cs",
+    "purity/InputSetter.cs",
+    "purity/Interface.cs",
+    "purity/InterfaceProp.cs",
+    "purity/InvariantFormat.cs",
+    "purity/Lazy.cs",
+    "purity/Local.cs",
+    "purity/LocalArray.cs",
+    "purity/LocalCallback.cs",
+    "purity/LocalFn.cs",
+    "purity/LocalList.cs",
+    "purity/LocalSeed.cs",
+    "purity/LocalZone.cs",
+    "purity/Memory.cs",
+    "purity/MethodGroup.cs",
+    "purity/MutableReturn.cs",
+    "purity/MutateList.cs",
+    "purity/Network.cs",
+    "purity/NowOffset.cs",
+    "purity/Operator.cs",
+    "purity/Ordinal.cs",
+    "purity/Property.cs",
+    "purity/PropertyPure.cs",
+    "purity/Pure.cs",
+    "purity/Random.cs",
+    "purity/ReadArray.cs",
+    "purity/ReadOnlySpan.cs",
+    "purity/Record.cs",
+    "purity/Recursion.cs",
+    "purity/Ref.cs",
+    "purity/Reflection.cs",
+    "purity/SharedList.cs",
+    "purity/State.cs",
+    "purity/StaticClock.cs",
+    "purity/StaticInitializer.cs",
+    "purity/Stopwatch.cs",
+    "purity/StringLen.cs",
+    "purity/Tuple.cs",
+    "purity/UnmarkedAdd.cs",
+    "purity/UnmarkedClock.cs",
+    "purity/UnmarkedFileWrite.cs",
+    "purity/UnmarkedLocalArray.cs",
+    "purity/UpperInvariant.cs",
+    "purity/ViaExtension.cs",
+    "purity/ViaLambda.cs",
+    "purity/Virtual.cs",
+    "ts/db/ts-cross-layer/Infrastructure.ts",
+    "ts/db/ts-cross-layer/probe.ts",
+    "ts/db/ts-deferred/Infrastructure.ts",
+    "ts/db/ts-deferred/probe.ts",
+    "ts/db/ts-infra-mongo/Infrastructure.ts",
+    "ts/db/ts-infra-mongo/probe.ts",
+    "ts/db/ts-infra-pg/Infrastructure.ts",
+    "ts/db/ts-infra-pg/probe.ts",
+    "ts/db/ts-infra-redis/Infrastructure.ts",
+    "ts/db/ts-infra-redis/probe.ts",
+    "ts/db/ts-mongo-read/Infrastructure.ts",
+    "ts/db/ts-mongo-read/probe.ts",
+    "ts/db/ts-mongo-reexport/Infrastructure.ts",
+    "ts/db/ts-mongo-reexport/probe.ts",
+    "ts/db/ts-mongo-write/Infrastructure.ts",
+    "ts/db/ts-mongo-write/probe.ts",
+    "ts/db/ts-pg-helper/Infrastructure.ts",
+    "ts/db/ts-pg-helper/probe.ts",
+    "ts/db/ts-pg-read/Infrastructure.ts",
+    "ts/db/ts-pg-read/probe.ts",
+    "ts/db/ts-pg-type/Infrastructure.ts",
+    "ts/db/ts-pg-type/probe.ts",
+    "ts/db/ts-redis-importtype/Infrastructure.ts",
+    "ts/db/ts-redis-importtype/probe.ts",
+    "ts/db/ts-redis-read/Infrastructure.ts",
+    "ts/db/ts-redis-read/probe.ts",
+    "ts/db/ts-same-name/Infrastructure.ts",
+    "ts/db/ts-same-name/probe.ts",
+    "ts/db/ts-shell-adapter/Infrastructure.ts",
+    "ts/db/ts-shell-adapter/probe.ts",
+    "ts/db/ts-sql-value/Infrastructure.ts",
+    "ts/db/ts-sql-value/probe.ts",
+    "ts/ui/ambient-date/entry.ts",
+    "ts/ui/callback/entry.ts",
+    "ts/ui/clock-alias/entry.ts",
+    "ts/ui/clock/entry.ts",
+    "ts/ui/computed/entry.ts",
+    "ts/ui/copy-sort/entry.ts",
+    "ts/ui/copy/entry.ts",
+    "ts/ui/dom/entry.ts",
+    "ts/ui/entropy/entry.ts",
+    "ts/ui/event-later/entry.tsx",
+    "ts/ui/explicit-time/entry.ts",
+    "ts/ui/filter-as-data/entry.ts",
+    "ts/ui/fixed-date/entry.ts",
+    "ts/ui/fresh-alias/entry.ts",
+    "ts/ui/fresh-list/entry.ts",
+    "ts/ui/getter-clock/entry.ts",
+    "ts/ui/helper-input/entry.ts",
+    "ts/ui/helper-input/helper.ts",
+    "ts/ui/helper-local/entry.ts",
+    "ts/ui/helper-local/helper.ts",
+    "ts/ui/hidden-storage/entry.ts",
+    "ts/ui/hidden-storage/helper.ts",
+    "ts/ui/hook-pure/entry.tsx",
+    "ts/ui/hook-storage/entry.tsx",
+    "ts/ui/hook-time/entry.tsx",
+    "ts/ui/http/entry.ts",
+    "ts/ui/import-clock/entry.ts",
+    "ts/ui/import-clock/helper.ts",
+    "ts/ui/indexed-db/entry.ts",
+    "ts/ui/input-alias/entry.ts",
+    "ts/ui/input-child/entry.ts",
+    "ts/ui/input-field/entry.ts",
+    "ts/ui/input-list/entry.ts",
+    "ts/ui/log/entry.ts",
+    "ts/ui/map-double/entry.ts",
+    "ts/ui/map-time/entry.ts",
+    "ts/ui/mongo-read/entry.ts",
+    "ts/ui/mongo-write/entry.ts",
+    "ts/ui/pg-helper/entry.ts",
+    "ts/ui/pg-helper/helper.ts",
+    "ts/ui/pg-select/entry.ts",
+    "ts/ui/pg-write/entry.ts",
+    "ts/ui/pure-import/entry.ts",
+    "ts/ui/pure-import/helper.ts",
+    "ts/ui/recursion/entry.ts",
+    "ts/ui/redis-get/entry.ts",
+    "ts/ui/redis-set/entry.ts",
+    "ts/ui/render-async/entry.tsx",
+    "ts/ui/render-fixed/entry.tsx",
+    "ts/ui/render-helper/entry.tsx",
+    "ts/ui/render-helper/helper.ts",
+    "ts/ui/render-local/entry.tsx",
+    "ts/ui/render-props/entry.tsx",
+    "ts/ui/render-random/entry.tsx",
+    "ts/ui/render-storage/entry.tsx",
+    "ts/ui/render-time-prop/entry.tsx",
+    "ts/ui/render-time/entry.tsx",
+    "ts/ui/render-value/entry.tsx",
+    "ts/ui/repo-interface/entry.ts",
+    "ts/ui/round/entry.ts",
+    "ts/ui/same-name/entry.ts",
+    "ts/ui/shadow-clock/entry.ts",
+    "ts/ui/shallow-copy/entry.ts",
+    "ts/ui/shared/entry.ts",
+    "ts/ui/sql-as-data/entry.ts",
+    "ts/ui/storage-write/entry.ts",
+    "ts/ui/storage/entry.ts",
+    "ts/ui/total/entry.ts",
+    "ts/ui/uncertain-alias/entry.ts",
+    "ts/ui/unused/entry.ts",
+    "ts/ui/uuid/entry.ts",
+    "ts/ui/virtual/entry.ts",
+    "union/all-three/Core.cs",
+    "union/all-three/Shell.cs",
+    "union/ambient-time/Core.cs",
+    "union/ambient-time/Shell.cs",
+    "union/combined-pattern/Core.cs",
+    "union/combined-pattern/Shell.cs",
+    "union/computed-member/Core.cs",
+    "union/computed-member/Shell.cs",
+    "union/default-statement/Core.cs",
+    "union/default-statement/Shell.cs",
+    "union/deferred-payload/Core.cs",
+    "union/deferred-payload/Shell.cs",
+    "union/discard-hides-review/Core.cs",
+    "union/discard-hides-review/Shell.cs",
+    "union/effect-with-io/Core.cs",
+    "union/effect-with-io/Shell.cs",
+    "union/empty-property-pattern/Core.cs",
+    "union/empty-property-pattern/Shell.cs",
+    "union/executable-delegate/Core.cs",
+    "union/executable-delegate/Shell.cs",
+    "union/explicit-statement/Core.cs",
+    "union/explicit-statement/Shell.cs",
+    "union/fully-covered-with-default/Core.cs",
+    "union/fully-covered-with-default/Shell.cs",
+    "union/guarded-only/Core.cs",
+    "union/guarded-only/Shell.cs",
+    "union/guarded-with-backup/Core.cs",
+    "union/guarded-with-backup/Shell.cs",
+    "union/hidden-capability/Core.cs",
+    "union/hidden-capability/Shell.cs",
+    "union/hidden-clock-in-property/Core.cs",
+    "union/hidden-clock-in-property/Shell.cs",
+    "union/hidden-io/Core.cs",
+    "union/hidden-io/Shell.cs",
+    "union/init-array/Core.cs",
+    "union/init-array/Shell.cs",
+    "union/init-property/Core.cs",
+    "union/init-property/Shell.cs",
+    "union/list-property/Core.cs",
+    "union/list-property/Shell.cs",
+    "union/method-in-effect/Core.cs",
+    "union/method-in-effect/Shell.cs",
+    "union/misbound-assembly/Core.cs",
+    "union/misbound-assembly/Shell.cs",
+    "union/missing-entry/Core.cs",
+    "union/missing-entry/Shell.cs",
+    "union/mutable-base/Core.cs",
+    "union/mutable-base/Shell.cs",
+    "union/mutable-field/Core.cs",
+    "union/mutable-field/Shell.cs",
+    "union/mutable-setter/Core.cs",
+    "union/mutable-setter/Shell.cs",
+    "union/mutate-input/Core.cs",
+    "union/mutate-input/Shell.cs",
+    "union/namespace-alias/Core.cs",
+    "union/namespace-alias/Shell.cs",
+    "union/nested-immutable/Core.cs",
+    "union/nested-immutable/Shell.cs",
+    "union/nested-state/Core.cs",
+    "union/nested-state/Shell.cs",
+    "union/new-case-missing/Core.cs",
+    "union/new-case-missing/Shell.cs",
+    "union/normal-int-switch/Core.cs",
+    "union/normal-int-switch/Shell.cs",
+    "union/opaque-callback/Core.cs",
+    "union/opaque-callback/Shell.cs",
+    "union/partial-statement/Core.cs",
+    "union/partial-statement/Shell.cs",
+    "union/prefix-lookalike/Core.cs",
+    "union/prefix-lookalike/Shell.cs",
+    "union/recursive-record/Core.cs",
+    "union/recursive-record/Shell.cs",
+    "union/relax-boundary/Core.cs",
+    "union/relax-boundary/Shell.cs",
+    "union/relax-coverage/Core.cs",
+    "union/relax-coverage/Shell.cs",
+    "union/relax-discard/Core.cs",
+    "union/relax-discard/Shell.cs",
+    "union/relax-effect/Core.cs",
+    "union/relax-effect/Shell.cs",
+    "union/relax-mutation/Core.cs",
+    "union/relax-mutation/Shell.cs",
+    "union/shell-io/Core.cs",
+    "union/shell-io/Shell.cs",
+    "union/storage-assembly/Core.cs",
+    "union/storage-assembly/Shell.cs",
+    "union/task-return/Core.cs",
+    "union/task-return/Shell.cs",
+    "union/union-in-list/Core.cs",
+    "union/union-in-list/Shell.cs",
+    "union/var-catch-all/Core.cs",
+    "union/var-catch-all/Shell.cs",
+    "union/wrong-return/Core.cs",
+    "union/wrong-return/Shell.cs"
+  ],
+  "issues": [
+    [
+      "db/constructor-injection.cs",
+      8,
+      "csharpsquid:S2094",
+      "Remove this empty class, write its code or make it an \"interface\"."
+    ],
+    [
+      "db/ef-type-only.cs",
+      10,
+      "csharpsquid:S1186",
+      "Add a nested comment explaining why this method is empty, throw a 'NotSupportedException' or complete the implementation."
+    ],
+    [
+      "db/entity-attribute.cs",
+      8,
+      "csharpsquid:S2094",
+      "Remove this empty class, write its code or make it an \"interface\"."
+    ],
+    [
+      "db/nested-type.cs",
+      10,
+      "csharpsquid:S1186",
+      "Add a nested comment explaining why this method is empty, throw a 'NotSupportedException' or complete the implementation."
+    ],
+    [
+      "db/sql-description.cs",
+      10,
+      "csharpsquid:S3400",
+      "Remove this method and declare a constant for this value."
+    ],
+    [
+      "db/unused-driver-alias.cs",
+      8,
+      "csharpsquid:S2094",
+      "Remove this empty class, write its code or make it an \"interface\"."
+    ],
+    [
+      "modules/src/core/alias.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/core/core-infra.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/core/core-ui.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/core/default.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/core/domain/order/nested.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/core/index-file.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/core/same-layer.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/core/target/allowed-alias.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/target/allowed-nested.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/target/allowed-side.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/target/allowed-tsx.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/target/allowed-type.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/target/infra-core.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/target/same-layer.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/target/ui-core.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/core/unused-value.ts",
+      1,
+      "typescript:S1128",
+      "Remove this unused import of 'value'."
+    ],
+    [
+      "modules/src/infra/allowed-alias.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/infra/domain/order/allowed-nested.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/infra/infra-core.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/infra/infra-ui.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/infra/renamed.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/infra/target/allowed-index/index.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/allowed-lazy.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/allowed-reexport.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/barrel.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/core-infra.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/default.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/index-file/index.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/lazy-alias.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/nested.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/side-effect.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/type-only.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/type-reexport.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/ui-infra.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/infra/target/unused-value.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/allowed-index.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/ui/target/alias.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/aliased-type.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/core-ui.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/infra-ui.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/lazy-view.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/named-barrel.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/namespace.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/renamed.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/tsx-view.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/target/type-reference.ts",
+      1,
+      "typescript:S6564",
+      "Remove this redundant type alias and replace its occurrences with \"number\"."
+    ],
+    [
+      "modules/src/ui/ui-core.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "modules/src/ui/ui-infra.ts",
+      1,
+      "typescript:S7763",
+      "Use `export\u2026from` to re-export `x`."
+    ],
+    [
+      "ownership/AliasChain.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/BothContexts.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/BothExternal.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/BothLocal.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/BranchAssignment.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/BranchAssignment.cs",
+      4,
+      "csharpsquid:S1121",
+      "Extract the assignment of 't' from this expression."
+    ],
+    [
+      "ownership/BranchAssignment.cs",
+      4,
+      "csharpsquid:S1854",
+      "Remove this useless assignment to local variable 't'."
+    ],
+    [
+      "ownership/CallbackAndWrite.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/CrossTwoHelpers.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/CyclicReturn.cs",
+      4,
+      "csharpsquid:S1104",
+      "Make this field 'private' and encapsulate it in a 'public' property."
+    ],
+    [
+      "ownership/CyclicReturn.cs",
+      4,
+      "external_roslyn:CS8618",
+      "Non-nullable field 'Next' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable."
+    ],
+    [
+      "ownership/FreshAlias.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/FreshFactory.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/HiddenGetter.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/IgnoreOtherEffects.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/InputHelper.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/LocalHelper.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/MayAlias.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/NestedInput.cs",
+      4,
+      "csharpsquid:S1104",
+      "Make this field 'private' and encapsulate it in a 'public' property."
+    ],
+    [
+      "ownership/NestedInput.cs",
+      4,
+      "external_roslyn:CS8618",
+      "Non-nullable field 'Values' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable."
+    ],
+    [
+      "ownership/NestedLocal.cs",
+      4,
+      "external_roslyn:CS8618",
+      "Non-nullable field 'Values' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable."
+    ],
+    [
+      "ownership/OldAlias.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/OldAlias.cs",
+      4,
+      "csharpsquid:S1854",
+      "Remove this useless assignment to local variable 'b'."
+    ],
+    [
+      "ownership/OldFreshAlias.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/OldFreshAlias.cs",
+      4,
+      "csharpsquid:S1854",
+      "Remove this useless assignment to local variable 'b'."
+    ],
+    [
+      "ownership/PassThrough.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/PublishNested.cs",
+      4,
+      "csharpsquid:S1104",
+      "Make this field 'private' and encapsulate it in a 'public' property."
+    ],
+    [
+      "ownership/PublishNested.cs",
+      4,
+      "external_roslyn:CS8618",
+      "Non-nullable field 'Values' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable."
+    ],
+    [
+      "ownership/ReadOnlyList.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/RebindFresh.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/RebindFresh.cs",
+      4,
+      "csharpsquid:S1854",
+      "Remove this useless assignment to local variable 'b'."
+    ],
+    [
+      "ownership/RebindInput.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/RebindInput.cs",
+      4,
+      "csharpsquid:S1854",
+      "Remove this useless assignment to local variable 'b'."
+    ],
+    [
+      "ownership/ReceiverBeforeValue.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/ReceiverBeforeValue.cs",
+      4,
+      "csharpsquid:S1121",
+      "Extract the assignment of 't' from this expression."
+    ],
+    [
+      "ownership/ReceiverBeforeValue.cs",
+      4,
+      "csharpsquid:S1854",
+      "Remove this useless assignment to local variable 't'."
+    ],
+    [
+      "ownership/RecursiveHelper.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/RetainOpaque.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/ReturnAlias.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/ReturnNested.cs",
+      4,
+      "csharpsquid:S1104",
+      "Make this field 'private' and encapsulate it in a 'public' property."
+    ],
+    [
+      "ownership/ReturnNested.cs",
+      4,
+      "external_roslyn:CS8618",
+      "Non-nullable field 'Values' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable."
+    ],
+    [
+      "ownership/SharedArray.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/UnknownCollection.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/UnsupportedLoop.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ownership/UnsupportedLoop.cs",
+      4,
+      "csharpsquid:S2681",
+      "This line will not be executed in a loop; only the first line of this 1-line block will be. The rest will execute only once."
+    ],
+    [
+      "ownership/WrappedInput.cs",
+      4,
+      "external_roslyn:CS8618",
+      "Non-nullable field 'Values' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable."
+    ],
+    [
+      "purity/Abs.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Add.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Alias.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/AliasWrite.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Array.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Clock.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ClockDelegate.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ConsoleRead.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ConsoleRead.cs",
+      4,
+      "external_roslyn:CS8603",
+      "Possible null reference return."
+    ],
+    [
+      "purity/Const.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Culture.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/CurrentCulture.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/DelegateInvoke.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Dynamic.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/EmptyGuid.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/EnvironmentVar.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/EnvironmentVar.cs",
+      4,
+      "external_roslyn:CS8603",
+      "Possible null reference return."
+    ],
+    [
+      "purity/External.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ExternalPure.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/File.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/FileWrite.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Fixed.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Fixed.cs",
+      4,
+      "csharpsquid:S6562",
+      "Provide the \"DateTimeKind\" when creating this object."
+    ],
+    [
+      "purity/GlobalRead.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/GlobalRead.cs",
+      4,
+      "csharpsquid:S1104",
+      "Make this field 'private' and encapsulate it in a 'public' property."
+    ],
+    [
+      "purity/GlobalRead.cs",
+      4,
+      "csharpsquid:S2223",
+      "Change the visibility of 'Value' or make it 'const' or 'readonly'."
+    ],
+    [
+      "purity/Guid7.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Helper.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/HelperDeep.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/HelperPure.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Id.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/IndirectList.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/InjectedTime.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/InputDate.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/InvariantFormat.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Lazy.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Lazy.cs",
+      4,
+      "csharpsquid:S1751",
+      "Refactor the containing loop to do more than one iteration."
+    ],
+    [
+      "purity/Lazy.cs",
+      4,
+      "csharpsquid:S2681",
+      "This line will not be executed in a loop; only the first line of this 1-line block will be. The rest will execute only once."
+    ],
+    [
+      "purity/Local.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Local.cs",
+      4,
+      "csharpsquid:S2681",
+      "This line will not be executed in a loop; only the first line of this 1-line block will be. The rest will execute only once."
+    ],
+    [
+      "purity/LocalArray.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/LocalCallback.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/LocalFn.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/LocalList.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/LocalSeed.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/LocalZone.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Memory.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/MethodGroup.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/MutableReturn.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/MutateList.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Network.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/NowOffset.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Ordinal.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Property.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/PropertyPure.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Pure.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Random.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ReadArray.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ReadOnlySpan.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Recursion.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Ref.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Reflection.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Reflection.cs",
+      4,
+      "external_roslyn:CS8603",
+      "Possible null reference return."
+    ],
+    [
+      "purity/SharedList.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/State.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/State.cs",
+      4,
+      "csharpsquid:S1104",
+      "Make this field 'private' and encapsulate it in a 'public' property."
+    ],
+    [
+      "purity/State.cs",
+      4,
+      "csharpsquid:S2223",
+      "Change the visibility of 'Counter' or make it 'const' or 'readonly'."
+    ],
+    [
+      "purity/StaticClock.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/StaticInitializer.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Stopwatch.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/StringLen.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/Tuple.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/UnmarkedAdd.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/UnmarkedClock.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/UnmarkedFileWrite.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/UnmarkedLocalArray.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/UpperInvariant.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ViaExtension.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "purity/ViaLambda.cs",
+      3,
+      "csharpsquid:S1118",
+      "Add a 'protected' constructor or the 'static' keyword to the class declaration."
+    ],
+    [
+      "ts/ui/copy-sort/entry.ts",
+      1,
+      "typescript:S2871",
+      "Provide a compare function to avoid sorting elements alphabetically."
+    ],
+    [
+      "ts/ui/render-props/entry.tsx",
+      1,
+      "typescript:S6759",
+      "Mark the props of the component as read-only."
+    ],
+    [
+      "ts/ui/render-time-prop/entry.tsx",
+      1,
+      "typescript:S6759",
+      "Mark the props of the component as read-only."
+    ],
+    [
+      "ts/ui/render-value/entry.tsx",
+      1,
+      "typescript:S6759",
+      "Mark the props of the component as read-only."
+    ],
+    [
+      "ts/ui/shadow-clock/entry.ts",
+      1,
+      "typescript:S2137",
+      "Do not use \"Date\" to declare a variable - use another name."
+    ],
+    [
+      "union/default-statement/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 's'."
+    ],
+    [
+      "union/explicit-statement/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 'q'."
+    ],
+    [
+      "union/explicit-statement/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 'r'."
+    ],
+    [
+      "union/explicit-statement/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 's'."
+    ],
+    [
+      "union/fully-covered-with-default/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 'q'."
+    ],
+    [
+      "union/fully-covered-with-default/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 'r'."
+    ],
+    [
+      "union/fully-covered-with-default/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 's'."
+    ],
+    [
+      "union/guarded-only/Shell.cs",
+      4,
+      "external_roslyn:CS8846",
+      "The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Trial4.Core.Save' is not covered. However, a pattern with a 'when' clause might successfully match this value."
+    ],
+    [
+      "union/hidden-clock-in-property/Core.cs",
+      5,
+      "csharpsquid:S2325",
+      "Make 'Year' a static property."
+    ],
+    [
+      "union/mutable-base/Core.cs",
+      9,
+      "csharpsquid:S2094",
+      "Remove this empty record, write its code or make it an \"interface\"."
+    ],
+    [
+      "union/mutable-field/Core.cs",
+      5,
+      "csharpsquid:S1104",
+      "Make this field 'private' and encapsulate it in a 'public' property."
+    ],
+    [
+      "union/new-case-missing/Shell.cs",
+      4,
+      "external_roslyn:CS8509",
+      "The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Trial3.Core.Review' is not covered."
+    ],
+    [
+      "union/partial-statement/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 'r'."
+    ],
+    [
+      "union/partial-statement/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 's'."
+    ],
+    [
+      "union/relax-coverage/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 'r'."
+    ],
+    [
+      "union/relax-coverage/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 's'."
+    ],
+    [
+      "union/task-return/Core.cs",
+      10,
+      "csharpsquid:S112",
+      "'System.Exception' should not be thrown by user code."
+    ],
+    [
+      "union/var-catch-all/Shell.cs",
+      4,
+      "csharpsquid:S1481",
+      "Remove the unused local variable 'value'."
+    ]
+  ]
+}

@@ -1,0 +1,113 @@
+case,reason
+02/alias,declared model vs assembly
+02/allow-DC,declared model vs assembly
+02/allow-SC,declared model vs assembly
+02/allow-SD,declared model vs assembly
+02/clock,declared model vs assembly
+02/code-only,declared model vs assembly
+02/deny-CD,declared model vs assembly
+02/deny-CS,declared model vs assembly
+02/deny-DS,declared model vs assembly
+02/flip,declared model vs assembly
+02/generic,declared model vs assembly
+02/model-only,declared model vs assembly
+02/mutation,declared model vs assembly
+02/signature,declared model vs assembly
+02/typeof,declared model vs assembly
+02/unmapped,declared model vs assembly
+02/unused-ref,declared model vs assembly
+04/allow-discard,policy and build orchestration
+04/allowed-unused,policy and build orchestration
+04/assembly-mismatch,policy and build orchestration
+04/callback,policy and build orchestration
+04/callback-strict,policy and build orchestration
+04/catch-all,policy and build orchestration
+04/clean,policy and build orchestration
+04/clock,policy and build orchestration
+04/conditional-off,policy and build orchestration
+04/cycle,policy and build orchestration
+04/disabled-analyzers,policy and build orchestration
+04/duplicate-key,policy and build orchestration
+04/executable-payload,policy and build orchestration
+04/forbidden-type,policy and build orchestration
+04/forbidden-unused,policy and build orchestration
+04/invalid-edge,policy and build orchestration
+04/invalid-key,policy and build orchestration
+04/missing-purity,policy and build orchestration
+04/missing-use,policy and build orchestration
+04/mutable-input,policy and build orchestration
+04/mutable-input-unchecked,policy and build orchestration
+04/mutable-payload,policy and build orchestration
+04/no-policy,policy and build orchestration
+04/orphan,policy and build orchestration
+04/permission-removed,policy and build orchestration
+04/suppressed,policy and build orchestration
+04/swapped-policy,policy and build orchestration
+04/target-missing,policy and build orchestration
+04/transitive-use,policy and build orchestration
+04/unexpected-use,policy and build orchestration
+04/union-boundary,policy and build orchestration
+04/wrong-namespace,policy and build orchestration
+05/array,cross-assembly visibility
+05/auto,cross-assembly visibility
+05/constructor,cross-assembly visibility
+05/conversion,cross-assembly visibility
+05/deferred,cross-assembly visibility
+05/delegate,cross-assembly visibility
+05/diamond,cross-assembly visibility
+05/direct,cross-assembly visibility
+05/dynamic,cross-assembly visibility
+05/edit,cross-assembly visibility
+05/extension,cross-assembly visibility
+05/file,cross-assembly visibility
+05/fixed,cross-assembly visibility
+05/floating,cross-assembly visibility
+05/generic,cross-assembly visibility
+05/getter,cross-assembly visibility
+05/impure-overload,cross-assembly visibility
+05/independent,cross-assembly visibility
+05/initializer,cross-assembly visibility
+05/interface,cross-assembly visibility
+05/local,cross-assembly visibility
+05/local-function,cross-assembly visibility
+05/mixed,cross-assembly visibility
+05/mutual-recursion,cross-assembly visibility
+05/nested,cross-assembly visibility
+05/operator,cross-assembly visibility
+05/polymorphic,cross-assembly visibility
+05/pure-overload,cross-assembly visibility
+05/pure-recursion,cross-assembly visibility
+05/static-initializer,cross-assembly visibility
+05/unused-local,cross-assembly visibility
+05/vendor-clock,cross-assembly visibility
+05/vendor-pure,cross-assembly visibility
+09/allow-jpy,two-version REST compatibility
+09/change-media,two-version REST compatibility
+09/change-status,two-version REST compatibility
+09/description,two-version REST compatibility
+09/drop-get,two-version REST compatibility
+09/drop-optional-output,two-version REST compatibility
+09/drop-unconsumed,two-version REST compatibility
+09/duplicate-operation,two-version REST compatibility
+09/external-ref,two-version REST compatibility
+09/extra-output,two-version REST compatibility
+09/implementation-drift,two-version REST compatibility
+09/invalid-document,two-version REST compatibility
+09/invalid-ref,two-version REST compatibility
+09/lower-input-min,two-version REST compatibility
+09/narrow-output,two-version REST compatibility
+09/negative-output,two-version REST compatibility
+09/new-status,two-version REST compatibility
+09/optional-input,two-version REST compatibility
+09/optional-output,two-version REST compatibility
+09/optional-query,two-version REST compatibility
+09/output-type,two-version REST compatibility
+09/raise-input-min,two-version REST compatibility
+09/reject-usd,two-version REST compatibility
+09/rename-operation,two-version REST compatibility
+09/rename-output,two-version REST compatibility
+09/request-type,two-version REST compatibility
+09/require-note,two-version REST compatibility
+09/required-query,two-version REST compatibility
+09/shorten-note,two-version REST compatibility
+09/unchanged,two-version REST compatibility
