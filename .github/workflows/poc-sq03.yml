@@ -1,0 +1,30 @@
+name: POC-SQ03 gate regression
+on:
+  pull_request:
+    paths:
+      - 'poc-sq03/**'
+      - 'poc-sq02/**'
+      - 'poc-05/**'
+      - '.github/workflows/poc-sq03.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: poc-sq03
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - run: python3 -m pip install -r ../poc-05/requirements.txt
+      - run: python3 -m unittest -v
+      - run: python3 exercise.py

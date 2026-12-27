@@ -1,0 +1,112 @@
+[
+  {
+    "case": "baseline",
+    "policy": "Sonar way",
+    "variant": "none",
+    "server": "25.12.0.117093",
+    "gate": "OK",
+    "conditions": [],
+    "violations": 3,
+    "nonCH": 3,
+    "primary": 0,
+    "secondary": 0,
+    "complete": true
+  },
+  {
+    "case": "default-full",
+    "policy": "Sonar way",
+    "variant": "full",
+    "server": "25.12.0.117093",
+    "gate": "OK",
+    "conditions": [],
+    "violations": 32,
+    "nonCH": 3,
+    "primary": 29,
+    "secondary": 37,
+    "complete": true
+  },
+  {
+    "case": "overall-none",
+    "policy": "overall",
+    "variant": "none",
+    "server": "25.12.0.117093",
+    "gate": "OK",
+    "conditions": [
+      {
+        "status": "OK",
+        "metricKey": "violations",
+        "comparator": "GT",
+        "errorThreshold": "3",
+        "actualValue": "3"
+      }
+    ],
+    "violations": 3,
+    "nonCH": 3,
+    "primary": 0,
+    "secondary": 0,
+    "complete": true
+  },
+  {
+    "case": "overall-review",
+    "policy": "overall",
+    "variant": "review",
+    "server": "25.12.0.117093",
+    "gate": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "violations",
+        "comparator": "GT",
+        "errorThreshold": "3",
+        "actualValue": "14"
+      }
+    ],
+    "violations": 14,
+    "nonCH": 3,
+    "primary": 11,
+    "secondary": 1,
+    "complete": true
+  },
+  {
+    "case": "overall-full",
+    "policy": "overall",
+    "variant": "full",
+    "server": "25.12.0.117093",
+    "gate": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "violations",
+        "comparator": "GT",
+        "errorThreshold": "3",
+        "actualValue": "32"
+      }
+    ],
+    "violations": 32,
+    "nonCH": 3,
+    "primary": 29,
+    "secondary": 37,
+    "complete": true
+  },
+  {
+    "case": "rescan-full",
+    "policy": "Sonar way",
+    "variant": "full",
+    "server": "25.12.0.117093",
+    "gate": "OK",
+    "conditions": [
+      {
+        "status": "OK",
+        "metricKey": "new_violations",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "0"
+      }
+    ],
+    "violations": 32,
+    "nonCH": 3,
+    "primary": 29,
+    "secondary": 37,
+    "complete": true
+  }
+]
