@@ -17,6 +17,16 @@ internal static class Coverage
         var layers = coverage.EnumerateObject().Select(p => p.Name).ToHashSet();
         Require(diagnostics.ValueKind == JsonValueKind.Array && skipped.ValueKind == JsonValueKind.Array,
             "invalid-build");
+        // A project cycle or inventory mismatch blocks before the build, so no layer can have a receipt.
+        if (status == "block" && report.GetProperty("buildExit").ValueKind == JsonValueKind.Null)
+        {
+            var errors = diagnostics.EnumerateArray().Select(d => d.GetProperty("severity").GetString() == "error"
+                ? d.GetProperty("id").GetString() : null).ToArray();
+            Require(layers.Count == 0 && skipped.GetArrayLength() == 0 &&
+                errors.All(id => id is "AR002" or "AR003" or "AR004") &&
+                errors.Any(id => id is "AR002" or "AR003"), "incomplete-build");
+            return;
+        }
         var halted = status == "block" && diagnostics.EnumerateArray().Any(d =>
             d.GetProperty("severity").GetString() == "error");
         string[] roles = ["Core", "Infrastructure", "Shell"];

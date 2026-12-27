@@ -15,7 +15,7 @@ async Task Probe(string mode, string expected, string slot = "backend", string v
     var result = await Transport.Run(job with { Plugin = peer }, new string('a', 64), TimeSpan.FromSeconds(3));
     var observed = result.Failure ?? result.Check.Status;
     if (observed != expected || result.Check.Status != verdict ||
-        result.Check.Slot != slot || verdict == "check-failed" && result.Check.Exit != 2)
+        result.Check.Slot != slot || verdict != "check-failed" && result.Evidence is null || verdict == "check-failed" && result.Check.Exit != 2)
         throw new Exception($"{mode}: expected {expected}/{verdict}, got {observed}/{result.Check.Status}");
     probes.Add(mode, observed);
 }
@@ -40,7 +40,9 @@ foreach (var mode in new[] { "wrong-plugin", "wrong-slot", "wrong-operation", "s
     await Probe(mode, "wrong-request");
 foreach (var mode in new[] { "crash", "extra-output", "bad-utf8", "invalid-text", "duplicate-key", "lost-telemetry" })
     await Probe(mode, "invalid-response");
-foreach (var mode in new[] { "no-layer", "skipped", "failed-build", "no-core-block" })
+foreach (var mode in new[] { "cycle", "orphan", "assembly-mismatch" })
+    await Probe(mode, "block", verdict: "block");
+foreach (var mode in new[] { "no-layer", "skipped", "failed-build", "no-core-block", "unbuilt-purity" })
     await Probe(mode, "incomplete-build");
 foreach (var mode in new[] { "wrong-policy", "duplicate-rule", "drop-FC012", "drop-FC012U", "drop-DU001", "drop-AR001" })
     await Probe(mode, "missing-analyzer");

@@ -60,7 +60,7 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | [POC-CORE01](poc-core01/README.md) | Python vs C# .NET 11 | [16,492 cases](poc-core01/results/correctness.json), [benchmarks](poc-core01/results/benchmark.json), deployment, maintainability, CH.Purity self-check and [ADR](poc-core01/ADR-CORE01-001.md) |
 | [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [96 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
 | [POC-CORE03](poc-core03/README.md) | Functional policy engine | [C# union decisions](poc-core03/results/evidence.json) across 16,492 gate cases, 32 FCIS replays, 512 graphs and 25 additional probes |
-| [POC-CORE04](poc-core04/README.md) | Analyzer plugin protocol | [44 probes and two live scans](poc-core04/results/evidence.json) with a .NET 11 host, Python and Node.js adapters, coverage checks and failure handling |
+| [POC-CORE04](poc-core04/README.md) | Analyzer plugin protocol | [48 probes and two live scans](poc-core04/results/evidence.json) with a .NET 11 host, Python and Node.js adapters, coverage checks and failure handling |
 | POC-CORE05 | CH.Architecture CLI and distribution | Installable .NET tool, NuGet analyzer, project initialization, stable diagnostics and exit codes, JSON and SARIF output |
 | CORE05 adoption check | [Install in a different repository in five minutes](#five-minute-installation-goal) | Timed clean checkout, real diagnostic, successful repair and reproducible CI setup |
 | POC-CORE06 | Self-hosting | Enforce the framework's architecture on its own projects and demonstrate detection of seeded violations in CI |

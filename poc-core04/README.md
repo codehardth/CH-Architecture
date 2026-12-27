@@ -24,7 +24,7 @@ The last command prints one JSON report. Read `status` and `exit` for the aggreg
 
 ## Results
 
-[Recorded observations](results/evidence.json) include 44 process probes, two live scans and a duplicate-key manifest rejected with `SPEC002`. The baseline compares **all seven evidence objects** against [POC-13](../poc-13/results/evidence.json). The mixed scan changes only temporary copies. The missing analyzer wins the aggregate decision, while the report preserves six other results.
+[Recorded observations](results/evidence.json) include 48 process probes, two live scans and a duplicate-key manifest rejected with `SPEC002`. The baseline compares **all seven evidence objects** against [POC-13](../poc-13/results/evidence.json). The mixed scan changes only temporary copies. The missing analyzer wins the aggregate decision, while the report preserves six other results.
 
 | Slot | Adapter | Required capabilities | Baseline | Mixed scan |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ CI runs the verifier without changing the snapshot. Use `python3 verify.py --rec
 }
 ```
 
-Status and process exit must agree. CORE03 prioritizes `check-failed` (2), then `block` (1), `review` (3) and `pass` (0). A plugin failure supplies an empty coverage list and an evidence object. Other verdicts require all declared capabilities and [slot-specific evidence](Host/Coverage.cs). For example, a passing backend must show a successful build, matching policy and expected analyzer rules for all three layers, including FC012 and FC012U in Core. A compiler error may prevent downstream builds on a block. Core evidence remains mandatory and skipped layers must match the omissions.
+Status and process exit must agree. CORE03 prioritizes `check-failed` (2), then `block` (1), `review` (3) and `pass` (0). A plugin failure supplies an empty coverage list and an evidence object. Other verdicts require all declared capabilities and [slot-specific evidence](Host/Coverage.cs). For example, a passing backend must show a successful build, matching policy and expected analyzer rules for all three layers, including FC012 and FC012U in Core. A compiler error may prevent downstream builds on a block. Core evidence remains mandatory and skipped layers must match the omissions. A project cycle (AR002) or inventory mismatch (AR003) blocks before any build, so the host accepts it without layer evidence.
 
 [Transport](Host/Transport.cs) limits stdout to 1 MiB, stderr to 64 KiB and elapsed time to 15 seconds for describe and 270 seconds for check. Malformed responses, duplicate fields, mismatched IDs, timeouts and missing executables produce a failed check. The host continues to the next slot.
 
