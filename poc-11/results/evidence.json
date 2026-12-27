@@ -1,0 +1,350 @@
+{
+  "counts": {
+    "pass": 6,
+    "block": 22,
+    "review": 3,
+    "check-failed": 4
+  },
+  "misses": 9,
+  "rows": [
+    {
+      "id": "sse-utf8",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "pass",
+      "reason": "matched",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-crlf",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "3a206865617274626561740d0a0d0a69643a20370d0a6576656e743a206f726465722e637265617465640d0a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0d0a0d0a",
+      "status": "pass",
+      "reason": "matched",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-multiline",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c0a646174613a2022746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "pass",
+      "reason": "matched",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-batch",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "pass",
+      "reason": "matched",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-bad-second",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a6576656e743a206f726465722e637265617465640a646174613a207b7d0a0a",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": false
+    },
+    {
+      "id": "sse-other-channel",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e6368616e6765640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "block",
+      "reason": "event",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-default",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "block",
+      "reason": "event",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-reverse",
+      "transport": "sse",
+      "address": "/events",
+      "action": "receive",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "block",
+      "reason": "direction",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-type",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a2230222c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": false
+    },
+    {
+      "id": "sse-missing",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031227d0a0a",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": true
+    },
+    {
+      "id": "sse-invalid-date",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22796573746572646179227d0a0a",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": false
+    },
+    {
+      "id": "sse-json",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b0a0a",
+      "status": "block",
+      "reason": "json",
+      "payloadOnly": null
+    },
+    {
+      "id": "sse-utf8-error",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "ff",
+      "status": "block",
+      "reason": "utf8",
+      "payloadOnly": null
+    },
+    {
+      "id": "sse-heartbeat",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "3a2070696e670a0a",
+      "status": "review",
+      "reason": "no-event",
+      "payloadOnly": null
+    },
+    {
+      "id": "sse-truncated",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a",
+      "status": "review",
+      "reason": "incomplete",
+      "payloadOnly": null
+    },
+    {
+      "id": "sse-pending-tail",
+      "transport": "sse",
+      "address": "/events",
+      "action": "send",
+      "bytes": "6576656e743a206f726465722e637265617465640a646174613a207b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d0a0a646174613a207b",
+      "status": "review",
+      "reason": "incomplete",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-send",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "pass",
+      "reason": "matched",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-receive",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "receive",
+      "bytes": "7b226576656e74223a226f726465722e737562736372696265222c2264617461223a7b226964223a22e0b8813031227d7d",
+      "status": "pass",
+      "reason": "matched",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-reverse-send",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "receive",
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "block",
+      "reason": "direction",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-reverse-receive",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e737562736372696265222c2264617461223a7b226964223a22e0b8813031227d7d",
+      "status": "block",
+      "reason": "direction",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-unknown-event",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e6f6c64222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "block",
+      "reason": "event",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-other-channel",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e63726561746564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "block",
+      "reason": "event",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-empty-id",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "receive",
+      "bytes": "7b226576656e74223a226f726465722e737562736372696265222c2264617461223a7b226964223a22227d7d",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": false
+    },
+    {
+      "id": "ws-wrong-schema",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "receive",
+      "bytes": "7b226576656e74223a226f726465722e737562736372696265222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": true
+    },
+    {
+      "id": "ws-extra",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a222c22646973636f756e74223a317d7d",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": false
+    },
+    {
+      "id": "ws-negative",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a2d312c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "block",
+      "reason": "payload",
+      "payloadOnly": false
+    },
+    {
+      "id": "ws-array",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "5b5d",
+      "status": "block",
+      "reason": "envelope",
+      "payloadOnly": null
+    },
+    {
+      "id": "ws-extra-key",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d2c2276223a317d",
+      "status": "block",
+      "reason": "envelope",
+      "payloadOnly": null
+    },
+    {
+      "id": "ws-syntax",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "bytes": "7b",
+      "status": "block",
+      "reason": "json",
+      "payloadOnly": null
+    },
+    {
+      "id": "ws-binary",
+      "transport": "ws",
+      "address": "/socket",
+      "action": "send",
+      "binary": true,
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "block",
+      "reason": "binary",
+      "payloadOnly": null
+    },
+    {
+      "id": "ws-wrong-path",
+      "transport": "ws",
+      "address": "/events",
+      "action": "send",
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "block",
+      "reason": "channel",
+      "payloadOnly": null
+    },
+    {
+      "id": "ws-missing-direction",
+      "transport": "ws",
+      "address": "/socket",
+      "action": null,
+      "bytes": "7b226576656e74223a226f726465722e6368616e676564222c2264617461223a7b226964223a22e0b8813031222c22746f74616c223a302c22706c616365644174223a22323032362d30312d30355431323a30303a30305a227d7d",
+      "status": "check-failed",
+      "reason": "capture",
+      "payloadOnly": null
+    },
+    {
+      "id": "broken-ref",
+      "status": "check-failed",
+      "reason": "invalid-asyncapi",
+      "payloadOnly": null
+    },
+    {
+      "id": "sse-contract",
+      "status": "check-failed",
+      "reason": "sse-direction",
+      "payloadOnly": null
+    },
+    {
+      "id": "name-collision",
+      "status": "check-failed",
+      "reason": "unsupported-message",
+      "payloadOnly": null
+    }
+  ]
+}
