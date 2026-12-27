@@ -1,0 +1,830 @@
+{
+  "rules": [
+    {
+      "id": "FC012",
+      "engineId": "ch-architecture",
+      "name": "Prohibited Core effect",
+      "description": "Prohibited Core effect. CH policy action is block. Inspect the linked call path.",
+      "cleanCodeAttribute": "MODULAR",
+      "type": "CODE_SMELL",
+      "severity": "MAJOR",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        }
+      ]
+    },
+    {
+      "id": "FC012U",
+      "engineId": "ch-architecture",
+      "name": "Unverified Core operation",
+      "description": "Unverified Core operation. CH policy action is review. Inspect the linked call path.",
+      "cleanCodeAttribute": "MODULAR",
+      "type": "CODE_SMELL",
+      "severity": "MINOR",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] constructor | Restricted API: System.Console.WriteLine(string?). Pass values to Core and perform effects in Shell | new → Shop.Pricing::M:Shop.Pricing.Manual.#ctor",
+        "textRange": {
+          "startLine": 27,
+          "endLine": 27,
+          "startColumn": 42,
+          "endColumn": 43
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "Restricted API: System.Console.WriteLine(string?). Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 25,
+            "endLine": 25,
+            "startColumn": 22,
+            "endColumn": 23
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] conversion | Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell | convert → Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32",
+        "textRange": {
+          "startLine": 28,
+          "endLine": 28,
+          "startColumn": 45,
+          "endColumn": 46
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Token",
+          "textRange": {
+            "startLine": 30,
+            "endLine": 30,
+            "startColumn": 55,
+            "endColumn": 56
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 8,
+            "endLine": 8,
+            "startColumn": 33,
+            "endColumn": 34
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] deferred | Deferred enumeration: System.Collections.Generic.IEnumerable<int>",
+        "textRange": {
+          "startLine": 40,
+          "endLine": 40,
+          "startColumn": 8,
+          "endColumn": 9
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] delegate | Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 33,
+          "endLine": 33,
+          "startColumn": 50,
+          "endColumn": 51
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] diamond | Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell | call → Shop.Core::M:Shop.Core.Orders.Last",
+        "textRange": {
+          "startLine": 52,
+          "endLine": 52,
+          "startColumn": 69,
+          "endColumn": 70
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 16,
+            "endLine": 16,
+            "startColumn": 25,
+            "endColumn": 26
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] direct | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+        "textRange": {
+          "startLine": 13,
+          "endLine": 13,
+          "startColumn": 33,
+          "endColumn": 34
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] direct | Outside analyzed source: System.DateTime.Minute. Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 13,
+          "endLine": 13,
+          "startColumn": 33,
+          "endColumn": 34
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] dynamic | Indirect or asynchronous operation: DynamicInvocation. Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 34,
+          "endLine": 34,
+          "startColumn": 45,
+          "endColumn": 46
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] dynamic | Indirect or asynchronous operation: DynamicMemberReference. Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 34,
+          "endLine": 34,
+          "startColumn": 45,
+          "endColumn": 46
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] edit | Non-local write (strict policy): input[0]. Pass values to Core and perform effects in Shell | call → Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])",
+        "textRange": {
+          "startLine": 19,
+          "endLine": 19,
+          "startColumn": 43,
+          "endColumn": 44
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Edit(System.Int32[])",
+          "textRange": {
+            "startLine": 9,
+            "endLine": 9,
+            "startColumn": 45,
+            "endColumn": 46
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Non-local write (strict policy): input[0]. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 7,
+            "endLine": 7,
+            "startColumn": 43,
+            "endColumn": 44
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] extension | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | call → Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)",
+        "textRange": {
+          "startLine": 21,
+          "endLine": 21,
+          "startColumn": 47,
+          "endColumn": 48
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 11,
+            "endLine": 11,
+            "startColumn": 57,
+            "endColumn": 58
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] file | Restricted API: System.IO.File.ReadAllText(string). Pass values to Core and perform effects in Shell | call → Shop.Pricing::M:Shop.Pricing.Price.ReadFee",
+        "textRange": {
+          "startLine": 22,
+          "endLine": 22,
+          "startColumn": 36,
+          "endColumn": 37
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Read",
+          "textRange": {
+            "startLine": 12,
+            "endLine": 12,
+            "startColumn": 35,
+            "endColumn": 36
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.IO.File.ReadAllText(string). Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 9,
+            "endLine": 9,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] floating | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | call → Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)",
+        "textRange": {
+          "startLine": 18,
+          "endLine": 18,
+          "startColumn": 46,
+          "endColumn": 47
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 8,
+            "endLine": 8,
+            "startColumn": 55,
+            "endColumn": 56
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] generic | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | call → Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)",
+        "textRange": {
+          "startLine": 23,
+          "endLine": 23,
+          "startColumn": 45,
+          "endColumn": 46
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.ViaGeneric``1(``0)",
+          "textRange": {
+            "startLine": 13,
+            "endLine": 13,
+            "startColumn": 45,
+            "endColumn": 46
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 10,
+            "endLine": 10,
+            "startColumn": 47,
+            "endColumn": 48
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] getter | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | get → Shop.Pricing::M:Shop.Pricing.Price.get_Rate",
+        "textRange": {
+          "startLine": 20,
+          "endLine": 20,
+          "startColumn": 36,
+          "endColumn": 37
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 10,
+            "endLine": 10,
+            "startColumn": 30,
+            "endColumn": 31
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] impure-overload | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | call → Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)",
+        "textRange": {
+          "startLine": 25,
+          "endLine": 25,
+          "startColumn": 42,
+          "endColumn": 43
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Overload(System.String)",
+          "textRange": {
+            "startLine": 15,
+            "endLine": 15,
+            "startColumn": 46,
+            "endColumn": 47
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 12,
+            "endLine": 12,
+            "startColumn": 48,
+            "endColumn": 49
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] initializer | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | new → Shop.Pricing::M:Shop.Pricing.Snapshot.#ctor",
+        "textRange": {
+          "startLine": 26,
+          "endLine": 26,
+          "startColumn": 39,
+          "endColumn": 40
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "instance-init → Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init",
+          "textRange": {
+            "startLine": 18,
+            "endLine": 18,
+            "startColumn": 20,
+            "endColumn": 21
+          }
+        },
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 20,
+            "endLine": 20,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] interface | Runtime dispatch: Shop.Core.IQuote.Read(). Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 31,
+          "endLine": 31,
+          "startColumn": 49,
+          "endColumn": 50
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] local-function | Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell | call → Shop.Core::M:Shop.Core.Orders.LocalFunction/Get@2375",
+        "textRange": {
+          "startLine": 57,
+          "endLine": 57,
+          "startColumn": 15,
+          "endColumn": 16
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "call → Shop.Core::M:Shop.Core.Orders.Last",
+          "textRange": {
+            "startLine": 56,
+            "endLine": 56,
+            "startColumn": 28,
+            "endColumn": 29
+          }
+        },
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 16,
+            "endLine": 16,
+            "startColumn": 25,
+            "endColumn": 26
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] mixed | Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell | call → Shop.Core::M:Shop.Core.Orders.First",
+        "textRange": {
+          "startLine": 53,
+          "endLine": 53,
+          "startColumn": 50,
+          "endColumn": 51
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "call → Shop.Core::M:Shop.Core.Orders.Last",
+          "textRange": {
+            "startLine": 15,
+            "endLine": 15,
+            "startColumn": 26,
+            "endColumn": 27
+          }
+        },
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 16,
+            "endLine": 16,
+            "startColumn": 25,
+            "endColumn": 26
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] mixed | Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 53,
+          "endLine": 53,
+          "startColumn": 44,
+          "endColumn": 45
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] mutual-recursion | Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell | call → Shop.Core::M:Shop.Core.Orders.Back(System.Int32)",
+        "textRange": {
+          "startLine": 50,
+          "endLine": 50,
+          "startColumn": 38,
+          "endColumn": 39
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "call → Shop.Core::M:Shop.Core.Orders.Last",
+          "textRange": {
+            "startLine": 51,
+            "endLine": 51,
+            "startColumn": 39,
+            "endColumn": 40
+          }
+        },
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 16,
+            "endLine": 16,
+            "startColumn": 25,
+            "endColumn": 26
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] nested | Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell | call → Shop.Core::M:Shop.Core.Orders.First",
+        "textRange": {
+          "startLine": 14,
+          "endLine": 14,
+          "startColumn": 34,
+          "endColumn": 35
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "call → Shop.Core::M:Shop.Core.Orders.Last",
+          "textRange": {
+            "startLine": 15,
+            "endLine": 15,
+            "startColumn": 26,
+            "endColumn": 27
+          }
+        },
+        {
+          "filePath": "Core/Orders.cs",
+          "message": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 16,
+            "endLine": 16,
+            "startColumn": 25,
+            "endColumn": 26
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] operator | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | binary → Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+        "textRange": {
+          "startLine": 29,
+          "endLine": 29,
+          "startColumn": 46,
+          "endColumn": 47
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 31,
+            "endLine": 31,
+            "startColumn": 63,
+            "endColumn": 64
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] operator | Check destination: SimpleAssignment. Inspect the implementation or move the boundary to Shell | binary → Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+        "textRange": {
+          "startLine": 29,
+          "endLine": 29,
+          "startColumn": 46,
+          "endColumn": 47
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "Check destination: SimpleAssignment. Inspect the implementation or move the boundary to Shell",
+          "textRange": {
+            "startLine": 31,
+            "endLine": 31,
+            "startColumn": 59,
+            "endColumn": 60
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] polymorphic | Runtime dispatch: Shop.Core.Strategy.Eval(). Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 32,
+          "endLine": 32,
+          "startColumn": 56,
+          "endColumn": 57
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[block] static-initializer | Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell | call → Shop.Pricing::M:Shop.Pricing.Cached.Get",
+        "textRange": {
+          "startLine": 60,
+          "endLine": 60,
+          "startColumn": 38,
+          "endColumn": 39
+        }
+      },
+      "secondaryLocations": [
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "type-init → Shop.Pricing::T:Shop.Pricing.Cached/static-init",
+          "textRange": {
+            "startLine": 42,
+            "endLine": 42,
+            "startColumn": 4,
+            "endColumn": 5
+          }
+        },
+        {
+          "filePath": "Pricing/Price.cs",
+          "message": "call → Shop.Rules::M:Shop.Rules.Tax.Rate",
+          "textRange": {
+            "startLine": 41,
+            "endLine": 41,
+            "startColumn": 39,
+            "endColumn": 40
+          }
+        },
+        {
+          "filePath": "Rules/Tax.cs",
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "textRange": {
+            "startLine": 6,
+            "endLine": 6,
+            "startColumn": 32,
+            "endColumn": 33
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] vendor-clock | Outside analyzed source: Shop.Vendor.Provider.Refresh(). Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 36,
+          "endLine": 36,
+          "startColumn": 39,
+          "endColumn": 40
+        }
+      },
+      "secondaryLocations": []
+    },
+    {
+      "ruleId": "FC012U",
+      "primaryLocation": {
+        "filePath": "Core/Orders.cs",
+        "message": "[review] vendor-pure | Outside analyzed source: Shop.Vendor.Provider.Quote(int). Inspect the implementation or move the boundary to Shell",
+        "textRange": {
+          "startLine": 35,
+          "endLine": 35,
+          "startColumn": 39,
+          "endColumn": 40
+        }
+      },
+      "secondaryLocations": []
+    }
+  ]
+}
