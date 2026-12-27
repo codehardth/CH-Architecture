@@ -57,4 +57,18 @@ public static class Effects
     public static bool CustomValue(ImmutableDictionary<int, Eq> map, Eq v) => map.ContainsValue(v);
     public static int CustomGroup(ImmutableArray<Holder> xs) => xs.GroupBy(x => x.Value).Count();
     public static string NestedHandler(ImmutableArray<double> xs) => string.Create(CultureInfo.InvariantCulture, $"{xs.Count(x => $"{x}" == "")}");
+
+    // Preconditions
+    public static Exception LastSystemError() => new System.ComponentModel.Win32Exception();
+    public static int ExceptionConstructor(int n) => n > 0 ? n : throw new LoggedError();
+    public static int ExceptionArgument(int n) => n > 0 ? n : throw new ArgumentException(DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture));
+    public static int GuardCompares(Level l) { ArgumentOutOfRangeException.ThrowIfGreaterThan(l, default); return l.Value; }
+    public static int AssertArgument(int n) { System.Diagnostics.Debug.Assert(Clock(n) > 0); return n; }
+    public static int AssertFormats(int n, Stamp s) { System.Diagnostics.Debug.Assert(n > 0, $"{s}"); return n; }
+    public static int AssertObjects(int n, Stamp s) { System.Diagnostics.Debug.Assert(n > 0, "a", "{0}", s); return n; }
+    public static int DebugWrite(int n) { System.Diagnostics.Debug.WriteLine("n"); return n; }
+    public static Tariff InitCountsInstances() => new() { Counted = 1 };
+    public static Tariff InitWritesElement() => new() { Element = 1 };
+    public static Tariff InitDefersWrite() => new() { Deferred = 1 };
+    public static Tariff InitWritesOther(Tariff t) => new() { Other = t };
 }

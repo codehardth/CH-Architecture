@@ -67,6 +67,18 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         _ => false
     };
 
+    // An init accessor can only run while its object is being created. A lambda or local function written
+    // inside one may run later, so it gets no such credit.
+    static bool IsInitialization(IOperation target, ISymbol within)
+    {
+        if (within is not IMethodSymbol { IsInitOnly:true } ||
+            target is not IFieldReferenceOperation { Field.IsStatic:false, Instance: IInstanceReferenceOperation
+                { ReferenceKind:InstanceReferenceKind.ContainingTypeInstance } }) return false;
+        for (var p = target.Parent; p != null; p = p.Parent)
+            if (p is IAnonymousFunctionOperation or ILocalFunctionOperation) return false;
+        return true;
+    }
+
     static void Check(OperationAnalysisContext c)
     {
         var op = c.Operation;
@@ -83,13 +95,14 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (target is IPropertyReferenceOperation { Property.SetMethod.IsInitOnly:true }) return;
             if (target is IFieldReferenceOperation { Field.IsReadOnly:true, Field.IsStatic:false }
                 && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
+            if (IsInitialization(target, c.ContainingSymbol)) return;
             if (target is ITupleOperation or IDiscardOperation) Flag(Review,"Check destination");
             else Flag(Block,"Non-local write (strict policy)",target.Syntax.ToString());
             return;
         }
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value, c.ContainingSymbol)) return;
         // The compiler creates the handler for an interpolated string argument. Nobody else can see it.
-        if (op is IArgumentOperation { Value: IInterpolatedStringHandlerCreationOperation }) return;
+        if (op is IArgumentOperation { Value: IInterpolatedStringHandlerCreationOperation or IInterpolatedStringHandlerArgumentPlaceholderOperation }) return;
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out })
         { Flag(Review,"Writable alias"); return; }
         if (op is IEventAssignmentOperation or ILockOperation)
@@ -118,6 +131,9 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             var ns = owner.ContainingNamespace.ToDisplayString();
             var type = owner.OriginalDefinition.ToDisplayString();
             var display = member.ToDisplayString();
+            // Before the namespace rules, which would block Debug.Assert and UnreachableException.
+            if (PureApi.IsFailure(member))
+            { if (PureApi.Doubt(op,member) is { } custom) Flag(Review,custom,display); return; }
             if (Forbidden(ns,type,member.Name))
             { Flag(Block,"Restricted API",display); return; }
             if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
