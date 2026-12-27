@@ -48,8 +48,14 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 | Stage | Experiment | Research question |
 |---|---|---|
 | POC-12 | GraphQL contracts · Deferred (low) | Which schema changes invalidate actual queries, mutations or subscriptions? |
-| POC-14 | Real-world validation · High | What are the detection rates, false positives, coverage gaps and costs on existing repositories? |
+| POC-14 | Real-world validation · High | Measure detection rates, false positives, coverage gaps and [installation effort](#five-minute-installation-goal) in existing applications. |
+| [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30) | Generated code and object initialization · Complete | Summarize generator output, retain counts for accepted generators, distinguish construction from mutation and verify physical source identity under `#line`. |
+| POC-14B | Entity mutation and purity profiles · Next | Compare Strict and Pragmatic on identical inputs. Keep Strict as the default. Review direct self-mutation in selected entities while retaining blocks for writes through arguments, shared references and static state. |
+| POC-14C | Large reports · High | Preserve counts, locations and the strongest decision when reports exceed the process output limit. Test bounded transfer and incomplete results. |
+| POC-14D | Central package management and .NET 10 SDK · High | Test installation, restore and enforcement in an unmodified repository using Directory.Packages.props and a .NET 10 toolchain. |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
+
+[The first domain trial](https://github.com/codehardth/CH-Architecture/pull/30) reported 956 hand-written findings after separating generator output and initialization. The author identified 737 as entity state changes. These counts are a starting point for POC-14B. Establish ground truth before claiming a false-positive rate. The trial used a copy with central package management removed.
 
 ### Framework implementation
 
