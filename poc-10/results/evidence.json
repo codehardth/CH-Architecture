@@ -1,0 +1,1419 @@
+{
+  "buf": "1.76.0",
+  "consumers": [
+    "d5580a06aaf27cdc16f1904f5a438255cb6bf15eac0a617be3e9a77286353f95",
+    "1b1096a69f025b8daf81f9fd2dc0354315b8e7483672b572640e85b0366f63f6"
+  ],
+  "transport": [
+    [
+      "Get",
+      "fetch",
+      "fetch",
+      "generated"
+    ],
+    [
+      "Watch",
+      "fetch",
+      "fetch",
+      "generated"
+    ],
+    [
+      "Upload",
+      "WebSocket",
+      "rejected",
+      "absent"
+    ],
+    [
+      "Chat",
+      "WebSocket",
+      "rejected",
+      "absent"
+    ]
+  ],
+  "results": {
+    "unchanged": {
+      "sha256": "d6d3d27d26a3a9585c843093aaeb3aa41ffad5a1ae205d4683c401afe407b631",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "pass"
+    },
+    "add-input": {
+      "sha256": "52f60c74ec89fe2f4544a38ce7d8855c6b39206ad43a98efc9a2b87ccaa11c7b",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "pass"
+    },
+    "add-output": {
+      "sha256": "c522f5ebe463ab55aef893b001b5eee52b00bf569595ae143eaa0bcd548fa62d",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "pass"
+    },
+    "add-unary": {
+      "sha256": "513e3eb066a9651a4437d4adc6257ef1fd15252856e6b8fa0c7600b951253763",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.List",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "pass"
+    },
+    "add-server": {
+      "sha256": "1049ff151b52dfaa9c1070023f4286dcb7606d3edda7ca9a90341c2dcd9cf8f9",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Feed",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "pass"
+    },
+    "add-client": {
+      "sha256": "7ec77fb77800440dff71f6cf872a2dc5eea4a8c8bc80c77034553e3b45688f1c",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Upload",
+          "kind": "client_streaming",
+          "webStub": false
+        },
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [
+        "Orders.Upload"
+      ],
+      "verdict": "block"
+    },
+    "add-bidi": {
+      "sha256": "119ed9df2a05640946c2bcc0ed80908ba8a1db01ea26187604c983eecb20d4d5",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Chat",
+          "kind": "bidi_streaming",
+          "webStub": false
+        },
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [
+        "Orders.Chat"
+      ],
+      "verdict": "block"
+    },
+    "rename-get": {
+      "sha256": "ece8206e150ea6eb371274b9a472760368af003bdd7d490d8c37d6daa6a6653b",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": [
+          {
+            "type": "RPC_NO_DELETE",
+            "message": "Previously present RPC \"Get\" on service \"Orders\" was deleted."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2339",
+            "line": 7,
+            "text": "Property 'get' does not exist on type 'Client<GenService<{ load: { methodKind: \"unary\"; input: GenMessage<Query>; output: GenMessage<Order>; }; watch: { methodKind: \"server_streaming\"; input: GenMessage<Query>; output: GenMessage<...>; }; export: { ...; }; }>>'."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 8,
+            "text": "Property 'get' does not exist on type 'OrdersClient'."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Load",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "remove-watch": {
+      "sha256": "2552973f958ae95123da8a989eeba8bda7f14b3752197535a69708e91aaf552d",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": [
+          {
+            "type": "RPC_NO_DELETE",
+            "message": "Previously present RPC \"Watch\" on service \"Orders\" was deleted."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2339",
+            "line": 9,
+            "text": "Property 'watch' does not exist on type 'Client<GenService<{ get: { methodKind: \"unary\"; input: GenMessage<Query>; output: GenMessage<Order>; }; export: { methodKind: \"unary\"; input: GenMessage<Query>; output: GenMessage<...>; }; }>>'."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 10,
+            "text": "Property 'watch' does not exist on type 'OrdersClient'."
+          },
+          {
+            "code": "TS7006",
+            "line": 10,
+            "text": "Parameter 'next' implicitly has an 'any' type."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "get-to-stream": {
+      "sha256": "4a623249286d3fbd4b71e7491cac7ffaf6e040c283b2e53b12120b741fe4b01c",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "RPC_SAME_SERVER_STREAMING",
+            "message": "RPC \"Get\" on service \"Orders\" changed from server unary to server streaming."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "RPC_SAME_SERVER_STREAMING",
+            "message": "RPC \"Get\" on service \"Orders\" changed from server unary to server streaming."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "RPC_SAME_SERVER_STREAMING",
+            "message": "RPC \"Get\" on service \"Orders\" changed from server unary to server streaming."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2339",
+            "line": 8,
+            "text": "Property 'title' does not exist on type 'AsyncIterable<Order>'."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 9,
+            "text": "Property 'getTitle' does not exist on type 'ClientReadableStream<Order>'."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "watch-to-unary": {
+      "sha256": "23d8c3aaa5c667225a1c39c8075aea8d31fcefe677aeb14739158178899efde2",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "RPC_SAME_SERVER_STREAMING",
+            "message": "RPC \"Watch\" on service \"Orders\" changed from server streaming to server unary."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "RPC_SAME_SERVER_STREAMING",
+            "message": "RPC \"Watch\" on service \"Orders\" changed from server streaming to server unary."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "RPC_SAME_SERVER_STREAMING",
+            "message": "RPC \"Watch\" on service \"Orders\" changed from server streaming to server unary."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2504",
+            "line": 9,
+            "text": "Type 'Promise<Order>' must have a '[Symbol.asyncIterator]()' method that returns an async iterator."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 10,
+            "text": "Property 'on' does not exist on type 'Promise<Order>'."
+          },
+          {
+            "code": "TS7006",
+            "line": 10,
+            "text": "Parameter 'next' implicitly has an 'any' type."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "get-to-upload": {
+      "sha256": "d527628aaaf3bd67657b022f8856cf238824cb43f92b48e85d26377afe5d3ec5",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "RPC_SAME_CLIENT_STREAMING",
+            "message": "RPC \"Get\" on service \"Orders\" changed from client unary to client streaming."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "RPC_SAME_CLIENT_STREAMING",
+            "message": "RPC \"Get\" on service \"Orders\" changed from client unary to client streaming."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "RPC_SAME_CLIENT_STREAMING",
+            "message": "RPC \"Get\" on service \"Orders\" changed from client unary to client streaming."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2353",
+            "line": 7,
+            "text": "Object literal may only specify known properties, and 'id' does not exist in type 'AsyncIterable<MessageInit<Query>>'."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 8,
+            "text": "Property 'get' does not exist on type 'OrdersClient'."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "client_streaming",
+          "webStub": false
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [
+        "Orders.Get"
+      ],
+      "verdict": "block"
+    },
+    "watch-to-bidi": {
+      "sha256": "eac253fe07b8677dd9eca78824d0fb767b501902417ffa33ac5f2dcab5d9ee69",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "RPC_SAME_CLIENT_STREAMING",
+            "message": "RPC \"Watch\" on service \"Orders\" changed from client unary to client streaming."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "RPC_SAME_CLIENT_STREAMING",
+            "message": "RPC \"Watch\" on service \"Orders\" changed from client unary to client streaming."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "RPC_SAME_CLIENT_STREAMING",
+            "message": "RPC \"Watch\" on service \"Orders\" changed from client unary to client streaming."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2345",
+            "line": 9,
+            "text": "Argument of type '{ id: string; limit: number; }' is not assignable to parameter of type 'AsyncIterable<MessageInit<Query>>'.   Property '[Symbol.asyncIterator]' is missing in type '{ id: string; limit: number; }' but required in type 'AsyncIterable<MessageInit<Query>>'."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 10,
+            "text": "Property 'watch' does not exist on type 'OrdersClient'."
+          },
+          {
+            "code": "TS7006",
+            "line": 10,
+            "text": "Parameter 'next' implicitly has an 'any' type."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "bidi_streaming",
+          "webStub": false
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [
+        "Orders.Watch"
+      ],
+      "verdict": "block"
+    },
+    "rename-input": {
+      "sha256": "bbd6cc4d6b22944ef6c0937c1b2f212d5e4e5dd2b925da6bf6910f54a27c8617",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [
+          {
+            "type": "FIELD_SAME_JSON_NAME",
+            "message": "Field \"1\" with name \"order_id\" on message \"Query\" changed option \"json_name\" from \"id\" to \"orderId\"."
+          },
+          {
+            "type": "FIELD_SAME_NAME",
+            "message": "Field \"1\" on message \"Query\" changed name from \"id\" to \"order_id\"."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FIELD_SAME_JSON_NAME",
+            "message": "Field \"1\" with name \"order_id\" on message \"Query\" changed option \"json_name\" from \"id\" to \"orderId\"."
+          },
+          {
+            "type": "FIELD_SAME_NAME",
+            "message": "Field \"1\" on message \"Query\" changed name from \"id\" to \"order_id\"."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2353",
+            "line": 7,
+            "text": "Object literal may only specify known properties, and 'id' does not exist in type 'MessageInit<Query>'."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 6,
+            "text": "Property 'setId' does not exist on type 'Query'."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "rename-title": {
+      "sha256": "78906dac20240ee18721a602396f45ecc02391de796716bbfe5032f734948b55",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [
+          {
+            "type": "FIELD_SAME_JSON_NAME",
+            "message": "Field \"1\" with name \"label\" on message \"Order\" changed option \"json_name\" from \"title\" to \"label\"."
+          },
+          {
+            "type": "FIELD_SAME_NAME",
+            "message": "Field \"1\" on message \"Order\" changed name from \"title\" to \"label\"."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FIELD_SAME_JSON_NAME",
+            "message": "Field \"1\" with name \"label\" on message \"Order\" changed option \"json_name\" from \"title\" to \"label\"."
+          },
+          {
+            "type": "FIELD_SAME_NAME",
+            "message": "Field \"1\" on message \"Order\" changed name from \"title\" to \"label\"."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2339",
+            "line": 8,
+            "text": "Property 'title' does not exist on type 'Order'."
+          },
+          {
+            "code": "TS2339",
+            "line": 9,
+            "text": "Property 'title' does not exist on type 'Order'."
+          }
+        ],
+        "web": [
+          {
+            "code": "TS2339",
+            "line": 9,
+            "text": "Property 'getTitle' does not exist on type 'Order'."
+          },
+          {
+            "code": "TS2339",
+            "line": 10,
+            "text": "Property 'getTitle' does not exist on type 'Order'."
+          }
+        ]
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "renumber-title": {
+      "sha256": "c5ae7d3f41be4f88f0d92d70d1de6f176f487fe4b822a41961503ec2bc830cd8",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "FIELD_NO_DELETE_UNLESS_NUMBER_RESERVED",
+            "message": "Previously present field \"1\" with name \"title\" on message \"Order\" was deleted without reserving the number \"1\"."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "FIELD_NO_DELETE_UNLESS_NAME_RESERVED",
+            "message": "Previously present field \"1\" with name \"title\" on message \"Order\" was deleted without reserving the name \"title\"."
+          },
+          {
+            "type": "FIELD_NO_DELETE_UNLESS_NUMBER_RESERVED",
+            "message": "Previously present field \"1\" with name \"title\" on message \"Order\" was deleted without reserving the number \"1\"."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FIELD_NO_DELETE",
+            "message": "Previously present field \"1\" with name \"title\" on message \"Order\" was deleted."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "delete-unused": {
+      "sha256": "4618c1cecffc256241b62652c846684f8901e48feb149a018e892058a1e0bc0d",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "FIELD_NO_DELETE_UNLESS_NUMBER_RESERVED",
+            "message": "Previously present field \"2\" with name \"units\" on message \"Order\" was deleted without reserving the number \"2\"."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "FIELD_NO_DELETE_UNLESS_NAME_RESERVED",
+            "message": "Previously present field \"2\" with name \"units\" on message \"Order\" was deleted without reserving the name \"units\"."
+          },
+          {
+            "type": "FIELD_NO_DELETE_UNLESS_NUMBER_RESERVED",
+            "message": "Previously present field \"2\" with name \"units\" on message \"Order\" was deleted without reserving the number \"2\"."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FIELD_NO_DELETE",
+            "message": "Previously present field \"2\" with name \"units\" on message \"Order\" was deleted."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "change-unused": {
+      "sha256": "9d175ecab7d02cf5488e3918347a59dff2d65821586a6196fdf237285e1ac021",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "FIELD_WIRE_COMPATIBLE_TYPE",
+            "message": "Field \"2\" with name \"units\" on message \"Order\" changed type from \"int32\" to \"string\". See https://developers.google.com/protocol-buffers/docs/proto3#updating for wire compatibility rules."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "FIELD_WIRE_JSON_COMPATIBLE_TYPE",
+            "message": "Field \"2\" with name \"units\" on message \"Order\" changed type from \"int32\" to \"string\". See https://developers.google.com/protocol-buffers/docs/proto3#updating for wire compatibility rules and https://developers.google.com/protocol-buffers/docs/proto3#json for JSON compatibility rules."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FIELD_SAME_TYPE",
+            "message": "Field \"2\" with name \"units\" on message \"Order\" changed type from \"int32\" to \"string\"."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "widen-limit": {
+      "sha256": "85a7eb9576316c5944ca8772972e08dea14a2e8f08013cf4a783dd49623d25cb",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [
+          {
+            "type": "FIELD_WIRE_JSON_COMPATIBLE_TYPE",
+            "message": "Field \"2\" with name \"limit\" on message \"Query\" changed type from \"int32\" to \"int64\". See https://developers.google.com/protocol-buffers/docs/proto3#updating for wire compatibility rules and https://developers.google.com/protocol-buffers/docs/proto3#json for JSON compatibility rules."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FIELD_SAME_TYPE",
+            "message": "Field \"2\" with name \"limit\" on message \"Query\" changed type from \"int32\" to \"int64\"."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [
+          {
+            "code": "TS2322",
+            "line": 7,
+            "text": "Type 'number' is not assignable to type 'bigint'."
+          },
+          {
+            "code": "TS2345",
+            "line": 9,
+            "text": "Argument of type '{ id: string; limit: number; }' is not assignable to parameter of type 'MessageInit<Query>'.   Type '{ id: string; limit: number; }' is not assignable to type '{ readonly $typeName?: undefined; id?: string | undefined; limit?: bigint | undefined; }'.     Types of property 'limit' are incompatible.       Type 'number' is not assignable to type 'bigint'."
+          }
+        ],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "rename-unused-json-stable": {
+      "sha256": "1d68989c7d008a68b1dafff2a4d1ce3bf55115a8c09b67cbfd962d7c8d217671",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [
+          {
+            "type": "FIELD_SAME_NAME",
+            "message": "Field \"2\" on message \"Order\" changed name from \"units\" to \"count\"."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FIELD_SAME_NAME",
+            "message": "Field \"2\" on message \"Order\" changed name from \"units\" to \"count\"."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "reserve-unused": {
+      "sha256": "236a6ad1b54b17a1ae35ce218e28f28f5d47c701f490fada006073daeb03018f",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": [
+          {
+            "type": "FIELD_NO_DELETE",
+            "message": "Previously present field \"2\" with name \"units\" on message \"Order\" was deleted."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "review"
+    },
+    "change-package": {
+      "sha256": "58677a0b9fdf549d887675b7d66d478459c99b4f713e8afcb578fc751e90c42f",
+      "service": "orders.v2.Orders",
+      "diffs": {
+        "WIRE": [
+          {
+            "type": "FILE_SAME_PACKAGE",
+            "message": "File package changed from \"orders.v1\" to \"orders.v2\"."
+          }
+        ],
+        "WIRE_JSON": [
+          {
+            "type": "FILE_SAME_PACKAGE",
+            "message": "File package changed from \"orders.v1\" to \"orders.v2\"."
+          }
+        ],
+        "FILE": [
+          {
+            "type": "FILE_SAME_PACKAGE",
+            "message": "File package changed from \"orders.v1\" to \"orders.v2\"."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "delete-unread-rpc": {
+      "sha256": "e49d2fa3b43f68acf0c2bfa75234a4f3bcb397d423102095ee9a8833ef75502f",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": [
+          {
+            "type": "RPC_NO_DELETE",
+            "message": "Previously present RPC \"Export\" on service \"Orders\" was deleted."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "rename-unread-rpc": {
+      "sha256": "9a6767c40ce21d52d869002396df46dc5513b89ad3433760dc5e21df5200828d",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": [
+          {
+            "type": "RPC_NO_DELETE",
+            "message": "Previously present RPC \"Export\" on service \"Orders\" was deleted."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Download",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "delete-other-service": {
+      "sha256": "7d7687b48ae52f8b13770f390a970969e0763cc85af8816ddea3cbd655b5fcbb",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": [
+          {
+            "type": "SERVICE_NO_DELETE",
+            "message": "Previously present service \"Admin\" was deleted from file."
+          }
+        ]
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "block"
+    },
+    "add-service": {
+      "sha256": "d7ee224d4971a786b2a606143fcfde13dce23e88c552274cc84b0badda6479e1",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Files.List",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [],
+      "verdict": "pass"
+    },
+    "add-service-upload": {
+      "sha256": "0ee56a4355158beb724cf899f5f69d8766bf09e5f700f3621689dc00ae596ed6",
+      "service": "orders.v1.Orders",
+      "diffs": {
+        "WIRE": [],
+        "WIRE_JSON": [],
+        "FILE": []
+      },
+      "diagnostics": {
+        "connect": [],
+        "web": []
+      },
+      "methods": [
+        {
+          "name": "Orders.Get",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Watch",
+          "kind": "server_streaming",
+          "webStub": true
+        },
+        {
+          "name": "Orders.Export",
+          "kind": "unary",
+          "webStub": true
+        },
+        {
+          "name": "Files.Upload",
+          "kind": "client_streaming",
+          "webStub": false
+        },
+        {
+          "name": "Admin.Purge",
+          "kind": "unary",
+          "webStub": true
+        }
+      ],
+      "unsupported": [
+        "Files.Upload"
+      ],
+      "verdict": "block"
+    },
+    "duplicate-number": {
+      "sha256": "037f093a67da545dc4893088fbd000d60e06669d29f52821abfeec565d3e8a94",
+      "verdict": "check-failed",
+      "validation": [
+        "field number `2` used more than once"
+      ]
+    },
+    "unresolved-type": {
+      "sha256": "a13d04e8c8f837adba0112748ae4e9ee55f80992f3767f7458b2e4e982547316",
+      "verdict": "check-failed",
+      "validation": [
+        "cannot find `Missing` in this scope"
+      ]
+    }
+  }
+}
