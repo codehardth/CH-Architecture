@@ -37,7 +37,15 @@ public static class PureApi
         if (member.ContainingType is not { } owner) return false;
         var name = member.Name;
         var parameters = (member as IMethodSymbol)?.Parameters ?? [];
-        if (IsLinq(owner)) return name != "Shuffle";
+        if (IsLinq(owner)) return name is "Select" or "SelectMany" or "Where" or "Sum" or "Count"
+            or "LongCount" or "Any" or "All" or "GroupBy" or "Distinct" or "Contains" or "SequenceEqual"
+            or "Order" or "OrderDescending" or "OrderBy" or "OrderByDescending" or "ThenBy" or "ThenByDescending"
+            or "Min" or "Max" or "Average" or "MinBy" or "MaxBy" or "First" or "FirstOrDefault"
+            or "Last" or "LastOrDefault" or "Single" or "SingleOrDefault" or "Take" or "Skip" or "Reverse"
+            or "ToArray" or "ToList" or "ToDictionary" or "ToHashSet" or "ToLookup" or "Range" or "Empty"
+            or "Concat" or "Append" or "Prepend" or "Cast" or "OfType" or "ToImmutableArray";
+        // A Calendar is executable behavior, including in DateTime and DateOnly constructors.
+        if (parameters.Any(p => Name(p.Type) == "System.Globalization.Calendar")) return false;
         if (IsCollection(owner)) return name is not ("CopyTo" or "CreateBuilder" or "ToBuilder");
         // Text conversion is safe only with an explicit provider. Doubt() requires the invariant one.
         bool pinned = parameters.Any(p => p.Type.Name == "IFormatProvider");
@@ -71,7 +79,7 @@ public static class PureApi
     public static string? Doubt(IOperation op, ISymbol member)
     {
         bool pinnedComparer = false;
-        if (op is IMethodReferenceOperation r && r.Method.Parameters.Any(p => p.Type.TypeKind is TypeKind.Delegate or TypeKind.Interface || p.Type.Name == "StringComparison"))
+        if (op is IMethodReferenceOperation r && r.Method.Parameters.Any(p => p.Type.TypeKind is TypeKind.Delegate or TypeKind.Interface || p.Type.Name is "StringComparison" or "CultureInfo"))
             return "Arguments not visible in a method group";
         if (op is IInvocationOperation call)
             foreach (var a in call.Arguments)
@@ -80,18 +88,28 @@ public static class PureApi
                 var value = Formatting.Strip(a.Value);
                 if (type.TypeKind == TypeKind.Delegate && !IsNull(value) &&
                     value is not IDelegateCreationOperation { Target: IAnonymousFunctionOperation or IMethodReferenceOperation }) return "Injected delegate";
-                if (type.Name == "IFormatProvider" && !IsStatic(value, "System.Globalization.CultureInfo", "InvariantCulture")) return "Culture not pinned";
+                if (type.Name is "IFormatProvider" or "CultureInfo" && !IsStatic(value, "System.Globalization.CultureInfo", "InvariantCulture")) return "Culture not pinned";
                 if (type.Name == "StringComparison" && value.ConstantValue.Value is not (2 or 3 or 4 or 5)) return "Culture not pinned";
                 if (type.Name is "IComparer" or "IEqualityComparer" && !IsNull(value))
                 {
                     if (!IsStatic(value, "System.StringComparer", null)) return "Injected comparer";
                     pinnedComparer = true;
                 }
+                if (member.Name == "SelectMany" && a.Parameter.Ordinal == 1 && !SafeSelector(value))
+                    return "Deferred inner sequence";
                 if (IsSequence(type) && !Materialized(value)) return "Deferred sequence";
                 if (member is { Name: "ToString", ContainingType.SpecialType: SpecialType.System_DateTime } && type.SpecialType == SpecialType.System_String &&
                     (value.ConstantValue.Value is not string f || f is "U" or "o" or "O" || f.AsSpan().ContainsAny('z', 'K'))) return "Format can depend on the time zone";
             }
         return pinnedComparer ? null : Comparison(op, member);
+    }
+
+    // SelectMany enumerates what the selector returns, even for a materialized outer array.
+    static bool SafeSelector(IOperation value)
+    {
+        if (value is not IDelegateCreationOperation { Target: IAnonymousFunctionOperation lambda }) return false;
+        var exits = lambda.Body.Descendants().OfType<IReturnOperation>().ToArray();
+        return exits.Length > 0 && exits.All(r => r.ReturnedValue != null && Materialized(r.ReturnedValue));
     }
 
     static bool IsNull(IOperation v) => v.ConstantValue is { HasValue: true, Value: null } || v is IDefaultValueOperation;
@@ -172,14 +190,21 @@ public static class PureApi
         };
     }
 
-    /// <summary>A group handed to a lambda by a checked LINQ call. LINQ creates these itself.</summary>
-    public static bool IsGrouping(IOperation? op) => op is IParameterReferenceOperation
-        { Type.Name: "IGrouping", Parameter.ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.AnonymousFunction } } && RunsInline(op);
-
-    static bool RunsInline(IOperation op)
+    // Only trust groups produced by GroupBy itself, never caller-supplied IGrouping objects.
+    public static bool IsGrouping(IOperation? op)
     {
+        if (op is not IParameterReferenceOperation { Type: { } t, Parameter: { Ordinal: 0 } parameter }
+            || Name(t) != "System.Linq.IGrouping") return false;
         for (var p = op.Parent; p != null; p = p.Parent)
-            if (p is IAnonymousFunctionOperation f) return IsInline(f);
+        {
+            if (p is not IAnonymousFunctionOperation f) continue;
+            if (!SymbolEqualityComparer.Default.Equals(parameter.ContainingSymbol, f.Symbol) || !IsInline(f)
+                || f.Parent?.Parent?.Parent is not IInvocationOperation host) return false;
+            var source = host.Arguments.FirstOrDefault(a => a.Parameter?.Ordinal == 0);
+            return source != null && Formatting.Strip(source.Value) is IInvocationOperation group
+                && IsLinq(group.TargetMethod.ContainingType) && group.TargetMethod.Name == "GroupBy"
+                && !group.TargetMethod.Parameters.Any(a => a.Name == "resultSelector");
+        }
         return false;
     }
 
@@ -207,8 +232,12 @@ public static class PureApi
     /// <summary>Interpolation inside string.Create with the invariant culture.</summary>
     public static bool IsPinned(IOperation op)
     {
+        // A concatenation or an inner interpolation creates its own text before the handler sees it.
+        if (op is IBinaryOperation or ICompoundAssignmentOperation) return false;
+        if (op is IInvocationOperation { IsImplicit: true, Parent: IInterpolatedStringAppendOperation append }) op = append;
         for (var p = op.Parent; p != null; p = p.Parent)
-            if (p is IInvocationOperation { TargetMethod: { Name: "Create", ContainingType.SpecialType: SpecialType.System_String } m } call)
+            if (p is IInterpolationOperation or IInterpolatedStringAppendOperation) return false;
+            else if (p is IInvocationOperation { TargetMethod: { Name: "Create", ContainingType.SpecialType: SpecialType.System_String } m } call)
                 return Known(m) && Doubt(call, m) == null;
             else if (p is IAnonymousFunctionOperation) return false;
         return false;

@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: ['src/**', 'poc-01/cases.json', 'poc-01/Lib.cs', 'poc-05/Demo/**', '.github/workflows/purity.yml']
+    paths: ['src/**', 'poc-01/cases.json', 'poc-01/Lib.cs', 'poc-05/Demo/**', 'poc-05/results/traces.json', '.github/workflows/purity.yml']
 permissions:
   contents: read
 jobs:

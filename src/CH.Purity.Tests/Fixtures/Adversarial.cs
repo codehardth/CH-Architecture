@@ -1,0 +1,101 @@
+using System.Globalization;
+
+namespace Adversarial;
+
+public class Parent { public Parent() => Console.WriteLine(1); }
+public sealed class ImplicitChild : Parent { }
+public sealed class ExplicitChild : Parent { public ExplicitChild() { } }
+public class ParentArg(int value) { public int Value => value; }
+public sealed class Primary() : ParentArg(DateTime.UtcNow.Second) { }
+public sealed class Flag
+{
+    public static bool operator true(Flag x) => DateTime.UtcNow.Second > 0;
+    public static bool operator false(Flag x) => DateTime.UtcNow.Second == 0;
+    public static Flag operator &(Flag a, Flag b) => b;
+    public static Flag operator |(Flag a, Flag b) => b;
+}
+
+public static partial class Cases
+{
+    public static ImplicitChild Block_ImplicitBase() => new();
+    public static ExplicitChild Block_ExplicitBase() => new();
+    public static Primary Block_PrimaryBaseArgument() => new();
+    public static Flag Block_ConditionalAnd(Flag a, Flag b) => a && b;
+    public static Flag Block_ConditionalOr(Flag a, Flag b) => a || b;
+    public static bool Pass_BuiltinAnd(bool a, bool b) => a && b;
+}
+
+public sealed record Quote(int Amount, int Tax)
+{
+    public int Amount => DateTime.UtcNow.Second;
+}
+public sealed record PlainQuote(int Amount, int Tax);
+public sealed class Rate
+{
+    public static implicit operator int(Rate r) => DateTime.UtcNow.Second;
+}
+public sealed class SplitRate
+{
+    public void Deconstruct(out Rate rate, out int n) { rate = new(); n = 1; }
+}
+
+public static partial class Cases
+{
+    public static int Block_DeconstructGetter(Quote q) { var (x, _) = q; return x; }
+    public static int Block_DiscardGetter(Quote q) { var (_, tax) = q; return tax; }
+    public static bool Block_PatternGetter(Quote q) => q is (> 5, _);
+    public static int Block_TupleConversion((Rate, int) pair) { (int x, int y) = pair; return x + y; }
+    public static int Block_ElementConversion(SplitRate pair) { (int x, int y) = pair; return x + y; }
+    public static int Pass_OrdinaryRecord(PlainQuote q) { var (x, y) = q; return x + y; }
+}
+
+public class Resource : IDisposable { public void Dispose() { } }
+public sealed class Writer : Resource, IDisposable
+{
+    void IDisposable.Dispose() => Console.WriteLine(1);
+}
+public record Item(int Id);
+public sealed record Changed(int Id) : Item(Id)
+{
+    private Changed(Changed other) : base(other) => Console.WriteLine(1);
+}
+public record Audit(int Id)
+{
+    protected Audit(Audit other) { Console.WriteLine(1); Id = other.Id; }
+}
+public sealed record Entry(int Id) : Audit(Id);
+public class TextBase { public override string ToString() => DateTime.UtcNow.Year.ToString(); }
+public sealed class Shadow : TextBase { public new string ToString() => "constant"; }
+
+public static partial class Cases
+{
+    public static int Review_OpenDispose(Resource r) { using (r) return 1; }
+    public static int Block_ExactDispose(Writer r) { using (r) return 1; }
+    public static Item Review_VirtualClone(Item x) => x with { };
+    public static Changed Block_ExactClone(Changed x) => x with { };
+    public static Entry Block_InheritedCopy(Entry x) => x with { };
+    public static string Block_HiddenInterpolation(Shadow x) => $"{x}";
+    public static string Block_HiddenConcat(Shadow x) => "" + x;
+    public static string Pass_ExplicitHiddenMethod(Shadow x) => x.ToString();
+}
+
+public static partial class Cases
+{
+    public static int Review_InnerIterator(IEnumerable<int>[] xs) => xs.SelectMany(x => x).Sum();
+    public static int Review_CapturedIterator(int[] xs, IEnumerable<int> ys) => xs.SelectMany(_ => ys).Sum();
+    public static int Review_InnerQuery(IEnumerable<int>[] xs) => (from g in xs from n in g select n).Sum();
+    public static int Pass_InnerArray(int[][] xs) => xs.SelectMany(x => x).Sum();
+    public static int Review_GroupKeys(IGrouping<int, int>[] xs) => xs.Sum(g => g.Key);
+    public static int Review_GroupEnumeration(IGrouping<int, int>[] xs) => xs.Sum(g => g.Count());
+    public static int Pass_KnownGroups(int[] xs) => xs.GroupBy(i => i).Sum(g => g.Key);
+    public static DateTime Review_Calendar(Calendar cal) => new DateTime(2001, 1, 1, cal);
+    public static DateOnly Review_DateOnlyCalendar(Calendar cal) => new DateOnly(2001, 1, 1, cal);
+    public static DateTime Pass_Date() => new DateTime(2001, 1, 1);
+    public static string Review_NullCulture(string s) => s.Replace("I", "@", true, null);
+    public static string Pass_InvariantReplace(string s) => s.Replace("I", "@", true, CultureInfo.InvariantCulture);
+    public static string Review_InnerConcat(double x) => string.Create(CultureInfo.InvariantCulture, $"{("amount " + x)}");
+    public static string Review_InnerFormat(double x) => string.Create(CultureInfo.InvariantCulture, $"{($"amt {x}")}");
+    public static string Review_Zone(DateTime d) => string.Create(CultureInfo.InvariantCulture, $"{d:zzz}");
+    public static string Review_ZoneKind(DateTime d) => string.Create(CultureInfo.InvariantCulture, $"{d:K}");
+    public static string Pass_InvariantNumber(double x) => string.Create(CultureInfo.InvariantCulture, $"{x:N2}");
+}

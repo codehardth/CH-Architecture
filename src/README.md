@@ -45,3 +45,11 @@ Two checks run on every case.
 2. Only code labelled pure may pass. Exceptions are listed in [known-gaps.txt](CH.Purity.Tests/known-gaps.txt). `--update` does not touch that list.
 
 The cases are hand-written. They catch regressions and say nothing about detection rates on real projects.
+
+## Adversarial purity tests
+
+The same command also indexes [Adversarial.Core](CH.Purity.Tests/Fixtures/Adversarial.cs) separately.
+Each public entry on Cases declares its exact expected verdict in its name.
+Block requires an FC012 path, Review requires unresolved evidence without a block, and Pass is a control.
+Neither the snapshot update nor the historical gap list can approve a mismatch.
+Fixtures are compiled in memory and never executed. Successful checks cover these examples only.
