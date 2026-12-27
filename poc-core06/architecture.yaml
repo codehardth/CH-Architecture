@@ -1,0 +1,49 @@
+version: 1
+# Paths are relative to the repository root. Local C# sources are mandatory.
+# "links" lists every additional source. Only analyzer projects may reference Roslyn directly.
+projects:
+  poc-core01/Analyzer/Analyzer.csproj:
+    role: analyzer
+    links: [src/CH.Purity/*.cs]
+  poc-core01/Core/Core.csproj:
+    role: core
+  poc-core01/Cli/Cli.csproj:
+    role: shell
+    references: [poc-core01/Core/Core.csproj]
+  poc-core02/Core/Core.csproj:
+    role: core
+  poc-core02/Reader/Reader.csproj:
+    role: shell
+    references: [poc-core02/Core/Core.csproj]
+    packages: [YamlDotNet]
+  poc-core03/Core/Core.csproj:
+    role: core
+    links: [poc-core02/Core/*.cs]
+  poc-core03/Shell/Shell.csproj:
+    role: shell
+    references: [poc-core03/Core/Core.csproj]
+    packages: [YamlDotNet]
+    links: [poc-core02/Reader/Document.cs, poc-core02/Reader/Binding.cs]
+  poc-core03/Tests/Tests.csproj:
+    role: tests
+    references: [poc-core03/Core/Core.csproj]
+  poc-core04/Host/Host.csproj:
+    role: shell
+    references: [poc-core03/Core/Core.csproj]
+    packages: [YamlDotNet]
+    links: [poc-core02/Reader/Document.cs, poc-core02/Reader/Binding.cs]
+  poc-core04/Tests/ProtocolTests.csproj:
+    role: tests
+    references: [poc-core04/Host/Host.csproj]
+  poc-core05/Analyzer/CH.Architecture.Purity.csproj:
+    role: analyzer
+    links: [src/CH.Purity/*.cs]
+  poc-core05/Cli/CH.Architecture.csproj:
+    role: shell
+    references: [poc-core03/Core/Core.csproj]
+    packages: [YamlDotNet]
+    links:
+      - poc-core02/Reader/Document.cs
+      - poc-core04/Host/Coverage.cs
+      - poc-core04/Host/Protocol.cs
+      - poc-core04/Host/Transport.cs
