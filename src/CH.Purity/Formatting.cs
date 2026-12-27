@@ -8,7 +8,7 @@ public static class Formatting
 {
     /// <param name="Doubt">Why a person must look, or null.</param>
     /// <param name="ToStringCall">The method that will run, when it is known.</param>
-    public readonly record struct Value(string? Doubt, IMethodSymbol? ToStringCall);
+    public readonly record struct Value(string? Doubt, IMethodSymbol? ToStringCall, bool Exact = false);
 
     public static IOperation Strip(IOperation op)
     {
@@ -27,6 +27,14 @@ public static class Formatting
         ICompoundAssignmentOperation { OperatorKind: BinaryOperatorKind.Add, Type.SpecialType: SpecialType.System_String } a => [Of(a.Value, null, false)],
         _ => []
     };
+
+    // A hidden "new ToString" does not participate in the object.ToString virtual slot.
+    static bool ObjectSlot(IMethodSymbol method)
+    {
+        if (method.Parameters.Length != 0 || method.Arity != 0) return false;
+        while (method.OverriddenMethod is { } parent) method = parent;
+        return method.ContainingType.SpecialType == SpecialType.System_Object;
+    }
 
     static Value Of(IOperation value, string? format, bool usesFormattable)
     {
@@ -47,10 +55,10 @@ public static class Formatting
             usesFormattable && type.AllInterfaces.Any(i => i.ToDisplayString() == "System.IFormattable"))
             return new("Formatting decided at run time", null);
         for (ITypeSymbol? t = type; t != null; t = t.BaseType)
-            if (t.GetMembers("ToString").OfType<IMethodSymbol>().FirstOrDefault(m => m.Parameters.Length == 0) is { } method)
+            if (t.GetMembers("ToString").OfType<IMethodSymbol>().FirstOrDefault(ObjectSlot) is { } method)
                 // object and ValueType print the type name. A synthesized record ToString formats every member.
                 return t.SpecialType is SpecialType.System_Object or SpecialType.System_ValueType && (type.IsSealed || type.IsValueType) ? default
-                    : method.IsImplicitlyDeclared ? new("Formats every record member", null) : new(null, method);
+                    : method.IsImplicitlyDeclared ? new("Formats every record member", null) : new(null, method, type.IsSealed);
         return new("Formatting decided at run time", null);
     }
 }

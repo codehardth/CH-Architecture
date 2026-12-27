@@ -17,6 +17,8 @@ rows.AddRange(await Poc01());
 rows.AddRange(await Poc05());
 rows.AddRange(await Fixtures());
 
+// The adversarial oracle is independent of --update and known-gaps.txt.
+var adversarial = await Adversarial();
 var snapshot = Path.Combine(here, "verdicts.csv");
 var lines = rows.Select(r => $"{r.Suite},{r.Case},{r.Truth},{r.Verdict.ToString().ToLowerInvariant()}").Prepend("suite,case,truth,verdict").ToArray();
 if (args.Contains("--update")) File.WriteAllLines(snapshot, lines);
@@ -26,7 +28,10 @@ foreach (var g in rows.GroupBy(r => (r.Suite, r.Truth)))
     Console.WriteLine($"{g.Key.Suite,-10}{g.Key.Truth,-9}{g.Count(r => r.Verdict == Verdict.Block),6}" +
         $"{g.Count(r => r.Verdict == Verdict.Review),7}{g.Count(r => r.Verdict == Verdict.Pass),6}");
 
-var failures = new List<string>();
+var failures = adversarial.Where(t => t.Expected != t.Trace.Verdict)
+    .Select(t => $"Adversarial {t.Name}: expected {t.Expected}, got {t.Trace.Verdict} " +
+        string.Join(" | ", t.Trace.Issues.Select(i => i.Finding.Detail))).ToList();
+Console.WriteLine($"Adversarial checks: {adversarial.Count}");
 var recorded = File.ReadAllLines(snapshot);
 failures.AddRange(lines.Except(recorded).Select(l => "Unexpected verdict: " + l));
 failures.AddRange(recorded.Except(lines).Select(l => "Recorded verdict missing: " + l));
@@ -89,10 +94,33 @@ async Task<IEnumerable<Row>> Poc05()
     }).ToArray();
 }
 
+async Task<List<(string Name, Verdict Expected, Trace Trace)>> Adversarial()
+{
+    var file = Path.Combine(here, "Fixtures", "Adversarial.cs");
+    var compilation = Compile("Adversarial.Core", [(file, File.ReadAllText(file)),
+        ("src/CH.Purity.Tests/Fixtures/Usings.cs", Usings)], []);
+    var graph = await Index([compilation], []);
+    var tests = new List<(string, Verdict, Trace)>();
+    var suite = compilation.GetTypeByMetadataName("Adversarial.Cases")!;
+    foreach (var m in suite.GetMembers().OfType<IMethodSymbol>().Where(m => m.DeclaredAccessibility == Accessibility.Public))
+    {
+        var expected = m.Name.Split('_')[0] switch
+        {
+            "Block" => Verdict.Block,
+            "Review" => Verdict.Review,
+            "Pass" => Verdict.Pass,
+            _ => throw new InvalidDataException("Missing test oracle for " + m.Name)
+        };
+        tests.Add((m.Name, expected, graph.Trace("Adversarial.Core::" + m.GetDocumentationCommentId())));
+    }
+    if (tests.Count == 0) throw new InvalidDataException("Empty adversarial suite");
+    return tests;
+}
+
 // Every public static method of Pure, Effects and Unknown is an entry point. Add a method to add a case.
 async Task<IEnumerable<Row>> Fixtures()
 {
-    var files = Directory.GetFiles(Path.Combine(here, "Fixtures"), "*.cs").Order(StringComparer.Ordinal)
+    var files = Directory.GetFiles(Path.Combine(here, "Fixtures"), "*.cs").Where(f => Path.GetFileName(f) != "Adversarial.cs").Order(StringComparer.Ordinal)
         .Select(f => ("src/CH.Purity.Tests/Fixtures/" + Path.GetFileName(f), File.ReadAllText(f))).Append(("src/CH.Purity.Tests/Fixtures/Usings.cs", Usings));
     var compilation = Compile("Dp.Core", files, []);
     var graph = await Index([compilation], []);
