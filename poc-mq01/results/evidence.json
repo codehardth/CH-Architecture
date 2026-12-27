@@ -1,0 +1,2080 @@
+{
+  "dotnet/adapter-core": {
+    "findings": [
+      {
+        "column": 39,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "Forbidden dependency Shop.Infrastructure",
+        "rule": "MQ002",
+        "text": "Shop.Infrastructure.Outbox.Save(id)"
+      },
+      {
+        "column": 59,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "Forbidden dependency Shop.Infrastructure",
+        "rule": "MQ002",
+        "text": "Outbox"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "b6c41fb77b4f17e110c8e017b2ecc3592e3a696762c8e4caa03bb80e661dc62a",
+    "status": "block"
+  },
+  "dotnet/adapter-leak-core": {
+    "findings": [
+      {
+        "column": 23,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "rabbitmq operation IChannel.BasicAckAsync",
+        "rule": "MQ001",
+        "text": "Shop.Infrastructure.Outbox.Channel.BasicAckAsync(42, false)"
+      },
+      {
+        "column": 23,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "Forbidden dependency Shop.Infrastructure",
+        "rule": "MQ002",
+        "text": "Shop.Infrastructure.Outbox.Channel"
+      },
+      {
+        "column": 23,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "Shop.Infrastructure.Outbox.Channel"
+      },
+      {
+        "column": 43,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "Forbidden dependency Shop.Infrastructure",
+        "rule": "MQ002",
+        "text": "Outbox"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "a6cc3c2ac185bc747e661314b21dbc074e349b2d754909aa458626aea2aedc27",
+    "status": "block"
+  },
+  "dotnet/adapter-leak-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 23,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "rabbitmq operation IChannel.BasicAckAsync",
+        "rule": "MQ003",
+        "text": "Shop.Infrastructure.Outbox.Channel.BasicAckAsync(42, false)"
+      },
+      {
+        "column": 23,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ003",
+        "text": "Shop.Infrastructure.Outbox.Channel"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "a6cc3c2ac185bc747e661314b21dbc074e349b2d754909aa458626aea2aedc27",
+    "status": "block"
+  },
+  "dotnet/adapter-object-core": {
+    "findings": [
+      {
+        "column": 9,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "var"
+      },
+      {
+        "column": 23,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "Forbidden dependency Shop.Infrastructure",
+        "rule": "MQ002",
+        "text": "Shop.Infrastructure.Outbox.Channel"
+      },
+      {
+        "column": 23,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "Shop.Infrastructure.Outbox.Channel"
+      },
+      {
+        "column": 43,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "Forbidden dependency Shop.Infrastructure",
+        "rule": "MQ002",
+        "text": "Outbox"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "48e72bdaad2ed72a9c7d0e3317cb2ea45602d09000fd0455158d82911392c2a3",
+    "status": "block"
+  },
+  "dotnet/adapter-object-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 9,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ003",
+        "text": "var"
+      },
+      {
+        "column": 23,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ003",
+        "text": "Shop.Infrastructure.Outbox.Channel"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "48e72bdaad2ed72a9c7d0e3317cb2ea45602d09000fd0455158d82911392c2a3",
+    "status": "block"
+  },
+  "dotnet/adapter-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "b6c41fb77b4f17e110c8e017b2ecc3592e3a696762c8e4caa03bb80e661dc62a",
+    "status": "pass"
+  },
+  "dotnet/data-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "3f8ec0031fa1d3b70241c95f6ba9cdd019a8b31c7909e1a5489d5c4b6441ad14",
+    "status": "pass"
+  },
+  "dotnet/delegate-core": {
+    "findings": [
+      {
+        "column": 55,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "Unresolved dispatch Action.Invoke",
+        "rule": "MQ001U",
+        "text": "publish(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "d4046d8c188475504f0358423577d5509ba3d336f310115eac86091194fe81ab",
+    "status": "review"
+  },
+  "dotnet/dynamic-core": {
+    "findings": [
+      {
+        "column": 40,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "Dynamic dispatch",
+        "rule": "MQ001U",
+        "text": "bus.Send(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "9f8a6d8f121ad1936ec597855514e6e09a7bb424e77a12a4e4ac908937fdde2b",
+    "status": "review"
+  },
+  "dotnet/kafka-produce-core": {
+    "findings": [
+      {
+        "column": 15,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "kafka reference IProducer",
+        "rule": "MQ002",
+        "text": "IProducer<string,string>"
+      },
+      {
+        "column": 43,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "kafka reference Message",
+        "rule": "MQ002",
+        "text": "Message<string,string>"
+      },
+      {
+        "column": 13,
+        "file": "Core.cs",
+        "line": 4,
+        "reason": "kafka operation IProducer.ProduceAsync",
+        "rule": "MQ001",
+        "text": "p.ProduceAsync(\"orders\", m)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "a8cebde9ae9580ce4222bb432415fac557b90230307269709974ada5e3d7f891",
+    "status": "block"
+  },
+  "dotnet/kafka-produce-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "a8cebde9ae9580ce4222bb432415fac557b90230307269709974ada5e3d7f891",
+    "status": "pass"
+  },
+  "dotnet/kafka-produce-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 15,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "kafka reference IProducer",
+        "rule": "MQ003",
+        "text": "IProducer<string,string>"
+      },
+      {
+        "column": 43,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "kafka reference Message",
+        "rule": "MQ003",
+        "text": "Message<string,string>"
+      },
+      {
+        "column": 13,
+        "file": "Shell.cs",
+        "line": 4,
+        "reason": "kafka operation IProducer.ProduceAsync",
+        "rule": "MQ003",
+        "text": "p.ProduceAsync(\"orders\", m)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "a8cebde9ae9580ce4222bb432415fac557b90230307269709974ada5e3d7f891",
+    "status": "block"
+  },
+  "dotnet/kafka-subscribe-core": {
+    "findings": [
+      {
+        "column": 27,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "kafka reference IConsumer",
+        "rule": "MQ002",
+        "text": "IConsumer<string,string>"
+      },
+      {
+        "column": 58,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "kafka operation IConsumer.Subscribe",
+        "rule": "MQ001",
+        "text": "c.Subscribe(\"orders\")"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "ace1e364e08a5c3891a830d086eec60e66a9e423e8ea520311bffd7ffce4c610",
+    "status": "block"
+  },
+  "dotnet/kafka-subscribe-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "ace1e364e08a5c3891a830d086eec60e66a9e423e8ea520311bffd7ffce4c610",
+    "status": "pass"
+  },
+  "dotnet/kafka-subscribe-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 27,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "kafka reference IConsumer",
+        "rule": "MQ003",
+        "text": "IConsumer<string,string>"
+      },
+      {
+        "column": 58,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "kafka operation IConsumer.Subscribe",
+        "rule": "MQ003",
+        "text": "c.Subscribe(\"orders\")"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "ace1e364e08a5c3891a830d086eec60e66a9e423e8ea520311bffd7ffce4c610",
+    "status": "block"
+  },
+  "dotnet/mass-contract-core": {
+    "findings": [
+      {
+        "column": 15,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "masstransit reference IConsumer",
+        "rule": "MQ002",
+        "text": "IConsumer<Confirmed>"
+      },
+      {
+        "column": 48,
+        "file": "Core.cs",
+        "line": 4,
+        "reason": "masstransit reference ConsumeContext",
+        "rule": "MQ002",
+        "text": "ConsumeContext<Confirmed>"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "7b1e3e0831945025b510d10e1655ac3cbeda39772bc7680d0f18b407188c2103",
+    "status": "block"
+  },
+  "dotnet/mass-contract-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "7b1e3e0831945025b510d10e1655ac3cbeda39772bc7680d0f18b407188c2103",
+    "status": "pass"
+  },
+  "dotnet/mass-contract-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 15,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "masstransit reference IConsumer",
+        "rule": "MQ003",
+        "text": "IConsumer<Confirmed>"
+      },
+      {
+        "column": 48,
+        "file": "Shell.cs",
+        "line": 4,
+        "reason": "masstransit reference ConsumeContext",
+        "rule": "MQ003",
+        "text": "ConsumeContext<Confirmed>"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "7b1e3e0831945025b510d10e1655ac3cbeda39772bc7680d0f18b407188c2103",
+    "status": "block"
+  },
+  "dotnet/mass-publish-core": {
+    "findings": [
+      {
+        "column": 25,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "masstransit reference IPublishEndpoint",
+        "rule": "MQ002",
+        "text": "IPublishEndpoint"
+      },
+      {
+        "column": 54,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "masstransit operation IPublishEndpoint.Publish",
+        "rule": "MQ001",
+        "text": "bus.Publish(new Confirmed(1))"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "0f75dfb654e678be3ec191be4abcd1936b2496e921158acf557fed30658eacf2",
+    "status": "block"
+  },
+  "dotnet/mass-publish-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "0f75dfb654e678be3ec191be4abcd1936b2496e921158acf557fed30658eacf2",
+    "status": "pass"
+  },
+  "dotnet/mass-publish-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 25,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "masstransit reference IPublishEndpoint",
+        "rule": "MQ003",
+        "text": "IPublishEndpoint"
+      },
+      {
+        "column": 54,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "masstransit operation IPublishEndpoint.Publish",
+        "rule": "MQ003",
+        "text": "bus.Publish(new Confirmed(1))"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "0f75dfb654e678be3ec191be4abcd1936b2496e921158acf557fed30658eacf2",
+    "status": "block"
+  },
+  "dotnet/method-group-core": {
+    "findings": [
+      {
+        "column": 51,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "kafka reference IConsumer",
+        "rule": "MQ002",
+        "text": "IConsumer<string,string>"
+      },
+      {
+        "column": 84,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "kafka reference IConsumer.Subscribe",
+        "rule": "MQ002",
+        "text": "Subscribe"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "b7dbb1ee0d98683b4586d722fb0160a6ca4bc338407a966585b1594d5ac95ef1",
+    "status": "block"
+  },
+  "dotnet/mixed-core": {
+    "findings": [
+      {
+        "column": 54,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      },
+      {
+        "column": 9,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "Unresolved dispatch Action.Invoke",
+        "rule": "MQ001U",
+        "text": "callback()"
+      },
+      {
+        "column": 13,
+        "file": "Core.cs",
+        "line": 4,
+        "reason": "rabbitmq operation IChannel.BasicAckAsync",
+        "rule": "MQ001",
+        "text": "ch.BasicAckAsync(42, false)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "b75fa374ea5ace3a989fce7c144e34a8c1121da6e760086aeba0bb0a62217c72",
+    "status": "block"
+  },
+  "dotnet/name-only-core": {
+    "findings": [
+      {
+        "column": 42,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "rabbitmq reference IChannel.IsOpen",
+        "rule": "MQ002",
+        "text": "RabbitMQ.Client.IChannel.IsOpen"
+      },
+      {
+        "column": 58,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "d07e4c7149dd052534ee230777ac94ec573a39fdcb0fb5f85599c88344fb1f38",
+    "status": "block"
+  },
+  "dotnet/nats-publish-core": {
+    "findings": [
+      {
+        "column": 25,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "nats reference INatsConnection",
+        "rule": "MQ002",
+        "text": "INatsConnection"
+      },
+      {
+        "column": 51,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "nats operation INatsClient.PublishAsync",
+        "rule": "MQ001",
+        "text": "c.PublishAsync(\"orders\", \"confirmed\")"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "b5a35b0c8d7d6c3fd8385c75228d35dc43e5500ae60ecdb232524778c3d2bb16",
+    "status": "block"
+  },
+  "dotnet/nats-publish-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "b5a35b0c8d7d6c3fd8385c75228d35dc43e5500ae60ecdb232524778c3d2bb16",
+    "status": "pass"
+  },
+  "dotnet/nats-publish-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 25,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "nats reference INatsConnection",
+        "rule": "MQ003",
+        "text": "INatsConnection"
+      },
+      {
+        "column": 51,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "nats operation INatsClient.PublishAsync",
+        "rule": "MQ003",
+        "text": "c.PublishAsync(\"orders\", \"confirmed\")"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "b5a35b0c8d7d6c3fd8385c75228d35dc43e5500ae60ecdb232524778c3d2bb16",
+    "status": "block"
+  },
+  "dotnet/nats-subscribe-core": {
+    "findings": [
+      {
+        "column": 27,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "nats reference INatsConnection",
+        "rule": "MQ002",
+        "text": "INatsConnection"
+      },
+      {
+        "column": 53,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "nats operation INatsClient.SubscribeAsync",
+        "rule": "MQ001",
+        "text": "c.SubscribeAsync<string>(\"orders\")"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "5029f4c099c0ac9fb3e41c33bb98b749de0c0f801131c2c645cbfd309d3f8cc8",
+    "status": "block"
+  },
+  "dotnet/nats-subscribe-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "5029f4c099c0ac9fb3e41c33bb98b749de0c0f801131c2c645cbfd309d3f8cc8",
+    "status": "pass"
+  },
+  "dotnet/nats-subscribe-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 27,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "nats reference INatsConnection",
+        "rule": "MQ003",
+        "text": "INatsConnection"
+      },
+      {
+        "column": 53,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "nats operation INatsClient.SubscribeAsync",
+        "rule": "MQ003",
+        "text": "c.SubscribeAsync<string>(\"orders\")"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "5029f4c099c0ac9fb3e41c33bb98b749de0c0f801131c2c645cbfd309d3f8cc8",
+    "status": "block"
+  },
+  "dotnet/port-core": {
+    "findings": [
+      {
+        "column": 37,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "Unresolved dispatch IBus.Publish",
+        "rule": "MQ001U",
+        "text": "bus.Publish(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "4f0bbbddc8e2ac26b99e300f6ff2a328fab48c5e87fe0f847553a2387b513a87",
+    "status": "review"
+  },
+  "dotnet/port-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "4f0bbbddc8e2ac26b99e300f6ff2a328fab48c5e87fe0f847553a2387b513a87",
+    "status": "pass"
+  },
+  "dotnet/private-helper-core": {
+    "findings": [
+      {
+        "column": 17,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      },
+      {
+        "column": 22,
+        "file": "Core.cs",
+        "line": 4,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      },
+      {
+        "column": 42,
+        "file": "Core.cs",
+        "line": 4,
+        "reason": "rabbitmq operation IChannel.BasicAckAsync",
+        "rule": "MQ001",
+        "text": "ch.BasicAckAsync(1, false)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "b90a46b47b27b380623e90c3c42eb805cc196c4c8808b169782112ddd8118863",
+    "status": "block"
+  },
+  "dotnet/rabbit-ack-core": {
+    "findings": [
+      {
+        "column": 33,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      },
+      {
+        "column": 14,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "Channel"
+      },
+      {
+        "column": 47,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq operation IChannel.BasicAckAsync",
+        "rule": "MQ001",
+        "text": ".BasicAckAsync(42, false)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "ba6b339361f76c31a92b2737ff15ad6ef4abcf07b164eb1e53f2a7d7cd96ae17",
+    "status": "block"
+  },
+  "dotnet/rabbit-ack-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "ba6b339361f76c31a92b2737ff15ad6ef4abcf07b164eb1e53f2a7d7cd96ae17",
+    "status": "pass"
+  },
+  "dotnet/rabbit-ack-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 33,
+        "file": "Shell.cs",
+        "line": 1,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ003",
+        "text": "IChannel"
+      },
+      {
+        "column": 14,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ003",
+        "text": "Channel"
+      },
+      {
+        "column": 47,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq operation IChannel.BasicAckAsync",
+        "rule": "MQ003",
+        "text": ".BasicAckAsync(42, false)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "ba6b339361f76c31a92b2737ff15ad6ef4abcf07b164eb1e53f2a7d7cd96ae17",
+    "status": "block"
+  },
+  "dotnet/rabbit-consume-core": {
+    "findings": [
+      {
+        "column": 17,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      },
+      {
+        "column": 30,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IAsyncBasicConsumer",
+        "rule": "MQ002",
+        "text": "IAsyncBasicConsumer"
+      },
+      {
+        "column": 13,
+        "file": "Core.cs",
+        "line": 4,
+        "reason": "rabbitmq operation IChannelExtensions.BasicConsumeAsync",
+        "rule": "MQ001",
+        "text": "ch.BasicConsumeAsync(\"orders\", false, handler)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "5fc5ed13bf7eae706606331d7cc9165a3763194e599d0671ce87c94e0d7fab12",
+    "status": "block"
+  },
+  "dotnet/rabbit-consume-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "5fc5ed13bf7eae706606331d7cc9165a3763194e599d0671ce87c94e0d7fab12",
+    "status": "pass"
+  },
+  "dotnet/rabbit-consume-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 17,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ003",
+        "text": "IChannel"
+      },
+      {
+        "column": 30,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IAsyncBasicConsumer",
+        "rule": "MQ003",
+        "text": "IAsyncBasicConsumer"
+      },
+      {
+        "column": 13,
+        "file": "Shell.cs",
+        "line": 4,
+        "reason": "rabbitmq operation IChannelExtensions.BasicConsumeAsync",
+        "rule": "MQ003",
+        "text": "ch.BasicConsumeAsync(\"orders\", false, handler)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "5fc5ed13bf7eae706606331d7cc9165a3763194e599d0671ce87c94e0d7fab12",
+    "status": "block"
+  },
+  "dotnet/rabbit-property-core": {
+    "findings": [
+      {
+        "column": 42,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      },
+      {
+        "column": 57,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "rabbitmq operation IChannel.IsOpen",
+        "rule": "MQ001",
+        "text": "c.IsOpen"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "9b1e8fc2382d3d8458e165bde27f27ba5f303c77c9ad3736251ffbc0ac0180c1",
+    "status": "block"
+  },
+  "dotnet/rabbit-publish-core": {
+    "findings": [
+      {
+        "column": 15,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ002",
+        "text": "IChannel"
+      },
+      {
+        "column": 35,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "rabbitmq operation IChannelExtensions.BasicPublishAsync",
+        "rule": "MQ001",
+        "text": "ch.BasicPublishAsync(\"\", \"orders\", new byte[] { 1 })"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "cbf11fbe50c6452e19d67b9b2bec11c434a93c216f938bf8b3f9a104eaacb115",
+    "status": "block"
+  },
+  "dotnet/rabbit-publish-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "cbf11fbe50c6452e19d67b9b2bec11c434a93c216f938bf8b3f9a104eaacb115",
+    "status": "pass"
+  },
+  "dotnet/rabbit-publish-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 15,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq reference IChannel",
+        "rule": "MQ003",
+        "text": "IChannel"
+      },
+      {
+        "column": 35,
+        "file": "Shell.cs",
+        "line": 3,
+        "reason": "rabbitmq operation IChannelExtensions.BasicPublishAsync",
+        "rule": "MQ003",
+        "text": "ch.BasicPublishAsync(\"\", \"orders\", new byte[] { 1 })"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "cbf11fbe50c6452e19d67b9b2bec11c434a93c216f938bf8b3f9a104eaacb115",
+    "status": "block"
+  },
+  "dotnet/rabbit-type-alias-core": {
+    "findings": [
+      {
+        "column": 33,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "rabbitmq reference BasicProperties",
+        "rule": "MQ002",
+        "text": "BasicProperties"
+      },
+      {
+        "column": 17,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "rabbitmq reference BasicProperties",
+        "rule": "MQ002",
+        "text": "Message"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "ea40599fc3cdd75ae81b0e873a302a27e0377300f2ccc6f3f0d5ba6819e93ef0",
+    "status": "block"
+  },
+  "dotnet/rabbit-type-alias-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "ea40599fc3cdd75ae81b0e873a302a27e0377300f2ccc6f3f0d5ba6819e93ef0",
+    "status": "pass"
+  },
+  "dotnet/rabbit-type-alias-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 33,
+        "file": "Shell.cs",
+        "line": 1,
+        "reason": "rabbitmq reference BasicProperties",
+        "rule": "MQ003",
+        "text": "BasicProperties"
+      },
+      {
+        "column": 17,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "rabbitmq reference BasicProperties",
+        "rule": "MQ003",
+        "text": "Message"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "ea40599fc3cdd75ae81b0e873a302a27e0377300f2ccc6f3f0d5ba6819e93ef0",
+    "status": "block"
+  },
+  "dotnet/same-name-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "da3b85fdd8e2638f400964d79e6b9e3bb38bb99456079f9abbbe767ab3c36a0f",
+    "status": "pass"
+  },
+  "dotnet/servicebus-new-core": {
+    "findings": [
+      {
+        "column": 15,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "servicebus reference ServiceBusClient",
+        "rule": "MQ002",
+        "text": "ServiceBusClient"
+      },
+      {
+        "column": 55,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "servicebus operation ServiceBusClient constructor",
+        "rule": "MQ001",
+        "text": "new(config)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "c43b872ad8fda65368e58327f8bfc35d586114b5e8be273f1c81423929c2993c",
+    "status": "block"
+  },
+  "dotnet/servicebus-new-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "c43b872ad8fda65368e58327f8bfc35d586114b5e8be273f1c81423929c2993c",
+    "status": "pass"
+  },
+  "dotnet/servicebus-new-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 15,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "servicebus reference ServiceBusClient",
+        "rule": "MQ003",
+        "text": "ServiceBusClient"
+      },
+      {
+        "column": 55,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "servicebus operation ServiceBusClient constructor",
+        "rule": "MQ003",
+        "text": "new(config)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "c43b872ad8fda65368e58327f8bfc35d586114b5e8be273f1c81423929c2993c",
+    "status": "block"
+  },
+  "dotnet/servicebus-send-core": {
+    "findings": [
+      {
+        "column": 25,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "servicebus reference ServiceBusSender",
+        "rule": "MQ002",
+        "text": "ServiceBusSender"
+      },
+      {
+        "column": 45,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "servicebus reference ServiceBusMessage",
+        "rule": "MQ002",
+        "text": "ServiceBusMessage"
+      },
+      {
+        "column": 73,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "servicebus operation ServiceBusSender.SendMessageAsync",
+        "rule": "MQ001",
+        "text": "s.SendMessageAsync(m)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "000cfbd11ce080dfef8394770b918f2776cb13786115447c058448038c8eabbe",
+    "status": "block"
+  },
+  "dotnet/servicebus-send-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "000cfbd11ce080dfef8394770b918f2776cb13786115447c058448038c8eabbe",
+    "status": "pass"
+  },
+  "dotnet/servicebus-send-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 25,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "servicebus reference ServiceBusSender",
+        "rule": "MQ003",
+        "text": "ServiceBusSender"
+      },
+      {
+        "column": 45,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "servicebus reference ServiceBusMessage",
+        "rule": "MQ003",
+        "text": "ServiceBusMessage"
+      },
+      {
+        "column": 73,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "servicebus operation ServiceBusSender.SendMessageAsync",
+        "rule": "MQ003",
+        "text": "s.SendMessageAsync(m)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "000cfbd11ce080dfef8394770b918f2776cb13786115447c058448038c8eabbe",
+    "status": "block"
+  },
+  "dotnet/shell-orchestration-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "3c9a8ca42bf4ad5f06239f038f6e7a5a6925f5c24cb9041be39cb7eb636d22e1",
+    "status": "pass"
+  },
+  "dotnet/sqs-receive-core": {
+    "findings": [
+      {
+        "column": 25,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "sqs reference IAmazonSQS",
+        "rule": "MQ002",
+        "text": "IAmazonSQS"
+      },
+      {
+        "column": 58,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "sqs operation IAmazonSQS.ReceiveMessageAsync",
+        "rule": "MQ001",
+        "text": "s.ReceiveMessageAsync(url)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "9ad99063b94201aed8f5269a67ce1cf1d403731465a6ba94c5da3c4fbfe994b6",
+    "status": "block"
+  },
+  "dotnet/sqs-receive-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "9ad99063b94201aed8f5269a67ce1cf1d403731465a6ba94c5da3c4fbfe994b6",
+    "status": "pass"
+  },
+  "dotnet/sqs-receive-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 25,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "sqs reference IAmazonSQS",
+        "rule": "MQ003",
+        "text": "IAmazonSQS"
+      },
+      {
+        "column": 58,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "sqs operation IAmazonSQS.ReceiveMessageAsync",
+        "rule": "MQ003",
+        "text": "s.ReceiveMessageAsync(url)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "9ad99063b94201aed8f5269a67ce1cf1d403731465a6ba94c5da3c4fbfe994b6",
+    "status": "block"
+  },
+  "dotnet/virtual-core": {
+    "findings": [
+      {
+        "column": 34,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "Unresolved dispatch Bus.Send",
+        "rule": "MQ001U",
+        "text": "b.Send()"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "bb50d1ddb25663ba5bde50aabf6d33c18ff537a7cce1e58428220b8d95bca345",
+    "status": "review"
+  },
+  "typescript/adapter-core": {
+    "findings": [
+      {
+        "column": 22,
+        "file": "adapter-core.ts",
+        "line": 1,
+        "reason": "Forbidden dependency Infrastructure",
+        "rule": "MQ002",
+        "text": "\"./Infrastructure\""
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "1bda33a7d3e07b08b58d6acd18be5e230fb9f6209897ab0611803ba0b9171be9",
+    "status": "block"
+  },
+  "typescript/adapter-leak-core": {
+    "findings": [
+      {
+        "column": 25,
+        "file": "adapter-leak-core.ts",
+        "line": 1,
+        "reason": "Forbidden dependency Infrastructure",
+        "rule": "MQ002",
+        "text": "\"./Infrastructure\""
+      },
+      {
+        "column": 10,
+        "file": "adapter-leak-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "channel"
+      },
+      {
+        "column": 26,
+        "file": "adapter-leak-core.ts",
+        "line": 2,
+        "reason": "rabbitmq operation channel.ackAll",
+        "rule": "MQ001",
+        "text": "channel.ackAll()"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "86af91a9646ee4e9823048cb3a559ba3bc71e6c277de114534e43f0ffcfbab74",
+    "status": "block"
+  },
+  "typescript/adapter-leak-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 10,
+        "file": "adapter-leak-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "channel"
+      },
+      {
+        "column": 26,
+        "file": "adapter-leak-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq operation channel.ackAll",
+        "rule": "MQ003",
+        "text": "channel.ackAll()"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "86af91a9646ee4e9823048cb3a559ba3bc71e6c277de114534e43f0ffcfbab74",
+    "status": "block"
+  },
+  "typescript/adapter-object-core": {
+    "findings": [
+      {
+        "column": 32,
+        "file": "adapter-object-core.ts",
+        "line": 1,
+        "reason": "Forbidden dependency Infrastructure",
+        "rule": "MQ002",
+        "text": "\"./Infrastructure\""
+      },
+      {
+        "column": 21,
+        "file": "adapter-object-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "raw"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "633b894c68b1820142fd45358afed82939cfeb64bd2ee3e7fdb9aff38ee1c77f",
+    "status": "block"
+  },
+  "typescript/adapter-object-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 21,
+        "file": "adapter-object-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "raw"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "633b894c68b1820142fd45358afed82939cfeb64bd2ee3e7fdb9aff38ee1c77f",
+    "status": "block"
+  },
+  "typescript/adapter-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "1bda33a7d3e07b08b58d6acd18be5e230fb9f6209897ab0611803ba0b9171be9",
+    "status": "pass"
+  },
+  "typescript/buffer-data-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "26e3cba440fe3987d4549642b36f9edad00505283891195a4449a12303352b2b",
+    "status": "pass"
+  },
+  "typescript/computed-import-core": {
+    "findings": [
+      {
+        "column": 45,
+        "file": "computed-import-core.ts",
+        "line": 1,
+        "reason": "Computed module",
+        "rule": "MQ001U",
+        "text": "pkg"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "67a837e7dbd7b1a662c163a6f890b46e138dc95ed6cfe8c837265a78bc596cd3",
+    "status": "review"
+  },
+  "typescript/data-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "a775118c2e4acacde4707745685e16b32f45a9630bf029575378d9ea2134e77b",
+    "status": "pass"
+  },
+  "typescript/delegate-core": {
+    "findings": [
+      {
+        "column": 52,
+        "file": "delegate-core.ts",
+        "line": 1,
+        "reason": "Unresolved dispatch send",
+        "rule": "MQ001U",
+        "text": "send(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "6552f3873802b9c4cf97be71406076b7b67b9619e60098b9c0a6584e7a47743c",
+    "status": "review"
+  },
+  "typescript/dynamic-import-core": {
+    "findings": [
+      {
+        "column": 34,
+        "file": "dynamic-import-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib\""
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "003a6f4cf41651d8678468da4c7bf3531cc3c0699198b7a524e31bd9b98e9496",
+    "status": "block"
+  },
+  "typescript/dynamic-import-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "003a6f4cf41651d8678468da4c7bf3531cc3c0699198b7a524e31bd9b98e9496",
+    "status": "pass"
+  },
+  "typescript/dynamic-import-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 34,
+        "file": "dynamic-import-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "\"amqplib\""
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "003a6f4cf41651d8678468da4c7bf3531cc3c0699198b7a524e31bd9b98e9496",
+    "status": "block"
+  },
+  "typescript/kafka-new-core": {
+    "findings": [
+      {
+        "column": 22,
+        "file": "kafka-new-core.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ002",
+        "text": "\"kafkajs\""
+      },
+      {
+        "column": 23,
+        "file": "kafka-new-core.ts",
+        "line": 2,
+        "reason": "kafka operation sdk.Kafka",
+        "rule": "MQ001",
+        "text": "new sdk.Kafka({brokers: []})"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "59479eb05210cec01d77211a348d6b77ac78f3fb32456fe094a2e12508210912",
+    "status": "block"
+  },
+  "typescript/kafka-new-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "59479eb05210cec01d77211a348d6b77ac78f3fb32456fe094a2e12508210912",
+    "status": "pass"
+  },
+  "typescript/kafka-new-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 22,
+        "file": "kafka-new-shell.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ003",
+        "text": "\"kafkajs\""
+      },
+      {
+        "column": 23,
+        "file": "kafka-new-shell.ts",
+        "line": 2,
+        "reason": "kafka operation sdk.Kafka",
+        "rule": "MQ003",
+        "text": "new sdk.Kafka({brokers: []})"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "59479eb05210cec01d77211a348d6b77ac78f3fb32456fe094a2e12508210912",
+    "status": "block"
+  },
+  "typescript/kafka-produce-core": {
+    "findings": [
+      {
+        "column": 31,
+        "file": "kafka-produce-core.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ002",
+        "text": "\"kafkajs\""
+      },
+      {
+        "column": 10,
+        "file": "kafka-produce-core.ts",
+        "line": 4,
+        "reason": "kafka operation send",
+        "rule": "MQ001",
+        "text": "send({topic: \"orders\", messages: [{value: \"ok\"}]})"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "41270661a26daad1f0beaf89ebe9c8a025e39674a6d1396e0588b803ff48c1a4",
+    "status": "block"
+  },
+  "typescript/kafka-produce-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "41270661a26daad1f0beaf89ebe9c8a025e39674a6d1396e0588b803ff48c1a4",
+    "status": "pass"
+  },
+  "typescript/kafka-produce-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 31,
+        "file": "kafka-produce-shell.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ003",
+        "text": "\"kafkajs\""
+      },
+      {
+        "column": 10,
+        "file": "kafka-produce-shell.ts",
+        "line": 4,
+        "reason": "kafka operation send",
+        "rule": "MQ003",
+        "text": "send({topic: \"orders\", messages: [{value: \"ok\"}]})"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "41270661a26daad1f0beaf89ebe9c8a025e39674a6d1396e0588b803ff48c1a4",
+    "status": "block"
+  },
+  "typescript/kafka-subscribe-core": {
+    "findings": [
+      {
+        "column": 31,
+        "file": "kafka-subscribe-core.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ002",
+        "text": "\"kafkajs\""
+      },
+      {
+        "column": 40,
+        "file": "kafka-subscribe-core.ts",
+        "line": 2,
+        "reason": "kafka operation c.subscribe",
+        "rule": "MQ001",
+        "text": "c.subscribe({topic:\"orders\"})"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "153edb1cceae9ebb23880b3ed026a31020060332f15ded4d0e29ea21d3992ab2",
+    "status": "block"
+  },
+  "typescript/kafka-subscribe-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "153edb1cceae9ebb23880b3ed026a31020060332f15ded4d0e29ea21d3992ab2",
+    "status": "pass"
+  },
+  "typescript/kafka-subscribe-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 31,
+        "file": "kafka-subscribe-shell.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ003",
+        "text": "\"kafkajs\""
+      },
+      {
+        "column": 40,
+        "file": "kafka-subscribe-shell.ts",
+        "line": 2,
+        "reason": "kafka operation c.subscribe",
+        "rule": "MQ003",
+        "text": "c.subscribe({topic:\"orders\"})"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "153edb1cceae9ebb23880b3ed026a31020060332f15ded4d0e29ea21d3992ab2",
+    "status": "block"
+  },
+  "typescript/kafka-type-core": {
+    "findings": [
+      {
+        "column": 36,
+        "file": "kafka-type-core.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ002",
+        "text": "\"kafkajs\""
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "6800f8a7dea19dd125099f378baf415f8dc7d7be6128ba5f1d0f42526325d97a",
+    "status": "block"
+  },
+  "typescript/kafka-type-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "6800f8a7dea19dd125099f378baf415f8dc7d7be6128ba5f1d0f42526325d97a",
+    "status": "pass"
+  },
+  "typescript/kafka-type-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 36,
+        "file": "kafka-type-shell.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ003",
+        "text": "\"kafkajs\""
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "6800f8a7dea19dd125099f378baf415f8dc7d7be6128ba5f1d0f42526325d97a",
+    "status": "block"
+  },
+  "typescript/method-reference-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 10,
+        "file": "method-reference-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "channel"
+      },
+      {
+        "column": 23,
+        "file": "method-reference-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "channel.ackAll"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "aefb0690a136ec269061d6aebf782ace2f0770f556a54757f536f3af742d3e36",
+    "status": "block"
+  },
+  "typescript/mixed-core": {
+    "findings": [
+      {
+        "column": 30,
+        "file": "mixed-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 52,
+        "file": "mixed-core.ts",
+        "line": 2,
+        "reason": "Unresolved dispatch cb",
+        "rule": "MQ001U",
+        "text": "cb()"
+      },
+      {
+        "column": 58,
+        "file": "mixed-core.ts",
+        "line": 2,
+        "reason": "rabbitmq operation ch.ackAll",
+        "rule": "MQ001",
+        "text": "ch.ackAll()"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "5ce6c332cddd2a903a8127c849c8881257110099406e5a90a9e34d6baf3cbd4d",
+    "status": "block"
+  },
+  "typescript/nats-publish-core": {
+    "findings": [
+      {
+        "column": 37,
+        "file": "nats-publish-core.ts",
+        "line": 1,
+        "reason": "nats reference",
+        "rule": "MQ002",
+        "text": "\"@nats-io/nats-core\""
+      },
+      {
+        "column": 45,
+        "file": "nats-publish-core.ts",
+        "line": 2,
+        "reason": "nats operation nc.publish",
+        "rule": "MQ001",
+        "text": "nc.publish(\"orders\", \"ok\")"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "57f6bed52d6ae46672fb7370ba0438ea76255c11a1fa251e74b382ae812d682d",
+    "status": "block"
+  },
+  "typescript/nats-publish-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "57f6bed52d6ae46672fb7370ba0438ea76255c11a1fa251e74b382ae812d682d",
+    "status": "pass"
+  },
+  "typescript/nats-publish-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 37,
+        "file": "nats-publish-shell.ts",
+        "line": 1,
+        "reason": "nats reference",
+        "rule": "MQ003",
+        "text": "\"@nats-io/nats-core\""
+      },
+      {
+        "column": 45,
+        "file": "nats-publish-shell.ts",
+        "line": 2,
+        "reason": "nats operation nc.publish",
+        "rule": "MQ003",
+        "text": "nc.publish(\"orders\", \"ok\")"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "57f6bed52d6ae46672fb7370ba0438ea76255c11a1fa251e74b382ae812d682d",
+    "status": "block"
+  },
+  "typescript/nats-subscribe-core": {
+    "findings": [
+      {
+        "column": 37,
+        "file": "nats-subscribe-core.ts",
+        "line": 1,
+        "reason": "nats reference",
+        "rule": "MQ002",
+        "text": "\"@nats-io/nats-core\""
+      },
+      {
+        "column": 47,
+        "file": "nats-subscribe-core.ts",
+        "line": 2,
+        "reason": "nats operation nc.subscribe",
+        "rule": "MQ001",
+        "text": "nc.subscribe(\"orders\")"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "ded0f5647877fa8c293e0c1e681dab5dc8b3af403405f10527e5d53ce58f9533",
+    "status": "block"
+  },
+  "typescript/nats-subscribe-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "ded0f5647877fa8c293e0c1e681dab5dc8b3af403405f10527e5d53ce58f9533",
+    "status": "pass"
+  },
+  "typescript/nats-subscribe-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 37,
+        "file": "nats-subscribe-shell.ts",
+        "line": 1,
+        "reason": "nats reference",
+        "rule": "MQ003",
+        "text": "\"@nats-io/nats-core\""
+      },
+      {
+        "column": 47,
+        "file": "nats-subscribe-shell.ts",
+        "line": 2,
+        "reason": "nats operation nc.subscribe",
+        "rule": "MQ003",
+        "text": "nc.subscribe(\"orders\")"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "ded0f5647877fa8c293e0c1e681dab5dc8b3af403405f10527e5d53ce58f9533",
+    "status": "block"
+  },
+  "typescript/optional-ack-core": {
+    "findings": [
+      {
+        "column": 30,
+        "file": "optional-ack-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 37,
+        "file": "optional-ack-core.ts",
+        "line": 2,
+        "reason": "rabbitmq operation c?.ackAll",
+        "rule": "MQ001",
+        "text": "c?.ackAll()"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "9c62317add00effbbb7ec3a324baa819f347edef40e930938b2086f528346fd8",
+    "status": "block"
+  },
+  "typescript/port-core": {
+    "findings": [
+      {
+        "column": 34,
+        "file": "port-core.ts",
+        "line": 2,
+        "reason": "Unresolved dispatch bus.publish",
+        "rule": "MQ001U",
+        "text": "bus.publish(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "8a79c80ca33fcda41a01e7a294c2daf9741cbba94a23bf4dfc12fc189c93d881",
+    "status": "review"
+  },
+  "typescript/port-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "8a79c80ca33fcda41a01e7a294c2daf9741cbba94a23bf4dfc12fc189c93d881",
+    "status": "pass"
+  },
+  "typescript/rabbit-callback-core": {
+    "findings": [
+      {
+        "column": 30,
+        "file": "rabbit-callback-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib/callback_api\""
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "f5004984d65e2c5c37ffa32b482db3396270f59e4a1604479411a5629c592e0b",
+    "status": "block"
+  },
+  "typescript/rabbit-callback-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "f5004984d65e2c5c37ffa32b482db3396270f59e4a1604479411a5629c592e0b",
+    "status": "pass"
+  },
+  "typescript/rabbit-callback-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 30,
+        "file": "rabbit-callback-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "\"amqplib/callback_api\""
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "f5004984d65e2c5c37ffa32b482db3396270f59e4a1604479411a5629c592e0b",
+    "status": "block"
+  },
+  "typescript/rabbit-connect-core": {
+    "findings": [
+      {
+        "column": 33,
+        "file": "rabbit-connect-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 39,
+        "file": "rabbit-connect-core.ts",
+        "line": 2,
+        "reason": "rabbitmq operation open",
+        "rule": "MQ001",
+        "text": "open(url)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "72a2c149102d7e015fb8213216e4a14145fdaebe014742b4f8a5113296517ff1",
+    "status": "block"
+  },
+  "typescript/rabbit-connect-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "72a2c149102d7e015fb8213216e4a14145fdaebe014742b4f8a5113296517ff1",
+    "status": "pass"
+  },
+  "typescript/rabbit-connect-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 33,
+        "file": "rabbit-connect-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 39,
+        "file": "rabbit-connect-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq operation open",
+        "rule": "MQ003",
+        "text": "open(url)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "72a2c149102d7e015fb8213216e4a14145fdaebe014742b4f8a5113296517ff1",
+    "status": "block"
+  },
+  "typescript/rabbit-consume-core": {
+    "findings": [
+      {
+        "column": 30,
+        "file": "rabbit-consume-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 40,
+        "file": "rabbit-consume-core.ts",
+        "line": 2,
+        "reason": "rabbitmq operation ch.consume",
+        "rule": "MQ001",
+        "text": "ch.consume(\"orders\", m => { if (m) ch.ack(m); })"
+      },
+      {
+        "column": 75,
+        "file": "rabbit-consume-core.ts",
+        "line": 2,
+        "reason": "rabbitmq operation ch.ack",
+        "rule": "MQ001",
+        "text": "ch.ack(m)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "d04834d7ca581116584afe1fe3ce0ac34234c2529d12df7deffb94c3cfa9d0c8",
+    "status": "block"
+  },
+  "typescript/rabbit-consume-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "d04834d7ca581116584afe1fe3ce0ac34234c2529d12df7deffb94c3cfa9d0c8",
+    "status": "pass"
+  },
+  "typescript/rabbit-consume-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 30,
+        "file": "rabbit-consume-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 40,
+        "file": "rabbit-consume-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq operation ch.consume",
+        "rule": "MQ003",
+        "text": "ch.consume(\"orders\", m => { if (m) ch.ack(m); })"
+      },
+      {
+        "column": 75,
+        "file": "rabbit-consume-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq operation ch.ack",
+        "rule": "MQ003",
+        "text": "ch.ack(m)"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "d04834d7ca581116584afe1fe3ce0ac34234c2529d12df7deffb94c3cfa9d0c8",
+    "status": "block"
+  },
+  "typescript/rabbit-publish-core": {
+    "findings": [
+      {
+        "column": 37,
+        "file": "rabbit-publish-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 34,
+        "file": "rabbit-publish-core.ts",
+        "line": 2,
+        "reason": "rabbitmq operation ch.publish",
+        "rule": "MQ001",
+        "text": "ch.publish(\"\", \"orders\", Buffer.from(\"ok\"))"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "5573f96b724335b67a272a6306a880a786e1d9366b579eebafcc4a04c1a67351",
+    "status": "block"
+  },
+  "typescript/rabbit-publish-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "5573f96b724335b67a272a6306a880a786e1d9366b579eebafcc4a04c1a67351",
+    "status": "pass"
+  },
+  "typescript/rabbit-publish-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 37,
+        "file": "rabbit-publish-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "\"amqplib\""
+      },
+      {
+        "column": 34,
+        "file": "rabbit-publish-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq operation ch.publish",
+        "rule": "MQ003",
+        "text": "ch.publish(\"\", \"orders\", Buffer.from(\"ok\"))"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "5573f96b724335b67a272a6306a880a786e1d9366b579eebafcc4a04c1a67351",
+    "status": "block"
+  },
+  "typescript/require-core": {
+    "findings": [
+      {
+        "column": 21,
+        "file": "require-core.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ002",
+        "text": "\"kafkajs\""
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "56c37da4aea6967ed98967ecabc7fc75e3341501e44e13b2d5006bdc43737b5e",
+    "status": "block"
+  },
+  "typescript/require-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 21,
+        "file": "require-shell.ts",
+        "line": 1,
+        "reason": "kafka reference",
+        "rule": "MQ003",
+        "text": "\"kafkajs\""
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "56c37da4aea6967ed98967ecabc7fc75e3341501e44e13b2d5006bdc43737b5e",
+    "status": "block"
+  },
+  "typescript/same-name-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "7de31cb24d10230715664a6e1d76686077e1a5c3aa545b243fbc750a1fac7a5e",
+    "status": "pass"
+  },
+  "typescript/shell-orchestration-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "11e88b1ce20996d25099e58ae35de79d5881d58130d776b78df04b9a04c2d608",
+    "status": "pass"
+  },
+  "typescript/unknown-call-core": {
+    "findings": [
+      {
+        "column": 35,
+        "file": "unknown-call-core.ts",
+        "line": 1,
+        "reason": "Unresolved dispatch port.send",
+        "rule": "MQ001U",
+        "text": "port.send(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "2a1aa4af769c3e5f6cf5efc75ac9523a4d33360418000b9046f173244d13e9d5",
+    "status": "review"
+  }
+}

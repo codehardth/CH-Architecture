@@ -1,0 +1,14 @@
+{
+  "name": "ch-architecture-poc-mq01",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "devDependencies": {
+    "@nats-io/nats-core": "3.5.0",
+    "@types/node": "26.6.12",
+    "amqplib": "2.2.1",
+    "kafkajs": "2.2.4",
+    "typescript": "5.9.3"
+  }
+}
