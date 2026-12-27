@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup><WarningsAsErrors>AD0001;AD0002;CS8032;CS8034;CS9057</WarningsAsErrors></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ArchitectureGuardian.Analyzers" Version="0.6.0" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)architecture.guardian.yaml" />
+  </ItemGroup>
+</Project>

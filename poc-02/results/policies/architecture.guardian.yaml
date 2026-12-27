@@ -1,0 +1,25 @@
+version: 1
+modules:
+- id: Shop
+  projects:
+  - src/**/*.csproj
+layers:
+- id: Core
+  projects:
+  - src/Shop.Core/*.csproj
+  allowedDependencies: []
+- id: Storage
+  projects:
+  - src/Shop.Storage/*.csproj
+  allowedDependencies:
+  - Core
+- id: Shell
+  projects:
+  - src/Shop.Shell/*.csproj
+  allowedDependencies:
+  - Core
+  - Storage
+rules:
+  AG002: warning
+gate:
+  failOn: warning

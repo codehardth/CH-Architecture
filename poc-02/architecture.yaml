@@ -1,0 +1,7 @@
+version: 1
+name: Shop
+# Cross-layer dependencies are directional. Same layer is implicit.
+layers:
+  Core: []
+  Storage: [Core]
+  Shell: [Core, Storage]

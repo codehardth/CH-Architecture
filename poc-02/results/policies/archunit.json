@@ -1,0 +1,10 @@
+{
+  "Shop.Core": [
+    "Shop.Storage",
+    "Shop.Shell"
+  ],
+  "Shop.Storage": [
+    "Shop.Shell"
+  ],
+  "Shop.Shell": []
+}

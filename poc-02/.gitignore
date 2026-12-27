@@ -1,0 +1,7 @@
+.runs/
+.tools/
+.venv/
+node_modules/
+__pycache__/
+**/obj/
+**/bin/
