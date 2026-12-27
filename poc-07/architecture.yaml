@@ -1,0 +1,6 @@
+version: 1
+# Direct imports between local modules, including type-only references.
+layers:
+  core: []
+  infra: [core]
+  ui: [core, infra]

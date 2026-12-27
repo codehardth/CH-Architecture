@@ -1,0 +1,1470 @@
+{
+  "fixtureSHA256": "6346dc3f8d455152b071d6db770cfba3c3ac19140cf4d5591e57f8b4d8f56ab3",
+  "versions": {
+    "@typescript-eslint/parser": "8.77.0",
+    "archunit": "2.6.0",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-boundaries": "7.4.5",
+    "tsarch": "5.4.1",
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
+  },
+  "counts": {
+    "ArchUnitTS": {
+      "tp": 20,
+      "fn": 0,
+      "tn": 12,
+      "fp": 0
+    },
+    "ts-arch": {
+      "tp": 14,
+      "fn": 6,
+      "tn": 12,
+      "fp": 0
+    },
+    "dependency-cruiser": {
+      "tp": 20,
+      "fn": 0,
+      "tn": 12,
+      "fp": 0
+    },
+    "eslint-plugin-boundaries": {
+      "tp": 20,
+      "fn": 0,
+      "tn": 12,
+      "fp": 0
+    },
+    "ArchUnitTS-default": {
+      "tp": 14,
+      "fn": 6,
+      "tn": 12,
+      "fp": 0
+    },
+    "cruiser-transpiled": {
+      "tp": 15,
+      "fn": 5,
+      "tn": 12,
+      "fp": 0
+    }
+  },
+  "runs": {
+    "ArchUnitTS": {
+      "normal": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "pass",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "block",
+          "type-reference": "block",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "pass",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "target": "src/infra/target/barrel.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "target": "src/infra/target/lazy-alias.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/type-reexport.ts",
+            "target": "src/infra/target/type-reexport.ts"
+          },
+          {
+            "source": "src/core/type-reference.ts",
+            "target": "src/ui/target/type-reference.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "target": "src/ui/target/lazy-view.ts"
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "target": "src/ui/target/named-barrel.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          }
+        ]
+      },
+      "flip": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "block",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "block",
+          "type-reference": "block",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "block",
+          "allowed-lazy": "block",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "block",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "target": "src/infra/target/barrel.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "target": "src/infra/target/lazy-alias.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/type-reexport.ts",
+            "target": "src/infra/target/type-reexport.ts"
+          },
+          {
+            "source": "src/core/type-reference.ts",
+            "target": "src/ui/target/type-reference.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "target": "src/ui/target/lazy-view.ts"
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "target": "src/ui/target/named-barrel.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          },
+          {
+            "source": "src/ui/allowed-index.ts",
+            "target": "src/infra/target/allowed-index/index.ts"
+          },
+          {
+            "source": "src/ui/allowed-lazy.ts",
+            "target": "src/infra/target/allowed-lazy.ts"
+          },
+          {
+            "source": "src/ui/allowed-reexport.ts",
+            "target": "src/infra/target/allowed-reexport.ts"
+          },
+          {
+            "source": "src/ui/ui-infra.ts",
+            "target": "src/infra/target/ui-infra.ts"
+          }
+        ]
+      }
+    },
+    "ts-arch": {
+      "normal": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "pass",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "pass",
+          "type-reference": "pass",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "pass",
+          "lazy-alias": "pass",
+          "barrel": "pass",
+          "named-barrel": "pass",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "pass",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          }
+        ]
+      },
+      "flip": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "block",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "pass",
+          "type-reference": "pass",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "pass",
+          "lazy-alias": "pass",
+          "barrel": "pass",
+          "named-barrel": "pass",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "block",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          },
+          {
+            "source": "src/ui/allowed-index.ts",
+            "target": "src/infra/target/allowed-index/index.ts"
+          },
+          {
+            "source": "src/ui/ui-infra.ts",
+            "target": "src/infra/target/ui-infra.ts"
+          }
+        ]
+      }
+    },
+    "dependency-cruiser": {
+      "normal": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "pass",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "block",
+          "type-reference": "block",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "pass",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "target": "src/infra/target/barrel.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "target": "src/infra/target/lazy-alias.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/type-reexport.ts",
+            "target": "src/infra/target/type-reexport.ts"
+          },
+          {
+            "source": "src/core/type-reference.ts",
+            "target": "src/ui/target/type-reference.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "target": "src/ui/target/lazy-view.ts"
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "target": "src/ui/target/named-barrel.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          }
+        ]
+      },
+      "flip": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "block",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "block",
+          "type-reference": "block",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "block",
+          "allowed-lazy": "block",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "block",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "target": "src/infra/target/barrel.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "target": "src/infra/target/lazy-alias.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/type-reexport.ts",
+            "target": "src/infra/target/type-reexport.ts"
+          },
+          {
+            "source": "src/core/type-reference.ts",
+            "target": "src/ui/target/type-reference.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "target": "src/ui/target/lazy-view.ts"
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "target": "src/ui/target/named-barrel.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          },
+          {
+            "source": "src/ui/allowed-index.ts",
+            "target": "src/infra/target/allowed-index/index.ts"
+          },
+          {
+            "source": "src/ui/allowed-lazy.ts",
+            "target": "src/infra/target/allowed-lazy.ts"
+          },
+          {
+            "source": "src/ui/allowed-reexport.ts",
+            "target": "src/infra/target/allowed-reexport.ts"
+          },
+          {
+            "source": "src/ui/ui-infra.ts",
+            "target": "src/infra/target/ui-infra.ts"
+          }
+        ]
+      }
+    },
+    "eslint-plugin-boundaries": {
+      "normal": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "pass",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "block",
+          "type-reference": "block",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "pass",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/default.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/type-reexport.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/type-reference.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "rule": "infra-to-ui",
+            "line": 1
+          }
+        ]
+      },
+      "flip": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "block",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "block",
+          "type-reference": "block",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "block",
+          "allowed-lazy": "block",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "block",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/default.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/type-reexport.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/core/type-reference.ts",
+            "rule": "core-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "rule": "core-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "rule": "infra-to-ui",
+            "line": 1
+          },
+          {
+            "source": "src/ui/allowed-index.ts",
+            "rule": "ui-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/ui/allowed-lazy.ts",
+            "rule": "ui-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/ui/allowed-reexport.ts",
+            "rule": "ui-to-infra",
+            "line": 1
+          },
+          {
+            "source": "src/ui/ui-infra.ts",
+            "rule": "ui-to-infra",
+            "line": 1
+          }
+        ]
+      }
+    },
+    "ArchUnitTS-default": {
+      "normal": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "pass",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "pass",
+          "type-reference": "pass",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "pass",
+          "lazy-alias": "pass",
+          "barrel": "pass",
+          "named-barrel": "pass",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "pass",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          }
+        ]
+      },
+      "flip": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "block",
+          "same-layer": "pass",
+          "type-only": "block",
+          "type-reexport": "pass",
+          "type-reference": "pass",
+          "unused-value": "block",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "block",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "pass",
+          "lazy-alias": "pass",
+          "barrel": "pass",
+          "named-barrel": "pass",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "block",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/core/type-only.ts",
+            "target": "src/infra/target/type-only.ts"
+          },
+          {
+            "source": "src/core/unused-value.ts",
+            "target": "src/infra/target/unused-value.ts"
+          },
+          {
+            "source": "src/infra/aliased-type.ts",
+            "target": "src/ui/target/aliased-type.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          },
+          {
+            "source": "src/ui/allowed-index.ts",
+            "target": "src/infra/target/allowed-index/index.ts"
+          },
+          {
+            "source": "src/ui/ui-infra.ts",
+            "target": "src/infra/target/ui-infra.ts"
+          }
+        ]
+      }
+    },
+    "cruiser-transpiled": {
+      "normal": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "pass",
+          "same-layer": "pass",
+          "type-only": "pass",
+          "type-reexport": "pass",
+          "type-reference": "pass",
+          "unused-value": "pass",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "pass",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "pass",
+          "allowed-lazy": "pass",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "pass",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "target": "src/infra/target/barrel.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "target": "src/infra/target/lazy-alias.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "target": "src/ui/target/lazy-view.ts"
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "target": "src/ui/target/named-barrel.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          }
+        ]
+      },
+      "flip": {
+        "decisions": {
+          "core-infra": "block",
+          "core-ui": "block",
+          "infra-ui": "block",
+          "infra-core": "pass",
+          "ui-core": "pass",
+          "ui-infra": "block",
+          "same-layer": "pass",
+          "type-only": "pass",
+          "type-reexport": "pass",
+          "type-reference": "pass",
+          "unused-value": "pass",
+          "namespace": "block",
+          "default": "block",
+          "side-effect": "block",
+          "alias": "block",
+          "aliased-type": "pass",
+          "renamed": "block",
+          "index-file": "block",
+          "nested": "block",
+          "tsx-view": "block",
+          "lazy-view": "block",
+          "lazy-alias": "block",
+          "barrel": "block",
+          "named-barrel": "block",
+          "allowed-type": "pass",
+          "allowed-reexport": "block",
+          "allowed-lazy": "block",
+          "allowed-alias": "pass",
+          "allowed-tsx": "pass",
+          "allowed-index": "block",
+          "allowed-nested": "pass",
+          "allowed-side": "pass"
+        },
+        "hits": [
+          {
+            "source": "src/core/alias.ts",
+            "target": "src/ui/target/alias.ts"
+          },
+          {
+            "source": "src/core/barrel.ts",
+            "target": "src/infra/target/barrel.ts"
+          },
+          {
+            "source": "src/core/core-infra.ts",
+            "target": "src/infra/target/core-infra.ts"
+          },
+          {
+            "source": "src/core/core-ui.ts",
+            "target": "src/ui/target/core-ui.ts"
+          },
+          {
+            "source": "src/core/default.ts",
+            "target": "src/infra/target/default.ts"
+          },
+          {
+            "source": "src/core/domain/order/nested.ts",
+            "target": "src/infra/target/nested.ts"
+          },
+          {
+            "source": "src/core/index-file.ts",
+            "target": "src/infra/target/index-file/index.ts"
+          },
+          {
+            "source": "src/core/lazy-alias.ts",
+            "target": "src/infra/target/lazy-alias.ts"
+          },
+          {
+            "source": "src/core/namespace.ts",
+            "target": "src/ui/target/namespace.ts"
+          },
+          {
+            "source": "src/core/side-effect.ts",
+            "target": "src/infra/target/side-effect.ts"
+          },
+          {
+            "source": "src/infra/infra-ui.ts",
+            "target": "src/ui/target/infra-ui.ts"
+          },
+          {
+            "source": "src/infra/lazy-view.ts",
+            "target": "src/ui/target/lazy-view.ts"
+          },
+          {
+            "source": "src/infra/named-barrel.ts",
+            "target": "src/ui/target/named-barrel.ts"
+          },
+          {
+            "source": "src/infra/renamed.ts",
+            "target": "src/ui/target/renamed.ts"
+          },
+          {
+            "source": "src/infra/tsx-view.tsx",
+            "target": "src/ui/target/tsx-view.ts"
+          },
+          {
+            "source": "src/ui/allowed-index.ts",
+            "target": "src/infra/target/allowed-index/index.ts"
+          },
+          {
+            "source": "src/ui/allowed-lazy.ts",
+            "target": "src/infra/target/allowed-lazy.ts"
+          },
+          {
+            "source": "src/ui/allowed-reexport.ts",
+            "target": "src/infra/target/allowed-reexport.ts"
+          },
+          {
+            "source": "src/ui/ui-infra.ts",
+            "target": "src/infra/target/ui-infra.ts"
+          }
+        ]
+      }
+    }
+  }
+}
