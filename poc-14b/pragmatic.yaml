@@ -1,0 +1,3 @@
+purity:
+  profile: pragmatic
+  entities: [Shop.Order]

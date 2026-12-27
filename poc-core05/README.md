@@ -32,6 +32,18 @@ project: "src/Shop.Core/Shop.Core.csproj"
 unresolved: review
 ```
 
+## Entity state changes
+
+Strict is the default. To ask for review of direct state changes in a specific class, append the following section to the manifest.
+
+```yaml
+purity:
+  profile: pragmatic
+  entities: [Shop.Order]
+```
+
+The CLI reports eligible writes as FC012M. Review returns exit 3, or exit 1 with `unresolved: block`. A name that matches no eligible class gives SPEC007 at its line. Under this profile an ordinary `dotnet build` reports findings as information, so keep `ch-arch check` in CI as the gate. Check the [POC-14B comparison](../poc-14b/README.md) for scope, examples and limitations.
+
 ## Verify enforcement
 
 After a clean check, temporarily add the following class to a compiled .cs file in Core.
@@ -52,7 +64,7 @@ Expect exit 1 with FC012, a file, a line and a column. Remove the probe and reru
 | 2 | check-failed | Bad configuration, build failure or missing or suppressed analyzer evidence |
 | 3 | review | An unresolved operation requires a decision |
 
-A native `dotnet build` runs the analyzer even without the CLI. Use the CLI for policy decisions and evidence checks. For machine-readable output, redirect stdout. Keep nonzero exits visible to CI.
+Under the default Strict profile a native `dotnet build` fails on FC012 even without the CLI. Use the CLI for policy decisions and evidence checks. For machine-readable output, redirect stdout. Keep nonzero exits visible to CI.
 
 ```bash
 ch-arch check --format json > architecture.json

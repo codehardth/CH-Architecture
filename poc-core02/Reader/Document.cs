@@ -18,6 +18,7 @@ internal sealed class Node(string path, ParsingEvent token)
     private readonly Dictionary<string, Mark> keys = new(StringComparer.Ordinal);
     private readonly List<Node> items = [];
     public Node this[string key] => fields[key];
+    public Mark At => token.Start;
     public SpecError Error(string code, string message) => new(code, path, token.Start, message);
     private string Child(string key) => path == "$" ? key : path + "." + key;
 
@@ -79,12 +80,12 @@ internal sealed class Node(string path, ParsingEvent token)
 
     public bool Has(string key) => fields.ContainsKey(key);
 
-    public Node Map(string required, string? optional = null)
+    public Node Map(string required, params string[] optional)
     {
         if (token is not MappingStart) throw Error("SPEC004", "Expected mapping");
         var names = required.Split(' ');
         foreach (var (key, mark) in keys)
-            if (!names.Contains(key) && key != optional) throw new SpecError("SPEC003", Child(key), mark, "Unknown key");
+            if (!names.Contains(key) && !optional.Contains(key)) throw new SpecError("SPEC003", Child(key), mark, "Unknown key");
         foreach (var name in names)
             if (!fields.ContainsKey(name))
                 throw new SpecError("SPEC003", Child(name), token.Start, "Missing required key");

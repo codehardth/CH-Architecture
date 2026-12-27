@@ -1,0 +1,34 @@
+name: POC-14B entity mutation profiles
+on:
+  pull_request:
+    paths: &inputs
+      - 'poc-14b/**'
+      - 'poc-core05/**'
+      - 'poc-core04/Host/**'
+      - 'poc-core03/**'
+      - 'poc-core02/**'
+      - 'poc-core01/**'
+      - 'src/CH.Purity/**'
+      - '.github/workflows/poc-14b.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare installed CLI profiles on identical inputs
+        run: python3 -u poc-14b/compare.py

@@ -10,8 +10,24 @@ internal static class Adapter
     private const string Name = "ch.purity";
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
+    // Validate the original build receipt before projecting it into the CLI policy report.
+    private static Diagnostic Apply(Policy policy, Diagnostic d) =>
+        d is { Id: "FC012", Severity: "error", SelfType: string name } && policy.ReviewEntities.Any(e => e.Name == name)
+            ? d with { Id = "FC012M", Severity = "warning",
+                Message = $"Review direct state change in {name}. Check ownership and invariants." }
+            : d;
+
+    // A misspelled or renamed entity would otherwise look like a policy that does nothing.
+    private static IEnumerable<Diagnostic> Unknown(Policy policy, Receipt receipt) =>
+        from u in receipt.Unmatched
+        let entity = policy.ReviewEntities.Single(e => e.Name == u.Name)
+        orderby entity.Line, entity.Column
+        select new Diagnostic("SPEC007", "warning", $"{u.Name} has no effect, {u.Reason}.",
+            Configuration.FileName, entity.Line, entity.Column);
+
     // One entry per generator that the policy has not accepted. Its warning follows the unresolved setting.
-    private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. receipt.Diagnostics,
+    private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. Unknown(policy, receipt),
+        .. receipt.Diagnostics.Select(d => Apply(policy, d)),
         .. receipt.Generators.Where(g => !policy.AcceptedGenerators.Contains(g.Name)).Select(g => g.First with
         {
             Message = $"{g.Name} generated code with {g.Findings} findings, {g.Forbidden} of them forbidden operations. " +
@@ -42,7 +58,7 @@ internal static class Adapter
             {
                 var (policy, bytes) = Configuration.Read();
                 if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
-                var receipt = await Compiler.Build(policy.Project);
+                var receipt = await Compiler.Build(policy.Project, policy.ReviewEntities);
                 var decision = Decide(policy, receipt);
                 exit = decision.Exit;
                 reply["status"] = decision.Status;
@@ -74,13 +90,15 @@ internal static class Adapter
         void Verify(string slot, string status, JsonElement evidence)
         {
             var value = evidence.Deserialize<Receipt>(JsonSerializerOptions.Web);
-            Protocol.Require(value is { Rules: not null, Diagnostics: not null, Generators: not null } &&
+            Protocol.Require(value is { Rules: not null, Diagnostics: not null, Generators: not null, Unmatched: not null } &&
                 value.Project == policy.Project && value.Rules.SequenceEqual(Compiler.Required) &&
                 value.Diagnostics.All(d => d is { Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } &&
                     (d.Id == "FC012" && d.Severity == "error" ||
                      d.Id == "FC012U" && d.Severity is "warning" or "error")) &&
                 value.Generators.All(g => g is { Name.Length: > 0, Findings: > 0, Forbidden: >= 0,
                     First: { Id: "FC012G", Severity: "warning", Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } }) &&
+                value.Unmatched.All(u => u is { Reason.Length: > 0 } && policy.ReviewEntities.Any(e => e.Name == u.Name)) &&
+                value.Unmatched.DistinctBy(u => u.Name).Count() == value.Unmatched.Length &&
                 (value.BuildExit != 0) == value.Diagnostics.Any(d => d.Severity == "error") &&
                 Decide(policy, value).Status == status, "purity-evidence");
             receipt = value;
@@ -97,6 +115,7 @@ internal static class Adapter
         }
         return new(result.Check.Status, result.Check.Exit, policy.Project, result.Covered, Findings(policy, receipt),
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
-                new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))]);
+                new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))],
+            policy.ReviewEntities.Length == 0 ? null : new Purity("pragmatic", receipt.BuildExit));
     }
 }

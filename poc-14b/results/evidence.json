@@ -1,0 +1,230 @@
+{
+  "cases": {
+    "alias": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "argument": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "array": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "base": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "byref": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "callback": {
+      "pragmatic": [
+        "FC012U"
+      ],
+      "strict": [
+        "FC012U"
+      ]
+    },
+    "clock": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "closure": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "compound": {
+      "pragmatic": [
+        "FC012M"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "constructor": {
+      "pragmatic": [],
+      "strict": []
+    },
+    "custom-body": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "custom-call": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "field": {
+      "pragmatic": [
+        "FC012M"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "fresh": {
+      "pragmatic": [],
+      "strict": []
+    },
+    "guid": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "io": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "local": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "mixed": {
+      "pragmatic": [
+        "FC012",
+        "FC012M"
+      ],
+      "strict": [
+        "FC012",
+        "FC012"
+      ]
+    },
+    "nested": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "property": {
+      "pragmatic": [
+        "FC012M"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "static": {
+      "pragmatic": [
+        "FC012",
+        "FC012"
+      ],
+      "strict": [
+        "FC012",
+        "FC012"
+      ]
+    },
+    "static-declaration": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "unlisted": {
+      "pragmatic": [
+        "FC012"
+      ],
+      "strict": [
+        "FC012"
+      ]
+    },
+    "virtual": {
+      "pragmatic": [
+        "FC012",
+        "FC012U"
+      ],
+      "strict": [
+        "FC012",
+        "FC012U"
+      ]
+    }
+  },
+  "fixture": "Cases.cs",
+  "invalidPoliciesRejected": 7,
+  "nativeBuildExits": {
+    "commented": 1,
+    "default": 1,
+    "pragmatic": 0,
+    "pragmatic-flow": 0,
+    "pragmatic-warnings-as-errors": 0,
+    "strict": 1,
+    "strict-warnings-as-errors": 1
+  },
+  "profiles": {
+    "pragmatic": {
+      "FC012": 19,
+      "FC012M": 4,
+      "FC012U": 2,
+      "status": "block"
+    },
+    "strict": {
+      "FC012": 23,
+      "FC012U": 2,
+      "status": "block"
+    }
+  },
+  "selfOnly": {
+    "exit": 3,
+    "profile": "pragmatic",
+    "scanBuildExit": 1,
+    "status": "review"
+  },
+  "unknownEntities": [
+    "Shop.Oder",
+    "Shop.Price",
+    "Shop.Box",
+    "System.String"
+  ]
+}
