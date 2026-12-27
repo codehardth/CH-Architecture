@@ -65,6 +65,9 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                                 r.GetSyntax() is TypeDeclarationSyntax)) nodes.Add(key);
                             triggers.Add(new Link(key, Init(type,false), "instance-init", At(t.Identifier.GetLocation())));
                         }
+                        // A synthesized record Deconstruct only copies properties.
+                        foreach (var m in type.GetMembers("Deconstruct").OfType<IMethodSymbol>())
+                            if (type.IsRecord && m.IsImplicitlyDeclared) nodes.Add(Key(m));
                         foreach (var prop in type.GetMembers().OfType<IPropertySymbol>())
                             if (prop.IsImplicitlyDeclared || prop.DeclaringSyntaxReferences.Any(r =>
                                 r.GetSyntax() is ParameterSyntax))
@@ -185,6 +188,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                     $"Outside analyzed source: {display}. Inspect the",StringComparison.Ordinal))
                     resolved.Add(finding);
         }
+        foreach (var (method, kind) in ImplicitCalls.Of(op)) Follow(method, kind);
         switch (op)
         {
             case IAnonymousFunctionOperation:

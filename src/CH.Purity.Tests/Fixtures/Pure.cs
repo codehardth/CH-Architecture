@@ -39,5 +39,9 @@ public static class Pure
     static (decimal Net, decimal Vat) Split(decimal gross) => (gross / 1.07m, gross - gross / 1.07m);
     public static int Swap(int a, int b) { (a, b) = (b, a); return a - b; }
     public static int Span(Range r) { var (from, to) = r; return to - from; }
+    public static int Unpack(Line l) { var (_, qty, _) = l; return qty; }
+    public static bool Bulk(Line l) => l is (_, > 100, _);
+    public static int Remainder(int a, int b) { Divide(a, b, out var rest); return rest; }
+    static void Divide(int a, int b, out int rest) => rest = a % b;
     public static int[] Installments(int total, int n) { var a = new int[n]; for (var i = 0; i < n; i++) a[i] = total / n; a[n - 1] += total % n; return a; }
 }
