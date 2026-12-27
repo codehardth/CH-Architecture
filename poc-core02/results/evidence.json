@@ -225,6 +225,13 @@
       "message": "Tags, anchors and aliases are unsupported",
       "path": "version"
     },
+    "fcis/unclosed-list": {
+      "code": "SPEC001",
+      "column": 19,
+      "line": 16,
+      "message": "Invalid YAML document",
+      "path": "$"
+    },
     "fcis/unknown": {
       "code": "SPEC003",
       "column": 1,
@@ -491,6 +498,13 @@
       "message": "Tags, anchors and aliases are unsupported",
       "path": "version"
     },
+    "gate/unclosed-map": {
+      "code": "SPEC001",
+      "column": 14,
+      "line": 29,
+      "message": "Invalid YAML document",
+      "path": "$"
+    },
     "gate/unknown": {
       "code": "SPEC003",
       "column": 1,
@@ -622,5 +636,5 @@
       }
     }
   },
-  "rejected": 75
+  "rejected": 77
 }

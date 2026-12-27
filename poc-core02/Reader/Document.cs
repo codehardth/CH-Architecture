@@ -24,6 +24,16 @@ internal sealed class Node(string path, ParsingEvent token)
     public static Node Parse(string text)
     {
         var parser = new Parser(new StringReader(text));
+        try { return ReadDocument(parser); }
+        // YamlDotNet 18.1.2 can throw this instead of YamlException when a flow collection is left open.
+        catch (InvalidOperationException)
+        {
+            throw new SpecError("SPEC001", "$", parser.Current?.End ?? Mark.Empty, "Invalid YAML document");
+        }
+    }
+
+    private static Node ReadDocument(Parser parser)
+    {
         parser.Consume<StreamStart>();
         parser.Consume<DocumentStart>();
         var root = Read(parser, "$", 0);

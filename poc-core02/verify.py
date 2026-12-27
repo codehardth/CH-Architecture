@@ -127,7 +127,11 @@ def cases():
     yield "fcis", "reverse-order", f.replace(
         "[Core, Infrastructure]", "[Infrastructure, Core]"
     ), None
+    yield "fcis", "unclosed-list", f.replace(
+        "dependencies: [Core]", "dependencies: [Core"
+    ), (1, "$")
     g = BASE["gate"]
+    yield "gate", "unclosed-map", g.replace("address: /socket", "address: {a"), (1, "$")
     yield "gate", "direction", g.replace("action: send", "action: publish"), (
         4,
         "checks.sse.action",
@@ -245,11 +249,19 @@ def verify(folder):
                 and diag["message"],
                 (key, output, failure),
             )
-            if name in ("direction", "nested-duplicate", "duplicate"):
+            if name in (
+                "direction",
+                "nested-duplicate",
+                "duplicate",
+                "unclosed-list",
+                "unclosed-map",
+            ):
                 marker = {
                     "direction": "publish",
                     "nested-duplicate": "purity:" if profile == "fcis" else "action:",
                     "duplicate": "version:",
+                    "unclosed-list": "[Core\n",
+                    "unclosed-map": "{a",
                 }[name]
                 prefix = text[: text.rindex(marker)]
                 require(

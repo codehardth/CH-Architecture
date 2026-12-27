@@ -1,8 +1,8 @@
 # POC-CORE02 · Strongly typed architecture specifications
 
-**ผลทดลอง** อ่านไฟล์เดิมของ POC-04 และ POC-13 เป็นโมเดล C# บน .NET 11 ได้ครบทั้งสองแบบ ค่าที่อ่านได้ตรงกับตัวอ่าน Python เดิม 19 กรณี และปฏิเสธอินพุตที่ผิดตามคาดอีก 75 กรณี การผ่านขั้นนี้หมายถึงอ่านสเปกได้ ส่วนการตรวจโค้ดกับสเปกเป็นงานของขั้นถัดไป
+**ผลทดลอง** อ่านไฟล์เดิมของ POC-04 และ POC-13 เป็นโมเดล C# บน .NET 11 ได้ครบทั้งสองแบบ ค่าที่อ่านได้ตรงกับตัวอ่าน Python เดิม 19 กรณี และปฏิเสธอินพุตที่ผิดตามคาดอีก 77 กรณี การผ่านขั้นนี้หมายถึงอ่านสเปกได้ ส่วนการตรวจโค้ดกับสเปกเป็นงานของขั้นถัดไป
 
-[Models](Core/Specification.cs) · [Consistency checks](Core/Consistency.cs) · [All 94 results](results/evidence.json) · [CORE01 decision](../poc-core01/ADR-CORE01-001.md)
+[Models](Core/Specification.cs) · [Consistency checks](Core/Consistency.cs) · [All 96 results](results/evidence.json) · [CORE01 decision](../poc-core01/ADR-CORE01-001.md)
 
 ## Try it
 
@@ -32,12 +32,12 @@ The Core receives immutable record values with enums and bit sets. It checks the
 
 ## Verification and diagnostics
 
-[verify.py](verify.py) exercises a separate CLI process per case. For 19 accepted files, it compares every projected field with the original Python parsers, including reordered YAML and policy changes from POC-04. The harness replays only policy edits. A valid specification can still describe a project that fails its architecture tests. For 75 rejected inputs it requires exit 2, the expected code and path, a useful message, positive coordinates and no model. It checks exact locations for duplicate keys and an invalid SSE action, then compares the complete snapshot. The error cases are expectations of this reader. Some are stricter than the earlier Python parsers.
+[verify.py](verify.py) exercises a separate CLI process per case. For 19 accepted files, it compares every projected field with the original Python parsers, including reordered YAML and policy changes from POC-04. The harness replays only policy edits. A valid specification can still describe a project that fails its architecture tests. For 77 rejected inputs it requires exit 2, the expected code and path, a useful message, positive coordinates and no model. It checks exact locations for duplicate keys, unclosed collections and an invalid SSE action, then compares the complete snapshot. The error cases are expectations of this reader. Some are stricter than the earlier Python parsers.
 
 | Code | Reason | Rejected |
 |---|---|---:|
 | SPEC000 | Missing file, size limit or encoding | 6 |
-| SPEC001 | YAML syntax, document count or unsupported features | 12 |
+| SPEC001 | YAML syntax, document count or unsupported features | 14 |
 | SPEC002 | Duplicate mapping key | 4 |
 | SPEC003 | Missing or unknown key | 11 |
 | SPEC004 | Type, version, name or closed choice | 27 |

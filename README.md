@@ -58,7 +58,7 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | Stage | Experiment | Evidence needed |
 |---|---|---|
 | [POC-CORE01](poc-core01/README.md) | Python vs C# .NET 11 | [16,492 cases](poc-core01/results/correctness.json), [benchmarks](poc-core01/results/benchmark.json), deployment, maintainability, CH.Purity self-check and [ADR](poc-core01/ADR-CORE01-001.md) |
-| [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [94 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
+| [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [96 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
 | POC-CORE03 | Functional policy engine | Pure functions and discriminated unions that preserve all four gate outcomes |
 | POC-CORE04 | Analyzer plugin protocol | Versioned multi-language contracts with capability and failure handling |
 | POC-CORE05 | CH.Architecture CLI | Installable .NET tool with stable diagnostics and CI exit codes |
