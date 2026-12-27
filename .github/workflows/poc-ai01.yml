@@ -1,0 +1,35 @@
+name: POC-AI01 regression
+on:
+  pull_request:
+    paths:
+      - 'poc-ai01/**'
+      - '.github/workflows/poc-ai01.yml'
+      - 'poc-08/package*.json'
+      - 'poc-04/architecture.yaml'
+      - 'poc-05/architecture.yaml'
+      - 'poc-08/architecture.yaml'
+      - 'poc-db01/architecture.yaml'
+      - 'poc-db01/inspect.mjs'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: poc-ai01
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python3 -m pip install -r requirements.txt
+      - run: npm ci --ignore-scripts --prefix ../poc-08
+      - run: python3 -m unittest -v
+      - run: python3 benchmark.py
