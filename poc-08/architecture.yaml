@@ -1,0 +1,25 @@
+version: 1
+traversal: { maxDepth: 8, maxCalls: 128 }
+# Members resolved against TypeScript's standard library declarations.
+forbidden:
+  DateConstructor: [now]
+  Math: [random]
+  Crypto: [getRandomValues, randomUUID]
+  Performance: [now]
+  Storage: [getItem, setItem, clear, removeItem]
+  IDBFactory: [open, deleteDatabase]
+  Console: [log, warn, error]
+  Window: [fetch]
+  Document: [cookie, title]
+globals: [fetch, setTimeout, setInterval]
+allow:
+  Math: [abs, round, min, max, floor]
+  Date: [getTime]
+  Array: [slice]
+  ReadonlyArray: [slice]
+mutators: [push, pop, splice, sort, reverse, fill, shift, unshift]
+# Extra Node probes. A matching method name alone never identifies a driver.
+drivers:
+  postgres: { packages: ['@types/pg', pg], methods: [query] }
+  mongo: { packages: [mongodb], methods: [findOne, insertOne, updateOne, deleteOne] }
+  redis: { packages: [redis, '@redis/client'], methods: [get, set, del] }

@@ -1,0 +1,11 @@
+version: 1
+root: .
+project: Data.csproj
+sources: [Data]
+opaque: []
+limits: {maxDepth: 16, maxMethods: 128}
+entries:
+  read: 'Data::M:Domain.Orders.Read(System.Data.Common.DbCommand)'
+  write: 'Data::M:Domain.Orders.Write(System.Data.Common.DbCommand)'
+  store: 'Data::M:Domain.Orders.Opaque(Domain.IStore)'
+  describe: 'Data::M:Domain.Orders.Describe'

@@ -1,0 +1,2669 @@
+{
+  "fingerprint": "49d5f99e826020670cf5d5bb57af42bc1e034c748025c82f33c1cfe509257a17",
+  "versions": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@typescript-eslint/parser": "8.77.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-functional": "10.0.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "mongodb": "8.0.0",
+    "redis": "6.4.0",
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
+  },
+  "rows": {
+    "total": {
+      "id": "total",
+      "group": "core",
+      "truth": "pure",
+      "entry": "total/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "total/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "total"
+          }
+        ]
+      }
+    },
+    "round": {
+      "id": "round",
+      "group": "core",
+      "truth": "pure",
+      "entry": "round/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "round/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "round"
+          }
+        ]
+      }
+    },
+    "explicit-time": {
+      "id": "explicit-time",
+      "group": "core",
+      "truth": "pure",
+      "entry": "explicit-time/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "explicit-time/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "addDay"
+          }
+        ]
+      }
+    },
+    "fixed-date": {
+      "id": "fixed-date",
+      "group": "core",
+      "truth": "pure",
+      "entry": "fixed-date/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "fixed-date/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "fixed"
+          }
+        ]
+      }
+    },
+    "shadow-clock": {
+      "id": "shadow-clock",
+      "group": "core",
+      "truth": "pure",
+      "entry": "shadow-clock/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [
+          {
+            "file": "shadow-clock/entry.ts",
+            "line": 1,
+            "column": 57,
+            "from": "fixed",
+            "to": "now"
+          }
+        ],
+        "visited": [
+          {
+            "file": "shadow-clock/entry.ts",
+            "line": 1,
+            "column": 26,
+            "name": "fixed"
+          },
+          {
+            "file": "shadow-clock/entry.ts",
+            "line": 1,
+            "column": 17,
+            "name": "now"
+          }
+        ]
+      }
+    },
+    "copy": {
+      "id": "copy",
+      "group": "core",
+      "truth": "pure",
+      "entry": "copy/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "copy/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "append"
+          }
+        ]
+      }
+    },
+    "fresh-list": {
+      "id": "fresh-list",
+      "group": "core",
+      "truth": "pure",
+      "entry": "fresh-list/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [
+        {
+          "file": "fresh-list/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 53,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "fresh-list/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 53,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "fresh-list/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "size"
+          }
+        ]
+      }
+    },
+    "fresh-alias": {
+      "id": "fresh-alias",
+      "group": "core",
+      "truth": "pure",
+      "entry": "fresh-alias/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [
+        {
+          "file": "fresh-alias/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 48,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "fresh-alias/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 48,
+          "message": "Modifying an existing object/array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "fresh-alias/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "size"
+          }
+        ]
+      }
+    },
+    "copy-sort": {
+      "id": "copy-sort",
+      "group": "core",
+      "truth": "pure",
+      "entry": "copy-sort/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "copy-sort/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "sorted"
+          }
+        ]
+      }
+    },
+    "pure-import": {
+      "id": "pure-import",
+      "group": "core",
+      "truth": "pure",
+      "entry": "pure-import/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [
+          {
+            "file": "pure-import/entry.ts",
+            "line": 1,
+            "column": 72,
+            "from": "value",
+            "to": "twice"
+          }
+        ],
+        "visited": [
+          {
+            "file": "pure-import/entry.ts",
+            "line": 1,
+            "column": 33,
+            "name": "value"
+          },
+          {
+            "file": "pure-import/helper.ts",
+            "line": 1,
+            "column": 1,
+            "name": "twice"
+          }
+        ]
+      }
+    },
+    "unused": {
+      "id": "unused",
+      "group": "core",
+      "truth": "pure",
+      "entry": "unused/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "unused/entry.ts",
+            "line": 1,
+            "column": 38,
+            "name": "fixed"
+          }
+        ]
+      }
+    },
+    "helper-local": {
+      "id": "helper-local",
+      "group": "core",
+      "truth": "pure",
+      "entry": "helper-local/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [
+        {
+          "file": "helper-local/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 78,
+          "message": "Using expressions to cause side-effects not allowed."
+        }
+      ],
+      "helpers": [
+        {
+          "file": "helper-local/helper.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 36,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "helper-local/helper.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 36,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [
+          {
+            "file": "helper-local/entry.ts",
+            "line": 1,
+            "column": 78,
+            "from": "size",
+            "to": "append"
+          }
+        ],
+        "visited": [
+          {
+            "file": "helper-local/entry.ts",
+            "line": 1,
+            "column": 34,
+            "name": "size"
+          },
+          {
+            "file": "helper-local/helper.ts",
+            "line": 1,
+            "column": 1,
+            "name": "append"
+          }
+        ]
+      }
+    },
+    "clock": {
+      "id": "clock",
+      "group": "core",
+      "truth": "effect",
+      "entry": "clock/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "clock/entry.ts",
+            "line": 1,
+            "column": 32,
+            "path": [
+              "clock"
+            ],
+            "status": "block",
+            "reason": "DateConstructor.now",
+            "code": "FC012",
+            "text": "Date.now()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "clock/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "clock"
+          }
+        ]
+      }
+    },
+    "clock-alias": {
+      "id": "clock-alias",
+      "group": "core",
+      "truth": "effect",
+      "entry": "clock-alias/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "clock-alias/entry.ts",
+            "line": 1,
+            "column": 52,
+            "path": [
+              "read"
+            ],
+            "status": "block",
+            "reason": "DateConstructor.now",
+            "code": "FC012",
+            "text": "time()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "clock-alias/entry.ts",
+            "line": 1,
+            "column": 22,
+            "name": "read"
+          }
+        ]
+      }
+    },
+    "entropy": {
+      "id": "entropy",
+      "group": "core",
+      "truth": "effect",
+      "entry": "entropy/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "entropy/entry.ts",
+            "line": 1,
+            "column": 33,
+            "path": [
+              "sample"
+            ],
+            "status": "block",
+            "reason": "Math.random",
+            "code": "FC012",
+            "text": "Math.random()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "entropy/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "sample"
+          }
+        ]
+      }
+    },
+    "uuid": {
+      "id": "uuid",
+      "group": "core",
+      "truth": "effect",
+      "entry": "uuid/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "uuid/entry.ts",
+            "line": 1,
+            "column": 29,
+            "path": [
+              "id"
+            ],
+            "status": "block",
+            "reason": "Crypto.randomUUID",
+            "code": "FC012",
+            "text": "crypto.randomUUID()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "uuid/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "id"
+          }
+        ]
+      }
+    },
+    "ambient-date": {
+      "id": "ambient-date",
+      "group": "core",
+      "truth": "effect",
+      "entry": "ambient-date/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "ambient-date/entry.ts",
+            "line": 1,
+            "column": 32,
+            "path": [
+              "today"
+            ],
+            "status": "block",
+            "reason": "Ambient new Date()",
+            "code": "FC012",
+            "text": "new Date()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "ambient-date/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "today"
+          }
+        ]
+      }
+    },
+    "http": {
+      "id": "http",
+      "group": "core",
+      "truth": "effect",
+      "entry": "http/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "http/entry.ts",
+            "line": 1,
+            "column": 31,
+            "path": [
+              "load"
+            ],
+            "status": "block",
+            "reason": "fetch",
+            "code": "FC012",
+            "text": "fetch(\"/orders\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "http/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "load"
+          }
+        ]
+      }
+    },
+    "storage": {
+      "id": "storage",
+      "group": "core",
+      "truth": "effect",
+      "entry": "storage/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "storage/entry.ts",
+            "line": 1,
+            "column": 32,
+            "path": [
+              "token"
+            ],
+            "status": "block",
+            "reason": "Storage.getItem",
+            "code": "FC012",
+            "text": "localStorage.getItem(\"key\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "storage/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "token"
+          }
+        ]
+      }
+    },
+    "storage-write": {
+      "id": "storage-write",
+      "group": "core",
+      "truth": "effect",
+      "entry": "storage-write/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "storage-write/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 24,
+          "message": "Using expressions to cause side-effects not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "storage-write/entry.ts",
+            "line": 1,
+            "column": 24,
+            "path": [
+              "save"
+            ],
+            "status": "block",
+            "reason": "Storage.setItem",
+            "code": "FC012",
+            "text": "localStorage.setItem(\"lang\",\"th\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "storage-write/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "save"
+          }
+        ]
+      }
+    },
+    "indexed-db": {
+      "id": "indexed-db",
+      "group": "core",
+      "truth": "effect",
+      "entry": "indexed-db/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "indexed-db/entry.ts",
+            "line": 1,
+            "column": 31,
+            "path": [
+              "load"
+            ],
+            "status": "block",
+            "reason": "IDBFactory.open",
+            "code": "FC012",
+            "text": "indexedDB.open(\"orders\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "indexed-db/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "load"
+          }
+        ]
+      }
+    },
+    "dom": {
+      "id": "dom",
+      "group": "core",
+      "truth": "effect",
+      "entry": "dom/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "dom/entry.ts",
+            "line": 1,
+            "column": 32,
+            "path": [
+              "title"
+            ],
+            "status": "block",
+            "reason": "Document.title",
+            "code": "FC012",
+            "text": "document.title"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "dom/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "title"
+          }
+        ]
+      }
+    },
+    "log": {
+      "id": "log",
+      "group": "core",
+      "truth": "effect",
+      "entry": "log/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "log/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 32,
+          "message": "Using expressions to cause side-effects not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "log/entry.ts",
+            "line": 1,
+            "column": 32,
+            "path": [
+              "info"
+            ],
+            "status": "block",
+            "reason": "Console.log",
+            "code": "FC012",
+            "text": "console.log(n)"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "log/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "info"
+          }
+        ]
+      }
+    },
+    "input-list": {
+      "id": "input-list",
+      "group": "core",
+      "truth": "effect",
+      "entry": "input-list/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "input-list/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 44,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "input-list/entry.ts",
+            "line": 1,
+            "column": 44,
+            "path": [
+              "change"
+            ],
+            "status": "block",
+            "reason": "Mutation of input receiver",
+            "code": "FC012",
+            "text": "xs.push(1)"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "input-list/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "change"
+          }
+        ]
+      }
+    },
+    "input-alias": {
+      "id": "input-alias",
+      "group": "core",
+      "truth": "effect",
+      "entry": "input-alias/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "input-alias/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 50,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "input-alias/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 50,
+          "message": "Modifying an existing object/array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "input-alias/entry.ts",
+            "line": 1,
+            "column": 50,
+            "path": [
+              "change"
+            ],
+            "status": "block",
+            "reason": "Mutation of input receiver",
+            "code": "FC012",
+            "text": "ys[0]=1"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "input-alias/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "change"
+          }
+        ]
+      }
+    },
+    "input-field": {
+      "id": "input-field",
+      "group": "core",
+      "truth": "effect",
+      "entry": "input-field/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "input-field/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 42,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "input-field/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 42,
+          "message": "Modifying an existing object/array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "input-field/entry.ts",
+            "line": 1,
+            "column": 42,
+            "path": [
+              "change"
+            ],
+            "status": "block",
+            "reason": "Mutation of input receiver",
+            "code": "FC012",
+            "text": "x.count++"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "input-field/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "change"
+          }
+        ]
+      }
+    },
+    "shared": {
+      "id": "shared",
+      "group": "core",
+      "truth": "effect",
+      "entry": "shared/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "shared/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 60,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "shared/entry.ts",
+            "line": 1,
+            "column": 60,
+            "path": [
+              "publish"
+            ],
+            "status": "block",
+            "reason": "Mutation of shared receiver",
+            "code": "FC012",
+            "text": "events.push(1)"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "shared/entry.ts",
+            "line": 1,
+            "column": 27,
+            "name": "publish"
+          }
+        ]
+      }
+    },
+    "import-clock": {
+      "id": "import-clock",
+      "group": "core",
+      "truth": "effect",
+      "entry": "import-clock/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "import-clock/helper.ts",
+            "line": 1,
+            "column": 31,
+            "path": [
+              "stamp",
+              "read"
+            ],
+            "status": "block",
+            "reason": "DateConstructor.now",
+            "code": "FC012",
+            "text": "Date.now()"
+          }
+        ],
+        "calls": [
+          {
+            "file": "import-clock/entry.ts",
+            "line": 1,
+            "column": 70,
+            "from": "stamp",
+            "to": "read"
+          }
+        ],
+        "visited": [
+          {
+            "file": "import-clock/entry.ts",
+            "line": 1,
+            "column": 39,
+            "name": "stamp"
+          },
+          {
+            "file": "import-clock/helper.ts",
+            "line": 1,
+            "column": 1,
+            "name": "read"
+          }
+        ]
+      }
+    },
+    "hidden-storage": {
+      "id": "hidden-storage",
+      "group": "core",
+      "truth": "effect",
+      "entry": "hidden-storage/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "hidden-storage/helper.ts",
+            "line": 1,
+            "column": 24,
+            "path": [
+              "price",
+              "rate",
+              "read"
+            ],
+            "status": "block",
+            "reason": "Storage.getItem",
+            "code": "FC012",
+            "text": "localStorage.getItem(\"rate\")"
+          }
+        ],
+        "calls": [
+          {
+            "file": "hidden-storage/entry.ts",
+            "line": 1,
+            "column": 73,
+            "from": "price",
+            "to": "rate"
+          },
+          {
+            "file": "hidden-storage/helper.ts",
+            "line": 1,
+            "column": 86,
+            "from": "rate",
+            "to": "read"
+          }
+        ],
+        "visited": [
+          {
+            "file": "hidden-storage/entry.ts",
+            "line": 1,
+            "column": 32,
+            "name": "price"
+          },
+          {
+            "file": "hidden-storage/helper.ts",
+            "line": 1,
+            "column": 54,
+            "name": "rate"
+          },
+          {
+            "file": "hidden-storage/helper.ts",
+            "line": 1,
+            "column": 1,
+            "name": "read"
+          }
+        ]
+      }
+    },
+    "helper-input": {
+      "id": "helper-input",
+      "group": "core",
+      "truth": "effect",
+      "entry": "helper-input/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "helper-input/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 67,
+          "message": "Using expressions to cause side-effects not allowed."
+        }
+      ],
+      "helpers": [
+        {
+          "file": "helper-input/helper.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 36,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "helper-input/helper.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 36,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "helper-input/helper.ts",
+            "line": 1,
+            "column": 36,
+            "path": [
+              "size",
+              "append"
+            ],
+            "status": "block",
+            "reason": "Mutation of input receiver",
+            "code": "FC012",
+            "text": "a.push(1)"
+          }
+        ],
+        "calls": [
+          {
+            "file": "helper-input/entry.ts",
+            "line": 1,
+            "column": 67,
+            "from": "size",
+            "to": "append"
+          }
+        ],
+        "visited": [
+          {
+            "file": "helper-input/entry.ts",
+            "line": 1,
+            "column": 34,
+            "name": "size"
+          },
+          {
+            "file": "helper-input/helper.ts",
+            "line": 1,
+            "column": 1,
+            "name": "append"
+          }
+        ]
+      }
+    },
+    "render-value": {
+      "id": "render-value",
+      "group": "react",
+      "truth": "pure",
+      "entry": "render-value/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-value/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Price"
+          }
+        ]
+      }
+    },
+    "render-time-prop": {
+      "id": "render-time-prop",
+      "group": "react",
+      "truth": "pure",
+      "entry": "render-time-prop/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-time-prop/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Time"
+          }
+        ]
+      }
+    },
+    "render-fixed": {
+      "id": "render-fixed",
+      "group": "react",
+      "truth": "pure",
+      "entry": "render-fixed/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-fixed/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Fixed"
+          }
+        ]
+      }
+    },
+    "render-local": {
+      "id": "render-local",
+      "group": "react",
+      "truth": "pure",
+      "entry": "render-local/entry.tsx",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [
+        {
+          "file": "render-local/entry.tsx",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 45,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "render-local/entry.tsx",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 45,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-local/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "List"
+          }
+        ]
+      }
+    },
+    "hook-pure": {
+      "id": "hook-pure",
+      "group": "react",
+      "truth": "pure",
+      "entry": "hook-pure/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "hook-pure/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "useAmount"
+          }
+        ]
+      }
+    },
+    "render-time": {
+      "id": "render-time",
+      "group": "react",
+      "truth": "effect",
+      "entry": "render-time/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "block",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "render-time/entry.tsx",
+          "rule": "react-hooks/purity",
+          "line": 1,
+          "column": 39,
+          "message": "Error: Cannot call impure function during render"
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "render-time/entry.tsx",
+            "line": 1,
+            "column": 39,
+            "path": [
+              "Clock"
+            ],
+            "status": "block",
+            "reason": "DateConstructor.now",
+            "code": "FC012",
+            "text": "Date.now()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-time/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Clock"
+          }
+        ]
+      }
+    },
+    "render-random": {
+      "id": "render-random",
+      "group": "react",
+      "truth": "effect",
+      "entry": "render-random/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "block",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "render-random/entry.tsx",
+          "rule": "react-hooks/purity",
+          "line": 1,
+          "column": 40,
+          "message": "Error: Cannot call impure function during render"
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "render-random/entry.tsx",
+            "line": 1,
+            "column": 40,
+            "path": [
+              "Random"
+            ],
+            "status": "block",
+            "reason": "Math.random",
+            "code": "FC012",
+            "text": "Math.random()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-random/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Random"
+          }
+        ]
+      }
+    },
+    "hook-time": {
+      "id": "hook-time",
+      "group": "react",
+      "truth": "effect",
+      "entry": "hook-time/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "hook-time/entry.tsx",
+            "line": 1,
+            "column": 34,
+            "path": [
+              "useTime"
+            ],
+            "status": "block",
+            "reason": "DateConstructor.now",
+            "code": "FC012",
+            "text": "Date.now()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "hook-time/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "useTime"
+          }
+        ]
+      }
+    },
+    "render-storage": {
+      "id": "render-storage",
+      "group": "react",
+      "truth": "effect",
+      "entry": "render-storage/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "render-storage/entry.tsx",
+            "line": 1,
+            "column": 38,
+            "path": [
+              "Lang"
+            ],
+            "status": "block",
+            "reason": "Storage.getItem",
+            "code": "FC012",
+            "text": "localStorage.getItem(\"lang\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-storage/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Lang"
+          }
+        ]
+      }
+    },
+    "render-props": {
+      "id": "render-props",
+      "group": "react",
+      "truth": "effect",
+      "entry": "render-props/entry.tsx",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "render-props/entry.tsx",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 37,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "render-props/entry.tsx",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 37,
+          "message": "Modifying an existing object/array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "render-props/entry.tsx",
+            "line": 1,
+            "column": 37,
+            "path": [
+              "Count"
+            ],
+            "status": "block",
+            "reason": "Mutation of input receiver",
+            "code": "FC012",
+            "text": "p.n++"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-props/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Count"
+          }
+        ]
+      }
+    },
+    "render-helper": {
+      "id": "render-helper",
+      "group": "react",
+      "truth": "effect",
+      "entry": "render-helper/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "render-helper/helper.ts",
+            "line": 1,
+            "column": 31,
+            "path": [
+              "Clock",
+              "read"
+            ],
+            "status": "block",
+            "reason": "DateConstructor.now",
+            "code": "FC012",
+            "text": "Date.now()"
+          }
+        ],
+        "calls": [
+          {
+            "file": "render-helper/entry.tsx",
+            "line": 1,
+            "column": 70,
+            "from": "Clock",
+            "to": "read"
+          }
+        ],
+        "visited": [
+          {
+            "file": "render-helper/entry.tsx",
+            "line": 1,
+            "column": 32,
+            "name": "Clock"
+          },
+          {
+            "file": "render-helper/helper.ts",
+            "line": 1,
+            "column": 1,
+            "name": "read"
+          }
+        ]
+      }
+    },
+    "callback": {
+      "id": "callback",
+      "group": "unknown",
+      "truth": "opaque",
+      "entry": "callback/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "callback/entry.ts",
+            "line": 1,
+            "column": 47,
+            "path": [
+              "value"
+            ],
+            "status": "review",
+            "reason": "Unresolved call · read",
+            "code": "FC012U",
+            "text": "read()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "callback/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "value"
+          }
+        ]
+      }
+    },
+    "virtual": {
+      "id": "virtual",
+      "group": "unknown",
+      "truth": "opaque",
+      "entry": "virtual/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "virtual/entry.ts",
+            "line": 1,
+            "column": 49,
+            "path": [
+              "value"
+            ],
+            "status": "review",
+            "reason": "Unresolved call · p.read",
+            "code": "FC012U",
+            "text": "p.read()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "virtual/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "value"
+          }
+        ]
+      }
+    },
+    "computed": {
+      "id": "computed",
+      "group": "unknown",
+      "truth": "opaque",
+      "entry": "computed/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "computed/entry.ts",
+            "line": 1,
+            "column": 69,
+            "path": [
+              "call"
+            ],
+            "status": "review",
+            "reason": "Unresolved call · p[key]",
+            "code": "FC012U",
+            "text": "p[key]()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "computed/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "call"
+          }
+        ]
+      }
+    },
+    "recursion": {
+      "id": "recursion",
+      "group": "unknown",
+      "truth": "opaque",
+      "entry": "recursion/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "recursion/entry.ts",
+            "line": 1,
+            "column": 53,
+            "path": [
+              "sum"
+            ],
+            "status": "review",
+            "reason": "Recursion or traversal limit",
+            "code": "FC012U",
+            "text": "sum(n-1)"
+          }
+        ],
+        "calls": [
+          {
+            "file": "recursion/entry.ts",
+            "line": 1,
+            "column": 53,
+            "from": "sum",
+            "to": "sum"
+          }
+        ],
+        "visited": [
+          {
+            "file": "recursion/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "sum"
+          }
+        ]
+      }
+    },
+    "uncertain-alias": {
+      "id": "uncertain-alias",
+      "group": "unknown",
+      "truth": "opaque",
+      "entry": "uncertain-alias/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [
+        {
+          "file": "uncertain-alias/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 68,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "uncertain-alias/entry.ts",
+            "line": 1,
+            "column": 68,
+            "path": [
+              "add"
+            ],
+            "status": "review",
+            "reason": "Mutation of unknown receiver",
+            "code": "FC012U",
+            "text": "a.push(1)"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "uncertain-alias/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "add"
+          }
+        ]
+      }
+    },
+    "pg-select": {
+      "id": "pg-select",
+      "group": "data",
+      "truth": "effect",
+      "entry": "pg-select/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "pg-select/entry.ts",
+            "line": 1,
+            "column": 70,
+            "path": [
+              "load"
+            ],
+            "status": "block",
+            "reason": "postgres · @types/pg.query",
+            "code": "FC012",
+            "text": "db.query(\"SELECT 1\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "pg-select/entry.ts",
+            "line": 1,
+            "column": 33,
+            "name": "load"
+          }
+        ]
+      }
+    },
+    "pg-write": {
+      "id": "pg-write",
+      "group": "data",
+      "truth": "effect",
+      "entry": "pg-write/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "pg-write/entry.ts",
+            "line": 1,
+            "column": 74,
+            "path": [
+              "save"
+            ],
+            "status": "block",
+            "reason": "postgres · @types/pg.query",
+            "code": "FC012",
+            "text": "db.query(\"INSERT INTO events(id) VALUES ($1)\",[1])"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "pg-write/entry.ts",
+            "line": 1,
+            "column": 35,
+            "name": "save"
+          }
+        ]
+      }
+    },
+    "pg-helper": {
+      "id": "pg-helper",
+      "group": "data",
+      "truth": "effect",
+      "entry": "pg-helper/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "pg-helper/helper.ts",
+            "line": 1,
+            "column": 69,
+            "path": [
+              "list",
+              "read"
+            ],
+            "status": "block",
+            "reason": "postgres · @types/pg.query",
+            "code": "FC012",
+            "text": "p.query(\"SELECT id FROM orders\")"
+          }
+        ],
+        "calls": [
+          {
+            "file": "pg-helper/entry.ts",
+            "line": 1,
+            "column": 100,
+            "from": "list",
+            "to": "read"
+          }
+        ],
+        "visited": [
+          {
+            "file": "pg-helper/entry.ts",
+            "line": 1,
+            "column": 64,
+            "name": "list"
+          },
+          {
+            "file": "pg-helper/helper.ts",
+            "line": 1,
+            "column": 33,
+            "name": "read"
+          }
+        ]
+      }
+    },
+    "mongo-read": {
+      "id": "mongo-read",
+      "group": "data",
+      "truth": "effect",
+      "entry": "mongo-read/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "mongo-read/entry.ts",
+            "line": 1,
+            "column": 86,
+            "path": [
+              "load"
+            ],
+            "status": "block",
+            "reason": "mongo · mongodb.findOne",
+            "code": "FC012",
+            "text": "c.findOne({id:1})"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "mongo-read/entry.ts",
+            "line": 1,
+            "column": 44,
+            "name": "load"
+          }
+        ]
+      }
+    },
+    "mongo-write": {
+      "id": "mongo-write",
+      "group": "data",
+      "truth": "effect",
+      "entry": "mongo-write/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "mongo-write/entry.ts",
+            "line": 1,
+            "column": 86,
+            "path": [
+              "save"
+            ],
+            "status": "block",
+            "reason": "mongo · mongodb.insertOne",
+            "code": "FC012",
+            "text": "c.insertOne({id:2})"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "mongo-write/entry.ts",
+            "line": 1,
+            "column": 44,
+            "name": "save"
+          }
+        ]
+      }
+    },
+    "redis-get": {
+      "id": "redis-get",
+      "group": "data",
+      "truth": "effect",
+      "entry": "redis-get/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "redis-get/entry.ts",
+            "line": 1,
+            "column": 94,
+            "path": [
+              "load"
+            ],
+            "status": "block",
+            "reason": "redis · @redis/client.get",
+            "code": "FC012",
+            "text": "c.get(\"orders:1\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "redis-get/entry.ts",
+            "line": 1,
+            "column": 47,
+            "name": "load"
+          }
+        ]
+      }
+    },
+    "redis-set": {
+      "id": "redis-set",
+      "group": "data",
+      "truth": "effect",
+      "entry": "redis-set/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "redis-set/entry.ts",
+            "line": 1,
+            "column": 94,
+            "path": [
+              "save"
+            ],
+            "status": "block",
+            "reason": "redis · @redis/client.set",
+            "code": "FC012",
+            "text": "c.set(\"orders:1\",\"done\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "redis-set/entry.ts",
+            "line": 1,
+            "column": 47,
+            "name": "save"
+          }
+        ]
+      }
+    },
+    "sql-as-data": {
+      "id": "sql-as-data",
+      "group": "data",
+      "truth": "pure",
+      "entry": "sql-as-data/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "sql-as-data/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "request"
+          }
+        ]
+      }
+    },
+    "filter-as-data": {
+      "id": "filter-as-data",
+      "group": "data",
+      "truth": "pure",
+      "entry": "filter-as-data/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "filter-as-data/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "filter"
+          }
+        ]
+      }
+    },
+    "same-name": {
+      "id": "same-name",
+      "group": "data",
+      "truth": "pure",
+      "entry": "same-name/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [
+          {
+            "file": "same-name/entry.ts",
+            "line": 1,
+            "column": 71,
+            "from": "compute",
+            "to": "query"
+          }
+        ],
+        "visited": [
+          {
+            "file": "same-name/entry.ts",
+            "line": 1,
+            "column": 38,
+            "name": "compute"
+          },
+          {
+            "file": "same-name/entry.ts",
+            "line": 1,
+            "column": 20,
+            "name": "query"
+          }
+        ]
+      }
+    },
+    "repo-interface": {
+      "id": "repo-interface",
+      "group": "data",
+      "truth": "opaque",
+      "entry": "repo-interface/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "repo-interface/entry.ts",
+            "line": 1,
+            "column": 52,
+            "path": [
+              "load"
+            ],
+            "status": "review",
+            "reason": "Unresolved call · repo.query",
+            "code": "FC012U",
+            "text": "repo.query()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "repo-interface/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "load"
+          }
+        ]
+      }
+    },
+    "getter-clock": {
+      "id": "getter-clock",
+      "group": "core",
+      "truth": "effect",
+      "entry": "getter-clock/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "getter-clock/entry.ts",
+            "line": 1,
+            "column": 34,
+            "path": [
+              "load",
+              "stamp"
+            ],
+            "status": "block",
+            "reason": "DateConstructor.now",
+            "code": "FC012",
+            "text": "Date.now()"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "getter-clock/entry.ts",
+            "line": 1,
+            "column": 48,
+            "name": "load"
+          },
+          {
+            "file": "getter-clock/entry.ts",
+            "line": 1,
+            "column": 15,
+            "name": "stamp"
+          }
+        ]
+      }
+    },
+    "input-child": {
+      "id": "input-child",
+      "group": "core",
+      "truth": "effect",
+      "entry": "input-child/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "input-child/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 62,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "input-child/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 62,
+          "message": "Modifying an array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "input-child/entry.ts",
+            "line": 1,
+            "column": 62,
+            "path": [
+              "reset"
+            ],
+            "status": "block",
+            "reason": "Mutation of input receiver",
+            "code": "FC012",
+            "text": "a.splice(0)"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "input-child/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "reset"
+          }
+        ]
+      }
+    },
+    "shallow-copy": {
+      "id": "shallow-copy",
+      "group": "core",
+      "truth": "effect",
+      "entry": "shallow-copy/entry.ts",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [
+        {
+          "file": "shallow-copy/entry.ts",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 58,
+          "message": "Using expressions to cause side-effects not allowed."
+        },
+        {
+          "file": "shallow-copy/entry.ts",
+          "rule": "functional/immutable-data",
+          "line": 1,
+          "column": 58,
+          "message": "Modifying an existing object/array is not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "shallow-copy/entry.ts",
+            "line": 1,
+            "column": 58,
+            "path": [
+              "reset"
+            ],
+            "status": "review",
+            "reason": "Mutation of unknown receiver",
+            "code": "FC012U",
+            "text": "a[0].n=0"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "shallow-copy/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "reset"
+          }
+        ]
+      }
+    },
+    "map-time": {
+      "id": "map-time",
+      "group": "core",
+      "truth": "effect",
+      "entry": "map-time/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "map-time/entry.ts",
+            "line": 1,
+            "column": 43,
+            "path": [
+              "times"
+            ],
+            "status": "review",
+            "reason": "Unresolved call · xs.map",
+            "code": "FC012U",
+            "text": "xs.map(()=>Date.now())"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "map-time/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "times"
+          }
+        ]
+      }
+    },
+    "map-double": {
+      "id": "map-double",
+      "group": "core",
+      "truth": "pure",
+      "entry": "map-double/entry.ts",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "review"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "review",
+        "findings": [
+          {
+            "file": "map-double/entry.ts",
+            "line": 1,
+            "column": 45,
+            "path": [
+              "doubles"
+            ],
+            "status": "review",
+            "reason": "Unresolved call · xs.map",
+            "code": "FC012U",
+            "text": "xs.map(n=>2*n)"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "map-double/entry.ts",
+            "line": 1,
+            "column": 1,
+            "name": "doubles"
+          }
+        ]
+      }
+    },
+    "event-later": {
+      "id": "event-later",
+      "group": "react",
+      "truth": "pure",
+      "entry": "event-later/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "pass"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "pass",
+        "findings": [],
+        "calls": [],
+        "visited": [
+          {
+            "file": "event-later/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Action"
+          }
+        ]
+      }
+    },
+    "render-async": {
+      "id": "render-async",
+      "group": "react",
+      "truth": "effect",
+      "entry": "render-async/entry.tsx",
+      "status": {
+        "functional": "block",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [
+        {
+          "file": "render-async/entry.tsx",
+          "rule": "functional/no-expression-statements",
+          "line": 1,
+          "column": 23,
+          "message": "Using expressions to cause side-effects not allowed."
+        }
+      ],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "render-async/entry.tsx",
+            "line": 1,
+            "column": 23,
+            "path": [
+              "Bad"
+            ],
+            "status": "block",
+            "reason": "fetch",
+            "code": "FC012",
+            "text": "fetch(\"/orders\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "render-async/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "Bad"
+          }
+        ]
+      }
+    },
+    "hook-storage": {
+      "id": "hook-storage",
+      "group": "react",
+      "truth": "effect",
+      "entry": "hook-storage/entry.tsx",
+      "status": {
+        "functional": "pass",
+        "react": "pass",
+        "ch": "block"
+      },
+      "messages": [],
+      "helpers": [],
+      "trace": {
+        "status": "block",
+        "findings": [
+          {
+            "file": "hook-storage/entry.tsx",
+            "line": 1,
+            "column": 34,
+            "path": [
+              "useLang"
+            ],
+            "status": "block",
+            "reason": "Storage.getItem",
+            "code": "FC012",
+            "text": "localStorage.getItem(\"language\")"
+          }
+        ],
+        "calls": [],
+        "visited": [
+          {
+            "file": "hook-storage/entry.tsx",
+            "line": 1,
+            "column": 1,
+            "name": "useLang"
+          }
+        ]
+      }
+    }
+  }
+}
