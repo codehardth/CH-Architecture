@@ -1,0 +1,95 @@
+{
+  "runs": [
+    {
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32) → Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "Core/Orders.cs"
+                          },
+                          "region": {
+                            "startColumn": 47,
+                            "startLine": 18
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32) → Shop.Rules::M:Shop.Rules.Tax.Rate"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "Pricing/Price.cs"
+                          },
+                          "region": {
+                            "startColumn": 56,
+                            "startLine": 8
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "Rules/Tax.cs"
+                          },
+                          "region": {
+                            "startColumn": 33,
+                            "startLine": 6
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "error",
+          "locations": [
+            {
+              "message": {
+                "text": "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32) → Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Core/Orders.cs"
+                },
+                "region": {
+                  "startColumn": 47,
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "floating reaches Shop.Rules::M:Shop.Rules.Tax.Rate. Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell"
+          },
+          "ruleId": "FC012"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "CH-Architecture POC-05"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

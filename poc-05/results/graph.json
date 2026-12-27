@@ -1,0 +1,1124 @@
+{
+  "calls": [
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+      "kind": "binary",
+      "site": {
+        "column": 47,
+        "file": "Core/Orders.cs",
+        "line": 29
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Auto(Shop.Pricing.Customer)",
+      "kind": "get",
+      "site": {
+        "column": 50,
+        "file": "Core/Orders.cs",
+        "line": 30
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Customer.get_Score"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Back(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 40,
+        "file": "Core/Orders.cs",
+        "line": 51
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Last"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Back(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 49,
+        "file": "Core/Orders.cs",
+        "line": 51
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Cycle(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Constructor",
+      "kind": "new",
+      "site": {
+        "column": 43,
+        "file": "Core/Orders.cs",
+        "line": 27
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Manual.#ctor"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.ConvertUnit(Shop.Pricing.Unit)",
+      "kind": "convert",
+      "site": {
+        "column": 46,
+        "file": "Core/Orders.cs",
+        "line": 28
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Cycle(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 39,
+        "file": "Core/Orders.cs",
+        "line": 50
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Back(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Diamond(System.Boolean)",
+      "kind": "call",
+      "site": {
+        "column": 60,
+        "file": "Core/Orders.cs",
+        "line": 52
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.First"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Diamond(System.Boolean)",
+      "kind": "call",
+      "site": {
+        "column": 70,
+        "file": "Core/Orders.cs",
+        "line": 52
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Last"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Edit(System.Int32[])",
+      "kind": "call",
+      "site": {
+        "column": 44,
+        "file": "Core/Orders.cs",
+        "line": 19
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Extension(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 48,
+        "file": "Core/Orders.cs",
+        "line": 21
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.First",
+      "kind": "call",
+      "site": {
+        "column": 27,
+        "file": "Core/Orders.cs",
+        "line": 15
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Last"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Fixed(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 44,
+        "file": "Core/Orders.cs",
+        "line": 17
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.Fixed(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 47,
+        "file": "Core/Orders.cs",
+        "line": 18
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Generic(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 46,
+        "file": "Core/Orders.cs",
+        "line": 23
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.ImpureOverload",
+      "kind": "call",
+      "site": {
+        "column": 43,
+        "file": "Core/Orders.cs",
+        "line": 25
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Initializer",
+      "kind": "new",
+      "site": {
+        "column": 40,
+        "file": "Core/Orders.cs",
+        "line": 26
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Snapshot.#ctor"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Initializer",
+      "kind": "get",
+      "site": {
+        "column": 40,
+        "file": "Core/Orders.cs",
+        "line": 26
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Snapshot.get_Value"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Local(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 43,
+        "file": "Core/Orders.cs",
+        "line": 11
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Twice(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.LocalFunction",
+      "kind": "call",
+      "site": {
+        "column": 16,
+        "file": "Core/Orders.cs",
+        "line": 57
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.LocalFunction/Get@2375"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.LocalFunction/Get@2375",
+      "kind": "call",
+      "site": {
+        "column": 29,
+        "file": "Core/Orders.cs",
+        "line": 56
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Last"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})",
+      "kind": "call",
+      "site": {
+        "column": 51,
+        "file": "Core/Orders.cs",
+        "line": 53
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.First"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Nested",
+      "kind": "call",
+      "site": {
+        "column": 35,
+        "file": "Core/Orders.cs",
+        "line": 14
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.First"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.Property",
+      "kind": "get",
+      "site": {
+        "column": 37,
+        "file": "Core/Orders.cs",
+        "line": 20
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.get_Rate"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.PureOverload",
+      "kind": "call",
+      "site": {
+        "column": 41,
+        "file": "Core/Orders.cs",
+        "line": 24
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.PureRecursive(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 60,
+        "file": "Core/Orders.cs",
+        "line": 49
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.PureRecursive(System.Int32)"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.ReadFile",
+      "kind": "call",
+      "site": {
+        "column": 37,
+        "file": "Core/Orders.cs",
+        "line": 22
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Price.ReadFee"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.StaticInit",
+      "kind": "call",
+      "site": {
+        "column": 39,
+        "file": "Core/Orders.cs",
+        "line": 60
+      },
+      "to": "Shop.Pricing::M:Shop.Pricing.Cached.Get"
+    },
+    {
+      "from": "Shop.Core::M:Shop.Core.Orders.UnusedLocal/Unused@2563",
+      "kind": "call",
+      "site": {
+        "column": 62,
+        "file": "Core/Orders.cs",
+        "line": 61
+      },
+      "to": "Shop.Core::M:Shop.Core.Orders.Last"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Cached.Get",
+      "kind": "type-init",
+      "site": {
+        "column": 5,
+        "file": "Pricing/Price.cs",
+        "line": 42
+      },
+      "to": "Shop.Pricing::T:Shop.Pricing.Cached/static-init"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Cached.Get",
+      "kind": "type-init",
+      "site": {
+        "column": 32,
+        "file": "Pricing/Price.cs",
+        "line": 42
+      },
+      "to": "Shop.Pricing::T:Shop.Pricing.Cached/static-init"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])",
+      "kind": "call",
+      "site": {
+        "column": 46,
+        "file": "Pricing/Price.cs",
+        "line": 9
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Edit(System.Int32[])"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.Fixed(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 44,
+        "file": "Pricing/Price.cs",
+        "line": 7
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Fixed(System.Int32)"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 56,
+        "file": "Pricing/Price.cs",
+        "line": 8
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.ReadFee",
+      "kind": "call",
+      "site": {
+        "column": 36,
+        "file": "Pricing/Price.cs",
+        "line": 12
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Read"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 44,
+        "file": "Pricing/Price.cs",
+        "line": 14
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Overload(System.Int32)"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)",
+      "kind": "call",
+      "site": {
+        "column": 47,
+        "file": "Pricing/Price.cs",
+        "line": 15
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Overload(System.String)"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)",
+      "kind": "call",
+      "site": {
+        "column": 46,
+        "file": "Pricing/Price.cs",
+        "line": 13
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.ViaGeneric``1(``0)"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)",
+      "kind": "call",
+      "site": {
+        "column": 58,
+        "file": "Pricing/Price.cs",
+        "line": 11
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Price.get_Rate",
+      "kind": "call",
+      "site": {
+        "column": 31,
+        "file": "Pricing/Price.cs",
+        "line": 10
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Snapshot.#ctor",
+      "kind": "instance-init",
+      "site": {
+        "column": 21,
+        "file": "Pricing/Price.cs",
+        "line": 18
+      },
+      "to": "Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+      "kind": "call",
+      "site": {
+        "column": 64,
+        "file": "Pricing/Price.cs",
+        "line": 31
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    },
+    {
+      "from": "Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32",
+      "kind": "call",
+      "site": {
+        "column": 56,
+        "file": "Pricing/Price.cs",
+        "line": 30
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Token"
+    },
+    {
+      "from": "Shop.Pricing::T:Shop.Pricing.Cached/static-init",
+      "kind": "call",
+      "site": {
+        "column": 40,
+        "file": "Pricing/Price.cs",
+        "line": 41
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    },
+    {
+      "from": "Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init",
+      "kind": "call",
+      "site": {
+        "column": 33,
+        "file": "Pricing/Price.cs",
+        "line": 20
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    },
+    {
+      "from": "Shop.Rules::M:Shop.Rules.Tax.Overload(System.String)",
+      "kind": "call",
+      "site": {
+        "column": 49,
+        "file": "Rules/Tax.cs",
+        "line": 12
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    },
+    {
+      "from": "Shop.Rules::M:Shop.Rules.Tax.ViaGeneric``1(``0)",
+      "kind": "call",
+      "site": {
+        "column": 48,
+        "file": "Rules/Tax.cs",
+        "line": 10
+      },
+      "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+    }
+  ],
+  "findings": [
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Unit.operator +(Shop.Pricing.Unit, Shop.Pricing.Unit). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+      "resolved": true,
+      "site": {
+        "column": 47,
+        "file": "Core/Orders.cs",
+        "line": 29
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Customer.Score. Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Auto(Shop.Pricing.Customer)",
+      "resolved": true,
+      "site": {
+        "column": 50,
+        "file": "Core/Orders.cs",
+        "line": 30
+      }
+    },
+    {
+      "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Callback(System.Func{System.Int32})",
+      "resolved": false,
+      "site": {
+        "column": 51,
+        "file": "Core/Orders.cs",
+        "line": 33
+      }
+    },
+    {
+      "detail": "Outside analyzed source: System.DateTime.Minute. Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Clock",
+      "resolved": false,
+      "site": {
+        "column": 34,
+        "file": "Core/Orders.cs",
+        "line": 13
+      }
+    },
+    {
+      "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Clock",
+      "resolved": false,
+      "site": {
+        "column": 34,
+        "file": "Core/Orders.cs",
+        "line": 13
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Manual.Manual(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Constructor",
+      "resolved": true,
+      "site": {
+        "column": 43,
+        "file": "Core/Orders.cs",
+        "line": 27
+      }
+    },
+    {
+      "detail": "Runtime dispatch: Shop.Core.IQuote.Read(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Contract(Shop.Core.IQuote)",
+      "resolved": false,
+      "site": {
+        "column": 50,
+        "file": "Core/Orders.cs",
+        "line": 31
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Unit.implicit operator int(Shop.Pricing.Unit). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.ConvertUnit(Shop.Pricing.Unit)",
+      "resolved": true,
+      "site": {
+        "column": 46,
+        "file": "Core/Orders.cs",
+        "line": 28
+      }
+    },
+    {
+      "detail": "Deferred enumeration: System.Collections.Generic.IEnumerable<int>",
+      "direct": false,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Deferred(System.Collections.Generic.IEnumerable{System.Int32})",
+      "resolved": false,
+      "site": {
+        "column": 9,
+        "file": "Core/Orders.cs",
+        "line": 40
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.Adjust(int[]). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Edit(System.Int32[])",
+      "resolved": true,
+      "site": {
+        "column": 44,
+        "file": "Core/Orders.cs",
+        "line": 19
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.WithFee(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Extension(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 48,
+        "file": "Core/Orders.cs",
+        "line": 21
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.Fixed(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Fixed(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 44,
+        "file": "Core/Orders.cs",
+        "line": 17
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.Floating(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 47,
+        "file": "Core/Orders.cs",
+        "line": 18
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.Through<int>(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Generic(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 46,
+        "file": "Core/Orders.cs",
+        "line": 23
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.Select(string). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.ImpureOverload",
+      "resolved": true,
+      "site": {
+        "column": 43,
+        "file": "Core/Orders.cs",
+        "line": 25
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Snapshot.Snapshot(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Initializer",
+      "resolved": true,
+      "site": {
+        "column": 40,
+        "file": "Core/Orders.cs",
+        "line": 26
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Snapshot.Value. Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Initializer",
+      "resolved": true,
+      "site": {
+        "column": 40,
+        "file": "Core/Orders.cs",
+        "line": 26
+      }
+    },
+    {
+      "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Last",
+      "resolved": false,
+      "site": {
+        "column": 26,
+        "file": "Core/Orders.cs",
+        "line": 16
+      }
+    },
+    {
+      "detail": "Indirect or asynchronous operation: DynamicInvocation. Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Late(System.Object)",
+      "resolved": false,
+      "site": {
+        "column": 46,
+        "file": "Core/Orders.cs",
+        "line": 34
+      }
+    },
+    {
+      "detail": "Indirect or asynchronous operation: DynamicMemberReference. Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Late(System.Object)",
+      "resolved": false,
+      "site": {
+        "column": 46,
+        "file": "Core/Orders.cs",
+        "line": 34
+      }
+    },
+    {
+      "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})",
+      "resolved": false,
+      "site": {
+        "column": 45,
+        "file": "Core/Orders.cs",
+        "line": 53
+      }
+    },
+    {
+      "detail": "Runtime dispatch: Shop.Core.Strategy.Eval(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Polymorphic(Shop.Core.Strategy)",
+      "resolved": false,
+      "site": {
+        "column": 57,
+        "file": "Core/Orders.cs",
+        "line": 32
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.Rate. Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Property",
+      "resolved": true,
+      "site": {
+        "column": 37,
+        "file": "Core/Orders.cs",
+        "line": 20
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.Select(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.PureOverload",
+      "resolved": true,
+      "site": {
+        "column": 41,
+        "file": "Core/Orders.cs",
+        "line": 24
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Price.ReadFee(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.ReadFile",
+      "resolved": true,
+      "site": {
+        "column": 37,
+        "file": "Core/Orders.cs",
+        "line": 22
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Pricing.Cached.Get(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.StaticInit",
+      "resolved": true,
+      "site": {
+        "column": 39,
+        "file": "Core/Orders.cs",
+        "line": 60
+      }
+    },
+    {
+      "detail": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Core::M:Shop.Core.Orders.Unreachable",
+      "resolved": false,
+      "site": {
+        "column": 33,
+        "file": "Core/Orders.cs",
+        "line": 62
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Vendor.Provider.Refresh(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.VendorClock",
+      "resolved": false,
+      "site": {
+        "column": 40,
+        "file": "Core/Orders.cs",
+        "line": 36
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Vendor.Provider.Quote(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Core::M:Shop.Core.Orders.VendorQuote",
+      "resolved": false,
+      "site": {
+        "column": 40,
+        "file": "Core/Orders.cs",
+        "line": 35
+      }
+    },
+    {
+      "detail": "Restricted API: System.Console.WriteLine(string?). Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Manual.#ctor",
+      "resolved": false,
+      "site": {
+        "column": 23,
+        "file": "Pricing/Price.cs",
+        "line": 25
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Edit(int[]). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])",
+      "resolved": true,
+      "site": {
+        "column": 46,
+        "file": "Pricing/Price.cs",
+        "line": 9
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Fixed(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.Fixed(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 44,
+        "file": "Pricing/Price.cs",
+        "line": 7
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Rate(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 56,
+        "file": "Pricing/Price.cs",
+        "line": 8
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Read(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.ReadFee",
+      "resolved": true,
+      "site": {
+        "column": 36,
+        "file": "Pricing/Price.cs",
+        "line": 12
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Overload(int). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 44,
+        "file": "Pricing/Price.cs",
+        "line": 14
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Overload(string). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)",
+      "resolved": true,
+      "site": {
+        "column": 47,
+        "file": "Pricing/Price.cs",
+        "line": 15
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.ViaGeneric<T>(T). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)",
+      "resolved": true,
+      "site": {
+        "column": 46,
+        "file": "Pricing/Price.cs",
+        "line": 13
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Rate(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)",
+      "resolved": true,
+      "site": {
+        "column": 58,
+        "file": "Pricing/Price.cs",
+        "line": 11
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Rate(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Price.get_Rate",
+      "resolved": true,
+      "site": {
+        "column": 31,
+        "file": "Pricing/Price.cs",
+        "line": 10
+      }
+    },
+    {
+      "detail": "Check destination: SimpleAssignment. Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+      "resolved": false,
+      "site": {
+        "column": 60,
+        "file": "Pricing/Price.cs",
+        "line": 31
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Rate(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+      "resolved": true,
+      "site": {
+        "column": 64,
+        "file": "Pricing/Price.cs",
+        "line": 31
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Token(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32",
+      "resolved": true,
+      "site": {
+        "column": 56,
+        "file": "Pricing/Price.cs",
+        "line": 30
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Rate(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::T:Shop.Pricing.Cached/static-init",
+      "resolved": true,
+      "site": {
+        "column": 40,
+        "file": "Pricing/Price.cs",
+        "line": 41
+      }
+    },
+    {
+      "detail": "Outside analyzed source: Shop.Rules.Tax.Rate(). Inspect the implementation or move the boundary to Shell",
+      "direct": true,
+      "id": "FC012U",
+      "owner": "Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init",
+      "resolved": true,
+      "site": {
+        "column": 33,
+        "file": "Pricing/Price.cs",
+        "line": 20
+      }
+    },
+    {
+      "detail": "Non-local write (strict policy): input[0]. Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Rules::M:Shop.Rules.Tax.Edit(System.Int32[])",
+      "resolved": false,
+      "site": {
+        "column": 44,
+        "file": "Rules/Tax.cs",
+        "line": 7
+      }
+    },
+    {
+      "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+      "resolved": false,
+      "site": {
+        "column": 33,
+        "file": "Rules/Tax.cs",
+        "line": 6
+      }
+    },
+    {
+      "detail": "Restricted API: System.IO.File.ReadAllText(string). Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Rules::M:Shop.Rules.Tax.Read",
+      "resolved": false,
+      "site": {
+        "column": 33,
+        "file": "Rules/Tax.cs",
+        "line": 9
+      }
+    },
+    {
+      "detail": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+      "direct": true,
+      "id": "FC012",
+      "owner": "Shop.Rules::M:Shop.Rules.Tax.Token",
+      "resolved": false,
+      "site": {
+        "column": 34,
+        "file": "Rules/Tax.cs",
+        "line": 8
+      }
+    }
+  ],
+  "nodes": [
+    "Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+    "Shop.Core::M:Shop.Core.Orders.Array(System.Int32[])",
+    "Shop.Core::M:Shop.Core.Orders.Auto(Shop.Pricing.Customer)",
+    "Shop.Core::M:Shop.Core.Orders.Back(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.Callback(System.Func{System.Int32})",
+    "Shop.Core::M:Shop.Core.Orders.Clock",
+    "Shop.Core::M:Shop.Core.Orders.Constructor",
+    "Shop.Core::M:Shop.Core.Orders.Contract(Shop.Core.IQuote)",
+    "Shop.Core::M:Shop.Core.Orders.ConvertUnit(Shop.Pricing.Unit)",
+    "Shop.Core::M:Shop.Core.Orders.Cycle(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.Deferred(System.Collections.Generic.IEnumerable{System.Int32})",
+    "Shop.Core::M:Shop.Core.Orders.Diamond(System.Boolean)",
+    "Shop.Core::M:Shop.Core.Orders.Edit(System.Int32[])",
+    "Shop.Core::M:Shop.Core.Orders.Extension(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.First",
+    "Shop.Core::M:Shop.Core.Orders.Fixed(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.Generic(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.ImpureOverload",
+    "Shop.Core::M:Shop.Core.Orders.Independent",
+    "Shop.Core::M:Shop.Core.Orders.Initializer",
+    "Shop.Core::M:Shop.Core.Orders.Last",
+    "Shop.Core::M:Shop.Core.Orders.Late(System.Object)",
+    "Shop.Core::M:Shop.Core.Orders.Local(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.LocalFunction",
+    "Shop.Core::M:Shop.Core.Orders.LocalFunction/Get@2375",
+    "Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})",
+    "Shop.Core::M:Shop.Core.Orders.Nested",
+    "Shop.Core::M:Shop.Core.Orders.Polymorphic(Shop.Core.Strategy)",
+    "Shop.Core::M:Shop.Core.Orders.Property",
+    "Shop.Core::M:Shop.Core.Orders.PureOverload",
+    "Shop.Core::M:Shop.Core.Orders.PureRecursive(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.ReadFile",
+    "Shop.Core::M:Shop.Core.Orders.StaticInit",
+    "Shop.Core::M:Shop.Core.Orders.Twice(System.Int32)",
+    "Shop.Core::M:Shop.Core.Orders.Unreachable",
+    "Shop.Core::M:Shop.Core.Orders.UnusedLocal",
+    "Shop.Core::M:Shop.Core.Orders.UnusedLocal/Unused@2563",
+    "Shop.Core::M:Shop.Core.Orders.VendorClock",
+    "Shop.Core::M:Shop.Core.Orders.VendorQuote",
+    "Shop.Core::M:Shop.Core.Strategy.#ctor",
+    "Shop.Pricing::M:Shop.Pricing.Cached.Get",
+    "Shop.Pricing::M:Shop.Pricing.Customer.#ctor",
+    "Shop.Pricing::M:Shop.Pricing.Customer.get_Score",
+    "Shop.Pricing::M:Shop.Pricing.Customer.set_Score(System.Int32)",
+    "Shop.Pricing::M:Shop.Pricing.Manual.#ctor",
+    "Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])",
+    "Shop.Pricing::M:Shop.Pricing.Price.Fixed(System.Int32)",
+    "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)",
+    "Shop.Pricing::M:Shop.Pricing.Price.ReadFee",
+    "Shop.Pricing::M:Shop.Pricing.Price.Select(System.Int32)",
+    "Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)",
+    "Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)",
+    "Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)",
+    "Shop.Pricing::M:Shop.Pricing.Price.get_Rate",
+    "Shop.Pricing::M:Shop.Pricing.Snapshot.#ctor",
+    "Shop.Pricing::M:Shop.Pricing.Snapshot.get_Value",
+    "Shop.Pricing::M:Shop.Pricing.Unit.#ctor",
+    "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+    "Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32",
+    "Shop.Pricing::T:Shop.Pricing.Cached/static-init",
+    "Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init",
+    "Shop.Rules::M:Shop.Rules.Tax.Edit(System.Int32[])",
+    "Shop.Rules::M:Shop.Rules.Tax.Fixed(System.Int32)",
+    "Shop.Rules::M:Shop.Rules.Tax.Overload(System.Int32)",
+    "Shop.Rules::M:Shop.Rules.Tax.Overload(System.String)",
+    "Shop.Rules::M:Shop.Rules.Tax.Rate",
+    "Shop.Rules::M:Shop.Rules.Tax.Read",
+    "Shop.Rules::M:Shop.Rules.Tax.Token",
+    "Shop.Rules::M:Shop.Rules.Tax.ViaGeneric``1(``0)"
+  ]
+}

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Shop.Pricing</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Rules/Rules.csproj" /></ItemGroup>
+</Project>

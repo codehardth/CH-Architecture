@@ -1,0 +1,1327 @@
+{
+  "default": {
+    "entries": {
+      "array": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Array(System.Int32[])",
+        "entryOnly": "pass",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Array(System.Int32[])"
+        ]
+      },
+      "auto": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Auto(Shop.Pricing.Customer)",
+        "entryOnly": "review",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Auto(Shop.Pricing.Customer)",
+          "Shop.Pricing::M:Shop.Pricing.Customer.get_Score"
+        ]
+      },
+      "constructor": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Constructor",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.Console.WriteLine(string?). Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Pricing::M:Shop.Pricing.Manual.#ctor",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Constructor",
+                "kind": "new",
+                "site": {
+                  "column": 43,
+                  "file": "Core/Orders.cs",
+                  "line": 27
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Manual.#ctor"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 23,
+              "file": "Pricing/Price.cs",
+              "line": 25
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Constructor",
+          "Shop.Pricing::M:Shop.Pricing.Manual.#ctor"
+        ]
+      },
+      "conversion": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.ConvertUnit(Shop.Pricing.Unit)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Token",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.ConvertUnit(Shop.Pricing.Unit)",
+                "kind": "convert",
+                "site": {
+                  "column": 46,
+                  "file": "Core/Orders.cs",
+                  "line": 28
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32",
+                "kind": "call",
+                "site": {
+                  "column": 56,
+                  "file": "Pricing/Price.cs",
+                  "line": 30
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Token"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 34,
+              "file": "Rules/Tax.cs",
+              "line": 8
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.ConvertUnit(Shop.Pricing.Unit)",
+          "Shop.Pricing::M:Shop.Pricing.Unit.op_Implicit(Shop.Pricing.Unit)~System.Int32",
+          "Shop.Rules::M:Shop.Rules.Tax.Token"
+        ]
+      },
+      "deferred": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Deferred(System.Collections.Generic.IEnumerable{System.Int32})",
+        "entryOnly": "pass",
+        "issues": [
+          {
+            "detail": "Deferred enumeration: System.Collections.Generic.IEnumerable<int>",
+            "direct": false,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Deferred(System.Collections.Generic.IEnumerable{System.Int32})",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 9,
+              "file": "Core/Orders.cs",
+              "line": 40
+            }
+          }
+        ],
+        "status": "review",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Deferred(System.Collections.Generic.IEnumerable{System.Int32})"
+        ]
+      },
+      "delegate": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Callback(System.Func{System.Int32})",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Callback(System.Func{System.Int32})",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 51,
+              "file": "Core/Orders.cs",
+              "line": 33
+            }
+          }
+        ],
+        "status": "review",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Callback(System.Func{System.Int32})"
+        ]
+      },
+      "diamond": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Diamond(System.Boolean)",
+        "entryOnly": "pass",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Last",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Diamond(System.Boolean)",
+                "kind": "call",
+                "site": {
+                  "column": 70,
+                  "file": "Core/Orders.cs",
+                  "line": 52
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.Last"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 26,
+              "file": "Core/Orders.cs",
+              "line": 16
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Diamond(System.Boolean)",
+          "Shop.Core::M:Shop.Core.Orders.First",
+          "Shop.Core::M:Shop.Core.Orders.Last"
+        ]
+      },
+      "direct": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Clock",
+        "entryOnly": "block",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Clock",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 34,
+              "file": "Core/Orders.cs",
+              "line": 13
+            }
+          },
+          {
+            "detail": "Outside analyzed source: System.DateTime.Minute. Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Clock",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 34,
+              "file": "Core/Orders.cs",
+              "line": 13
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Clock"
+        ]
+      },
+      "dynamic": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Late(System.Object)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Indirect or asynchronous operation: DynamicInvocation. Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Late(System.Object)",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 46,
+              "file": "Core/Orders.cs",
+              "line": 34
+            }
+          },
+          {
+            "detail": "Indirect or asynchronous operation: DynamicMemberReference. Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Late(System.Object)",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 46,
+              "file": "Core/Orders.cs",
+              "line": 34
+            }
+          }
+        ],
+        "status": "review",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Late(System.Object)"
+        ]
+      },
+      "edit": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Edit(System.Int32[])",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Non-local write (strict policy): input[0]. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Edit(System.Int32[])",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Edit(System.Int32[])",
+                "kind": "call",
+                "site": {
+                  "column": 44,
+                  "file": "Core/Orders.cs",
+                  "line": 19
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])",
+                "kind": "call",
+                "site": {
+                  "column": 46,
+                  "file": "Pricing/Price.cs",
+                  "line": 9
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Edit(System.Int32[])"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 44,
+              "file": "Rules/Tax.cs",
+              "line": 7
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Edit(System.Int32[])",
+          "Shop.Pricing::M:Shop.Pricing.Price.Adjust(System.Int32[])",
+          "Shop.Rules::M:Shop.Rules.Tax.Edit(System.Int32[])"
+        ]
+      },
+      "extension": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Extension(System.Int32)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Extension(System.Int32)",
+                "kind": "call",
+                "site": {
+                  "column": 48,
+                  "file": "Core/Orders.cs",
+                  "line": 21
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)",
+                "kind": "call",
+                "site": {
+                  "column": 58,
+                  "file": "Pricing/Price.cs",
+                  "line": 11
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Extension(System.Int32)",
+          "Shop.Pricing::M:Shop.Pricing.Price.WithFee(System.Int32)",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "file": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.ReadFile",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.IO.File.ReadAllText(string). Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Read",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.ReadFile",
+                "kind": "call",
+                "site": {
+                  "column": 37,
+                  "file": "Core/Orders.cs",
+                  "line": 22
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Price.ReadFee"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Price.ReadFee",
+                "kind": "call",
+                "site": {
+                  "column": 36,
+                  "file": "Pricing/Price.cs",
+                  "line": 12
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Read"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 9
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.ReadFile",
+          "Shop.Pricing::M:Shop.Pricing.Price.ReadFee",
+          "Shop.Rules::M:Shop.Rules.Tax.Read"
+        ]
+      },
+      "fixed": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Fixed(System.Int32)",
+        "entryOnly": "review",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Fixed(System.Int32)",
+          "Shop.Pricing::M:Shop.Pricing.Price.Fixed(System.Int32)",
+          "Shop.Rules::M:Shop.Rules.Tax.Fixed(System.Int32)"
+        ]
+      },
+      "floating": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32)",
+                "kind": "call",
+                "site": {
+                  "column": 47,
+                  "file": "Core/Orders.cs",
+                  "line": 18
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)",
+                "kind": "call",
+                "site": {
+                  "column": 56,
+                  "file": "Pricing/Price.cs",
+                  "line": 8
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Floating(System.Int32)",
+          "Shop.Pricing::M:Shop.Pricing.Price.Floating(System.Int32)",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "generic": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Generic(System.Int32)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Generic(System.Int32)",
+                "kind": "call",
+                "site": {
+                  "column": 46,
+                  "file": "Core/Orders.cs",
+                  "line": 23
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)",
+                "kind": "call",
+                "site": {
+                  "column": 46,
+                  "file": "Pricing/Price.cs",
+                  "line": 13
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.ViaGeneric``1(``0)"
+              },
+              {
+                "from": "Shop.Rules::M:Shop.Rules.Tax.ViaGeneric``1(``0)",
+                "kind": "call",
+                "site": {
+                  "column": 48,
+                  "file": "Rules/Tax.cs",
+                  "line": 10
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Generic(System.Int32)",
+          "Shop.Pricing::M:Shop.Pricing.Price.Through``1(``0)",
+          "Shop.Rules::M:Shop.Rules.Tax.ViaGeneric``1(``0)",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "getter": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Property",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Property",
+                "kind": "get",
+                "site": {
+                  "column": 37,
+                  "file": "Core/Orders.cs",
+                  "line": 20
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Price.get_Rate"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Price.get_Rate",
+                "kind": "call",
+                "site": {
+                  "column": 31,
+                  "file": "Pricing/Price.cs",
+                  "line": 10
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Property",
+          "Shop.Pricing::M:Shop.Pricing.Price.get_Rate",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "impure-overload": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.ImpureOverload",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.ImpureOverload",
+                "kind": "call",
+                "site": {
+                  "column": 43,
+                  "file": "Core/Orders.cs",
+                  "line": 25
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)",
+                "kind": "call",
+                "site": {
+                  "column": 47,
+                  "file": "Pricing/Price.cs",
+                  "line": 15
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Overload(System.String)"
+              },
+              {
+                "from": "Shop.Rules::M:Shop.Rules.Tax.Overload(System.String)",
+                "kind": "call",
+                "site": {
+                  "column": 49,
+                  "file": "Rules/Tax.cs",
+                  "line": 12
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.ImpureOverload",
+          "Shop.Pricing::M:Shop.Pricing.Price.Select(System.String)",
+          "Shop.Rules::M:Shop.Rules.Tax.Overload(System.String)",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "independent": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Independent",
+        "entryOnly": "pass",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Independent"
+        ]
+      },
+      "initializer": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Initializer",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Initializer",
+                "kind": "new",
+                "site": {
+                  "column": 40,
+                  "file": "Core/Orders.cs",
+                  "line": 26
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Snapshot.#ctor"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Snapshot.#ctor",
+                "kind": "instance-init",
+                "site": {
+                  "column": 21,
+                  "file": "Pricing/Price.cs",
+                  "line": 18
+                },
+                "to": "Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init"
+              },
+              {
+                "from": "Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init",
+                "kind": "call",
+                "site": {
+                  "column": 33,
+                  "file": "Pricing/Price.cs",
+                  "line": 20
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Initializer",
+          "Shop.Pricing::M:Shop.Pricing.Snapshot.#ctor",
+          "Shop.Pricing::M:Shop.Pricing.Snapshot.get_Value",
+          "Shop.Pricing::T:Shop.Pricing.Snapshot/instance-init",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "interface": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Contract(Shop.Core.IQuote)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Runtime dispatch: Shop.Core.IQuote.Read(). Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Contract(Shop.Core.IQuote)",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 50,
+              "file": "Core/Orders.cs",
+              "line": 31
+            }
+          }
+        ],
+        "status": "review",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Contract(Shop.Core.IQuote)"
+        ]
+      },
+      "local": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Local(System.Int32)",
+        "entryOnly": "pass",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Local(System.Int32)",
+          "Shop.Core::M:Shop.Core.Orders.Twice(System.Int32)"
+        ]
+      },
+      "local-function": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.LocalFunction",
+        "entryOnly": "pass",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Last",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.LocalFunction",
+                "kind": "call",
+                "site": {
+                  "column": 16,
+                  "file": "Core/Orders.cs",
+                  "line": 57
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.LocalFunction/Get@2375"
+              },
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.LocalFunction/Get@2375",
+                "kind": "call",
+                "site": {
+                  "column": 29,
+                  "file": "Core/Orders.cs",
+                  "line": 56
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.Last"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 26,
+              "file": "Core/Orders.cs",
+              "line": 16
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.LocalFunction",
+          "Shop.Core::M:Shop.Core.Orders.LocalFunction/Get@2375",
+          "Shop.Core::M:Shop.Core.Orders.Last"
+        ]
+      },
+      "mixed": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Last",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})",
+                "kind": "call",
+                "site": {
+                  "column": 51,
+                  "file": "Core/Orders.cs",
+                  "line": 53
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.First"
+              },
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.First",
+                "kind": "call",
+                "site": {
+                  "column": 27,
+                  "file": "Core/Orders.cs",
+                  "line": 15
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.Last"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 26,
+              "file": "Core/Orders.cs",
+              "line": 16
+            }
+          },
+          {
+            "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 45,
+              "file": "Core/Orders.cs",
+              "line": 53
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})",
+          "Shop.Core::M:Shop.Core.Orders.First",
+          "Shop.Core::M:Shop.Core.Orders.Last"
+        ]
+      },
+      "mutual-recursion": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Cycle(System.Int32)",
+        "entryOnly": "pass",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Last",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Cycle(System.Int32)",
+                "kind": "call",
+                "site": {
+                  "column": 39,
+                  "file": "Core/Orders.cs",
+                  "line": 50
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.Back(System.Int32)"
+              },
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Back(System.Int32)",
+                "kind": "call",
+                "site": {
+                  "column": 40,
+                  "file": "Core/Orders.cs",
+                  "line": 51
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.Last"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 26,
+              "file": "Core/Orders.cs",
+              "line": 16
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Cycle(System.Int32)",
+          "Shop.Core::M:Shop.Core.Orders.Back(System.Int32)",
+          "Shop.Core::M:Shop.Core.Orders.Last"
+        ]
+      },
+      "nested": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Nested",
+        "entryOnly": "pass",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Last",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Nested",
+                "kind": "call",
+                "site": {
+                  "column": 35,
+                  "file": "Core/Orders.cs",
+                  "line": 14
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.First"
+              },
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.First",
+                "kind": "call",
+                "site": {
+                  "column": 27,
+                  "file": "Core/Orders.cs",
+                  "line": 15
+                },
+                "to": "Shop.Core::M:Shop.Core.Orders.Last"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 26,
+              "file": "Core/Orders.cs",
+              "line": 16
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Nested",
+          "Shop.Core::M:Shop.Core.Orders.First",
+          "Shop.Core::M:Shop.Core.Orders.Last"
+        ]
+      },
+      "operator": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+                "kind": "binary",
+                "site": {
+                  "column": 47,
+                  "file": "Core/Orders.cs",
+                  "line": 29
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+                "kind": "call",
+                "site": {
+                  "column": 64,
+                  "file": "Pricing/Price.cs",
+                  "line": 31
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          },
+          {
+            "detail": "Check destination: SimpleAssignment. Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+                "kind": "binary",
+                "site": {
+                  "column": 47,
+                  "file": "Core/Orders.cs",
+                  "line": 29
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 60,
+              "file": "Pricing/Price.cs",
+              "line": 31
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+          "Shop.Pricing::M:Shop.Pricing.Unit.op_Addition(Shop.Pricing.Unit,Shop.Pricing.Unit)",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "polymorphic": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Polymorphic(Shop.Core.Strategy)",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Runtime dispatch: Shop.Core.Strategy.Eval(). Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.Polymorphic(Shop.Core.Strategy)",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 57,
+              "file": "Core/Orders.cs",
+              "line": 32
+            }
+          }
+        ],
+        "status": "review",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Polymorphic(Shop.Core.Strategy)"
+        ]
+      },
+      "pure-overload": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.PureOverload",
+        "entryOnly": "review",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.PureOverload",
+          "Shop.Pricing::M:Shop.Pricing.Price.Select(System.Int32)",
+          "Shop.Rules::M:Shop.Rules.Tax.Overload(System.Int32)"
+        ]
+      },
+      "pure-recursion": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.PureRecursive(System.Int32)",
+        "entryOnly": "pass",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.PureRecursive(System.Int32)"
+        ]
+      },
+      "static-initializer": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.StaticInit",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+            "direct": true,
+            "id": "FC012",
+            "owner": "Shop.Rules::M:Shop.Rules.Tax.Rate",
+            "path": [
+              {
+                "from": "Shop.Core::M:Shop.Core.Orders.StaticInit",
+                "kind": "call",
+                "site": {
+                  "column": 39,
+                  "file": "Core/Orders.cs",
+                  "line": 60
+                },
+                "to": "Shop.Pricing::M:Shop.Pricing.Cached.Get"
+              },
+              {
+                "from": "Shop.Pricing::M:Shop.Pricing.Cached.Get",
+                "kind": "type-init",
+                "site": {
+                  "column": 5,
+                  "file": "Pricing/Price.cs",
+                  "line": 42
+                },
+                "to": "Shop.Pricing::T:Shop.Pricing.Cached/static-init"
+              },
+              {
+                "from": "Shop.Pricing::T:Shop.Pricing.Cached/static-init",
+                "kind": "call",
+                "site": {
+                  "column": 40,
+                  "file": "Pricing/Price.cs",
+                  "line": 41
+                },
+                "to": "Shop.Rules::M:Shop.Rules.Tax.Rate"
+              }
+            ],
+            "resolved": false,
+            "site": {
+              "column": 33,
+              "file": "Rules/Tax.cs",
+              "line": 6
+            }
+          }
+        ],
+        "status": "block",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.StaticInit",
+          "Shop.Pricing::M:Shop.Pricing.Cached.Get",
+          "Shop.Pricing::T:Shop.Pricing.Cached/static-init",
+          "Shop.Rules::M:Shop.Rules.Tax.Rate"
+        ]
+      },
+      "unused-local": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.UnusedLocal",
+        "entryOnly": "pass",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.UnusedLocal"
+        ]
+      },
+      "vendor-clock": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.VendorClock",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Outside analyzed source: Shop.Vendor.Provider.Refresh(). Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.VendorClock",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 40,
+              "file": "Core/Orders.cs",
+              "line": 36
+            }
+          }
+        ],
+        "status": "review",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.VendorClock"
+        ]
+      },
+      "vendor-pure": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.VendorQuote",
+        "entryOnly": "review",
+        "issues": [
+          {
+            "detail": "Outside analyzed source: Shop.Vendor.Provider.Quote(int). Inspect the implementation or move the boundary to Shell",
+            "direct": true,
+            "id": "FC012U",
+            "owner": "Shop.Core::M:Shop.Core.Orders.VendorQuote",
+            "path": [],
+            "resolved": false,
+            "site": {
+              "column": 40,
+              "file": "Core/Orders.cs",
+              "line": 35
+            }
+          }
+        ],
+        "status": "review",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.VendorQuote"
+        ]
+      }
+    },
+    "status": "block"
+  },
+  "poc04": {
+    "entries": {
+      "decide": {
+        "entry": "Shop.Core::M:Shop.Core.Orders.Decide(Shop.Core.Order)",
+        "entryOnly": "pass",
+        "issues": [],
+        "status": "pass",
+        "visited": [
+          "Shop.Core::M:Shop.Core.Orders.Decide(Shop.Core.Order)",
+          "Shop.Core::M:Shop.Core.Order.get_AmountInCents",
+          "Shop.Core::M:Shop.Core.OrderEffect.#ctor(Shop.Core.RejectOrder)",
+          "Shop.Core::M:Shop.Core.RejectOrder.#ctor(System.Int32,System.String)",
+          "Shop.Core::M:Shop.Core.Order.get_Id",
+          "Shop.Core::M:Shop.Core.OrderEffect.#ctor(Shop.Core.RequestReview)",
+          "Shop.Core::M:Shop.Core.RequestReview.#ctor(System.Int32)",
+          "Shop.Core::M:Shop.Core.OrderEffect.#ctor(Shop.Core.SaveOrder)",
+          "Shop.Core::M:Shop.Core.SaveOrder.#ctor(System.Int32,System.Int64)"
+        ]
+      }
+    },
+    "status": "pass"
+  },
+  "visibility": {
+    "array": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "auto": [
+      "review",
+      "pass",
+      "pass"
+    ],
+    "constructor": [
+      "review",
+      "block",
+      "block"
+    ],
+    "conversion": [
+      "review",
+      "block",
+      "block"
+    ],
+    "deferred": [
+      "review",
+      "review",
+      "review"
+    ],
+    "delegate": [
+      "review",
+      "review",
+      "review"
+    ],
+    "diamond": [
+      "block",
+      "block",
+      "block"
+    ],
+    "direct": [
+      "block",
+      "block",
+      "block"
+    ],
+    "dynamic": [
+      "review",
+      "review",
+      "review"
+    ],
+    "edit": [
+      "review",
+      "block",
+      "block"
+    ],
+    "extension": [
+      "review",
+      "block",
+      "block"
+    ],
+    "file": [
+      "review",
+      "block",
+      "block"
+    ],
+    "fixed": [
+      "review",
+      "pass",
+      "pass"
+    ],
+    "floating": [
+      "review",
+      "block",
+      "block"
+    ],
+    "generic": [
+      "review",
+      "block",
+      "block"
+    ],
+    "getter": [
+      "review",
+      "block",
+      "block"
+    ],
+    "impure-overload": [
+      "review",
+      "block",
+      "block"
+    ],
+    "independent": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "initializer": [
+      "review",
+      "block",
+      "block"
+    ],
+    "interface": [
+      "review",
+      "review",
+      "review"
+    ],
+    "local": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "local-function": [
+      "block",
+      "block",
+      "block"
+    ],
+    "mixed": [
+      "block",
+      "block",
+      "block"
+    ],
+    "mutual-recursion": [
+      "block",
+      "block",
+      "block"
+    ],
+    "nested": [
+      "block",
+      "block",
+      "block"
+    ],
+    "operator": [
+      "review",
+      "block",
+      "block"
+    ],
+    "polymorphic": [
+      "review",
+      "review",
+      "review"
+    ],
+    "pure-overload": [
+      "review",
+      "pass",
+      "pass"
+    ],
+    "pure-recursion": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "static-initializer": [
+      "review",
+      "block",
+      "block"
+    ],
+    "unused-local": [
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "vendor-clock": [
+      "review",
+      "review",
+      "block"
+    ],
+    "vendor-pure": [
+      "review",
+      "review",
+      "pass"
+    ]
+  }
+}
