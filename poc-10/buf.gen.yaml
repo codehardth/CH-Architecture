@@ -1,0 +1,11 @@
+version: v2
+plugins:
+  - local: node_modules/.bin/protoc-gen-es
+    out: es
+    opt: target=js+dts
+  - local: node_modules/.bin/protoc-gen-js
+    out: web
+    opt: import_style=commonjs,binary
+  - local: .work/protoc-gen-grpc-web
+    out: web
+    opt: import_style=typescript,mode=grpcwebtext

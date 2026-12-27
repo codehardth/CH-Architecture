@@ -1,0 +1,6 @@
+version: 1
+service: orders.v1.Orders
+# Require every published method to be callable by both browser clients.
+requiredClients: [connectGrpcWeb, grpcWebText]
+block: WIRE_JSON
+review: FILE

@@ -1,0 +1,17 @@
+syntax = "proto3";
+package orders.v1;
+
+message Query {
+  string id = 1;
+  int32 limit = 2;
+}
+
+message Order {
+  string title = 1;
+  int32 units = 2;
+}
+
+service Orders {
+  rpc Get(Query) returns (Order);
+  rpc Watch(Query) returns (stream Order);
+}
