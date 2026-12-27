@@ -12,7 +12,9 @@ public static class PureApi
 {
     static readonly HashSet<string> Collections = ["ImmutableArray", "ImmutableList", "ImmutableDictionary", "ImmutableHashSet",
         "ImmutableSortedSet", "ImmutableSortedDictionary", "ImmutableQueue", "ImmutableStack"];
-    static readonly HashSet<string> Concrete = ["List", "Dictionary", "HashSet", "Queue", "Stack", "SortedDictionary", "SortedSet"];
+    // SortedSet<T> can be a live GetViewBetween view. Refreshing its size or enumerating it
+    // can invoke the supplied comparer, including via Enumerable.Count().
+    static readonly HashSet<string> Concrete = ["List", "Dictionary", "HashSet", "Queue", "Stack", "SortedDictionary"];
     static readonly HashSet<string> Decimals = ["Round", "Floor", "Ceiling", "Truncate", "Abs", "Min", "Max", "Clamp", "Add", "Subtract", "Multiply",
         "Divide", "Remainder", "Negate", "Sign", "Compare", "CompareTo", "Equals", ".ctor"];
     static readonly HashSet<string> Dates = [".ctor", "Date", "Day", "DayOfWeek", "DayOfYear", "Month", "Year", "Hour", "Minute", "Second", "Millisecond",
@@ -82,7 +84,7 @@ public static class PureApi
         return Name(owner) switch
         {
             "System.Array" => name is "Length" or "LongLength" or "Rank" or "GetLength",
-            // Reading the size runs no comparer. An interface such as IReadOnlyList can hide any code and stays out.
+            // Only the concrete types above. An interface such as IReadOnlyList can hide any code.
             _ when Concrete.Contains(owner.Name) && owner.ContainingNamespace?.ToDisplayString() == "System.Collections.Generic" => name == "Count",
             "System.Decimal" => op || Decimals.Contains(name),
             // DateTime.Parse can convert to local time, so only ToString is accepted.

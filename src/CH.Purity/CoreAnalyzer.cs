@@ -67,13 +67,16 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         _ => false
     };
 
-    // An init accessor can only run while its object is being created. A lambda or local function written
-    // inside one may run later, so it gets no such credit.
+    // Only a write to storage owned by the new object is local. Even a readonly ref field can
+    // write through to caller storage. A nested lambda or local function may run after initialization.
     static bool IsInitialization(IOperation target, ISymbol within)
     {
         if (within is not IMethodSymbol { IsInitOnly:true } ||
-            target is not IFieldReferenceOperation { Field.IsStatic:false, Instance: IInstanceReferenceOperation
-                { ReferenceKind:InstanceReferenceKind.ContainingTypeInstance } }) return false;
+            target is not IFieldReferenceOperation
+            {
+                Field: { IsStatic:false, RefKind:RefKind.None },
+                Instance: IInstanceReferenceOperation { ReferenceKind:InstanceReferenceKind.ContainingTypeInstance }
+            }) return false;
         for (var p = target.Parent; p != null; p = p.Parent)
             if (p is IAnonymousFunctionOperation or ILocalFunctionOperation) return false;
         return true;

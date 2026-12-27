@@ -20,11 +20,13 @@ The Functional Core purity analyzer, extracted from [POC-03](../poc-03/Purity/Co
 | `$"{count}"`, `$"{seq:D5}"` | pass | Policy choice for integers. A negative sign can still vary by culture |
 | `$"{amount}"`, `$"{count:N0}"` | review | Use `string.Create(CultureInfo.InvariantCulture, ...)` |
 | `a == b` on records | pass when every field compares plainly | A custom `Equals` needs review, and so does a type seen only as metadata in `Distinct` or `GroupBy` |
-| `xs.Length`, `list.Count`, `map.Count` | pass | Reading a size runs no other code |
+| `xs.Length`, `list.Count`, `map.Count` | pass | Arrays, List and Dictionary expose stored sizes |
+| `set.Count` or `set.Count()` on `SortedSet<T>` | review | A live `GetViewBetween` view can invoke its comparer while refreshing its size |
 | `xs.Count` with `IReadOnlyList<int> xs` | review | The caller may supply any implementation |
 | `throw new ArgumentException("x")`, `ThrowIfNull(x)` | pass | The arguments alone decide whether it fails. The listed exception types only store what they receive |
 | `Debug.Assert(n > 0, "positive")` | pass | Same reason. Its arguments are checked, and `Debug.WriteLine` still blocks |
-| `init => rate = value` | pass | An init accessor only runs while its own object is being created. Writes to anything else still block |
+| `init => rate = value` on an ordinary instance field | pass | The initialized object owns the storage |
+| `init` writing through a `ref` or `readonly ref` field | block | The target may belong to the caller, even in a copy made with `with` |
 | `array[0] = x` on a new array | block | Ownership is the subject of [POC-06](../poc-06/README.md) |
 
 language-ext is not covered. Its types need review as code outside the analyzed source.
