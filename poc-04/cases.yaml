@@ -1,0 +1,109 @@
+# Each case names a complete expected decision and the exact set of diagnostic IDs.
+clean:
+  expect: [pass]
+forbidden-unused:
+  reference: Core>Infrastructure
+  expect: [block, AR004]
+forbidden-type:
+  reference: Core>Infrastructure
+  append: 'public sealed record Probe(Shop.Infrastructure.Outbox Item);'
+  expect: [block, AR001, AR004]
+cycle:
+  reference: Core>Shell
+  set: {layers.Core.dependencies: [Shell]}
+  expect: [block, AR002]
+orphan:
+  change: orphan
+  expect: [block, AR003]
+assembly-mismatch:
+  change: rename
+  expect: [block, AR003]
+wrong-namespace:
+  change: namespace
+  expect: [block, AR003]
+conditional-off:
+  change: inactive
+  expect: [pass]
+allowed-unused:
+  reference: Infrastructure>Core
+  expect: [pass]
+unexpected-use:
+  sameAs: clean
+  set: {expectedUses.Shell: [Core]}
+  expect: [block, AR005]
+missing-use:
+  sameAs: allowed-unused
+  set: {expectedUses.Infrastructure: [Core]}
+  expect: [block, AR005]
+permission-removed:
+  sameAs: unexpected-use
+  set: {layers.Shell.dependencies: [Core]}
+  expect: [block, AR001, AR004]
+disabled-analyzers:
+  change: disabled
+  expect: [check-failed, AR006]
+missing-purity:
+  change: drop-purity
+  expect: [check-failed, AR006]
+swapped-policy:
+  change: swap
+  expect: [check-failed, AR006]
+suppressed:
+  change: nowarn
+  expect: [check-failed, AR006]
+clock:
+  append: 'public static class Clock { public static int Now() => System.DateTime.UtcNow.Year; }'
+  expect: [block, FC012]
+callback:
+  append: 'public static class Callback { public static int Read(Func<int> f) => f(); }'
+  expect: [review, FC012U]
+callback-strict:
+  sameAs: callback
+  set: {enforcement.unresolved: block}
+  expect: [block, FC012U]
+mutable-input:
+  append: 'public sealed class ExtraInput { public int Id { get; set; } }'
+  expect: [block, IM001]
+mutable-input-unchecked:
+  sameAs: mutable-input
+  set: {layers.Core.immutability: unchecked}
+  expect: [pass]
+mutable-payload:
+  change: array
+  expect: [block, DU004, IM001]
+executable-payload:
+  change: action
+  expect: [block, DU005]
+catch-all:
+  change: discard
+  expect: [block, DU001, DU002]
+allow-discard:
+  sameAs: catch-all
+  set: {unions.allowDiscardPattern: true}
+  expect: [block, DU001]
+union-boundary:
+  reference: Core>Infrastructure
+  append: 'public union Leak(Shop.Infrastructure.Outbox, RejectOrder);'
+  expect: [block, DU003, AR001, AR004]
+invalid-edge:
+  set: {expectedUses.Core: [Shell]}
+  expect: [check-failed, AR006]
+invalid-key:
+  set: {enforcement.unresolve: block}
+  expect: [check-failed, AR006]
+no-policy:
+  change: remove-policy
+  expect: [check-failed, AR006]
+transitive-use:
+  reference: Infrastructure>Core
+  change: transitive
+  set:
+    layers.Shell.dependencies: [Infrastructure]
+    expectedUses.Shell: [Infrastructure]
+  expect: [block, AR001]
+target-missing:
+  change: remove-target
+  expect: [check-failed, AR006]
+duplicate-key:
+  change: duplicate
+  expect: [check-failed, AR006]

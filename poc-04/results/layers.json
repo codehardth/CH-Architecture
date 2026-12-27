@@ -1,0 +1,31 @@
+{
+  "Immutable": true,
+  "Layers": {
+    "Core": {
+      "Allowed": [],
+      "Assembly": "Shop.Core",
+      "Expected": [],
+      "Namespace": "Shop.Core"
+    },
+    "Infrastructure": {
+      "Allowed": [
+        "Core"
+      ],
+      "Assembly": "Shop.Infrastructure",
+      "Expected": [],
+      "Namespace": "Shop.Infrastructure"
+    },
+    "Shell": {
+      "Allowed": [
+        "Core",
+        "Infrastructure"
+      ],
+      "Assembly": "Shop.Shell",
+      "Expected": [
+        "Core",
+        "Infrastructure"
+      ],
+      "Namespace": "Shop.Shell"
+    }
+  }
+}
