@@ -1,0 +1,31 @@
+{
+  "candidates": {
+    "dotnet": {
+      "mismatches": 0,
+      "outputSha256": "f678f30ca48276cf60a50d63ba81069d89d05154082f3bc6aed2c8448f457d40",
+      "singleExitChecks": 4,
+      "transportFailuresVerified": 2
+    },
+    "python": {
+      "mismatches": 0,
+      "outputSha256": "f678f30ca48276cf60a50d63ba81069d89d05154082f3bc6aed2c8448f457d40",
+      "singleExitChecks": 4,
+      "transportFailuresVerified": 2
+    }
+  },
+  "expectedSha256": "f678f30ca48276cf60a50d63ba81069d89d05154082f3bc6aed2c8448f457d40",
+  "groups": {
+    "invalid": 19,
+    "matrix": 16384,
+    "mismatch": 63,
+    "replay": 26
+  },
+  "inputSha256": "4dfdaaac7bf96e54f0d418893ac34c758042c059fa4438d22f0fe2fe6f1b4ee2",
+  "total": 16492,
+  "verdicts": {
+    "block": 2071,
+    "check-failed": 14283,
+    "pass": 5,
+    "review": 133
+  }
+}
