@@ -1,0 +1,20 @@
+{
+  "Assemblies": [
+    "Shop.Infrastructure",
+    "Shop.Shell"
+  ],
+  "Core": "Shop.Core",
+  "Data": true,
+  "Effect": "Shop.Core.OrderEffect",
+  "Entry": "Shop.Core.Orders.Decide",
+  "Exhaustive": true,
+  "Immutable": true,
+  "Namespaces": [
+    "Shop.Infrastructure",
+    "Shop.Shell",
+    "System.IO",
+    "System.Net"
+  ],
+  "NoFallback": true,
+  "NoInfrastructure": true
+}

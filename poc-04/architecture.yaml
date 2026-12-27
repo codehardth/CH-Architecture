@@ -1,0 +1,40 @@
+version: 1
+architecture: functional-core-imperative-shell
+# Paths are relative to the project inventory root (Demo/ by default).
+layers:
+  Core:
+    project: Core/Core.csproj
+    assembly: Shop.Core
+    namespace: Shop.Core
+    dependencies: []
+    purity: enforced
+    immutability: enforced
+  Infrastructure:
+    project: Infrastructure/Infrastructure.csproj
+    assembly: Shop.Infrastructure
+    namespace: Shop.Infrastructure
+    dependencies: [Core]
+  Shell:
+    project: Shell/Shell.csproj
+    assembly: Shop.Shell
+    namespace: Shop.Shell
+    dependencies: [Core, Infrastructure]
+# The smaller set of dependencies the compiler should actually see.
+expectedUses:
+  Core: []
+  Infrastructure: []
+  Shell: [Core, Infrastructure]
+unions:
+  exhaustiveMatching: required
+  allowDiscardPattern: false
+  allowInfrastructureCases: false
+  allowMutableState: false
+effects:
+  entryPoint: Shop.Core.Orders.Decide
+  union: Shop.Core.OrderEffect
+  representation: data
+  execution: Shell
+enforcement:
+  violation: error
+  unresolved: review
+  unmappedProject: error

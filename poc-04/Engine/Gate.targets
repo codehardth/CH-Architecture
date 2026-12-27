@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <ReportAnalyzer>true</ReportAnalyzer>
+    <ErrorLog>$(CHOutput)/$(AssemblyName).sarif,version=2.1</ErrorLog>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="$(CHOutput)/architecture.json;$(CHOutput)/layers.json" />
+    <Analyzer Include="$(MSBuildThisFileDirectory)bin/Release/net11.0/CH.Layers.dll" />
+    <Analyzer Include="$(MSBuildThisFileDirectory)../../poc-03/Analyzer/bin/Release/net11.0/Analyzer.dll" />
+    <Analyzer Condition="'$(AssemblyName)' == '$(CHPureAssembly)'" Include="$(MSBuildThisFileDirectory)../../poc-03/Purity/bin/Release/net11.0/Purity.dll" />
+  </ItemGroup>
+</Project>

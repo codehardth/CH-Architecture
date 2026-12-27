@@ -1,0 +1,2151 @@
+{
+  "cases": {
+    "allow-discard": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "31f2254dbbe24f7bf928469fbb3a31b7307edbb3fb3fce30c2b999565d87d5f4",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 63,
+          "file": "Shell/Program.cs",
+          "id": "DU001",
+          "layer": "Shell",
+          "line": 8,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for RequestReview",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "DU001"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "2c0f11d762ec2611e07411e52fffa47dee4679b34ca5431830481caadf4d7b41",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "7d85fb0b9d9014bb12cdc4fa387edb36d63f24e536579fde416e83b2541c8963",
+      "status": "block"
+    },
+    "allowed-unused": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [],
+      "expectedDecisionAndIds": [
+        "pass"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "f5403463dd969d93fbb30856396f4bfbd8f033082880a035849470624a606dd6",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "pass"
+    },
+    "assembly-mismatch": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": null,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "Core/Core.csproj",
+          "id": "AR003",
+          "layer": "Core",
+          "line": 0,
+          "message": "Assembly does not match its configured layer",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR003"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "7962a27c63a74ad3bd06958bb1dadd77f321ff12afa84e604c37c793695ca4ac",
+      "observedUses": {},
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "callback": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 71,
+          "file": "Core/Orders.cs",
+          "id": "FC012U",
+          "layer": "Core",
+          "line": 18,
+          "message": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+          "severity": "warning"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "review",
+        "FC012U"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "52ab7701b62a120e3ef536c19f86109bb06f977f59a656faafb4a9adfdb7689f",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "review"
+    },
+    "callback-strict": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 71,
+          "file": "Core/Orders.cs",
+          "id": "FC012U",
+          "layer": "Core",
+          "line": 18,
+          "message": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
+          "severity": "warning"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "FC012U"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "52ab7701b62a120e3ef536c19f86109bb06f977f59a656faafb4a9adfdb7689f",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a53057bcc92e53f2c0a43dcec45e94607bc444c9e1c602c1044caee7ee88d83",
+      "status": "block"
+    },
+    "catch-all": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 63,
+          "file": "Shell/Program.cs",
+          "id": "DU001",
+          "layer": "Shell",
+          "line": 8,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for RequestReview",
+          "severity": "error"
+        },
+        {
+          "column": 9,
+          "file": "Shell/Program.cs",
+          "id": "DU002",
+          "layer": "Shell",
+          "line": 12,
+          "message": "Replace the catch-all on Shop.Core.OrderEffect with named cases",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "DU001",
+        "DU002"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "2c0f11d762ec2611e07411e52fffa47dee4679b34ca5431830481caadf4d7b41",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "clean": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "demo": "orders=5 attempts=10 writes=5",
+      "diagnostics": [],
+      "expectedDecisionAndIds": [
+        "pass"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "8c6cd9696eee770384e7fea4e98ef9e78bca490495068cbfe47cb5e8170fb870",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "pass"
+    },
+    "clock": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 56,
+          "file": "Core/Orders.cs",
+          "id": "FC012",
+          "layer": "Core",
+          "line": 18,
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "FC012"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "88c8f0a252734a77e72f343f0912d4a0704e54b427c4e52c4fc6caafbe2a293e",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "conditional-off": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [],
+      "expectedDecisionAndIds": [
+        "pass"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "3a7df6eee89f700d722d8a36e1dbf588293c99831a2c14a4b197522213697636",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "pass"
+    },
+    "cycle": {
+      "allowed": {
+        "Core": [
+          "Shell"
+        ],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": null,
+      "compilerPolicySha256": "713302cb119e194c065814e31b0336f3d29ff0d8cc6fec38ff563978116cb34b",
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR002",
+          "layer": "",
+          "line": 0,
+          "message": "Project cycle: Core -> Shell -> Core",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR002"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "65021c1261657c740ed7dee62882cb5fa07b9c3b7ba589f1832e7a1ce6097631",
+      "observedUses": {},
+      "projectReferences": {
+        "Core": [
+          "Shell"
+        ],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "a38d6c428495b52f907ddabb868222da7b018de9c315c4233c52d03a5d954d33",
+      "status": "block"
+    },
+    "disabled-analyzers": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [
+            "AR001",
+            "AR003",
+            "AR005",
+            "AR006",
+            "CH0001",
+            "DU000",
+            "DU001",
+            "DU002",
+            "DU003",
+            "DU004",
+            "DU005",
+            "FC012",
+            "FC012U",
+            "IM001"
+          ],
+          "policyMatched": false
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "Core",
+          "line": 0,
+          "message": "Expected a single matching layer and policy receipt",
+          "severity": "error"
+        },
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "Core",
+          "line": 0,
+          "message": "Missing analyzer execution evidence for AR001, AR003, AR005, AR006, CH0001, DU000, DU001, DU002, DU003, DU004, DU005, FC012, FC012U, IM001",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "7bc3016cdba72e26992dd779012351995a669bacd6f57cd872d5031d98a65389",
+      "observedUses": {
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "check-failed"
+    },
+    "duplicate-key": {
+      "buildExit": null,
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "",
+          "line": 0,
+          "message": "Duplicate mapping key",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "fixtureSha256": "8c6cd9696eee770384e7fea4e98ef9e78bca490495068cbfe47cb5e8170fb870",
+      "observedUses": {},
+      "projectReferences": {},
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "ba84997bed40ac7d7647f3d089967f3374a9ad8f30903a3427e78ba2374e31be",
+      "status": "check-failed"
+    },
+    "executable-payload": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 14,
+          "file": "Core/Orders.cs",
+          "id": "DU005",
+          "layer": "Core",
+          "line": 7,
+          "message": "OrderEffect -> Shop.Core.RequestReview.Callback: expected a sealed local data type, found System.Action?",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "DU005"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "211c1258976f30e9cc99e259e81a6af06fdbe0771a01568a663b0c5ad949b37d",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "forbidden-type": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 33,
+          "file": "Core/Orders.cs",
+          "id": "AR001",
+          "layer": "Core",
+          "line": 18,
+          "message": "Core -> Infrastructure is forbidden",
+          "severity": "error"
+        },
+        {
+          "column": 0,
+          "file": "Core/Core.csproj",
+          "id": "AR004",
+          "layer": "Core",
+          "line": 0,
+          "message": "Core -> Infrastructure is a forbidden ProjectReference",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR001",
+        "AR004"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "13548662052871f8a8f747529854de437840ea7fc7031c8f93c323ef100c0df7",
+      "observedUses": {
+        "Core": [
+          "Infrastructure"
+        ],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [
+          "Infrastructure"
+        ],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "forbidden-unused": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "Core/Core.csproj",
+          "id": "AR004",
+          "layer": "Core",
+          "line": 0,
+          "message": "Core -> Infrastructure is a forbidden ProjectReference",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR004"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "71cf28536514dd211cda21998cec6aaf32ea3771d539eb18938b2864ff7340b1",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [
+          "Infrastructure"
+        ],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "invalid-edge": {
+      "buildExit": null,
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "",
+          "line": 0,
+          "message": "Expected use contradicts permissions for Core",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "fixtureSha256": "8c6cd9696eee770384e7fea4e98ef9e78bca490495068cbfe47cb5e8170fb870",
+      "observedUses": {},
+      "projectReferences": {},
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "764d52f1c13ba95915747d39354a81c676c3260b364c665dd3e231535b7cd642",
+      "status": "check-failed"
+    },
+    "invalid-key": {
+      "buildExit": null,
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "",
+          "line": 0,
+          "message": "Expected exactly violation unresolved unmappedProject",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "fixtureSha256": "8c6cd9696eee770384e7fea4e98ef9e78bca490495068cbfe47cb5e8170fb870",
+      "observedUses": {},
+      "projectReferences": {},
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "de1a8621784106858c42a83f3276a40b15edaba9034e06412dfb76c25465780c",
+      "status": "check-failed"
+    },
+    "missing-purity": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [
+            "FC012",
+            "FC012U"
+          ],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "Core",
+          "line": 0,
+          "message": "Missing analyzer execution evidence for FC012, FC012U",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "0053b5c5d4d5636d55a35480bddf70462dbbaf612a7664184e867f38a2409630",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "check-failed"
+    },
+    "missing-use": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "8d2c28461fd6d55c64128a8591e0a8065ae9217f86eeb5b77c47af0ac60a2c09",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR005",
+          "layer": "Infrastructure",
+          "line": 0,
+          "message": "Infrastructure -> Core is declared but unused",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR005"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "f5403463dd969d93fbb30856396f4bfbd8f033082880a035849470624a606dd6",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "791fbdf2b99a9c02e26e6db7e11b353782eec3b621aa18b2dedf2312ffc4e015",
+      "status": "block"
+    },
+    "mutable-input": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 45,
+          "file": "Core/Orders.cs",
+          "id": "IM001",
+          "layer": "Core",
+          "line": 18,
+          "message": "Shop.Core.ExtraInput.Id exposes writable state",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "IM001"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "9d71325def15222f45bec62f9d4caa3f07686219e5a0fc2f1c25d1e95a4c11f7",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "mutable-input-unchecked": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "2f5fecc43873f2171b15ee30dcdf496c09ec0c8b7f2c7986c77affe656dda597",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [],
+      "expectedDecisionAndIds": [
+        "pass"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "9d71325def15222f45bec62f9d4caa3f07686219e5a0fc2f1c25d1e95a4c11f7",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "b35f9bd7b0f8196696f726bb6fef4554c787fb5618bd806099fa3d8ffeec7029",
+      "status": "pass"
+    },
+    "mutable-payload": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 14,
+          "file": "Core/Orders.cs",
+          "id": "DU004",
+          "layer": "Core",
+          "line": 7,
+          "message": "OrderEffect -> Shop.Core.RequestReview.Items: array elements can change",
+          "severity": "error"
+        },
+        {
+          "column": 59,
+          "file": "Core/Orders.cs",
+          "id": "IM001",
+          "layer": "Core",
+          "line": 6,
+          "message": "Shop.Core.RequestReview.Items exposes a mutable collection",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "DU004",
+        "IM001"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "14472f04fc2f8f9f3519df6449a57e57236d98ae9dc52b4b10c99701a6841f7c",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "no-policy": {
+      "buildExit": null,
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "",
+          "line": 0,
+          "message": "Architecture policy is missing",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "fixtureSha256": "8c6cd9696eee770384e7fea4e98ef9e78bca490495068cbfe47cb5e8170fb870",
+      "observedUses": {},
+      "projectReferences": {},
+      "sdk": "11.0.101",
+      "skipped": [],
+      "status": "check-failed"
+    },
+    "orphan": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": null,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "Orphan/Orphan.csproj",
+          "id": "AR003",
+          "layer": "",
+          "line": 0,
+          "message": "Unmapped project",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR003"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "065a8e617e8c6edf131296468d1d7bfcd8edda6c586b19a53d5d0e9f89951026",
+      "observedUses": {},
+      "projectReferences": {},
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "permission-removed": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "a1af8fc75c0fa13782a5c2a93eccc063f0dd7753de26762b6a3195d5fc187b2d",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 47,
+          "file": "Shell/Program.cs",
+          "id": "AR001",
+          "layer": "Shell",
+          "line": 8,
+          "message": "Shell -> Infrastructure is forbidden",
+          "severity": "error"
+        },
+        {
+          "column": 0,
+          "file": "Shell/Shell.csproj",
+          "id": "AR004",
+          "layer": "Shell",
+          "line": 0,
+          "message": "Shell -> Infrastructure is a forbidden ProjectReference",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR001",
+        "AR004"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core"
+        ]
+      },
+      "fixtureSha256": "8c6cd9696eee770384e7fea4e98ef9e78bca490495068cbfe47cb5e8170fb870",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "6d404c755723264e9e5e704aa4a2143cdef61fc1554e2d75257f98d6f4563525",
+      "status": "block"
+    },
+    "suppressed": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": null,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {},
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "Core/Core.csproj",
+          "id": "AR006",
+          "layer": "Core",
+          "line": 0,
+          "message": "Suppressed diagnostics: ['FC012']",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "44b7cfc9ebaddf9e46829f597498021c808f592df37468a1c4000bc7d7486c4d",
+      "observedUses": {},
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "check-failed"
+    },
+    "swapped-policy": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": false
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "Core",
+          "line": 0,
+          "message": "Expected a single matching layer and policy receipt",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "8385a60f99d838e1fe1c6f318344d14c2a46a32015a44053a7907987c01cdfba",
+      "observedUses": {
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "check-failed"
+    },
+    "target-missing": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 0,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [
+            "AR001",
+            "AR003",
+            "AR005",
+            "AR006",
+            "CH0001",
+            "IM001"
+          ],
+          "policyMatched": false
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "Core",
+          "line": 0,
+          "message": "Expected a single matching layer and policy receipt",
+          "severity": "error"
+        },
+        {
+          "column": 0,
+          "file": "",
+          "id": "AR006",
+          "layer": "Core",
+          "line": 0,
+          "message": "Missing analyzer execution evidence for AR001, AR003, AR005, AR006, CH0001, IM001",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "check-failed",
+        "AR006"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "893eba9e1250924d5d69ab1d0829cf1d28dc04a38ea3d879efd1c7fc54eb94f4",
+      "observedUses": {
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "check-failed"
+    },
+    "transitive-use": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "c37e7102dde0ef36d8488709d7b28844ea062f98a440ac505690d1635dafd8d0",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 27,
+          "file": "Shell/Program.cs",
+          "id": "AR001",
+          "layer": "Shell",
+          "line": 8,
+          "message": "Shell -> Core is forbidden",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR001"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "b5dec7489069663f811ecc63ad8613fad8a6dc36a11fffffddf3149d11044fc9",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "c1a636965fa4ce836bae8b2e5dd1be6de3417a06f85eeff95d0bd4ce3f56abae",
+      "status": "block"
+    },
+    "unexpected-use": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "279ff74461dad702804a5ce86ba5f513d4d0e1f4567dc8db1ccff66ec8763225",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Shell": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 47,
+          "file": "Shell/Program.cs",
+          "id": "AR005",
+          "layer": "Shell",
+          "line": 8,
+          "message": "Shell -> Infrastructure is allowed but absent from expectedUses",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR005"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core"
+        ]
+      },
+      "fixtureSha256": "8c6cd9696eee770384e7fea4e98ef9e78bca490495068cbfe47cb5e8170fb870",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [],
+      "specSha256": "1b66a64ec20374d216d6f93c2f4d06501ea5f092f89ae469673046fba0846ac1",
+      "status": "block"
+    },
+    "union-boundary": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 24,
+          "file": "Core/Orders.cs",
+          "id": "AR001",
+          "layer": "Core",
+          "line": 18,
+          "message": "Core -> Infrastructure is forbidden",
+          "severity": "error"
+        },
+        {
+          "column": 0,
+          "file": "Core/Core.csproj",
+          "id": "AR004",
+          "layer": "Core",
+          "line": 0,
+          "message": "Core -> Infrastructure is a forbidden ProjectReference",
+          "severity": "error"
+        },
+        {
+          "column": 14,
+          "file": "Core/Orders.cs",
+          "id": "DU003",
+          "layer": "Core",
+          "line": 18,
+          "message": "Leak -> Shop.Infrastructure.Outbox: forbidden type Shop.Infrastructure.Outbox",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "DU003",
+        "AR001",
+        "AR004"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "e35c6881409bfecf94348ac1e9103b2ffce74e4c4014eff49cdba05a564fce31",
+      "observedUses": {
+        "Core": [
+          "Infrastructure"
+        ],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [
+          "Infrastructure"
+        ],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    },
+    "wrong-namespace": {
+      "allowed": {
+        "Core": [],
+        "Infrastructure": [
+          "Core"
+        ],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "buildExit": 1,
+      "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+      "coverage": {
+        "Core": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        },
+        "Infrastructure": {
+          "extra": [],
+          "missing": [],
+          "policyMatched": true
+        }
+      },
+      "diagnostics": [
+        {
+          "column": 56,
+          "file": "Infrastructure/Other.cs",
+          "id": "AR003",
+          "layer": "Infrastructure",
+          "line": 1,
+          "message": "Shop.InfrastructureLite.Other belongs outside Shop.Infrastructure",
+          "severity": "error"
+        }
+      ],
+      "expectedDecisionAndIds": [
+        "block",
+        "AR003"
+      ],
+      "expectedUses": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "fixtureSha256": "02a6b6e8d38afeced445a75f50fe54780de61733b1e465df6866e6da4614f40f",
+      "observedUses": {
+        "Core": [],
+        "Infrastructure": []
+      },
+      "projectReferences": {
+        "Core": [],
+        "Infrastructure": [],
+        "Shell": [
+          "Core",
+          "Infrastructure"
+        ]
+      },
+      "sdk": "11.0.101",
+      "skipped": [
+        "Shell"
+      ],
+      "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+      "status": "block"
+    }
+  },
+  "counts": {
+    "block": 18,
+    "check-failed": 9,
+    "pass": 4,
+    "review": 1
+  },
+  "requiredRules": {
+    "all": [
+      "AR001",
+      "AR003",
+      "AR005",
+      "AR006",
+      "CH0001",
+      "DU000",
+      "DU001",
+      "DU002",
+      "DU003",
+      "DU004",
+      "DU005",
+      "IM001"
+    ],
+    "coreOnly": [
+      "FC012",
+      "FC012U"
+    ]
+  }
+}

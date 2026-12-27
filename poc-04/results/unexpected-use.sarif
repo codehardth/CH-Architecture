@@ -1,0 +1,46 @@
+{
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "exitCode": 1
+        }
+      ],
+      "properties": {
+        "decision": "block"
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Shell/Program.cs"
+                },
+                "region": {
+                  "startColumn": 47,
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Shell -> Infrastructure is allowed but absent from expectedUses"
+          },
+          "properties": {
+            "layer": "Shell"
+          },
+          "ruleId": "AR005"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "CH.Architecture POC-04"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,0 +1,5 @@
+**/obj/
+**/bin/
+.venv/
+__pycache__/
+.work/
