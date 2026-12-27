@@ -3,7 +3,7 @@
 Use the .NET 11 SDK and a trusted C# repository. Configure a NuGet source containing both CH.Architecture and CH.Architecture.Purity at the same preview version. The CLI installs the private analyzer reference in the selected Core project and writes architecture.yaml.
 
 ```bash
-dotnet tool install --global CH.Architecture --version 0.1.0-core05.1
+dotnet tool install --global CH.Architecture --prerelease
 ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
 ch-arch check
 ch-arch check --format json

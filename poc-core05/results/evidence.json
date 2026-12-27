@@ -33,6 +33,7 @@
     "unresolved-review",
     "unresolved-block",
     "pragma",
+    "generated-suppression",
     "no-warn",
     "disabled-analyzer",
     "editorconfig",
@@ -49,7 +50,8 @@
     "version-conflict",
     "multi-target",
     "explicit-project",
-    "usage"
+    "usage",
+    "build-version"
   ],
   "sdk": "11.0.101",
   "seconds": {

@@ -7,9 +7,10 @@ using Architecture.Specification;
 
 namespace ChArch;
 
-internal sealed class Problem(string code, string message) : Exception(message)
+internal sealed class Problem(string code, string message, Diagnostic[]? diagnostics = null) : Exception(message)
 {
     public string Code => code;
+    public Diagnostic[] Diagnostics => diagnostics ?? [];
 }
 
 internal sealed record Policy(string Project, Unresolved Unresolved);
@@ -104,7 +105,7 @@ internal static class Configuration
                 package.Parent?.Name == "ItemGroup" && package.Parent.Parent == root &&
                 package.Parent.Attribute("Condition") == null)
                 return (text, text);
-            throw new Problem("CLI003", "Conflicting analyzer reference. Resolve it before initializing.");
+            throw new Problem("CLI003", $"Conflicting analyzer reference. This CLI needs {Package} with Version=\"{version}\". Update or remove the existing reference, then rerun ch-arch init --template fcis.");
         }
         var nl = text.Contains("\r\n") ? "\r\n" : "\n";
         var item = $"  <ItemGroup>{nl}    <PackageReference Include=\"{Package}\" Version=\"{version}\" PrivateAssets=\"all\" />{nl}  </ItemGroup>{nl}";

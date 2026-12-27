@@ -4,20 +4,20 @@
 
 ## Quick start
 
-Use a trusted C# repository and the .NET 11 SDK (tested on Linux x64 with 11.0.101). Download **CH-Architecture-CORE05** from a successful [workflow run](https://github.com/codehardth/CH-Architecture/actions/workflows/poc-core05.yml). Extract the two .nupkg files together to a stable directory outside the application. This preview uses a local feed. It has no public NuGet release.
+Use a trusted C# repository and the .NET 11 SDK (tested on Linux x64 with 11.0.101). Download **CH-Architecture-CORE05** from a successful [workflow run](https://github.com/codehardth/CH-Architecture/actions/workflows/poc-core05.yml). Extract the two .nupkg files together to a new, stable directory outside the application. Each CI build has its own version, such as `0.1.0-core05.1.12`, because NuGet reuses a cached package when the version is unchanged. This preview uses a local feed. It has no public NuGet release.
 
 From the application root, set `feed` to that absolute directory. Register it once for NuGet restore if both packages are not already on your configured feed. The example adds a user-level source. If the application's NuGet.Config clears inherited sources, add the source to that configuration instead. Keep the feed available for subsequent restores.
 
 ```bash
 feed="$HOME/ch-core05"
 dotnet nuget add source "$feed" --name ch-core05
-dotnet tool install --global CH.Architecture --source "$feed" --version 0.1.0-core05.1
+dotnet tool install --global CH.Architecture --source "$feed" --prerelease
 export PATH="$HOME/.dotnet/tools:$PATH"
 ch-arch init --template fcis
 ch-arch check
 ```
 
-Review the diff. Init creates `architecture.yaml` and adds one exact-version `CH.Architecture.Purity` reference with `PrivateAssets="all"`. Repeating it preserves compatible files and edits to the unresolved policy. A conflict stops initialization. Auto-selection prefers one project called Core or ending in .Core, then falls back to a sole C# project. In a large repository select explicitly on the first run.
+Review the diff. Init creates `architecture.yaml` and adds one exact-version `CH.Architecture.Purity` reference with `PrivateAssets="all"`. Repeating it preserves compatible files and edits to the unresolved policy. A conflict stops initialization. After installing a newer build, set the reference to the version shown by `ch-arch --version`. Auto-selection prefers one project called Core or ending in .Core, then falls back to a sole C# project. In a large repository select explicitly on the first run.
 
 ```bash
 ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
@@ -59,17 +59,17 @@ ch-arch check --format json > architecture.json
 ch-arch check --format sarif > architecture.sarif
 ```
 
-JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].properties.status`, the exit in `invocations[0].exitCode` and findings in `results`. Locations are one-based. A rejected configuration has a SPEC or CLI code. Missing compiler telemetry produces AR006. Run `dotnet build -c Release` on the selected project to investigate restore or compiler failures.
+JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].properties.status`, the exit in `invocations[0].exitCode` and findings in `results`. Locations are one-based. A rejected configuration has a SPEC or CLI code. Missing compiler telemetry produces AR006. A suppression in source, including generated source, also produces AR006 with the file and first line for each rule. `[GeneratedRegex]` triggers this today because .NET disables all warnings in the file it generates. Keep such code outside the selected project. Run `dotnet build -c Release` on the selected project to investigate restore or compiler failures.
 
 ### Consumer CI
 
-Commit the initialized policy and project. Configure the runner with the SDK and the same trusted NuGet source. This GitHub Actions step preserves failure status and collects both formats even when a check blocks.
+Commit the initialized policy and project. Configure the runner with the SDK and the same trusted NuGet source. Replace VERSION with the output of `ch-arch --version`. This GitHub Actions step preserves failure status and collects both formats even when a check blocks.
 
 ```yaml
 - name: Check Core
   shell: bash
   run: |
-    dotnet tool install CH.Architecture --tool-path "$RUNNER_TEMP/ch" --version 0.1.0-core05.1
+    dotnet tool install CH.Architecture --tool-path "$RUNNER_TEMP/ch" --version VERSION
     json=0
     sarif=0
     "$RUNNER_TEMP/ch/ch-arch" check --format json > architecture.json || json=$?
@@ -93,7 +93,7 @@ The check targets the selected project's Release compilation, including generate
 
 ## Reproduce the adoption test
 
-From this directory in the framework checkout run `python3 verify.py` with .NET 11.0.101, Python 3.12 and Git. Only packaging and the test harness require this checkout. The two consumers are new Git clones in a separate temporary directory. They receive both packages from a local folder with other sources cleared. The script checks a real Shell-to-Core reference, preserves existing project comments, UTF-8 BOM and line endings, and exercises suppression, missing analyzers, malformed policies and incompatible projects.
+From this directory in the framework checkout run `python3 verify.py` with .NET 11.0.101, Python 3.12 and Git. Only packaging and the test harness require this checkout. The two consumers are new Git clones in a separate temporary directory. They receive both packages from a local folder with other sources cleared. The script checks a real Shell-to-Core reference, preserves existing project comments, UTF-8 BOM and line endings, and exercises suppression, generated code, build versions, missing analyzers, malformed policies and incompatible projects.
 
 [Recorded evidence](results/evidence.json) includes both measurements, exact commands, the observed diagnostic and regression names. Each trial starts at tool installation and includes the version check, two init calls, clean scan, injected clock read, failing scan, repair and successful rerun. Both must finish within 300 seconds. The warm run reuses package caches with a new checkout and tool directory. CI publishes its own timings with the packages and compares all deterministic results to the snapshot.
 

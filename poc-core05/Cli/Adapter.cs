@@ -46,7 +46,11 @@ internal static class Adapter
                 exit = 2;
                 reply["status"] = "check-failed";
                 reply["covered"] = Array.Empty<string>();
-                reply["evidence"] = new { error = e is Problem ? e.Message : "Invalid compiler evidence or build failure." };
+                reply["evidence"] = new
+                {
+                    error = e is Problem ? e.Message : "Invalid compiler evidence or build failure.",
+                    diagnostics = (e as Problem)?.Diagnostics ?? []
+                };
             }
         }
         else return 2;
@@ -74,6 +78,9 @@ internal static class Adapter
         var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify), Hash(bytes));
         if (receipt == null)
         {
+            if (result.Evidence is { } failure && failure.TryGetProperty("diagnostics", out var list) &&
+                list.Deserialize<Diagnostic[]>(JsonSerializerOptions.Web) is { Length: > 0 } located)
+                return new("check-failed", 2, policy.Project, [], located);
             var reason = result.Evidence is { } data && data.TryGetProperty("error", out var error) ?
                 error.GetString() : result.Failure;
             return Report.Failure(new("AR006", "error", reason ?? "Incomplete purity check."), policy.Project);

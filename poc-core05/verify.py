@@ -15,7 +15,16 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 WORK = HERE / ".work"
-VERSION = ElementTree.parse(HERE / "Directory.Build.props").findtext(".//Version")
+BASE = ElementTree.parse(HERE / "Directory.Build.props").findtext(".//Version")
+
+
+def package_version(project, *options):
+    query = ["dotnet", "msbuild", project, "-getProperty:Version", *options]
+    return subprocess.check_output(query, cwd=HERE, text=True).strip()
+
+
+# CI adds its run number. The recorded evidence keeps the base version.
+VERSION = package_version("Cli")
 CORE = "src/Shop Core/Shop.Core.csproj"
 PRICE = "src/Shop Core/Price rule.cs"
 CLEAN = "public static class Pricing\n{\n    public static int Cents(int count) => count * 100;\n}\n"
@@ -23,6 +32,12 @@ CLOCK = CLEAN.replace("count * 100", "System.DateTime.UtcNow.Day")
 CALLBACK = CLEAN.replace("int count", "System.Func<int> f").replace(
     "count * 100", "f()"
 )
+REGEX = """using System.Text.RegularExpressions;
+public static partial class Sku
+{
+    [GeneratedRegex("^[A-Z]+[0-9]+$")] public static partial Regex Format();
+}
+"""
 CODES = {"pass": 0, "block": 1, "check-failed": 2, "review": 3}
 INIT = ["ch-arch", "init", "--template", "fcis"]
 CHECK = ["ch-arch", "check", "--format", "json"]
@@ -55,6 +70,12 @@ def invoke(args, cwd, env=None, exit=0):
 
 
 def pack():
+    for project in ["Analyzer", "Cli"]:
+        require(package_version(project) == VERSION, "package versions differ")
+        require(
+            package_version(project, "-p:ChArchBuild=42") == BASE + ".42",
+            "build number missing from version",
+        )
     for project in ["Analyzer", "Cli"]:
         invoke(["dotnet", "restore", project, "--locked-mode"], HERE)
         invoke(["dotnet", "pack", project, "-c", "Release", "--no-restore"], HERE)
@@ -194,8 +215,9 @@ def regressions(repo, env, block):
     passed = []
 
     def probe(name, expected, rule):
-        scan(repo, env, expected, rule)
+        report = scan(repo, env, expected, rule)
         passed.append(name)
+        return report
 
     # A clean Shell uses the clock and references Core. The analyzer must stay private.
     invoke(
@@ -262,7 +284,27 @@ def regressions(repo, env, block):
     probe("unresolved-block", "block", "FC012U")
     policy.write_text(initial)
     price.write_text("#pragma warning disable FC012\n" + CLOCK)
-    probe("pragma", "check-failed", "AR006")
+    hidden = probe("pragma", "check-failed", "AR006")["diagnostics"][0]
+    require(
+        (hidden["file"], hidden["line"]) == (PRICE, 4)
+        and hidden["message"].startswith("Suppressed FC012, 1 in this file."),
+        hidden,
+    )
+    # The .NET regex generator disables every warning in the file it writes.
+    price.write_text(REGEX)
+    hidden = json.loads(invoke(CHECK, repo, env, 2))["diagnostics"]
+    require(
+        hidden
+        and all(
+            d["id"] == "AR006"
+            and d["file"].endswith("/RegexGenerator.g.cs")
+            and d["line"] > 0
+            and d["message"].startswith("Suppressed FC012")
+            for d in hidden
+        ),
+        hidden,
+    )
+    passed.append("generated-suppression")
     price.write_text(CLEAN)
     for tag, name in [
         ("<NoWarn>FC012</NoWarn>", "no-warn"),
@@ -326,7 +368,8 @@ def regressions(repo, env, block):
         ("multi-target", xml.replace(b"TargetFramework", b"TargetFrameworks")),
     ]:
         project.write_bytes(edited)
-        invoke(INIT + ["--project", CORE], repo, env, 2)
+        output = invoke(INIT + ["--project", CORE], repo, env, 2)
+        require(name != "version-conflict" or f"[{VERSION}]" in output, output)
         require(
             not policy.exists() and project.read_bytes() == edited,
             "modified incompatible project",
@@ -337,6 +380,7 @@ def regressions(repo, env, block):
     probe("explicit-project", "pass", None)
     invoke(["ch-arch", "check", "--format", "bogus"], repo, env, 2)
     passed.append("usage")
+    passed.append("build-version")
     return passed
 
 
@@ -369,6 +413,8 @@ def main():
     )
     snapshot = json.dumps(report, indent=2, sort_keys=True) + "\n"
     (WORK / "timings.json").write_text(snapshot)
+    snapshot = snapshot.replace(VERSION, BASE)
+    report = json.loads(snapshot)
     if sys.argv[1:] == ["--record"]:
         (HERE / "results/evidence.json").write_text(snapshot)
     else:

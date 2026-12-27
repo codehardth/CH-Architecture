@@ -36,8 +36,39 @@ internal static class Compiler
         finally { temp.Delete(recursive: true); }
     }
 
+    private static Diagnostic Locate(JsonElement row, string id, string severity)
+    {
+        var loc = row.GetProperty("locations")[0].GetProperty("physicalLocation");
+        var uri = new Uri(loc.GetProperty("artifactLocation").GetProperty("uri").GetString()!);
+        var region = loc.GetProperty("region");
+        return new(id, severity, row.GetProperty("message").GetProperty("text").GetString()!,
+            Path.GetRelativePath(".", uri.LocalPath).Replace('\\', '/'),
+            region.GetProperty("startLine").GetInt32(), region.GetProperty("startColumn").GetInt32());
+    }
+
+    private static IOrderedEnumerable<Diagnostic> Sort(IEnumerable<Diagnostic> items) =>
+        items.OrderBy(d => d.File, StringComparer.Ordinal).ThenBy(d => d.Line).ThenBy(d => d.Column)
+            .ThenBy(d => d.Id, StringComparer.Ordinal).ThenBy(d => d.Message, StringComparer.Ordinal);
+
+    // Source suppressions, including those in generated files, keep their location in the report.
+    // Return one entry per file and rule. Project settings leave no location behind.
+    private static Diagnostic[] Suppressed(JsonElement run)
+    {
+        var hidden = new List<Diagnostic>();
+        foreach (var row in run.GetProperty("results").EnumerateArray())
+            if (row.GetProperty("ruleId").GetString() is "FC012" or "FC012U" &&
+                (row.TryGetProperty("suppressions", out _) || row.TryGetProperty("suppressionStates", out _)))
+                hidden.Add(Locate(row, row.GetProperty("ruleId").GetString()!, "error"));
+        return Sort(hidden).GroupBy(d => (d.File, d.Id)).Select(g => g.First() with
+        {
+            Id = "AR006", Message = $"Suppressed {g.Key.Id}, {g.Count()} in this file. First: {g.First().Message}"
+        }).ToArray();
+    }
+
     private static Receipt Read(JsonElement run, string project, int exit)
     {
+        var hidden = Suppressed(run);
+        if (hidden.Length != 0) throw new Problem("AR006", "Suppressed findings in source.", hidden);
         var executed = new List<string>();
         foreach (var rule in run.GetProperty("tool").GetProperty("driver").GetProperty("rules").EnumerateArray())
         {
@@ -45,7 +76,7 @@ internal static class Compiler
             if (!Required.Contains(id)) continue;
             var properties = rule.GetProperty("properties");
             if (properties.TryGetProperty("isEverSuppressed", out var suppressed) && suppressed.ToString() == "true")
-                throw new Problem("AR006", "Suppressed " + id);
+                throw new Problem("AR006", $"Suppressed {id} by project or analyzer settings. Check NoWarn, .editorconfig and .globalconfig.");
             if (properties.TryGetProperty("executionTimeInSeconds", out _)) executed.Add(id);
         }
         if (!executed.Order().SequenceEqual(Required))
@@ -77,20 +108,12 @@ internal static class Compiler
                 if (severity == "error") throw new Problem("AR006", "Compilation failed with " + id + ". Run dotnet build -c Release.");
                 continue;
             }
-            if (row.TryGetProperty("suppressions", out _) || row.TryGetProperty("suppressionStates", out _) ||
-                severity != "error" && !(id == "FC012U" && severity == "warning"))
-                throw new Problem("AR006", "Suppressed or downgraded " + id);
-            var loc = row.GetProperty("locations")[0].GetProperty("physicalLocation");
-            var uri = new Uri(loc.GetProperty("artifactLocation").GetProperty("uri").GetString()!);
-            var region = loc.GetProperty("region");
-            findings.Add(new(id, severity, row.GetProperty("message").GetProperty("text").GetString()!,
-                Path.GetRelativePath(".", uri.LocalPath).Replace('\\', '/'),
-                region.GetProperty("startLine").GetInt32(), region.GetProperty("startColumn").GetInt32()));
+            if (severity != "error" && !(id == "FC012U" && severity == "warning"))
+                throw new Problem("AR006", "Downgraded " + id);
+            findings.Add(Locate(row, id, severity));
         }
         if ((exit != 0) != findings.Any(d => d.Severity == "error"))
             throw new Problem("AR006", "Build exit disagrees with analyzer results. Run dotnet build -c Release.");
-        return new(project, exit, Required, findings.OrderBy(d => d.File, StringComparer.Ordinal)
-            .ThenBy(d => d.Line).ThenBy(d => d.Column).ThenBy(d => d.Id, StringComparer.Ordinal)
-            .ThenBy(d => d.Message, StringComparer.Ordinal).ToArray());
+        return new(project, exit, Required, Sort(findings).ToArray());
     }
 }
