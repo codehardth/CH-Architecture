@@ -21,6 +21,8 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-SQ01 · Native comparison](poc-sq01/README.md) | Which findings overlap with SonarQube Community Build? | 11.0.101 + Node 24 | [Comparison](poc-sq01/results/outcomes.md) |
 | [POC-11 · SSE and WebSocket](poc-11/README.md) | Do observed messages conform to channel, direction and schema? | Node 24 | [39 scenarios](poc-11/results/outcomes.md) |
 | [POC-SQ02 · External issues](poc-sq02/README.md) | Do imported findings retain their locations and call paths? | 11.0.101 + Python 3.12 | [Three layouts](poc-sq02/results/outcomes.md) |
+| [POC-13 · Unified gate](poc-13/README.md) | Can seven checks share one gate and evidence format? | 11.0.101 + Node 24 | [26 scenarios](poc-13/results/evidence.json) |
+| [POC-SQ03 · Quality Gate and CI](poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](poc-sq03/results/main.json) |
 | [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
@@ -41,14 +43,26 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-**Active in parallel** · POC-13 (critical) and POC-SQ03 (high). POC-AI01 follows these experiments. POC-12 is deferred and does not block the unified gate. The existing POC-04 gate remains available independently.
+**Active** · POC-CORE01 evaluates the framework implementation. [POC-AI01](https://github.com/codehardth/CH-Architecture/pull/21) and [POC-AI02](https://github.com/codehardth/CH-Architecture/pull/22) have separate draft PRs. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
 | POC-12 | GraphQL contracts · Deferred (low) | Which schema changes invalidate actual queries, mutations or subscriptions? |
-| POC-13 | Unified full-stack architecture gate | Can one specification drive backend, frontend and contract checks with consistent evidence and exit codes? |
 | POC-14 | Real-world validation · High | What are the detection rates, false positives, coverage gaps and costs on existing repositories? |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
+
+### Framework implementation
+
+Compare the two candidates before committing to the proposed .NET track. Keep existing language-specific analyzers and reproducible experiments available. Start checking the framework against its own rules in CORE01 and expand that coverage in CORE06.
+
+| Stage | Experiment | Evidence needed |
+|---|---|---|
+| POC-CORE01 | Python vs C# .NET 11 | One suite, correctness, startup and warm performance, memory, deployment, maintainability, a self-check and an ADR |
+| POC-CORE02 | Strongly typed architecture specification | YAML to C# domain model with invalid configuration fixtures and useful diagnostics |
+| POC-CORE03 | Functional policy engine | Pure functions and discriminated unions that preserve all four gate outcomes |
+| POC-CORE04 | Analyzer plugin protocol | Versioned multi-language contracts with capability and failure handling |
+| POC-CORE05 | CH.Architecture CLI | Installable .NET tool with stable diagnostics and CI exit codes |
+| POC-CORE06 | Self-hosting | Enforce the framework's architecture on its own projects and demonstrate detection of seeded violations in CI |
 
 ### AI coding and architecture governance
 
@@ -78,7 +92,6 @@ Keep CH verdicts available locally and on pull requests. Compare native detectio
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-SQ03 | Quality Gate and CI | How do imported issues affect the main-branch gate? Test pull request enforcement independently, including review, scanner failure and timeout. |
 | POC-SQ04 | Combined analysis | What extra coverage remains after matching native and imported findings by cause and location? Retain both sources for audit. |
 
 [License](LICENSE)
