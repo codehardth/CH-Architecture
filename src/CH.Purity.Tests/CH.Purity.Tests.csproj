@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Fixtures are parsed as text. They are never compiled into this program or executed. -->
+    <Compile Include="Program.cs" />
+    <ProjectReference Include="../CH.Purity/CH.Purity.csproj" />
+  </ItemGroup>
+</Project>
