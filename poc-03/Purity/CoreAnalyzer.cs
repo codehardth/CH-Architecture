@@ -1,0 +1,119 @@
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
+
+namespace CH.Architecture;
+
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class CoreAnalyzer : DiagnosticAnalyzer
+{
+    static readonly DiagnosticDescriptor Block = new("FC012", "Forbidden Core operation",
+        "{0}: {1}. Pass values to Core and perform effects in Shell", "Architecture", DiagnosticSeverity.Error, true);
+    static readonly DiagnosticDescriptor Review = new("FC012U", "Unverified Core operation",
+        "{0}: {1}. Inspect the implementation or move the boundary to Shell", "Architecture", DiagnosticSeverity.Warning, true);
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Block, Review];
+
+    public override void Initialize(AnalysisContext context)
+    {
+        context.EnableConcurrentExecution();
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
+        context.RegisterOperationAction(Check, OperationKind.Invocation, OperationKind.ObjectCreation,
+            OperationKind.PropertyReference, OperationKind.FieldReference, OperationKind.MethodReference,
+            OperationKind.SimpleAssignment, OperationKind.CompoundAssignment, OperationKind.CoalesceAssignment,
+            OperationKind.DeconstructionAssignment, OperationKind.Increment, OperationKind.Decrement,
+            OperationKind.DynamicInvocation, OperationKind.DynamicMemberReference, OperationKind.DynamicIndexerAccess,
+            OperationKind.DynamicObjectCreation, OperationKind.FunctionPointerInvocation, OperationKind.EventAssignment,
+            OperationKind.Argument, OperationKind.Lock, OperationKind.Await, OperationKind.AddressOf,
+            OperationKind.Binary, OperationKind.Unary, OperationKind.Conversion);
+        context.RegisterSymbolAction(c =>
+        {
+            if (c.Symbol is IFieldSymbol { IsStatic:true, IsConst:false, IsReadOnly:false, IsImplicitlyDeclared:false }
+                || c.Symbol is IPropertySymbol { IsStatic:true, SetMethod:not null }
+                || c.Symbol is IMethodSymbol { IsExtern:true })
+                c.ReportDiagnostic(Diagnostic.Create(Block, c.Symbol.Locations.FirstOrDefault(),
+                    "Mutable static or external declaration", c.Symbol.ToDisplayString()));
+        }, SymbolKind.Property, SymbolKind.Field, SymbolKind.Method);
+    }
+
+    static bool Under(string ns, string root) => ns == root || ns.StartsWith(root + ".", StringComparison.Ordinal);
+    static bool Forbidden(string ns, string type, string name) =>
+        Under(ns,"System.IO") || Under(ns,"System.Net") || Under(ns,"System.Diagnostics") ||
+        Under(ns,"Microsoft.EntityFrameworkCore") || Under(ns,"Microsoft.Extensions.Logging") ||
+        Under(ns,"Microsoft.AspNetCore") || Under(ns,"System.Data") || Under(ns,"System.Reflection") ||
+        Under(ns,"System.Threading") || Under(ns,"System.Runtime.InteropServices") ||
+        type is "System.Console" or "System.Random" or "System.Environment" or "System.TimeProvider"
+            or "System.Security.Cryptography.RandomNumberGenerator" ||
+        type is "System.DateTime" or "System.DateTimeOffset" && name is "Now" or "UtcNow" or "Today" ||
+        type == "System.Guid" && name is "NewGuid" or "CreateVersion7" ||
+        type == "System.Globalization.CultureInfo" && name.StartsWith("Current", StringComparison.Ordinal) ||
+        type == "System.TimeZoneInfo" && name == "Local";
+
+    static void Check(OperationAnalysisContext c)
+    {
+        var op = c.Operation;
+        if (op.Syntax.FirstAncestorOrSelf<Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax>() != null) return;
+        void Flag(DiagnosticDescriptor d, string why, string? detail=null) =>
+            c.ReportDiagnostic(Diagnostic.Create(d, op.Syntax.GetLocation(), why, detail ?? op.Kind.ToString()));
+        if (op is IAssignmentOperation or IIncrementOrDecrementOperation)
+        {
+            var target = op is IAssignmentOperation a ? a.Target : ((IIncrementOrDecrementOperation)op).Target;
+            if (target is ILocalReferenceOperation { Local.RefKind:RefKind.None }
+                or IParameterReferenceOperation { Parameter.RefKind:RefKind.None }) return;
+            if (target is IPropertyReferenceOperation { Property.SetMethod.IsInitOnly:true }) return;
+            if (target is IFieldReferenceOperation { Field.IsReadOnly:true, Field.IsStatic:false }
+                && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
+            if (target is ITupleOperation or IDiscardOperation) Flag(Review,"Check destination");
+            else Flag(Block,"Non-local write (strict policy)",target.Syntax.ToString());
+            return;
+        }
+        if (op is IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out })
+        { Flag(Review,"Writable alias"); return; }
+        if (op is IEventAssignmentOperation or ILockOperation)
+        { Flag(Block,"Event or synchronization"); return; }
+        if (op is IAwaitOperation or IAddressOfOperation or IFunctionPointerInvocationOperation ||
+            op.Kind.ToString().StartsWith("Dynamic", StringComparison.Ordinal))
+        { Flag(Review,"Indirect or asynchronous operation"); return; }
+
+        ISymbol? member = op switch {
+            IInvocationOperation i => i.TargetMethod,
+            IObjectCreationOperation n => n.Constructor,
+            IPropertyReferenceOperation p => p.Property,
+            IFieldReferenceOperation f => f.Field,
+            IMethodReferenceOperation m => m.Method,
+            IBinaryOperation b => b.OperatorMethod,
+            IUnaryOperation u => u.OperatorMethod,
+            IConversionOperation v => v.OperatorMethod,
+            _ => null
+        };
+        if (member is null || member is IFieldSymbol { IsConst:true }) return;
+        var owner = member.ContainingType;
+        var ns = owner.ContainingNamespace.ToDisplayString();
+        var type = owner.OriginalDefinition.ToDisplayString();
+        var display = member.ToDisplayString();
+        if (Forbidden(ns,type,member.Name))
+        { Flag(Block,"Restricted API",display); return; }
+        if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
+        { Flag(Block,"Mutable global read",display); return; }
+        if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
+            member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
+        { Flag(Review,"Runtime dispatch",display); return; }
+        if (member is IFieldSymbol { IsStatic:true, IsReadOnly:true } field &&
+            !field.Type.IsValueType && field.Type.SpecialType != SpecialType.System_String)
+        { Flag(Review,"Shared reference",display); return; }
+        // Every source body in this compilation is independently analyzed, even unused helpers.
+        if (SymbolEqualityComparer.Default.Equals(c.Compilation.Assembly,member.ContainingAssembly)) return;
+        if (member is IMethodSymbol { MethodKind:MethodKind.BuiltinOperator }) return;
+        if (SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly,
+            c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly))
+        {
+            if (type is "System.Math" or "System.MathF" ||
+                owner.SpecialType == SpecialType.System_String && member.Name is "Length" or "Chars" ||
+                owner.SpecialType == SpecialType.System_Decimal && member.Name.StartsWith("op_",StringComparison.Ordinal) ||
+                type == "System.DateTime" && member.Name is "DayOfWeek" or "Year" or "Month" or "Day" ||
+                owner.SpecialType == SpecialType.System_Object && member.Name == ".ctor") return;
+        }
+        Flag(Review,"Outside analyzed source",display);
+    }
+}
