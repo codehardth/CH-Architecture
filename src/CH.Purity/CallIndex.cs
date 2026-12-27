@@ -194,6 +194,11 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
             case IAnonymousFunctionOperation:
                 Unknown("Deferred lambda body");
                 return;
+            case IMethodReferenceOperation x: Follow(x.Method, "method-group"); break;
+            case ISpreadOperation x:
+                if (Formatting.Strip(x.Operand).Type is { } spread && spread is not IArrayTypeSymbol && spread.SpecialType != SpecialType.System_String)
+                    Unknown("Deferred enumeration: " + spread);
+                break;
             case IInvocationOperation x: Follow(x.TargetMethod, "call"); break;
             case IObjectCreationOperation x: Follow(x.Constructor, "new"); break;
             case IPropertyReferenceOperation x:

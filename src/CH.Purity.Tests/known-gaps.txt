@@ -1,16 +1,1 @@
 # suite/case that is not pure and still passes. The suite fails when this list grows or goes stale.
-fixtures/UsingDispose
-fixtures/UsingBlock
-fixtures/DisposeInput
-fixtures/ImplicitToString
-fixtures/ConcatToString
-fixtures/AppendToString
-fixtures/CopyConstructor
-fixtures/MutablePrimaryParameter
-fixtures/CultureInterpolation
-fixtures/CultureConcat
-fixtures/CultureAppend
-fixtures/GroupSeparator
-fixtures/DeferredSpread
-fixtures/FormatObject
-fixtures/FormatGeneric

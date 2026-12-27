@@ -43,5 +43,6 @@ public static class Pure
     public static bool Bulk(Line l) => l is (_, > 100, _);
     public static int Remainder(int a, int b) { Divide(a, b, out var rest); return rest; }
     static void Divide(int a, int b, out int rest) => rest = a % b;
+    public static char CheckDigit(string s) => s[^1];
     public static int[] Installments(int total, int n) { var a = new int[n]; for (var i = 0; i < n; i++) a[i] = total / n; a[n - 1] += total % n; return a; }
 }
