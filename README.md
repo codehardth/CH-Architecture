@@ -12,8 +12,9 @@ Can a C# team check Functional Core, Imperative Shell (FCIS) boundaries automati
 | [POC-02 · Dependencies](poc-02/README.md) | What changes when the model and implementation disagree? | 10.0.100 | [17 fixtures across four tools](poc-02/results/outcomes.md) |
 | [POC-03 · C# 15 unions](poc-03/README.md) | Can the compiler and analyzers prevent missing cases and executable payloads? | 11.0.101 | [47 cases](poc-03/results/outcomes.md) |
 | [POC-04 · Unified policy](poc-04/README.md) | Can a single specification catch violations and missing checks? | 11.0.101 | [32 scenarios](poc-04/results/outcomes.md) |
+| [POC-05 · Interprocedural purity](poc-05/README.md) | Which Core entry points reach a prohibited operation across assemblies? | 11.0.101 | [33 entry points and 72 replay cases](poc-05/results/outcomes.md) |
 
-Each experiment pins its own SDK. Enter the relevant directory before running commands. Keep the full checkout because POC-04 builds the POC-03 analyzers. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
+Each experiment pins its own SDK. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
 ## Try the gate
 
@@ -33,7 +34,6 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 | Stage | Research question |
 |---|---|
-| POC-05 | Can a call graph trace indirect effects to Core entry points across assemblies and identify where analysis stops? |
 | POC-06 | Which mutations escape through aliases, shared objects or nested payloads? |
 | POC-07 | How accurately do drift checks work on real repositories? |
 | POC-08 | How can coding agents use the same policy and diagnostic evidence during edits? |

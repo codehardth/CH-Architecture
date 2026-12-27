@@ -1,0 +1,9 @@
+<Project>
+  <Target Name="CHCapture" AfterTargets="CoreCompile">
+    <Error Condition="'$(TargetFramework)' != 'net11.0' Or '$(TargetFrameworks)' != ''"
+           Text="POC-05 supports only single-target net11.0 projects." />
+    <Error Condition="'@(CscCommandLineArgs)' == ''" Text="Missing C# command line." />
+    <WriteLinesToFile File="$(CHCaptureDir)/$(AssemblyName).args" Lines="@(CscCommandLineArgs)" Encoding="UTF-8" Overwrite="true" />
+    <WriteLinesToFile File="$(CHCaptureDir)/$(AssemblyName).project" Lines="$(MSBuildProjectFullPath);@(ProjectReference->'%(FullPath)')" Encoding="UTF-8" Overwrite="true" />
+  </Target>
+</Project>

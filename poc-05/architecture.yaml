@@ -1,0 +1,40 @@
+version: 1
+root: Demo
+project: Core/Core.csproj
+sources: [Shop.Core, Shop.Pricing, Shop.Rules]
+opaque: [Shop.Vendor]
+limits: {maxDepth: 16, maxMethods: 128}
+entries:
+  local: 'Shop.Core::M:Shop.Core.Orders.Local(System.Int32)'
+  direct: 'Shop.Core::M:Shop.Core.Orders.Clock'
+  nested: 'Shop.Core::M:Shop.Core.Orders.Nested'
+  fixed: 'Shop.Core::M:Shop.Core.Orders.Fixed(System.Int32)'
+  floating: 'Shop.Core::M:Shop.Core.Orders.Floating(System.Int32)'
+  edit: 'Shop.Core::M:Shop.Core.Orders.Edit(System.Int32[])'
+  getter: 'Shop.Core::M:Shop.Core.Orders.Property'
+  extension: 'Shop.Core::M:Shop.Core.Orders.Extension(System.Int32)'
+  file: 'Shop.Core::M:Shop.Core.Orders.ReadFile'
+  generic: 'Shop.Core::M:Shop.Core.Orders.Generic(System.Int32)'
+  pure-overload: 'Shop.Core::M:Shop.Core.Orders.PureOverload'
+  impure-overload: 'Shop.Core::M:Shop.Core.Orders.ImpureOverload'
+  initializer: 'Shop.Core::M:Shop.Core.Orders.Initializer'
+  static-initializer: 'Shop.Core::M:Shop.Core.Orders.StaticInit'
+  constructor: 'Shop.Core::M:Shop.Core.Orders.Constructor'
+  conversion: 'Shop.Core::M:Shop.Core.Orders.ConvertUnit(Shop.Pricing.Unit)'
+  operator: 'Shop.Core::M:Shop.Core.Orders.Add(Shop.Pricing.Unit,Shop.Pricing.Unit)'
+  auto: 'Shop.Core::M:Shop.Core.Orders.Auto(Shop.Pricing.Customer)'
+  interface: 'Shop.Core::M:Shop.Core.Orders.Contract(Shop.Core.IQuote)'
+  polymorphic: 'Shop.Core::M:Shop.Core.Orders.Polymorphic(Shop.Core.Strategy)'
+  delegate: 'Shop.Core::M:Shop.Core.Orders.Callback(System.Func{System.Int32})'
+  dynamic: 'Shop.Core::M:Shop.Core.Orders.Late(System.Object)'
+  vendor-pure: 'Shop.Core::M:Shop.Core.Orders.VendorQuote'
+  vendor-clock: 'Shop.Core::M:Shop.Core.Orders.VendorClock'
+  deferred: 'Shop.Core::M:Shop.Core.Orders.Deferred(System.Collections.Generic.IEnumerable{System.Int32})'
+  array: 'Shop.Core::M:Shop.Core.Orders.Array(System.Int32[])'
+  pure-recursion: 'Shop.Core::M:Shop.Core.Orders.PureRecursive(System.Int32)'
+  mutual-recursion: 'Shop.Core::M:Shop.Core.Orders.Cycle(System.Int32)'
+  diamond: 'Shop.Core::M:Shop.Core.Orders.Diamond(System.Boolean)'
+  mixed: 'Shop.Core::M:Shop.Core.Orders.Mixed(System.Func{System.Int32})'
+  local-function: 'Shop.Core::M:Shop.Core.Orders.LocalFunction'
+  unused-local: 'Shop.Core::M:Shop.Core.Orders.UnusedLocal'
+  independent: 'Shop.Core::M:Shop.Core.Orders.Independent'

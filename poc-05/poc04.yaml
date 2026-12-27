@@ -1,0 +1,8 @@
+version: 1
+root: ../poc-04/Demo
+project: Core/Core.csproj
+sources: [Shop.Core]
+opaque: []
+limits: {maxDepth: 16, maxMethods: 128}
+entries:
+  decide: 'Shop.Core::M:Shop.Core.Orders.Decide(Shop.Core.Order)'

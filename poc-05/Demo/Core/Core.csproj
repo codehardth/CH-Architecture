@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Shop.Core</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Pricing/Pricing.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Vendor/Vendor.csproj" /></ItemGroup>
+</Project>

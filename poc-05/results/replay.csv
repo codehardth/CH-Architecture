@@ -1,0 +1,77 @@
+case,truth,suite,historical,fileOnly11,referenceOnly,source,reason
+Pure,pure,original,silent,pass,pass,pass,
+Local,pure,original,silent,pass,pass,pass,
+Clock,effect,original,block,block,block,block,Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell
+Helper,effect,original,block,block,block,block,Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell
+Property,effect,original,block,block,block,block,Restricted API: System.DateTime.Today. Pass values to Core and perform effects in Shell
+Alias,effect,original,block,block,block,block,Restricted API: System.Console.WriteLine(int). Pass values to Core and perform effects in Shell
+File,effect,original,block,block,block,block,Restricted API: System.IO.File.ReadAllText(string). Pass values to Core and perform effects in Shell
+Network,policy,original,block,block,block,block,Restricted API: System.Net.Http.HttpClient.HttpClient(). Pass values to Core and perform effects in Shell
+Random,effect,original,block,block,block,block,Restricted API: System.Random.Next(). Pass values to Core and perform effects in Shell
+Id,effect,original,block,block,block,block,Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell
+Array,effect,original,block,block,block,block,Non-local write (strict policy): a[0]. Pass values to Core and perform effects in Shell
+State,policy,original,block,block,block,block,Mutable static or external declaration: ProbeState.Case.Counter. Pass values to Core and perform effects in Shell
+ClockDelegate,opaque,original,review,review,review,review,Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell
+Interface,opaque,original,review,review,review,review,Runtime dispatch: ProbeInterface.Case.IClock.Read(). Inspect the implementation or move the boundary to Shell
+External,effect,original,review,review,review,block,Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell
+Dynamic,opaque,original,review,review,review,review,Indirect or asynchronous operation: DynamicInvocation. Inspect the implementation or move the boundary to Shell
+Ref,effect,original,block,block,block,block,Non-local write (strict policy): x. Pass values to Core and perform effects in Shell
+Reflection,opaque,original,block,block,block,block,"Restricted API: System.Reflection.MethodBase.Invoke(object?, object?[]?). Pass values to Core and perform effects in Shell"
+StaticInitializer,effect,original,block,block,block,block,Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell
+MethodGroup,policy,original,block,block,block,block,Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell
+Generated,effect,original,block,block,block,block,Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell
+Record,pure,original,silent,pass,pass,pass,
+Add,pure,extra,silent,pass,pass,pass,
+HelperPure,pure,extra,silent,pass,pass,pass,
+HelperDeep,pure,extra,silent,pass,pass,pass,
+LocalArray,pure,extra,block,block,block,block,Non-local write (strict policy): t[0]. Pass values to Core and perform effects in Shell
+LocalList,pure,extra,review,review,review,review,Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell
+Memory,pure,extra,block,block,block,block,Restricted API: System.IO.MemoryStream.MemoryStream(). Pass values to Core and perform effects in Shell
+Abs,pure,extra,silent,pass,pass,pass,
+EmptyGuid,pure,extra,review,review,review,review,Outside analyzed source: System.Guid.Empty. Inspect the implementation or move the boundary to Shell
+Fixed,pure,extra,review,review,review,review,"Outside analyzed source: System.DateTime.DateTime(int, int, int). Inspect the implementation or move the boundary to Shell"
+StringLen,pure,extra,silent,pass,pass,pass,
+ReadArray,pure,extra,silent,pass,pass,pass,
+Ordinal,pure,extra,review,review,review,review,"Outside analyzed source: string.Equals(string?, string?, System.StringComparison). Inspect the implementation or move the boundary to Shell"
+UpperInvariant,pure,extra,review,review,review,review,Outside analyzed source: string.ToUpperInvariant(). Inspect the implementation or move the boundary to Shell
+Recursion,pure,extra,silent,pass,pass,pass,
+LocalFn,pure,extra,silent,pass,pass,pass,
+Tuple,pure,extra,silent,pass,pass,pass,
+Const,pure,extra,silent,pass,pass,pass,
+ExternalPure,pure,extra,review,review,review,pass,
+InvariantFormat,pure,extra,review,review,review,review,Outside analyzed source: int.ToString(System.IFormatProvider?). Inspect the implementation or move the boundary to Shell
+ReadOnlySpan,pure,extra,review,review,review,review,Outside analyzed source: System.ReadOnlySpan<int>.Length. Inspect the implementation or move the boundary to Shell
+InputDate,pure,extra,silent,pass,pass,pass,
+PropertyPure,pure,extra,silent,pass,pass,pass,
+MutableReturn,pure,extra,silent,pass,pass,pass,
+LocalSeed,pure,extra,block,block,block,block,Restricted API: System.Random.Next(). Pass values to Core and perform effects in Shell
+GlobalRead,effect,extra,block,block,block,block,Mutable global read: ProbeGlobalRead.Case.Value. Pass values to Core and perform effects in Shell
+SharedList,effect,extra,review,review,review,review,Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell
+MutateList,effect,extra,review,review,review,review,Outside analyzed source: System.Collections.Generic.List<int>.Add(int). Inspect the implementation or move the boundary to Shell
+EnvironmentVar,effect,extra,block,block,block,block,Restricted API: System.Environment.GetEnvironmentVariable(string). Pass values to Core and perform effects in Shell
+Culture,effect,extra,review,review,review,review,Outside analyzed source: string.ToUpper(). Inspect the implementation or move the boundary to Shell
+LocalZone,effect,extra,block,block,block,block,Restricted API: System.TimeZoneInfo.Local. Pass values to Core and perform effects in Shell
+NowOffset,effect,extra,block,block,block,block,Restricted API: System.DateTimeOffset.Now. Pass values to Core and perform effects in Shell
+Guid7,effect,extra,block,block,block,block,Restricted API: System.Guid.CreateVersion7(). Pass values to Core and perform effects in Shell
+ConsoleRead,effect,extra,block,block,block,block,Restricted API: System.Console.ReadLine(). Pass values to Core and perform effects in Shell
+LocalCallback,effect,extra,block,block,block,block,Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell
+ViaLambda,effect,extra,block,block,block,block,Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell
+ViaExtension,effect,extra,block,block,block,block,Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell
+FileWrite,effect,extra,block,block,block,block,"Restricted API: System.IO.File.WriteAllText(string, string?). Pass values to Core and perform effects in Shell"
+Stopwatch,effect,extra,block,block,block,block,Restricted API: System.Diagnostics.Stopwatch.GetTimestamp(). Pass values to Core and perform effects in Shell
+InputSetter,effect,extra,block,block,block,block,Non-local write (strict policy): b.N. Pass values to Core and perform effects in Shell
+AliasWrite,effect,extra,block,block,block,block,Non-local write (strict policy): b[0]. Pass values to Core and perform effects in Shell
+HiddenCtor,effect,extra,block,block,block,block,Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell
+CurrentCulture,effect,extra,block,block,block,block,Restricted API: System.Globalization.CultureInfo.CurrentCulture. Pass values to Core and perform effects in Shell
+IndirectList,effect,extra,review,review,review,review,Outside analyzed source: System.Collections.Generic.List<int>.Clear(). Inspect the implementation or move the boundary to Shell
+Operator,effect,extra,block,block,block,block,Restricted API: System.Environment.TickCount. Pass values to Core and perform effects in Shell
+StaticClock,effect,extra,block,block,block,block,Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell
+Virtual,opaque,extra,review,review,review,review,Runtime dispatch: ProbeVirtual.Case.Box.Read(). Inspect the implementation or move the boundary to Shell
+Lazy,opaque,extra,silent,pass,review,review,Deferred enumeration: System.Collections.Generic.IEnumerable<int>
+InjectedTime,opaque,extra,block,block,block,block,Restricted API: System.TimeProvider.GetUtcNow(). Pass values to Core and perform effects in Shell
+InterfaceProp,opaque,extra,review,review,review,review,Runtime dispatch: ProbeInterfaceProp.Case.IValue.N. Inspect the implementation or move the boundary to Shell
+DelegateInvoke,opaque,extra,review,review,review,review,Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell
+UnmarkedFileWrite,effect,unmarked,block,block,block,block,"Restricted API: System.IO.File.WriteAllText(string, string?). Pass values to Core and perform effects in Shell"
+UnmarkedClock,effect,unmarked,block,block,block,block,Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell
+UnmarkedAdd,pure,unmarked,silent,pass,pass,pass,
+UnmarkedLocalArray,pure,unmarked,block,block,block,block,Non-local write (strict policy): t[0]. Pass values to Core and perform effects in Shell
