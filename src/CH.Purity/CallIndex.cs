@@ -62,12 +62,32 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                         {
                             var key = Key(ctor);
                             if (ctor.IsImplicitlyDeclared || ctor.DeclaringSyntaxReferences.Any(r =>
-                                r.GetSyntax() is TypeDeclarationSyntax)) nodes.Add(key);
+                                r.GetSyntax() is TypeDeclarationSyntax))
+                            {
+                                nodes.Add(key);
+                                if (type.TypeKind == TypeKind.Class && type.BaseType is { SpecialType: not SpecialType.System_Object } parent)
+                                    BaseConstructor(t, type, ctor, parent, key, spans);
+                            }
                             triggers.Add(new Link(key, Init(type,false), "instance-init", At(t.Identifier.GetLocation())));
                         }
-                        // A synthesized record Deconstruct only copies properties.
+                        // Generated Deconstruct reads every positional property, including discarded values.
                         foreach (var m in type.GetMembers("Deconstruct").OfType<IMethodSymbol>())
-                            if (type.IsRecord && m.IsImplicitlyDeclared) nodes.Add(Key(m));
+                            if (type.IsRecord && m.IsImplicitlyDeclared)
+                            {
+                                var from = Key(m);
+                                nodes.Add(from);
+                                var site = At(t.Identifier.GetLocation());
+                                foreach (var parameter in m.Parameters)
+                                {
+                                    IMethodSymbol? getter = null;
+                                    for (var record = type; record != null && getter == null; record = record.BaseType)
+                                        getter = record.GetMembers(parameter.Name).OfType<IPropertySymbol>().FirstOrDefault()?.GetMethod;
+                                    if (getter == null || getter.IsAbstract ||
+                                        (getter.IsVirtual || getter.IsOverride) && !getter.IsSealed && !type.IsSealed)
+                                        findings.Add(new Finding(from, "FC012U", "Unresolved positional getter: " + parameter.Name, site, false));
+                                    else calls.Add(new Link(from, Key(getter), "positional-get", site));
+                                }
+                            }
                         foreach (var prop in type.GetMembers().OfType<IPropertySymbol>())
                             if (prop.IsImplicitlyDeclared || prop.DeclaringSyntaxReferences.Any(r =>
                                 r.GetSyntax() is ParameterSyntax))
@@ -151,6 +171,34 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
         }
     }
 
+    // Explicit constructors have operation bodies. Synthesized ones need a base edge.
+    void BaseConstructor(TypeDeclarationSyntax declaration, INamedTypeSymbol type, IMethodSymbol ctor,
+        INamedTypeSymbol parent, string key, List<(SyntaxNode Node, string Owner)> spans)
+    {
+        bool copy = type.IsRecord && ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
+            SymbolEqualityComparer.Default.Equals(ctor.Parameters[0].Type, type);
+        if (!copy && !ctor.IsImplicitlyDeclared)
+        {
+            if (!ctor.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == declaration.SyntaxTree && r.Span == declaration.Span)) return;
+            if (declaration.BaseList?.Types.FirstOrDefault() is PrimaryConstructorBaseTypeSyntax initializer)
+            {
+                spans.Add((initializer, key)); // includes evaluation of argument expressions
+                return;
+            }
+        }
+        var site = At(declaration.Identifier.GetLocation());
+        var candidates = parent.InstanceConstructors.Where(c => copy
+            ? c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, parent)
+            : c.Parameters.All(p => p.IsOptional || p.IsParams)).ToArray();
+        if (candidates.Length != 1 || !sources.Contains(parent.ContainingAssembly.Identity.Name))
+        {
+            findings.Add(new Finding(key, "FC012U", "Unresolved base constructor: " + parent, site, false));
+            return;
+        }
+        calls.Add(new Link(key, Key(candidates[0]), "base", site));
+        triggers.Add(new Link(key, Init(parent, true), "type-init", site));
+    }
+
     void Walk(string owner, IOperation op, IOperation body,
         Dictionary<(string,int,int), List<Finding>> direct)
     {
@@ -206,7 +254,18 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
             case IFieldReferenceOperation { Field: { IsStatic: true, IsConst: false } field }:
                 triggers.Add(new Link(owner, Init(field.ContainingType,true),"type-init",loc));
                 break;
-            case IBinaryOperation x: Follow(x.OperatorMethod,"binary"); break;
+            case IBinaryOperation x:
+                Follow(x.OperatorMethod, "binary");
+                if (x.OperatorMethod is { } opMethod &&
+                    x.OperatorKind is BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr)
+                {
+                    var name = x.OperatorKind == BinaryOperatorKind.ConditionalAnd ? "op_False" : "op_True";
+                    var tests = opMethod.ContainingType.GetMembers(name).OfType<IMethodSymbol>().ToArray();
+                    if (tests.Length == 1 && sources.Contains(tests[0].ContainingAssembly.Identity.Name))
+                        Follow(tests[0], "short-circuit");
+                    else Unknown("Unresolved short-circuit operator: " + name);
+                }
+                break;
             case IUnaryOperation x: Follow(x.OperatorMethod,"unary"); break;
             case IConversionOperation x: Follow(x.OperatorMethod,"convert"); break;
             case IIncrementOrDecrementOperation x: Follow(x.OperatorMethod,"increment"); break;

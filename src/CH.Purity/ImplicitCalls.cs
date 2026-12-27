@@ -23,6 +23,7 @@ public static class ImplicitCalls
 
     static IEnumerable<(IMethodSymbol, string)> Deconstruct(DeconstructionInfo info)
     {
+        if (info.Conversion?.MethodSymbol is { } conversion) yield return (conversion, "element-conversion");
         if (info.Method != null) yield return (info.Method, "deconstruct");
         foreach (var call in info.Nested.SelectMany(Deconstruct)) yield return call;
     }
