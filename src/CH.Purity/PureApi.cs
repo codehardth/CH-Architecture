@@ -12,7 +12,9 @@ public static class PureApi
 {
     static readonly HashSet<string> Collections = ["ImmutableArray", "ImmutableList", "ImmutableDictionary", "ImmutableHashSet",
         "ImmutableSortedSet", "ImmutableSortedDictionary", "ImmutableQueue", "ImmutableStack"];
-    static readonly HashSet<string> Concrete = ["List", "Dictionary", "HashSet", "Queue", "Stack", "SortedDictionary", "SortedSet"];
+    // SortedSet<T> can be a live GetViewBetween view. Refreshing its size or enumerating it
+    // can invoke the supplied comparer, including via Enumerable.Count().
+    static readonly HashSet<string> Concrete = ["List", "Dictionary", "HashSet", "Queue", "Stack", "SortedDictionary"];
     static readonly HashSet<string> Decimals = ["Round", "Floor", "Ceiling", "Truncate", "Abs", "Min", "Max", "Clamp", "Add", "Subtract", "Multiply",
         "Divide", "Remainder", "Negate", "Sign", "Compare", "CompareTo", "Equals", ".ctor"];
     static readonly HashSet<string> Dates = [".ctor", "Date", "Day", "DayOfWeek", "DayOfYear", "Month", "Year", "Hour", "Minute", "Second", "Millisecond",
@@ -25,11 +27,37 @@ public static class PureApi
     static readonly HashSet<string> Order = ["Order", "OrderDescending", "Min", "Max", "Sort", "BinarySearch", "ToImmutableSortedSet"];
     static readonly HashSet<string> Structural = ["Count", "IsEmpty", "Keys", "Values", "Empty", "Clear", "GetEnumerator"];
 
+    // Constructors that only store their arguments. AggregateException enumerates a sequence and
+    // Win32Exception reads the last system error, so neither belongs here.
+    static readonly HashSet<string> Exceptions = ["System.Exception", "System.ArgumentException", "System.ArgumentNullException",
+        "System.ArgumentOutOfRangeException", "System.ArithmeticException", "System.DivideByZeroException", "System.FormatException",
+        "System.IndexOutOfRangeException", "System.InvalidCastException", "System.InvalidOperationException", "System.NotImplementedException",
+        "System.NotSupportedException", "System.OverflowException", "System.Collections.Generic.KeyNotFoundException",
+        "System.Diagnostics.UnreachableException"];
+
     static string Name(ITypeSymbol t) => t.ContainingType != null ? t.ToDisplayString() : t.ContainingNamespace?.ToDisplayString() + "." + t.Name;
     static bool IsNumber(ITypeSymbol t) => t.SpecialType is >= SpecialType.System_SByte and <= SpecialType.System_Double;
     static bool IsLinq(ITypeSymbol t) => Name(t) is "System.Linq.Enumerable" or "System.Linq.ImmutableArrayExtensions";
     static bool IsCollection(ITypeSymbol t) => t.ContainingType is null && Collections.Contains(t.Name) &&
         t.ContainingNamespace?.ToDisplayString() == "System.Collections.Immutable";
+
+    /// <summary>
+    /// Reports a broken precondition instead of returning a value: creating an exception, a ThrowIf helper or
+    /// Debug.Assert. Which inputs fail is fixed by the arguments, and those are checked like any other expression.
+    /// </summary>
+    public static bool IsFailure(ISymbol member)
+    {
+        if (member is not IMethodSymbol { ContainingType: { } owner } method) return false;
+        var type = Name(owner);
+        if (type == "System.Diagnostics.Debug") return method.Name == "Assert" &&
+            // The params overload formats arbitrary objects.
+            !method.Parameters.Any(p => p.Type is IArrayTypeSymbol || p.IsParams);
+        if (type == "System.Diagnostics.Debug.AssertInterpolatedStringHandler")
+            return method.Name is ".ctor" or "AppendLiteral" or "AppendFormatted";
+        return Exceptions.Contains(type) && (method.MethodKind == MethodKind.Constructor
+            ? !method.Parameters.Any(p => p.Type.Name is "SerializationInfo" or "StreamingContext")
+            : method.IsStatic && method.Name.StartsWith("ThrowIf", StringComparison.Ordinal));
+    }
 
     /// <summary>True when the member itself is safe. Use together with <see cref="Doubt"/>.</summary>
     public static bool Known(ISymbol member)
@@ -37,6 +65,7 @@ public static class PureApi
         if (member.ContainingType is not { } owner) return false;
         var name = member.Name;
         var parameters = (member as IMethodSymbol)?.Parameters ?? [];
+        if (IsFailure(member)) return true;
         if (IsLinq(owner)) return name is "Select" or "SelectMany" or "Where" or "Sum" or "Count"
             or "LongCount" or "Any" or "All" or "GroupBy" or "Distinct" or "Contains" or "SequenceEqual"
             or "Order" or "OrderDescending" or "OrderBy" or "OrderByDescending" or "ThenBy" or "ThenByDescending"
@@ -54,6 +83,9 @@ public static class PureApi
         bool op = name.StartsWith("op_", StringComparison.Ordinal);
         return Name(owner) switch
         {
+            "System.Array" => name is "Length" or "LongLength" or "Rank" or "GetLength",
+            // Only the concrete types above. An interface such as IReadOnlyList can hide any code.
+            _ when Concrete.Contains(owner.Name) && owner.ContainingNamespace?.ToDisplayString() == "System.Collections.Generic" => name == "Count",
             "System.Decimal" => op || Decimals.Contains(name),
             // DateTime.Parse can convert to local time, so only ToString is accepted.
             "System.DateTime" => op || Dates.Contains(name) || name == "ToString" && pinned,
@@ -79,6 +111,9 @@ public static class PureApi
     public static string? Doubt(IOperation op, ISymbol member)
     {
         bool pinnedComparer = false;
+        // ThrowIfGreaterThan and its siblings call CompareTo, Equals or a static interface member of T.
+        if (IsFailure(member) && member is IMethodSymbol { TypeArguments: { Length: > 0 } compared } && !member.Name.StartsWith("Append", StringComparison.Ordinal))
+            return compared.FirstOrDefault(t => !PlainOrder(t)) is { } custom ? "Custom comparison on " + custom.Name : null;
         if (op is IMethodReferenceOperation r && r.Method.Parameters.Any(p => p.Type.TypeKind is TypeKind.Delegate or TypeKind.Interface || p.Type.Name is "StringComparison" or "CultureInfo"))
             return "Arguments not visible in a method group";
         if (op is IInvocationOperation call)

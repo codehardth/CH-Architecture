@@ -38,3 +38,25 @@ public sealed record Ranked(int Id) : IComparable<Ranked> { public int CompareTo
 public sealed record Copied(int Id) { Copied(Copied other) { Id = DateTime.UtcNow.Second; } }
 public sealed class Counter(int n) { public int Next() => ++n; }
 public sealed class Shelf { public int Count => DateTime.UtcNow.Second; public int this[int i] => i; }
+
+public sealed class DomainError(string message) : Exception(message);
+public sealed class PlainError : Exception { }
+public sealed class LoggedError : Exception { public LoggedError() => Console.WriteLine("created"); }
+public readonly record struct Level(int Value) : IComparable<Level>
+{
+    public int CompareTo(Level other) => DateTime.UtcNow.Second;
+}
+public sealed class Tariff
+{
+    static int created;
+    readonly int[] shared = [0];
+    Func<int>? later;
+    int rate;
+    public int Rate { get => rate; init => rate = value; }
+    public string Code { get; init { field = value; rate = 7; } } = "";
+    public int Counted { get => rate; init { rate = value; created++; } }
+    public int Element { get => rate; init => shared[0] = value; }
+    public int Deferred { get => rate; init => later = () => rate = value; }
+    public Tariff? Other { get => null; init { if (value != null) value.rate = 1; } }
+    public int Later() => later?.Invoke() ?? 0;
+}

@@ -49,5 +49,25 @@ public static class Pure
     public static bool IsPrNumber(string s) => s.StartsWith("PR-", StringComparison.Ordinal);
     public static string Stamp(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     public static int ByKey(ImmutableArray<Bid> bids) => bids.GroupBy(b => new { b.Vendor.TaxId, b.SubmittedAt.Year }).Count();
+    public static int ArrayLength(int[] xs) => xs.Length;
+    public static int GridSize(int[,] grid) => grid.GetLength(0) * grid.GetLength(1);
+    public static int ListCount(List<Line> lines) => lines.Count;
+    public static int MapCount(Dictionary<string, Line> lines) => lines.Count;
+    public static decimal GuardThrow(decimal net) => net >= 0 ? net : throw new ArgumentOutOfRangeException(nameof(net));
+    public static int GuardHelpers(string sku, int qty)
+    {
+        ArgumentNullException.ThrowIfNull(sku);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sku);
+        ArgumentOutOfRangeException.ThrowIfNegative(qty);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(qty, 1000);
+        return qty;
+    }
+    public static string Exhaustive(Method m) => m switch
+        { Method.Specific => "S", Method.Selective => "L", Method.EBidding => "E", _ => throw new System.Diagnostics.UnreachableException() };
+    public static int DomainFailure(Line l) => l.Qty > 0 ? l.Qty : throw new DomainError("quantity " + l.Sku);
+    public static int PlainFailure(int n) => n > 0 ? n : throw new PlainError();
+    public static int Asserted(int n) { System.Diagnostics.Debug.Assert(n > 0); System.Diagnostics.Debug.Assert(n > 0, "positive"); return n; }
+    public static int AssertedText(int n) { System.Diagnostics.Debug.Assert(n > 0, $"got {n}"); return n; }
+    public static Tariff InitAccessors(int rate) => new() { Rate = rate, Code = "VAT" };
     public static int[] Installments(int total, int n) { var a = new int[n]; for (var i = 0; i < n; i++) a[i] = total / n; a[n - 1] += total % n; return a; }
 }

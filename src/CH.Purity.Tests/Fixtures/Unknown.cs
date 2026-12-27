@@ -17,4 +17,7 @@ public static class Unknown
     public static int StoredLambda(ImmutableArray<int> xs, Func<int, int> g) { Func<int, int> f = x => x; f = g; return xs.Sum(f); }
     public static int ReassignedQuery(ImmutableArray<int> xs, IEnumerable<int> other) { var q = xs.Where(x => x > 0); q = other; return q.Sum(); }
     public static int InjectedGroup(IGrouping<string, int> g) => g.Sum();
+    public static int InterfaceCount(IReadOnlyList<int> xs) => xs.Count;
+    public static Exception AggregateInput(IEnumerable<Exception> errors) => new AggregateException(errors);
+    public static int GenericGuard<T>(T value) where T : IComparable<T> { ArgumentOutOfRangeException.ThrowIfGreaterThan(value, value); return 1; }
 }

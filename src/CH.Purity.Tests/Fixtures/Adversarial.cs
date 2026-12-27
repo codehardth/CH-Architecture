@@ -99,3 +99,26 @@ public static partial class Cases
     public static string Review_ZoneKind(DateTime d) => string.Create(CultureInfo.InvariantCulture, $"{d:K}");
     public static string Pass_InvariantNumber(double x) => string.Create(CultureInfo.InvariantCulture, $"{x:N2}");
 }
+
+// A with-expression copies the reference, not the storage behind it.
+public ref struct AliasedInit(ref int storage)
+{
+    private ref int target = ref storage;
+    private readonly ref int fixedTarget = ref storage;
+    private int owned;
+    public int Write { init => target = value; }
+    public int WriteFixed { init => fixedTarget = value; }
+    public int Local { get => owned; init => owned = value; }
+}
+
+public static partial class Cases
+{
+    public static AliasedInit Block_InitThroughRef(AliasedInit x) => x with { Write = 9 };
+    public static AliasedInit Block_InitThroughReadonlyRef(AliasedInit x) => x with { WriteFixed = 9 };
+    public static AliasedInit Pass_InitOwnedField(AliasedInit x) => x with { Local = 9 };
+
+    // The argument could be a GetViewBetween view with a user-supplied comparer.
+    public static int Review_SortedSetCount(SortedSet<int> xs) => xs.Count;
+    public static int Review_SortedSetLinqCount(SortedSet<int> xs) => xs.Count();
+    public static int Pass_HashSetCount(HashSet<int> xs) => xs.Count;
+}

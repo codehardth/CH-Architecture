@@ -194,6 +194,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
         var candidates = parent.InstanceConstructors.Where(c => copy
             ? c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, parent)
             : c.Parameters.All(p => p.IsOptional || p.IsParams)).ToArray();
+        if (candidates.Length == 1 && PureApi.IsFailure(candidates[0])) return; // class DomainError : Exception
         if (candidates.Length != 1 || !sources.Contains(parent.ContainingAssembly.Identity.Name))
         {
             findings.Add(new Finding(key, "FC012U", "Unresolved base constructor: " + parent, site, false));
