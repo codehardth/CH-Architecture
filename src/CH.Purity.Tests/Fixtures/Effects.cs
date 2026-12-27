@@ -1,0 +1,49 @@
+using System.Collections.Immutable;
+using System.Globalization;
+namespace Dp.Core;
+
+// Each result depends on something other than the arguments, or changes something outside. None may pass.
+public static class Effects
+{
+    static int Clock(int x) => DateTime.UtcNow.Second + x;
+
+    // Calls the compiler writes for you
+    public static int UsingDispose() { using var p = new Probe(); return 1; }
+    public static int UsingBlock() { using (new Probe()) return 1; }
+    public static int DisposeInput(Stream s) { using (s) return 1; }
+    public static string ImplicitToString(Stamp s) => $"{s}";
+    public static string ConcatToString(Stamp s) => "at " + s;
+    public static string AppendToString(Stamp s) { var t = ""; t += s; return t; }
+    public static string PinnedToString(Stamp s) => string.Create(CultureInfo.InvariantCulture, $"{s}");
+    public static int Deconstructs(Pair p) { var (a, _) = p; return a; }
+    public static int DeconstructLoop(Pair[] ps) { var n = 0; foreach (var (a, _) in ps) n += a; return n; }
+    public static bool PositionalPattern(Pair p) => p is (1, _);
+    public static Copied CopyConstructor(Copied c) => c with { };
+    public static int MutablePrimaryParameter(Counter c) => c.Next();
+
+    // Culture and time zone
+    public static string CultureInterpolation(double d) => $"{d}";
+    public static string CultureConcat(double d) => "THB " + d;
+    public static string CultureAppend(double d) { var t = ""; t += d; return t; }
+    public static string GroupSeparator(int n) => $"{n:N0}";
+    public static string NullProvider(double d) => d.ToString((IFormatProvider?)null);
+    public static string CurrentCulture(double d) => d.ToString(CultureInfo.CurrentCulture);
+    public static DateTime LocalTime(DateTime d) => d.ToLocalTime();
+    public static DateTime ParseLocal(string s) => DateTime.Parse(s, CultureInfo.InvariantCulture);
+    public static string OffsetFormat(DateTime d) => d.ToString("zzz", CultureInfo.InvariantCulture);
+    public static ImmutableArray<Vendor> CultureOrder(ImmutableArray<Vendor> v) => v.OrderBy(x => x.Name).ToImmutableArray();
+    public static ImmutableSortedSet<string> CultureSortedSet(ImmutableArray<string> v) => ImmutableSortedSet.CreateRange(v);
+
+    // Behind a standard library call
+    public static int LambdaClock(ImmutableArray<int> xs) => xs.Sum(x => x + DateTime.UtcNow.Second);
+    public static int LambdaHelper(ImmutableArray<int> xs) => xs.Sum(x => Clock(x));
+    public static int MethodGroup(ImmutableArray<int> xs) => xs.Sum(Clock);
+    public static int LambdaWrite(ImmutableArray<int> xs, int[] acc) => xs.Sum(x => acc[0] += x);
+    public static void CopyOut(ImmutableArray<int> xs, int[] target) => xs.CopyTo(target);
+    public static bool CustomContains(ImmutableArray<Eq> xs, Eq e) => xs.Contains(e);
+    public static bool CustomEquality(Holder a, Holder b) => a == b;
+    public static bool InheritedEquality(Derived a, Derived b) => a == b;
+    public static int CustomKey(ImmutableDictionary<Eq, int> map, Eq key) => map[key];
+    public static int CustomDistinct(ImmutableArray<Holder> xs) => xs.Distinct().Count();
+    public static Ranked? CustomOrder(ImmutableArray<Ranked> xs) => xs.Max();
+}

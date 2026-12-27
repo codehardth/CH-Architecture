@@ -1,0 +1,43 @@
+using System.Collections.Immutable;
+using System.Globalization;
+namespace Dp.Core;
+
+// Ordinary procurement rules. Same inputs, same result, nothing else touched.
+public static class Pure
+{
+    public static Money LineTotal(Line l) => new(l.Qty * l.Price.Amount);
+    public static Method Choose(Money m) => m.Amount switch { <= 500_000m => Method.Specific, <= 5_000_000m => Method.Selective, _ => Method.EBidding };
+    public static decimal Vat(decimal net) => decimal.Round(net * 0.07m, 2);
+    public static decimal VatMath(decimal net) => Math.Round(net * 0.07m, 2);
+    public static Money SumLinq(Request r) => new(r.Lines.Sum(l => l.Qty * l.Price.Amount));
+    public static Money SumLoop(Request r) { var t = Money.Zero; foreach (var l in r.Lines) t += LineTotal(l); return t; }
+    public static Bid? Lowest(ImmutableArray<Bid> bids) => bids.Where(b => !b.Vendor.Blacklisted).MinBy(b => b.Price.Amount);
+    public static decimal Highest(ImmutableArray<Bid> bids) => bids.Max(b => b.Price.Amount);
+    public static ImmutableArray<Bid> Ranking(ImmutableArray<Bid> bids) => [.. bids.OrderBy(b => b.Price.Amount).ThenBy(b => b.SubmittedAt)];
+    public static ImmutableArray<Vendor> ByName(ImmutableArray<Vendor> v) => v.OrderBy(x => x.Name, StringComparer.Ordinal).ToImmutableArray();
+    public static ImmutableDictionary<string, decimal> ByVendor(ImmutableArray<Bid> bids) =>
+        bids.GroupBy(b => b.Vendor.TaxId).ToImmutableDictionary(g => g.Key, g => g.Sum(b => b.Price.Amount));
+    public static int Query(ImmutableArray<Line> lines) => (from l in lines where l.Qty > 1 select l.Qty).Sum();
+    public static Money SumMethodGroup(ImmutableArray<Line> lines) => new(lines.Sum(Amount));
+    static decimal Amount(Line l) => LineTotal(l).Amount;
+    public static Request AddLine(Request r, Line l) => r with { Lines = r.Lines.Add(l) };
+    public static Request Rename(Request r, string note) => r with { Note = note };
+    public static bool Overdue(Request r, DateOnly today) => r.DueDate is { } d && d < today;
+    public static bool OverdueValue(Request r, DateOnly today) => r.DueDate.HasValue && r.DueDate.Value < today;
+    public static DateTime Deadline(Request r) => r.CreatedAt.AddDays(7);
+    public static bool ValidTaxId(string s) => s.Length == 13 && s.All(char.IsAsciiDigit);
+    public static bool Blank(Request r) => string.IsNullOrWhiteSpace(r.Note);
+    public static Result<Money> Approve(Money m) => m.Amount > 0 ? new Result<Money>.Ok(m) : new Result<Money>.Fail("amount");
+    public static string Describe(Result<Money> r) => r switch { Result<Money>.Ok => "ok", Result<Money>.Fail f => f.Error, _ => "" };
+    public static string DocNo(int year, int seq) => string.Create(CultureInfo.InvariantCulture, $"PR-{year}-{seq:D5}");
+    public static string Label(int seq, Method m) => $"PR-{seq:D5} {m}";
+    public static string Amounts(decimal d) => d.ToString("N2", CultureInfo.InvariantCulture);
+    public static int? ParseQty(string s) => int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out var q) ? q : null;
+    public static bool SameVendor(Vendor a, Vendor b) => a == b;
+    public static int Vendors(ImmutableArray<Bid> bids) => bids.Select(b => b.Vendor).Distinct().Count();
+    public static decimal NetOf(decimal gross) { var (net, vat) = Split(gross); return net + 0 * vat; }
+    static (decimal Net, decimal Vat) Split(decimal gross) => (gross / 1.07m, gross - gross / 1.07m);
+    public static int Swap(int a, int b) { (a, b) = (b, a); return a - b; }
+    public static int Span(Range r) { var (from, to) = r; return to - from; }
+    public static int[] Installments(int total, int n) { var a = new int[n]; for (var i = 0; i < n; i++) a[i] = total / n; a[n - 1] += total % n; return a; }
+}

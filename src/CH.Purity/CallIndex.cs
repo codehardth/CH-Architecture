@@ -1,0 +1,272 @@
+using System.Globalization;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
+
+namespace CH.Architecture;
+
+public sealed record Site(string File, int Line, int Column);
+public sealed record Link(string From, string To, string Kind, Site Site);
+public sealed record Finding(string Owner, string Id, string Detail, Site Site, bool Direct);
+
+public sealed class CallIndex(string[] sources, string[] opaque, string root)
+{
+    readonly HashSet<string> nodes = new(StringComparer.Ordinal);
+    readonly HashSet<Link> calls = [];
+    readonly HashSet<Finding> findings = [];
+    readonly HashSet<string> initializers = new(StringComparer.Ordinal);
+    readonly List<Link> triggers = [];
+    readonly HashSet<Finding> resolved = [];
+
+    static string TypeKey(INamedTypeSymbol t) =>
+        t.ContainingAssembly.Identity.Name + "::" + t.OriginalDefinition.GetDocumentationCommentId();
+
+    static string Key(IMethodSymbol method)
+    {
+        var m = (method.ReducedFrom ?? method).OriginalDefinition;
+        if (m.MethodKind == MethodKind.LocalFunction)
+        {
+            var loc = m.Locations.First(l => l.IsInSource);
+            return Key((IMethodSymbol)m.ContainingSymbol) + "/" + m.Name + "@" + loc.SourceSpan.Start;
+        }
+        return m.ContainingAssembly.Identity.Name + "::" +
+            (m.GetDocumentationCommentId() ?? throw new InvalidDataException($"No signature for {m}"));
+    }
+
+    Site At(Location location)
+    {
+        var line = location.GetLineSpan();
+        var path = Path.GetRelativePath(root, line.Path).Replace('\\','/');
+        if (path.StartsWith("../", StringComparison.Ordinal))
+            throw new InvalidDataException("Linked source outside scan root: " + path);
+        return new Site(path, line.StartLinePosition.Line+1, line.StartLinePosition.Character+1);
+    }
+
+    static string Init(INamedTypeSymbol type, bool shared) => TypeKey(type) +
+        (shared ? "/static-init" : "/instance-init");
+
+    public void Add(CSharpCompilation compilation, IEnumerable<Diagnostic> diagnostics)
+    {
+        foreach (var tree in compilation.SyntaxTrees)
+        {
+            var model = compilation.GetSemanticModel(tree);
+            var syntax = tree.GetRoot();
+            var spans = new List<(SyntaxNode Node, string Owner)>();
+            foreach (var node in syntax.DescendantNodes())
+            {
+                switch (node)
+                {
+                    case TypeDeclarationSyntax t when model.GetDeclaredSymbol(t) is INamedTypeSymbol type:
+                        foreach (var ctor in type.InstanceConstructors)
+                        {
+                            var key = Key(ctor);
+                            if (ctor.IsImplicitlyDeclared || ctor.DeclaringSyntaxReferences.Any(r =>
+                                r.GetSyntax() is TypeDeclarationSyntax))
+                            {
+                                nodes.Add(key);
+                                if (type.TypeKind == TypeKind.Class && type.BaseType is { SpecialType: not SpecialType.System_Object } parent)
+                                    BaseConstructor(t, type, ctor, parent, key, spans);
+                            }
+                            triggers.Add(new Link(key, Init(type,false), "instance-init", At(t.Identifier.GetLocation())));
+                        }
+                        foreach (var prop in type.GetMembers().OfType<IPropertySymbol>())
+                            if (prop.IsImplicitlyDeclared || prop.DeclaringSyntaxReferences.Any(r =>
+                                r.GetSyntax() is ParameterSyntax))
+                            {
+                                if (prop.GetMethod != null) nodes.Add(Key(prop.GetMethod));
+                                if (prop.SetMethod != null) nodes.Add(Key(prop.SetMethod));
+                            }
+                        break;
+                    case BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax:
+                        if (model.GetDeclaredSymbol(node) is not IMethodSymbol method || method.IsAbstract || method.IsExtern)
+                            break;
+                        var name = Key(method);
+                        if (method.IsStatic && method.MethodKind is MethodKind.Ordinary or
+                            MethodKind.PropertyGet or MethodKind.PropertySet or MethodKind.UserDefinedOperator
+                            or MethodKind.Conversion)
+                            triggers.Add(new Link(name, Init(method.ContainingType, true),
+                                "type-init", At(node.GetLocation())));
+                        if (method.MethodKind == MethodKind.StaticConstructor)
+                        {
+                            var start = Init(method.ContainingType, true);
+                            initializers.Add(start);
+                            nodes.Add(start);
+                            calls.Add(new Link(start, name, "static-constructor", At(node.GetLocation())));
+                        }
+                        spans.Add((node, name));
+                        break;
+                    case ArrowExpressionClauseSyntax arrow when
+                        arrow.Parent is PropertyDeclarationSyntax or IndexerDeclarationSyntax:
+                        if (model.GetDeclaredSymbol(arrow.Parent) is IPropertySymbol { GetMethod: { } get })
+                        {
+                            spans.Add((arrow, Key(get)));
+                            if (get.IsStatic)
+                                triggers.Add(new Link(Key(get), Init(get.ContainingType, true),
+                                    "type-init", At(arrow.GetLocation())));
+                        }
+                        break;
+                    case EqualsValueClauseSyntax value when value.Parent is PropertyDeclarationSyntax ||
+                        value.Parent?.Parent?.Parent is FieldDeclarationSyntax:
+                        var member = model.GetDeclaredSymbol(value.Parent!);
+                        if (member?.ContainingType == null || member is IFieldSymbol { IsConst: true }) break;
+                        var owner = Init(member.ContainingType, member.IsStatic);
+                        initializers.Add(owner);
+                        spans.Add((value, owner));
+                        break;
+                }
+            }
+
+            // Attribute each baseline diagnostic to its innermost body, including local functions.
+            var direct = new Dictionary<(string, int, int), List<Finding>>();
+            foreach (var d in diagnostics.Where(d => d.Location.SourceTree == tree))
+            {
+                var span = d.Location.SourceSpan;
+                var owner = spans.Where(b => b.Node.Span.Contains(span)).OrderBy(b => b.Node.Span.Length).Select(b => b.Owner).FirstOrDefault();
+                if (owner == null && syntax.FindNode(span).FirstAncestorOrSelf<TypeDeclarationSyntax>() is {} decl &&
+                    model.GetDeclaredSymbol(decl) is INamedTypeSymbol declaringType)
+                {
+                    owner = TypeKey(declaringType) + "/declaration";
+                    nodes.Add(owner);
+                }
+                owner ??= compilation.AssemblyName + "::<declarations>";
+                var issue = new Finding(owner,d.Id,d.GetMessage(CultureInfo.InvariantCulture),At(d.Location),true);
+                findings.Add(issue);
+                var key = (owner, span.Start, span.Length);
+                if (!direct.TryGetValue(key, out var here)) direct[key] = here = [];
+                here.Add(issue);
+            }
+
+            foreach (var (node, owner) in spans)
+            {
+                nodes.Add(owner);
+                var body = model.GetOperation(node);
+                if (body == null && node is ArrowExpressionClauseSyntax arrow)
+                    body = model.GetOperation(arrow.Expression);
+                if (body == null && node is not AccessorDeclarationSyntax)
+                {
+                    findings.Add(new Finding(owner,"FC012U","Missing operation body", At(node.GetLocation()),false));
+                    continue;
+                }
+                if (body != null) Walk(owner,body,body,direct);
+            }
+        }
+    }
+
+    // Explicit constructors have operation bodies. Synthesized ones need a base edge.
+    void BaseConstructor(TypeDeclarationSyntax declaration, INamedTypeSymbol type, IMethodSymbol ctor,
+        INamedTypeSymbol parent, string key, List<(SyntaxNode Node, string Owner)> spans)
+    {
+        bool copy = type.IsRecord && ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
+            SymbolEqualityComparer.Default.Equals(ctor.Parameters[0].Type, type);
+        if (!copy && !ctor.IsImplicitlyDeclared)
+        {
+            if (!ctor.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == declaration.SyntaxTree && r.Span == declaration.Span)) return;
+            if (declaration.BaseList?.Types.FirstOrDefault() is PrimaryConstructorBaseTypeSyntax initializer)
+            {
+                spans.Add((initializer, key)); // includes evaluation of argument expressions
+                return;
+            }
+        }
+        var site = At(declaration.Identifier.GetLocation());
+        var candidates = parent.InstanceConstructors.Where(c => copy
+            ? c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, parent)
+            : c.Parameters.All(p => p.IsOptional || p.IsParams)).ToArray();
+        if (candidates.Length != 1 || !sources.Contains(parent.ContainingAssembly.Identity.Name))
+        {
+            findings.Add(new Finding(key, "FC012U", "Unresolved base constructor: " + parent, site, false));
+            return;
+        }
+        calls.Add(new Link(key, Key(candidates[0]), "base", site));
+        triggers.Add(new Link(key, Init(parent, true), "type-init", site));
+    }
+
+    void Walk(string owner, IOperation op, IOperation body,
+        Dictionary<(string,int,int), List<Finding>> direct)
+    {
+        if (op != body && op is ILocalFunctionOperation) return;
+        var loc = At(op.Syntax.GetLocation());
+        var span = op.Syntax.Span;
+        var baseline = direct.GetValueOrDefault((owner,span.Start,span.Length)) ?? [];
+        void Unknown(string reason) => findings.Add(new Finding(owner,"FC012U",reason,loc,false));
+        void Follow(IMethodSymbol? target, string kind)
+        {
+            if (target == null || target.MethodKind == MethodKind.BuiltinOperator) return;
+            var display = (target.AssociatedSymbol ?? target).ToDisplayString();
+            target = target.ReducedFrom ?? target;
+            var type = target.ContainingType;
+            var assembly = type.ContainingAssembly.Identity.Name;
+            if (type.TypeKind is TypeKind.Interface or TypeKind.Delegate || target.IsAbstract ||
+                (target.IsVirtual || target.IsOverride) && !target.IsSealed && !type.IsSealed)
+            {
+                if (!baseline.Any(f => f.Id == "FC012U")) Unknown("Runtime dispatch: " + target);
+                return;
+            }
+            if (opaque.Contains(assembly))
+            {
+                if (!baseline.Any(f => f.Id == "FC012U")) Unknown("Metadata only: " + target);
+                return;
+            }
+            if (!sources.Contains(assembly)) return; // External API policy belongs to CoreAnalyzer.
+            var key = Key(target);
+            calls.Add(new Link(owner,key,kind,loc));
+            if (target.MethodKind == MethodKind.Constructor)
+                triggers.Add(new Link(owner,Init(type,true),"type-init",loc));
+            // An implicit conversion and its operand may share a syntax span.
+            foreach (var finding in baseline)
+                if (finding.Id == "FC012U" && finding.Detail.StartsWith(
+                    $"Outside analyzed source: {display}. Inspect the",StringComparison.Ordinal))
+                    resolved.Add(finding);
+        }
+        switch (op)
+        {
+            case IAnonymousFunctionOperation:
+                Unknown("Deferred lambda body");
+                return;
+            case IInvocationOperation x: Follow(x.TargetMethod, "call"); break;
+            case IObjectCreationOperation x: Follow(x.Constructor, "new"); break;
+            case IPropertyReferenceOperation x:
+                if (x.Parent is not ISimpleAssignmentOperation a || a.Target != x)
+                    Follow(x.Property.GetMethod,"get");
+                if (x.Parent is IAssignmentOperation assign && assign.Target == x ||
+                    x.Parent is IIncrementOrDecrementOperation)
+                    Follow(x.Property.SetMethod,"set");
+                break;
+            case IFieldReferenceOperation { Field: { IsStatic: true, IsConst: false } field }:
+                triggers.Add(new Link(owner, Init(field.ContainingType,true),"type-init",loc));
+                break;
+            case IBinaryOperation x:
+                Follow(x.OperatorMethod, "binary");
+                if (x.OperatorMethod is { } opMethod &&
+                    x.OperatorKind is BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr)
+                {
+                    var name = x.OperatorKind == BinaryOperatorKind.ConditionalAnd ? "op_False" : "op_True";
+                    var tests = opMethod.ContainingType.GetMembers(name).OfType<IMethodSymbol>().ToArray();
+                    if (tests.Length == 1 && sources.Contains(tests[0].ContainingAssembly.Identity.Name))
+                        Follow(tests[0], "short-circuit");
+                    else Unknown("Unresolved short-circuit operator: " + name);
+                }
+                break;
+            case IUnaryOperation x: Follow(x.OperatorMethod,"unary"); break;
+            case IConversionOperation x: Follow(x.OperatorMethod,"convert"); break;
+            case IIncrementOrDecrementOperation x: Follow(x.OperatorMethod,"increment"); break;
+            case ICompoundAssignmentOperation x: Follow(x.OperatorMethod,"compound"); break;
+            case IForEachLoopOperation loop:
+                var operand = loop.Collection;
+                while (operand is IConversionOperation { IsImplicit:true } conversion) operand=conversion.Operand;
+                if (operand.Type is not IArrayTypeSymbol && operand.Type?.SpecialType != SpecialType.System_String)
+                    Unknown("Deferred enumeration: " + operand.Type);
+                break;
+        }
+        foreach (var child in op.ChildOperations) Walk(owner,child,body,direct);
+    }
+
+    public CallGraph Build()
+    {
+        foreach (var edge in triggers)
+            if (initializers.Contains(edge.To) && edge.From != edge.To) calls.Add(edge);
+        foreach (var edge in calls.Where(e => !nodes.Contains(e.To)))
+            findings.Add(new Finding(edge.From,"FC012U","No source body: "+edge.To,edge.Site,false));
+        return new CallGraph(nodes, calls.Where(e => nodes.Contains(e.To)), findings.Except(resolved));
+    }
+}
