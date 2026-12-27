@@ -27,7 +27,15 @@ The Functional Core purity analyzer, extracted from [POC-03](../poc-03/Purity/Co
 | `Debug.Assert(n > 0, "positive")` | pass | Same reason. Its arguments are checked, and `Debug.WriteLine` still blocks |
 | `init => rate = value` on an ordinary instance field | pass | The initialized object owns the storage |
 | `init` writing through a `ref` or `readonly ref` field | block | The target may belong to the caller, even in a copy made with `with` |
+| `new Order { Id = id }`, `this.Id = id` in a constructor | pass | Nobody else has the object yet. A setter body is analyzed where it is declared |
+| `new Order { Open = true }` with a virtual or external setter | review | The setter may run any code |
+| `new Order { Buyer = { Name = n } }` | block | `Buyer` already exists and may be shared |
+| `order.Id = id` later, or `this.Id = id` in a method | block | The object may be shared by then |
 | `array[0] = x` on a new array | block | Ownership is the subject of [POC-06](../poc-06/README.md) |
+
+A setter written by hand, such as `set => id = value`, still blocks because its body may also run later. An auto-property has no such body.
+
+FC012G reports the same operations as information when they appear in source generator output. Only the package in [POC-CORE05](../poc-core05/README.md#generated-code) turns it on. Everywhere else generated files count as ordinary source.
 
 language-ext is not covered. Its types need review as code outside the analyzed source.
 

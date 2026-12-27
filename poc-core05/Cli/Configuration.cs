@@ -13,7 +13,7 @@ internal sealed class Problem(string code, string message, Diagnostic[]? diagnos
     public Diagnostic[] Diagnostics => diagnostics ?? [];
 }
 
-internal sealed record Policy(string Project, Unresolved Unresolved);
+internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators);
 
 internal static class Configuration
 {
@@ -71,11 +71,21 @@ internal static class Configuration
         if (!file.Exists || file.LinkTarget != null || file.Length > 65536)
             throw new Problem("SPEC000", "Expected a regular architecture.yaml of at most 64 KiB. Run ch-arch init --template fcis.");
         var bytes = File.ReadAllBytes(FileName);
-        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved");
+        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators");
         root["version"].Version();
         root["profile"].Require("fcis-core");
+        var accepted = new List<string>();
+        if (root.Has("acceptedGenerators"))
+            foreach (var item in root["acceptedGenerators"].Sequence())
+            {
+                var name = item.Text();
+                if (name.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('.' or '_' or '-')))
+                    throw item.Error("SPEC004", "Expected a generator assembly name");
+                if (accepted.Contains(name)) throw item.Error("SPEC006", "Duplicate generator");
+                accepted.Add(name);
+            }
         var policy = new Policy(Project(root["project"].Text()),
-            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)));
+            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted]);
         return (policy, bytes);
     }
 

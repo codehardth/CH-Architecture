@@ -282,6 +282,13 @@ def native(root, path, spec):
         findings = []
         for row in sarif["results"]:
             code = row["ruleId"]
+            # The framework's Cores use no source generator, so none is accepted here.
+            require(
+                code != "FC012G",
+                f"{path} generated code in Core {row['message']['text']}",
+                "FC012G",
+                "review",
+            )
             if code in RULES:
                 require(
                     not row.get("suppressions") and row["level"] == "error",

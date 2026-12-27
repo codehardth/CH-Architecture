@@ -3,7 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace ChArch;
 
-internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics)
+internal sealed record Generated(string Generator, int Findings, int Forbidden, bool Accepted);
+internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics,
+    Generated[]? Generated = null)
 {
     public string Schema => "ch.architecture/1";
     public static Report Failure(Diagnostic issue, string? project = null) =>
@@ -17,7 +19,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             new
             {
                 tool = new { driver = new { name = "CH.Architecture", semanticVersion = Configuration.Version } },
-                properties = new { status = Status, project = Project, covered = Covered },
+                properties = new { status = Status, project = Project, covered = Covered, generated = Generated },
                 invocations = new[] { new { executionSuccessful = Exit != 2, exitCode = Exit } },
                 results = Diagnostics.Select(d => new
                 {
@@ -56,6 +58,8 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             var location = d.File == null ? "" : $"{d.File}({d.Line},{d.Column}): ";
             Console.WriteLine($"{location}{d.Severity} {d.Id}: {d.Message}");
         }
+        foreach (var g in Generated ?? [])
+            if (g.Accepted) Console.WriteLine($"accepted FC012G: {g.Generator}, {g.Findings} findings, {g.Forbidden} forbidden operations");
         Console.WriteLine($"{Status} · {Project ?? "ch-arch"} · {Diagnostics.Length} diagnostic(s)");
     }
 }

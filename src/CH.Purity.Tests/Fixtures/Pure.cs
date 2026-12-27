@@ -70,4 +70,9 @@ public static class Pure
     public static int AssertedText(int n) { System.Diagnostics.Debug.Assert(n > 0, $"got {n}"); return n; }
     public static Tariff InitAccessors(int rate) => new() { Rate = rate, Code = "VAT" };
     public static int[] Installments(int total, int n) { var a = new int[n]; for (var i = 0; i < n; i++) a[i] = total / n; a[n - 1] += total % n; return a; }
+
+    // Filling an object while it is being created
+    public static Contract EntityFactory(int id) => Contract.Create(id, "draft");
+    public static Contract EntityConstructor(int id) => new(id);
+    public static Binder NewInsideNew(int id) => new(new Contract(id)) { Extra = new Contract(id + 1) };
 }

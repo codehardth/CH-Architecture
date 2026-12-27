@@ -71,4 +71,16 @@ public static class Effects
     public static Tariff InitWritesElement() => new() { Element = 1 };
     public static Tariff InitDefersWrite() => new() { Deferred = 1 };
     public static Tariff InitWritesOther(Tariff t) => new() { Other = t };
+
+    // Creation is no excuse for reaching another object
+    public static Binder InnerInitializer(Contract shared) => new(shared) { Inner = { Parent = null } };
+    public static Contract ConstructorWritesOther(Contract other) => new(other, 1);
+    public static Contract ConstructorDefersWrite() => new("later");
+    public static Contract ConstructorWritesElement() => new("element", 1);
+    public static Contract ConstructorLocalFunction(int[] target) => new(target, 1);
+    public static Contract SetterCountsInConstructor() => new(1m);
+    public static Contract SetterCountsInInitializer() => Contract.CreateCounted(1);
+    public static Contract ExistingEntity(Contract c) => Contract.Rename(c, "x");
+    public static Contract MutatingMethod(Contract c) { c.Close("x"); return c; }
+    public static Contract ClockInInitializer() => new(1) { Open = DateTime.UtcNow.Second > 1 };
 }

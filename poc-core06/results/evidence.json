@@ -69,6 +69,10 @@
       "rule": "AR003",
       "status": "block"
     },
+    "generator-in-core": {
+      "rule": "FC012G",
+      "status": "review"
+    },
     "imported-shell-edge": {
       "rule": "AR004",
       "status": "block"

@@ -20,4 +20,9 @@ public static class Unknown
     public static int InterfaceCount(IReadOnlyList<int> xs) => xs.Count;
     public static Exception AggregateInput(IEnumerable<Exception> errors) => new AggregateException(errors);
     public static int GenericGuard<T>(T value) where T : IComparable<T> { ArgumentOutOfRangeException.ThrowIfGreaterThan(value, value); return 1; }
+
+    // The setter may be replaced or lives outside the analyzed source
+    public static Contract VirtualSetter() => Contract.CreateOpen();
+    public static Contract VirtualSetterInConstructor() => new("open", true);
+    public static UriBuilder ExternalSetter() => new() { Port = 1 };
 }

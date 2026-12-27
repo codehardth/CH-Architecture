@@ -10,8 +10,16 @@ internal static class Adapter
     private const string Name = "ch.purity";
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
+    // One entry per generator that the policy has not accepted. Its warning follows the unresolved setting.
+    private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. receipt.Diagnostics,
+        .. receipt.Generators.Where(g => !policy.AcceptedGenerators.Contains(g.Name)).Select(g => g.First with
+        {
+            Message = $"{g.Name} generated code with {g.Findings} findings, {g.Forbidden} of them forbidden operations. " +
+                $"Review it, then add {g.Name} to acceptedGenerators. First: {g.First.Message}"
+        })];
+
     private static (string Status, int Exit) Decide(Policy policy, Receipt receipt) =>
-        Engine.DecidePurity(policy.Unresolved, [.. receipt.Diagnostics.Select(d => new Finding(d.Id, d.Severity))]) switch
+        Engine.DecidePurity(policy.Unresolved, [.. Findings(policy, receipt).Select(d => new Finding(d.Id, d.Severity))]) switch
         {
             Pass => ("pass", 0), Review => ("review", 3), Block => ("block", 1), CheckFailed => ("check-failed", 2)
         };
@@ -66,11 +74,13 @@ internal static class Adapter
         void Verify(string slot, string status, JsonElement evidence)
         {
             var value = evidence.Deserialize<Receipt>(JsonSerializerOptions.Web);
-            Protocol.Require(value is { Rules: not null, Diagnostics: not null } &&
+            Protocol.Require(value is { Rules: not null, Diagnostics: not null, Generators: not null } &&
                 value.Project == policy.Project && value.Rules.SequenceEqual(Compiler.Required) &&
                 value.Diagnostics.All(d => d is { Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } &&
                     (d.Id == "FC012" && d.Severity == "error" ||
                      d.Id == "FC012U" && d.Severity is "warning" or "error")) &&
+                value.Generators.All(g => g is { Name.Length: > 0, Findings: > 0, Forbidden: >= 0,
+                    First: { Id: "FC012G", Severity: "warning", Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } }) &&
                 (value.BuildExit != 0) == value.Diagnostics.Any(d => d.Severity == "error") &&
                 Decide(policy, value).Status == status, "purity-evidence");
             receipt = value;
@@ -85,6 +95,8 @@ internal static class Adapter
                 error.GetString() : result.Failure;
             return Report.Failure(new("AR006", "error", reason ?? "Incomplete purity check."), policy.Project);
         }
-        return new(result.Check.Status, result.Check.Exit, policy.Project, result.Covered, receipt.Diagnostics);
+        return new(result.Check.Status, result.Check.Exit, policy.Project, result.Covered, Findings(policy, receipt),
+            receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
+                new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))]);
     }
 }

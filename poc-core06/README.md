@@ -46,6 +46,7 @@ The graph covers 12 projects and 29 distinct repository C# files in this snapsho
 | Linked Shell file, excluded Core source, unlisted project | AR003 · block | 3 |
 | Clock read during source build, clock read and file I/O through the package | FC012 · block | 3 |
 | Invocation through an opaque callback | FC012U · block | 1 |
+| Source generator added to Core | FC012G · review | 1 |
 | Missing source analyzer, late removal before compilation, removed package analyzer, analyzer that runs but reports nothing, suppressed generated clock read, NoWarn, outdated evidence | AR006 · check-failed | 7 |
 | Relabelled Core or duplicate YAML version | SPEC004 or SPEC002 · check-failed | 2 |
 

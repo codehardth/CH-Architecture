@@ -316,6 +316,18 @@ def challenge_graph(root, projects, observed, probes):
             lambda: native(root, path, projects[path]),
             "non-platform compiler references ['Analyzer']",
         )
+    with edit(
+        file.parent / "Pattern.cs",
+        'internal static partial class Pattern { [System.Text.RegularExpressions.GeneratedRegex("a+b")] '
+        "public static partial System.Text.RegularExpressions.Regex Match(); }\n",
+    ):
+        reject(
+            probes,
+            "generator-in-core",
+            ("review", "FC012G"),
+            lambda: native(root, path, projects[path]),
+            "in generated code",
+        )
     # The rules still execute and leave telemetry here. Only the canary shows they went silent.
     rules = root / "src/CH.Purity/CoreAnalyzer.cs"
     entry = "        var op = c.Operation;\n"
