@@ -17,6 +17,8 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-07 · Frontend architecture](poc-07/README.md) | Which TypeScript dependencies do four tools detect under one policy? | Node 24 | [32 importers](poc-07/results/outcomes.md) |
 | [POC-08 · Frontend purity](poc-08/README.md) | Can we trace hidden effects through helpers and distinguish database calls from data? | Node 24 | [65 probes](poc-08/results/outcomes.md) |
 | [POC-09 · REST contracts](poc-09/README.md) | Which OpenAPI changes break existing clients and examples? | Node 24 | [30 scenarios](poc-09/results/outcomes.md) |
+| [POC-10 · gRPC contracts](poc-10/README.md) | Which Protobuf changes break generated clients and streaming modes? | Node 24 | [29 scenarios](poc-10/results/outcomes.md) |
+| [POC-SQ01 · Native comparison](poc-sq01/README.md) | Which findings overlap with SonarQube Community Build? | 11.0.101 + Node 24 | [Comparison](poc-sq01/results/outcomes.md) |
 | [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
@@ -37,11 +39,10 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-POC-10 and POC-SQ01 run in parallel. The contract, database and SonarQube tracks will inform POC-13. The planned checks below are separate from the current POC-04 gate.
+POC-11 and POC-SQ02 run in parallel. The contract, database and SonarQube tracks will inform POC-13. The planned checks below are separate from the current POC-04 gate.
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-10 | gRPC contracts | Can Buf detect Protobuf breaks, and can Connect-ES and gRPC-Web clients use the declared RPC and streaming modes? |
 | POC-11 | SSE and WebSocket contracts | Can AsyncAPI and JSON Schema checks validate event names, payloads and direction? |
 | POC-12 | GraphQL contracts | Which schema changes invalidate actual queries, mutations or subscriptions? |
 | POC-13 | Unified full-stack architecture gate | Can one specification drive backend, frontend and contract checks with consistent evidence and exit codes? |
@@ -66,7 +67,6 @@ Keep CH verdicts available locally and on pull requests. Compare native detectio
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-SQ01 | Native comparison | On shared fixtures, which architecture violations do Community Build and CH detect independently? Separate unrelated findings, unsupported inputs, reviews and failed checks from false positives and misses. |
 | POC-SQ02 | Generic Issue Report exporter | Can we preserve rule IDs, locations and evidence in [external issues](https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/importing-external-issues/generic-issue-import-format) while keeping policy in CH? |
 | POC-SQ03 | Quality Gate and CI | How do imported issues affect the main-branch gate? Test pull request enforcement independently, including review, scanner failure and timeout. |
 | POC-SQ04 | Combined analysis | What extra coverage remains after matching native and imported findings by cause and location? Retain both sources for audit. |
