@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info: { title: Shop orders, version: 1.0.0 }
+paths:
+  /orders:
+    post:
+      operationId: placeOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewOrder' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+  /orders/{id}:
+    get:
+      operationId: readOrder
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+  /reports:
+    get:
+      operationId: reports
+      responses:
+        '204': { description: No reports }
+components:
+  schemas:
+    NewOrder:
+      type: object
+      additionalProperties: false
+      required: [sku, amount, currency]
+      properties:
+        sku: { type: string, minLength: 1 }
+        amount: { type: integer, minimum: 1 }
+        currency: { type: string, enum: [THB, USD] }
+        note: { type: string, maxLength: 100 }
+    Order:
+      type: object
+      required: [id, amount, status]
+      properties:
+        id: { type: string }
+        amount: { type: integer, minimum: 0 }
+        status: { type: string, enum: [accepted, pending] }
+        tracking: { type: string }
