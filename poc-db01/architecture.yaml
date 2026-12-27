@@ -1,0 +1,26 @@
+version: 1
+# Database capabilities are allowed only in the adapter layer.
+layers:
+  Infrastructure: { drivers: true, dependsOn: [Core] }
+  Core: { drivers: false, dependsOn: [] }
+  Shell: { drivers: false, dependsOn: [Core, Infrastructure] }
+providers:
+  ado:
+    assemblies: [System.Data.Common]
+    packages: []
+  ef:
+    assemblies: [Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Abstractions]
+    packages: []
+  postgres:
+    assemblies: [Npgsql]
+    packages: [pg, '@types/pg']
+  mongo:
+    assemblies: [MongoDB.Driver, MongoDB.Bson]
+    packages: [mongodb]
+  redis:
+    assemblies: [StackExchange.Redis]
+    packages: [redis, '@redis/client']
+reviewCoreDispatch: true
+persistenceAttributes:
+  - System.ComponentModel.DataAnnotations.Schema.TableAttribute
+  - System.ComponentModel.DataAnnotations.Schema.ColumnAttribute
