@@ -20,7 +20,7 @@ internal sealed record Entity(string Name, int Line, int Column);
 internal static class Configuration
 {
     public const string FileName = "architecture.yaml";
-    private const string Package = "CH.Architecture.Purity";
+    internal const string Package = "CH.Architecture.Purity";
     public static readonly string Version = typeof(Configuration).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
     private static readonly UTF8Encoding Utf8 = new(false, true);
@@ -118,30 +118,62 @@ internal static class Configuration
     private static readonly string Pinned = $"[{Version}]";
 
     // What NuGet will do with a reference, including everything that imported files decide.
-    private sealed record Packages(bool Managed, bool Override, string[] Central, string File);
+    private sealed record Packages(bool Managed, bool Override, bool HasCentralVersion, string File, bool HasReference);
+
+    // MSBuild metadata names are case-insensitive. JSON preserves the author's casing.
+    internal static string? Metadata(JsonElement item, string name)
+    {
+        foreach (var property in item.EnumerateObject())
+            if (name.Equals(property.Name, StringComparison.OrdinalIgnoreCase)) return property.Value.GetString();
+        return null;
+    }
+
+    private static bool Compatible(JsonElement reference, bool managed, bool overrides, bool hasCentralVersion)
+    {
+        if (!"all".Equals(Metadata(reference, "PrivateAssets"), StringComparison.OrdinalIgnoreCase)) return false;
+        var include = (Metadata(reference, "IncludeAssets") ?? "all").Split(';', StringSplitOptions.TrimEntries);
+        var exclude = (Metadata(reference, "ExcludeAssets") ?? "").Split(';', StringSplitOptions.TrimEntries);
+        bool Allows(string asset) =>
+            (include.Contains("all", StringComparer.OrdinalIgnoreCase) || include.Contains(asset, StringComparer.OrdinalIgnoreCase)) &&
+            !exclude.Contains("all", StringComparer.OrdinalIgnoreCase) && !exclude.Contains(asset, StringComparer.OrdinalIgnoreCase);
+        if (!Allows("build") || !Allows("analyzers")) return false;
+        var version = Metadata(reference, "Version");
+        var replacement = Metadata(reference, "VersionOverride");
+        if (!managed) return version == Pinned && string.IsNullOrEmpty(replacement);
+        if (!string.IsNullOrEmpty(version)) return false;
+        return string.IsNullOrEmpty(replacement) ? hasCentralVersion : overrides && replacement == Pinned;
+    }
 
     private static async Task<Packages> Evaluate(string project)
     {
         using var child = Process.Start(new ProcessStartInfo("dotnet")
         {
             UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
-            ArgumentList = { "msbuild", project, "-nologo", "-getItem:PackageVersion",
+            ArgumentList = { "msbuild", project, "-nologo", "-p:Configuration=Release", "-getItem:PackageVersion,PackageReference",
                 "-getProperty:TargetFrameworks,ManagePackageVersionsCentrally,CentralPackageVersionOverrideEnabled,DirectoryPackagesPropsPath" }
         }) ?? throw new Problem("CLI003", "Could not start dotnet msbuild.");
         var output = child.StandardOutput.ReadToEndAsync();
-        await Task.WhenAll(output, child.StandardError.BaseStream.CopyToAsync(Stream.Null), child.WaitForExitAsync());
+        var error = Compiler.ReadError(child.StandardError);
+        await Task.WhenAll(output, error, child.WaitForExitAsync());
         if (child.ExitCode != 0)
-            throw new Problem("CLI003", "Could not evaluate " + project + ". " + (Compiler.FirstError(await output) ?? "Run dotnet build on it first."));
+            throw new Problem("CLI003", "Could not evaluate " + project + ". " +
+                (await error ?? Compiler.FirstError(await output) ?? "Run dotnet build on it first."));
         using var doc = JsonDocument.Parse(await output);
         string Property(string name) => doc.RootElement.GetProperty("Properties").GetProperty(name).GetString() ?? "";
         if (Property("TargetFrameworks").Length != 0) throw new Problem("CLI003", "Select a single-target Core project.");
-        return new(Property("ManagePackageVersionsCentrally").Equals("true", StringComparison.OrdinalIgnoreCase),
-            !Property("CentralPackageVersionOverrideEnabled").Equals("false", StringComparison.OrdinalIgnoreCase),
-            [.. doc.RootElement.GetProperty("Items").GetProperty("PackageVersion").EnumerateArray()
-                .Where(i => Package.Equals(i.GetProperty("Identity").GetString(), StringComparison.OrdinalIgnoreCase))
-                .Select(i => i.TryGetProperty("Version", out var v) ? v.GetString() ?? "" : "")],
-            Property("DirectoryPackagesPropsPath") is { Length: > 0 } file
-                ? Path.GetRelativePath(".", file).Replace('\\', '/') : "Directory.Packages.props");
+        var managed = Property("ManagePackageVersionsCentrally").Equals("true", StringComparison.OrdinalIgnoreCase);
+        var overrides = !Property("CentralPackageVersionOverrideEnabled").Equals("false", StringComparison.OrdinalIgnoreCase);
+        var file = Property("DirectoryPackagesPropsPath") is { Length: > 0 } path
+            ? Path.GetRelativePath(".", path).Replace('\\', '/') : "Directory.Packages.props";
+        IEnumerable<JsonElement> Matching(string type) => doc.RootElement.GetProperty("Items").GetProperty(type)
+            .EnumerateArray().Where(i => Package.Equals(Metadata(i, "Identity"), StringComparison.OrdinalIgnoreCase));
+        var central = managed ? Matching("PackageVersion").Select(i => Metadata(i, "Version") ?? "").ToArray() : [];
+        if (central.Length > 1 || central.Any(v => v != Pinned)) throw Conflict("its entry in " + file);
+        // NuGet also expands GlobalPackageReference into these two item groups.
+        var references = Matching("PackageReference").ToArray();
+        if (references.Length > 1 || references.Any(r => !Compatible(r, managed, overrides, central.Length == 1)))
+            throw Conflict("the evaluated PackageReference in the project or its imports");
+        return new(managed, overrides, central.Length == 1, file, references.Length == 1);
     }
 
     private static (string Text, XElement Root) Load(string path)
@@ -170,8 +202,11 @@ internal static class Configuration
         {
             var rest = package.Attributes().Where(a => a.Name != "Include" && a.Name != "PrivateAssets").ToArray();
             if (rest.Length == 0) return "";
-            if (rest is [var pin] && pin.Name.ToString() is "Version" or "VersionOverride" && rest[0].Value == Pinned)
-                return rest[0].Name.ToString();
+            if (rest is [var pin] && pin.Value == Pinned)
+            {
+                if ("Version".Equals(pin.Name.ToString(), StringComparison.OrdinalIgnoreCase)) return "Version";
+                if ("VersionOverride".Equals(pin.Name.ToString(), StringComparison.OrdinalIgnoreCase)) return "VersionOverride";
+            }
         }
         throw Conflict("the existing reference in the project");
     }
@@ -185,13 +220,12 @@ internal static class Configuration
         var (text, root) = Load(path);
         var existing = Reference(root);
         var packages = await Evaluate(path);
-        if (packages.Central.Any(v => v != Pinned)) throw Conflict("its entry in " + packages.File);
+        if (packages.HasReference) return (text, text);
+        if (existing != null) throw Conflict("the inactive reference in the project");
         // A central entry wins because the team put it there. Otherwise pin in the project and leave shared files alone.
-        var pin = !packages.Managed ? "Version" : packages.Central.Length > 0 ? "" : "VersionOverride";
+        var pin = !packages.Managed ? "Version" : packages.HasCentralVersion ? "" : "VersionOverride";
         if (pin == "VersionOverride" && !packages.Override)
             throw new Problem("CLI003", $"Version overrides are disabled here. Add <PackageVersion Include=\"{Package}\" Version=\"{Pinned}\" /> to {packages.File}, then rerun ch-arch init --template fcis.");
-        if (existing == pin || existing == "VersionOverride" && packages is { Managed: true, Override: true }) return (text, text);
-        if (existing != null) throw Conflict("the existing reference in the project");
 
         var nl = text.Contains("\r\n") ? "\r\n" : "\n";
         var version = pin.Length == 0 ? "" : $" {pin}=\"{Pinned}\"";
@@ -213,13 +247,9 @@ internal static class Configuration
 
     public static async Task RequireReference(string project)
     {
-        var pin = Reference(Load(project).Root) ??
+        Reference(Load(project).Root);
+        if (!(await Evaluate(project)).HasReference)
             throw new Problem("AR006", $"Missing {Package}. Run ch-arch init --template fcis.");
-        // The project file alone cannot show a version that lives in Directory.Packages.props.
-        if (pin.Length != 0) return;
-        var packages = await Evaluate(project);
-        if (!packages.Managed || packages.Central.Length == 0 || packages.Central.Any(v => v != Pinned))
-            throw Conflict("its entry in " + packages.File);
     }
 
     public static async Task<string> Init(string? selected)

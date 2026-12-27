@@ -17,7 +17,7 @@ ch-arch init --template fcis
 ch-arch check
 ```
 
-Review the diff. Init creates `architecture.yaml` and adds one exact-version `CH.Architecture.Purity` reference with `PrivateAssets="all"`. Under central package management it uses `VersionOverride` or your own entry in `Directory.Packages.props`. Repeating it preserves compatible files and edits to the unresolved policy. A conflict stops initialization. After installing a newer build, set the reference to the version shown by `ch-arch --version`. Auto-selection prefers one project called Core or ending in .Core, then falls back to a sole C# project. In a large repository select explicitly on the first run.
+Review the diff. Init creates `architecture.yaml` and adds one exact-version `CH.Architecture.Purity` reference with `PrivateAssets="all"` or reuses a compatible reference from Release imports. Under central package management it uses `VersionOverride` or your own entry in `Directory.Packages.props`. Repeating it preserves compatible files and edits to the unresolved policy. A conflict stops initialization. After installing a newer build, set the reference to the version shown by `ch-arch --version`. Auto-selection prefers one project called Core or ending in .Core, then falls back to a sole C# project. In a large repository select explicitly on the first run.
 
 ```bash
 ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
@@ -71,7 +71,7 @@ ch-arch check --format json > architecture.json
 ch-arch check --format sarif > architecture.sarif
 ```
 
-JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].properties.status`, the exit in `invocations[0].exitCode` and findings in `results`. Locations are one-based. A rejected configuration has a SPEC or CLI code. Missing compiler telemetry produces AR006. A suppression in source also produces AR006 with the file and first line for each rule. FC012G is described under [Generated code](#generated-code). Run `dotnet build -c Release` on the selected project to investigate restore or compiler failures.
+JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].properties.status`, the exit in `invocations[0].exitCode` and findings in `results`. Locations are one-based. A rejected configuration has a SPEC or CLI code. Missing compiler telemetry or a resolved analyzer package version that differs from the CLI produces AR006. A suppression in source also produces AR006 with the file and first line for each rule. FC012G is described under [Generated code](#generated-code). Run `dotnet build -c Release` on the selected project to investigate restore or compiler failures.
 
 ### Generated code
 

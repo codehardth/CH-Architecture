@@ -1,6 +1,6 @@
 # CH.Architecture · CORE05 preview
 
-Use the .NET 10 SDK or later and a trusted C# repository. Configure a NuGet source containing both CH.Architecture and CH.Architecture.Purity at the same preview version. The CLI installs the private analyzer reference in the selected Core project and writes architecture.yaml.
+Use the .NET 10 SDK or later and a trusted C# repository. Configure a NuGet source containing both CH.Architecture and CH.Architecture.Purity at the same preview version. The CLI adds or reuses a compatible private analyzer reference in the selected Core project and writes architecture.yaml.
 
 ```bash
 dotnet tool install --global CH.Architecture --prerelease

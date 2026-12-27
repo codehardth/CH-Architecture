@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 SNAPSHOT = HERE / "results/evidence.json"
@@ -119,6 +120,21 @@ class Repository:
         return line
 
 
+def alternate_version(feed, version):
+    # Only the disposable feed changes. A usable analyzer with identical rules ensures
+    # that neither a failed restore nor missing FC012 coverage can mask version drift.
+    other = version + ".99"
+    with ZipFile(feed / f"{PACKAGE}.{version}.nupkg") as src, ZipFile(feed / f"{PACKAGE}.{other}.nupkg", "w") as dst:
+        for item in src.infolist():
+            data = src.read(item)
+            if item.filename.endswith(".nuspec"):
+                old = f"<version>{version}</version>".encode()
+                require(data.count(old) == 1, item.filename)
+                data = data.replace(old, f"<version>{other}</version>".encode())
+            dst.writestr(item, data)
+    return other
+
+
 def cases(new, version, feed, root):
     pin = f'"[{version}]"'
     entry = f'  <ItemGroup><PackageVersion Include="{PACKAGE}" Version={pin} /></ItemGroup>\n'
@@ -195,6 +211,88 @@ def cases(new, version, feed, root):
     require(f"Version={pin}" in repo.reference(), repo.reference())
     repo.check("pass")
     passed["inactive-file"] = "pass with Version"
+
+    release = '''Condition="'$(Configuration)' == 'Release'"'''
+    repo = new("release-only")
+    repo.write("Directory.Packages.props", props(MANAGED.replace(">", f" {release}>", 1)))
+    repo.init()
+    require(f"VersionOverride={pin}" in repo.reference(), repo.reference())
+    repo.check("pass")
+    passed["release-only"] = "pass with VersionOverride"
+    refused("release-multi", "Directory.Build.props",
+            props(f"<TargetFrameworks {release}>net10.0;net9.0</TargetFrameworks>"), "single-target")
+
+    repo = new("project-opt-out")
+    repo.write("Directory.Packages.props", props(MANAGED, items=entry.replace(version, "0.0.1")))
+    opt_out = MANAGED.replace("true", "false")
+    repo.write(DOMAIN, repo.read(DOMAIN).replace("</Project>", f"<PropertyGroup>{opt_out}</PropertyGroup></Project>"))
+    repo.init()
+    require(f"Version={pin}" in repo.reference(), repo.reference())
+    repo.check("pass")
+    passed["project-opt-out"] = "ignored inactive PackageVersion"
+
+    repo = new("lowercase")
+    repo.write("Directory.Packages.props", props(MANAGED, items=entry.replace("Version=", "version=")))
+    repo.init()
+    require("Version" not in repo.reference(), repo.reference())
+    repo.check("pass")
+    passed["lowercase"] = "pass with lowercase version metadata"
+
+    imported = f'<ItemGroup><PackageReference Include="{PACKAGE}" PrivateAssets="all" /></ItemGroup>'
+    for name in ("global-reference", "imported-reference"):
+        repo = new(name)
+        if name == "global-reference":
+            global_entry = entry.replace("PackageVersion ", "GlobalPackageReference ")
+            repo.write("Directory.Packages.props", props(MANAGED, items=global_entry))
+        else:
+            repo.write("Directory.Packages.props", props(MANAGED, items=entry))
+            original = repo.read("Directory.Build.props")
+            repo.write("Directory.Build.props", original.replace("</Project>", imported + "</Project>"))
+        originals = {path: repo.read(path) for path in (DOMAIN, "Directory.Build.props", "Directory.Packages.props")}
+        repo.init()
+        repo.init()
+        require(all(repo.read(path) == text for path, text in originals.items()), name)
+        repo.check("pass")
+        passed[name] = "reused once, project and shared files unchanged"
+    refused("incompatible-import", "Directory.Packages.props",
+            props(MANAGED, items=entry + imported.replace('/>', 'ExcludeAssets="analyzers" />')),
+            "evaluated PackageReference")
+
+    repo = new("missing-import")
+    repo.init()
+    repo.write("Directory.Build.targets", '<Project><Import Project="missing.props" /></Project>')
+    require("MSB4019" in repo.init(2), "lost evaluation stderr")
+    message = repo.check("check-failed", "AR006")["message"]
+    require("MSB4019" in message and "\n" not in message, message)
+    passed["missing-import"] = "MSB4019 in init and check"
+
+    other_version = alternate_version(feed, version)
+    repo = new("release-drift")
+    repo.write("Directory.Packages.props", props(MANAGED, items=entry))
+    repo.init()
+    changed = entry.replace("Include=", f"{release} Include=").replace(version, other_version)
+    default = entry.replace("Include=", release.replace("==", "!=") + " Include=")
+    repo.write("Directory.Packages.props", props(MANAGED, items=default + changed))
+    require(version in repo.check("check-failed", "AR006")["message"], "Release version drift accepted")
+    passed["release-drift"] = "check-failed AR006"
+
+    for name in ("central-update", "override-update", "build-only-update"):
+        repo = new(name)
+        if name == "central-update":
+            repo.write("Directory.Packages.props", props(MANAGED, items=entry))
+        repo.init()
+        condition = ''' Condition="'$(ChArchReport)' != ''"''' if name == "build-only-update" else ""
+        repo.write("Directory.Build.targets", props(items=(
+            f'<ItemGroup{condition}><PackageReference Update="{PACKAGE}" '
+            f'VersionOverride="[{other_version}]" /></ItemGroup>'
+        )))
+        message = repo.check("check-failed", "AR006")["message"]
+        require(version in message, message)
+        if name == "build-only-update":
+            assets = json.loads(repo.read("Shop.Domain/obj/project.assets.json"))
+            require(f"{PACKAGE}/{other_version}" in assets["libraries"], "alternate package did not restore")
+            require(f"resolved {other_version}" in message, message)
+        passed[name] = "check-failed AR006"
 
     # Adding a local feed next to an existing one raises no NU1507. NuGet counts web sources only.
     repo = new("second-folder-feed", "cache-two")

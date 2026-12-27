@@ -1,14 +1,26 @@
 {
   "cases": {
+    "build-only-update": "check-failed AR006",
     "central-entry": [
       "pass",
       "check-failed AR006 on version drift"
     ],
+    "central-update": "check-failed AR006",
+    "global-reference": "reused once, project and shared files unchanged",
+    "imported-reference": "reused once, project and shared files unchanged",
     "inactive-file": "pass with Version",
+    "incompatible-import": "init refused, files unchanged",
+    "lowercase": "pass with lowercase version metadata",
+    "missing-import": "MSB4019 in init and check",
     "multi-target": "init refused, files unchanged",
     "other-central-version": "init refused, files unchanged",
     "override-disabled": "init refused with the entry to add, then pass",
+    "override-update": "check-failed AR006",
     "package-not-found": "check-failed with the NuGet error",
+    "project-opt-out": "ignored inactive PackageVersion",
+    "release-drift": "check-failed AR006",
+    "release-multi": "init refused, files unchanged",
+    "release-only": "pass with VersionOverride",
     "second-folder-feed": "pass without source mapping",
     "version-override": [
       "pass",
