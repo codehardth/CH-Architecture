@@ -1,0 +1,28 @@
+name: POC-MQ02 message compatibility
+on:
+  pull_request:
+    paths: &inputs
+      - 'poc-mq02/**'
+      - '.github/workflows/poc-mq02.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: poc-mq02
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm test

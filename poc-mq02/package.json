@@ -1,0 +1,17 @@
+{
+  "name": "ch-architecture-poc-mq02",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "test": "node --test test.mjs && node run.mjs --check",
+    "bench": "node run.mjs --write",
+    "example": "node check.mjs contracts/producer-v1.yaml contracts/consumer-v1.yaml contracts/producer-v2.yaml contracts/consumer-v2.yaml"
+  },
+  "dependencies": {
+    "@asyncapi/parser": "3.6.6",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.9.1"
+  }
+}
