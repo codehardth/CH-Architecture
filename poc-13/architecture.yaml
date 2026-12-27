@@ -1,0 +1,30 @@
+version: 1
+# All paths are repository relative. Each slot is mandatory.
+checks:
+  backend:
+    root: poc-04/Demo
+    policy: poc-04/architecture.yaml
+  frontend:
+    source: poc-13/price.ts
+    policy: poc-08/architecture.yaml
+  database:
+    source: poc-13/repository.ts
+    policy: poc-db01/architecture.yaml
+    layer: Infrastructure
+  rest:
+    candidate: poc-13/orders.yaml
+    response: poc-13/response.json
+  grpc:
+    baseline: poc-10/orders.proto
+    candidate: poc-13/orders.proto
+    policy: poc-10/architecture.yaml
+  sse:
+    contract: poc-11/asyncapi.yaml
+    capture: poc-13/feed.sse
+    address: /events
+    action: send
+  ws:
+    contract: poc-11/asyncapi.yaml
+    capture: poc-13/subscribe.json
+    address: /socket
+    action: receive
