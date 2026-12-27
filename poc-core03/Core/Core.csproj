@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- Analyze the complete pure boundary including the CORE02 value types. -->
+    <Compile Include="../../poc-core02/Core/*.cs" />
+    <ProjectReference Include="../../poc-core01/Analyzer/Analyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <Compile Include="$(CanaryFile)" Condition="'$(CanaryFile)' != ''" />
+  </ItemGroup>
+</Project>
