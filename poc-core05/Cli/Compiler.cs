@@ -36,7 +36,7 @@ internal static class Compiler
                 throw new Problem("AR006", "No compiler report. Check package restore, the selected target and dotnet build -c Release.");
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
-            return Read(run, project, child.ExitCode) with { Generators = await Generators(run, evaluated, project) };
+            return Read(run, project, child.ExitCode) with { Generators = Generators(run, evaluated) };
         }
         finally { temp.Delete(recursive: true); }
     }
@@ -74,13 +74,13 @@ internal static class Compiler
 
     // The compiler lays generator output out as <assembly>/<type>/<file>. A file that is also a Compile
     // item was put there by hand and gets no credit for its location.
-    private static async Task<Generator[]> Generators(JsonElement run, string evaluated, string project)
+    private static Generator[] Generators(JsonElement run, string evaluated)
     {
         var rows = run.GetProperty("results").EnumerateArray()
             .Where(r => r.GetProperty("ruleId").GetString() == InGenerated).ToArray();
         if (rows.Length == 0) return [];
-        // A failed compilation leaves no evaluation behind, so ask for one.
-        if (!File.Exists(evaluated)) await Evaluate(project, evaluated);
+        // Re-evaluating without building can omit sources added by a late target.
+        if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time Compile inventory.");
         using var doc = JsonDocument.Parse(File.ReadAllText(evaluated));
         var root = doc.RootElement.GetProperty("Properties").GetProperty("ChArchGeneratedPath").GetString()!;
         var written = doc.RootElement.GetProperty("Items").GetProperty("Compile").EnumerateArray()
@@ -90,8 +90,16 @@ internal static class Compiler
         {
             if ((row.TryGetProperty("level", out var level) ? level.GetString() : "warning") != "note")
                 throw new Problem("AR006", $"Changed severity of {InGenerated}. Use unresolved and acceptedGenerators in architecture.yaml.");
-            var finding = Locate(row, InGenerated, "warning");
-            var file = Path.GetFullPath(finding.File!);
+            // The displayed SARIF path can point to an unrelated file after #line.
+            var origin = row.GetProperty("properties").GetProperty("customProperties");
+            var physical = origin.GetProperty("chTree").GetString();
+            if (string.IsNullOrWhiteSpace(physical) || !Path.IsPathFullyQualified(physical) ||
+                !int.TryParse(origin.GetProperty("chLine").GetString(), out var line) || line < 1 ||
+                !int.TryParse(origin.GetProperty("chColumn").GetString(), out var column) || column < 1)
+                throw new Problem("AR006", "Missing physical generator origin.");
+            var file = Path.GetFullPath(physical);
+            var finding = new Diagnostic(InGenerated, "warning", row.GetProperty("message").GetProperty("text").GetString()!,
+                Path.GetRelativePath(".", file).Replace('\\', '/'), line, column);
             var parts = Path.GetRelativePath(root, file).Replace('\\', '/').Split('/');
             if (written.Contains(file) || parts.Length < 3 || parts[0] == "..")
                 throw new Problem("AR006", "Source file inside the generated output directory.",
@@ -104,19 +112,6 @@ internal static class Compiler
             return new Generator(g.Key, g.Count(), forbidden.Length,
                 Sort(forbidden.Length > 0 ? forbidden : g.Select(f => f.Finding)).First());
         })];
-    }
-
-    private static async Task Evaluate(string project, string output)
-    {
-        using var child = Process.Start(new ProcessStartInfo("dotnet")
-        {
-            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
-            ArgumentList = { "msbuild", project, "-p:Configuration=Release", "-getProperty:ChArchGeneratedPath",
-                "-getItem:Compile", "-getResultOutputFile:" + output }
-        }) ?? throw new Problem("AR006", "Could not start dotnet msbuild.");
-        await Task.WhenAll(child.StandardOutput.BaseStream.CopyToAsync(Stream.Null),
-            child.StandardError.BaseStream.CopyToAsync(Stream.Null), child.WaitForExitAsync());
-        if (!File.Exists(output)) throw new Problem("AR006", "Could not evaluate the project.");
     }
 
     private static Receipt Read(JsonElement run, string project, int exit)

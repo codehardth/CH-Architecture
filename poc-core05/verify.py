@@ -277,6 +277,20 @@ def generated(repo, env, probe, passed):
     for name, body in [("generated-lookalike", include), ("late-lookalike", late)]:
         project.write_bytes(xml.replace(b"</Project>", body.encode() + b"</Project>"))
         probe(name, "check-failed", "AR006")
+    # SARIF reports the mapped location. Eligibility must use the physical tree instead.
+    mapped = fake.with_name("Original.cs")
+    mapped.write_text("// existing line mapping input")
+    for name, body, directive in [
+        ("mapped-compile", include, f'#line 700 "{mapped}"'),
+        ("mapped-late-compile", late, f'#line 23 "{mapped}"'),
+        ("mapped-hidden-compile", include, "#line hidden"),
+    ]:
+        project.write_bytes(xml.replace(b"</Project>", body.encode() + b"</Project>"))
+        fake.write_text(directive + "\n" + CLOCK.replace("Pricing", "Hidden"))
+        failure = probe(name, "check-failed", "AR006")
+        (finding,) = failure["diagnostics"]
+        require(finding.get("file") == fake.relative_to(repo).as_posix()
+                and finding.get("line") == 4 and not failure.get("generated"), failure)
     project.write_bytes(xml)
     shutil.rmtree(fake.parents[1])
     price.write_text(JSON_CONTEXT)

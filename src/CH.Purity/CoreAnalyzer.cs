@@ -56,10 +56,20 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return tree.FilePath[root.Length..].Split('/', '\\') is { Length: >= 3 } parts && parts.All(p => p is not ("" or "." or ".."));
     }
 
-    static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, Location? location, string why, string detail) =>
-        FromGenerator(options, location?.SourceTree)
-            ? Diagnostic.Create(Generated, location, d.Id, why + ": " + detail)
-            : Diagnostic.Create(d, location, why, detail);
+    static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, Location? location, string why, string detail)
+    {
+        if (location == null || !FromGenerator(options, location.SourceTree))
+            return Diagnostic.Create(d, location, why, detail);
+
+        // SARIF locations honor #line. Keep the original tree identity and coordinates
+        // separately so that a display mapping cannot select an accepted generator.
+        var span = location.GetLineSpan();
+        var origin = ImmutableDictionary<string, string?>.Empty
+            .Add("chTree", span.Path)
+            .Add("chLine", (span.StartLinePosition.Line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .Add("chColumn", (span.StartLinePosition.Character + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return Diagnostic.Create(Generated, location, origin, d.Id, why + ": " + detail);
+    }
 
     static bool Under(string ns, string root) => ns == root || ns.StartsWith(root + ".", StringComparison.Ordinal);
     static bool Forbidden(string ns, string type, string name) =>
