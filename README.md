@@ -43,7 +43,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-**Next** · [POC-CORE02](#framework-implementation) follows the [CORE01 decision](poc-core01/ADR-CORE01-001.md). [POC-AI01](https://github.com/codehardth/CH-Architecture/pull/21) and [POC-AI02](https://github.com/codehardth/CH-Architecture/pull/22) have separate draft PRs. POC-12 remains deferred. The existing POC-04 gate remains available independently.
+**Next** · POC-CORE03 will use the [typed specifications](poc-core02/README.md) from CORE02. [POC-AI01](https://github.com/codehardth/CH-Architecture/pull/21) and [POC-AI02](https://github.com/codehardth/CH-Architecture/pull/22) have separate draft PRs. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
@@ -58,7 +58,7 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | Stage | Experiment | Evidence needed |
 |---|---|---|
 | [POC-CORE01](poc-core01/README.md) | Python vs C# .NET 11 | [16,492 cases](poc-core01/results/correctness.json), [benchmarks](poc-core01/results/benchmark.json), deployment, maintainability, CH.Purity self-check and [ADR](poc-core01/ADR-CORE01-001.md) |
-| POC-CORE02 | Strongly typed architecture specification | YAML to C# domain model with invalid configuration fixtures and useful diagnostics |
+| [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [96 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
 | POC-CORE03 | Functional policy engine | Pure functions and discriminated unions that preserve all four gate outcomes |
 | POC-CORE04 | Analyzer plugin protocol | Versioned multi-language contracts with capability and failure handling |
 | POC-CORE05 | CH.Architecture CLI | Installable .NET tool with stable diagnostics and CI exit codes |

@@ -1,5 +1,6 @@
 """Build the real candidate with CH.Purity and challenge the same build with injected code."""
 
+import argparse
 import re
 import subprocess
 import tempfile
@@ -41,10 +42,18 @@ def check(source=None, diagnostic=None, allow_clean=False):
             ok = run.returncode == 0
         if not ok:
             raise RuntimeError(run.stdout)
-        print(source or "Core/Gate.cs", "=>", diagnostic or "clean", flush=True)
+        print(source or "Core", "=>", diagnostic or "clean", flush=True)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--project-root",
+        type=Path,
+        default=HERE,
+        help="Directory containing Core/Core.csproj",
+    )
+    HERE = parser.parse_args().project_root.resolve()
     check()
     check("DateTime Read() => DateTime.UtcNow;", "FC012")
     check("int Invoke(Func<int> callback) => callback();", "FC012U")

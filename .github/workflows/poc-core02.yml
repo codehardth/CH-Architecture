@@ -1,0 +1,38 @@
+name: POC-CORE02 typed specifications
+on:
+  pull_request:
+    paths:
+      - 'poc-core02/**'
+      - 'poc-core01/Analyzer/**'
+      - 'poc-core01/Directory.Build.props'
+      - 'poc-core01/selfcheck.py'
+      - 'src/CH.Purity/**'
+      - 'poc-03/policy.py'
+      - 'poc-04/architecture.yaml'
+      - 'poc-04/cases.yaml'
+      - 'poc-04/spec.py'
+      - 'poc-13/architecture.yaml'
+      - 'poc-13/gate.py'
+      - '.github/workflows/poc-core02.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: poc-core02
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - run: python3 -m pip install PyYAML==6.0.3
+      - run: python3 ../poc-core01/selfcheck.py --project-root .
+      - run: python3 verify.py
