@@ -107,7 +107,12 @@ def grpc(paths, policy, work):
             folder,
         )
         require(rc == 0, "invalid proto " + err[:200])
-    current = json.loads((work / "candidate.json").read_text())["file"][0]
+    # Imported files come first in the descriptor set, so select ours by name.
+    (current,) = [
+        f
+        for f in json.loads((work / "candidate.json").read_text())["file"]
+        if f["name"] == "orders.proto"
+    ]
     services = current.get("service", [])
     missing = policy["service"] not in [
         current.get("package", "") + "." + s["name"] for s in services

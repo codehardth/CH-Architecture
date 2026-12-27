@@ -9,7 +9,7 @@
 | Required check | Input | Live evidence |
 |---|---|---|
 | Backend | POC-04 demo and policy | .NET build, references, compiler diagnostics, per-layer analyzer coverage including FC012 on Core |
-| Frontend | price.ts and POC-08 policy | TypeScript compiler and call trace from the exported function |
+| Frontend | price.ts and POC-08 policy | TypeScript compiler and call trace from the exported function. Other exports and load-time code need review |
 | Database | repository.ts and POC-DB01 layer | Resolved TypeScript driver imports and operations, with pg allowed in Infrastructure |
 | REST | orders.yaml and response.json | POC-09 baseline, oasdiff, generated TypeScript client check and directional payload validation |
 | gRPC | orders.proto against POC-10 baseline | Buf WIRE_JSON and FILE diagnostics, service presence and browser-incompatible client streams |
@@ -37,6 +37,7 @@ done
 cd poc-13
 python3 gate.py architecture.yaml
 python3 -m unittest -v
+node --test scope.test.mjs
 python3 benchmark.py
 ```
 
@@ -44,9 +45,11 @@ To check a proposed change, copy the manifest and change the input path for that
 
 ## Results and limits
 
-21 scenarios matched, with 2 passes, 11 blocks, 4 reviews and 4 expected check failures. Six additional tests cover orchestration and failure handling. The benchmark first executes the complete baseline. It then reruns each changed adapter on mutated inputs, reusing the other baseline results. Two mixed cases combine those observations to test precedence. The CLI itself does no cross-run caching.
+26 scenarios matched, with 4 passes, 12 blocks, 6 reviews and 4 expected check failures. Six additional tests cover orchestration and failure handling, and one covers which TypeScript exports and load-time statements need review. The benchmark first executes the complete baseline. It then reruns each changed adapter on mutated inputs, reusing the other baseline results. Two mixed cases combine those observations to test precedence. The CLI itself does no cross-run caching.
 
 - A clock read inside Core and one inside a TypeScript helper both block. The database adapter detects moving the same PostgreSQL code from Infrastructure into Core.
+- The frontend checker follows one exported function. [scope.mjs](scope.mjs) reports every other runtime export of that file, and load-time code in it and its local imports, as review. Plain constant values and types pass. A file without exactly one exported function fails the check.
+- A proto that imports another file, such as Timestamp, is compared by its own services. The descriptor set lists imports first.
 - Changing readOrder breaks the sample consumer's indexed operation type. Renaming placeOrder still passes because the consumer uses the path for that operation. A negative response amount blocks with unchanged schema.
 - Stream direction comes from the observer. A truncated SSE event needs review. Missing captures fail the check.
 - This composition checks the selected fixtures. It does not establish semantic agreement across all layers or discover unlisted entry points. The database check uses the TypeScript profile. The gRPC check uses Buf descriptors and omits the generated-client and transport exercises from POC-10. GraphQL remains deferred.

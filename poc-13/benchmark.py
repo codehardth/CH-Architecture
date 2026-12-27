@@ -63,6 +63,47 @@ def run(work):
         "review",
         source=write("opaque.ts", "export function price(fn:()=>number){return fn();}"),
     )
+    export = probe(
+        "frontend-unscanned-export",
+        "frontend",
+        "review",
+        source=write(
+            "arrow.ts",
+            "export function price(){return 1}\nexport const now=()=>Date.now();",
+        ),
+    )
+    require(
+        [(x["line"], x["reason"]) for x in export["findings"]]
+        == [(2, "Export not analyzed")],
+        "missed export",
+    )
+    write("rate.ts", "const at=Date.now();\nexport function rate(){return at}")
+    loaded = probe(
+        "frontend-module-code",
+        "frontend",
+        "review",
+        source=write(
+            "module.ts",
+            'import {rate} from "./rate";\nexport function price(){return rate()}',
+        ),
+    )
+    require(
+        [(x["file"], x["reason"]) for x in loaded["findings"]]
+        == [("rate.ts", "Module-level code not analyzed")],
+        "missed load-time effect",
+    )
+    probe(
+        "frontend-plain-values",
+        "frontend",
+        "pass",
+        source=write(
+            "values.ts",
+            "export interface Line {qty:number}\n"
+            "export const RATES={vat:7,fees:[1,2]} as const;\n"
+            "const half=(n:number)=>n/2;\n"
+            "export function price(l:Line){return half(l.qty)}",
+        ),
+    )
     probe(
         "typescript-error",
         "frontend",
@@ -124,6 +165,29 @@ def run(work):
             verdict,
             candidate=write(name + ".proto", proto.replace(old, new)),
         )
+    dated = proto.replace(
+        "package orders.v1;",
+        'package orders.v1;\nimport "google/protobuf/timestamp.proto";',
+    ).replace(
+        "int32 units = 2;",
+        "int32 units = 2;\n  google.protobuf.Timestamp placed_at = 3;",
+    )
+    probe(
+        "rpc-import-timestamp", "grpc", "pass", candidate=write("dated.proto", dated)
+    )
+    upload = probe(
+        "rpc-import-new-upload",
+        "grpc",
+        "block",
+        candidate=write(
+            "upload.proto",
+            dated + "service Files { rpc Upload(stream Query) returns (Order); }\n",
+        ),
+    )
+    require(
+        upload["unsupported"] == ["Files.Upload"] and not upload["missingService"],
+        "service lost behind an import",
+    )
     probe("sse-wrong-way", "sse", "block", action="receive")
     probe("sse-truncated", "sse", "review", capture=write("partial.sse", "data: {"))
     probe("sse-missing", "sse", "check-failed", capture="poc-13/absent.sse")

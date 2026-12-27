@@ -275,6 +275,45 @@
       "status": "review"
     },
     {
+      "case": "frontend-unscanned-export",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "review",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "frontend-module-code",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "review",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "frontend-plain-values",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "pass"
+    },
+    {
       "case": "typescript-error",
       "checks": {
         "backend": "pass",
@@ -403,6 +442,32 @@
         "ws": "pass"
       },
       "status": "review"
+    },
+    {
+      "case": "rpc-import-timestamp",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "case": "rpc-import-new-upload",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "block",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
     },
     {
       "case": "sse-wrong-way",
