@@ -1,0 +1,52 @@
+name: POC-CORE04 analyzer plugin protocol
+on:
+  pull_request:
+    paths:
+      - 'poc-core04/**'
+      - 'poc-core03/**'
+      - 'poc-core02/Core/**'
+      - 'poc-core02/Reader/**'
+      - 'poc-core01/Analyzer/**'
+      - 'poc-core01/Directory.Build.props'
+      - 'poc-core01/selfcheck.py'
+      - 'src/CH.Purity/**'
+      - 'poc-03/**'
+      - 'poc-04/**'
+      - 'poc-08/**'
+      - 'poc-09/**'
+      - 'poc-10/**'
+      - 'poc-11/**'
+      - 'poc-db01/**'
+      - 'poc-13/**'
+      - '.github/workflows/poc-core04.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install adapter dependencies
+        run: |
+          python3 -m pip install -r poc-04/requirements.txt
+          for dir in poc-08 poc-09 poc-10 poc-11; do
+            (cd "$dir" && npm ci --ignore-scripts --no-fund --no-audit)
+          done
+      - name: Verify protocol, live analyzers and recorded evidence
+        working-directory: poc-core04
+        run: python3 -u verify.py
+      - name: Check the policy engine with CH.Purity
+        working-directory: poc-core03
+        run: python3 ../poc-core01/selfcheck.py --project-root .

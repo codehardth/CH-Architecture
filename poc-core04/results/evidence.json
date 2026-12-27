@@ -1,0 +1,181 @@
+{
+  "baseline": [
+    {
+      "check": {
+        "exit": 0,
+        "slot": "backend",
+        "status": "pass"
+      },
+      "covered": [
+        "layers",
+        "unions",
+        "purity"
+      ],
+      "plugin": "ch.gates"
+    },
+    {
+      "check": {
+        "exit": 0,
+        "slot": "frontend",
+        "status": "pass"
+      },
+      "covered": [
+        "ts-purity",
+        "module-scope"
+      ],
+      "plugin": "ch.gates"
+    },
+    {
+      "check": {
+        "exit": 0,
+        "slot": "database",
+        "status": "pass"
+      },
+      "covered": [
+        "driver-access"
+      ],
+      "plugin": "ch.gates"
+    },
+    {
+      "check": {
+        "exit": 0,
+        "slot": "rest",
+        "status": "pass"
+      },
+      "covered": [
+        "openapi-diff",
+        "wire",
+        "client"
+      ],
+      "plugin": "ch.gates"
+    },
+    {
+      "check": {
+        "exit": 0,
+        "slot": "grpc",
+        "status": "pass"
+      },
+      "covered": [
+        "WIRE_JSON",
+        "FILE",
+        "service"
+      ],
+      "plugin": "ch.gates"
+    },
+    {
+      "check": {
+        "exit": 0,
+        "slot": "sse",
+        "status": "pass"
+      },
+      "covered": [
+        "asyncapi",
+        "sse"
+      ],
+      "plugin": "ch.streams"
+    },
+    {
+      "check": {
+        "exit": 0,
+        "slot": "ws",
+        "status": "pass"
+      },
+      "covered": [
+        "asyncapi",
+        "ws"
+      ],
+      "plugin": "ch.streams"
+    }
+  ],
+  "invalidManifest": "SPEC002",
+  "missingAnalyzer": [
+    "AR006"
+  ],
+  "mixed": [
+    {
+      "exit": 2,
+      "slot": "backend",
+      "status": "check-failed"
+    },
+    {
+      "exit": 1,
+      "slot": "frontend",
+      "status": "block"
+    },
+    {
+      "exit": 1,
+      "slot": "database",
+      "status": "block"
+    },
+    {
+      "exit": 0,
+      "slot": "rest",
+      "status": "pass"
+    },
+    {
+      "exit": 0,
+      "slot": "grpc",
+      "status": "pass"
+    },
+    {
+      "exit": 3,
+      "slot": "sse",
+      "status": "review"
+    },
+    {
+      "exit": 1,
+      "slot": "ws",
+      "status": "block"
+    }
+  ],
+  "probes": {
+    "assembly-mismatch": "block",
+    "bad-utf8": "invalid-response",
+    "bad-version": "version",
+    "crash": "invalid-response",
+    "cycle": "block",
+    "direction": "stream-evidence",
+    "drop-AR001": "missing-analyzer",
+    "drop-DU001": "missing-analyzer",
+    "drop-FC012": "missing-analyzer",
+    "drop-FC012U": "missing-analyzer",
+    "duplicate-capability": "capabilities",
+    "duplicate-key": "invalid-response",
+    "duplicate-rule": "missing-analyzer",
+    "exit-mismatch": "exit-mismatch",
+    "extra-output": "invalid-response",
+    "failed-build": "incomplete-build",
+    "flood": "output-limit",
+    "handshake-exit": "handshake-exit",
+    "hang": "timeout",
+    "hidden-driver": "database-evidence",
+    "hidden-error": "diagnostic-mismatch",
+    "invalid-text": "invalid-response",
+    "lost-telemetry": "invalid-response",
+    "missing-buf": "invalid-response",
+    "missing-capability": "capabilities",
+    "missing-client": "invalid-response",
+    "missing-coverage": "missing-coverage",
+    "missing-evidence": "missing-evidence",
+    "missing-plugin": "start",
+    "no-core-block": "incomplete-build",
+    "no-layer": "incomplete-build",
+    "no-visit": "frontend-evidence",
+    "orphan": "block",
+    "skipped": "incomplete-build",
+    "stale-id": "wrong-request",
+    "stale-manifest": "wrong-request",
+    "status-disagreement": "status-mismatch",
+    "unbuilt-purity": "incomplete-build",
+    "unknown-field": "invalid-shape",
+    "unknown-status": "unknown-status",
+    "valid": "pass",
+    "valid-block": "block",
+    "valid-failure": "plugin-failure",
+    "valid-review": "review",
+    "wrong-operation": "wrong-request",
+    "wrong-plugin": "wrong-request",
+    "wrong-policy": "missing-analyzer",
+    "wrong-slot": "wrong-request"
+  }
+}
