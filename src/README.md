@@ -6,6 +6,26 @@ The Functional Core purity analyzer, extracted from [POC-03](../poc-03/Purity/Co
 - `CallIndex` attributes those findings to method bodies and links calls across assemblies.
 - `CallGraph.Trace` returns the verdict for an entry point with the shortest path to each finding.
 
+- `ImplicitCalls` and `Formatting` cover code the compiler writes, such as `Dispose`, `Deconstruct` and `ToString`.
+- `PureApi` lists standard library members that are safe, together with the conditions on their arguments.
+
+## What passes and what needs review
+
+| Code | Verdict | Why |
+|---|---|---|
+| `lines.Sum(l => l.Qty)` | pass | The lambda is checked as part of the method |
+| `lines.Sum(f)` with `f` supplied by the caller | review | Nobody knows what `f` does |
+| `xs.Sum()` with `IEnumerable<int> xs` | review | Enumerating may run any iterator |
+| `vendors.OrderBy(v => v.Name)` | review | String order follows the current culture. Pass `StringComparer.Ordinal` |
+| `$"{count}"`, `$"{seq:D5}"` | pass | Policy choice for integers. A negative sign can still vary by culture |
+| `$"{amount}"`, `$"{count:N0}"` | review | Use `string.Create(CultureInfo.InvariantCulture, ...)` |
+| `a == b` on records | pass when every field compares plainly | A custom `Equals` needs review, and so does a type seen only as metadata in `Distinct` or `GroupBy` |
+| `array[0] = x` on a new array | block | Ownership is the subject of [POC-06](../poc-06/README.md) |
+
+language-ext is not covered. Its types need review as code outside the analyzed source.
+
+Before adding a member to `PureApi`, add a case to `Effects` or `Unknown` for whatever its arguments can smuggle in. An allowlist without those conditions let effects through in the first prototype.
+
 ## Test
 
 .NET SDK 10 or later. Roslyn is taken from the SDK, so nothing is restored from NuGet.

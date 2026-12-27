@@ -68,6 +68,10 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                         // A synthesized record Deconstruct only copies properties.
                         foreach (var m in type.GetMembers("Deconstruct").OfType<IMethodSymbol>())
                             if (type.IsRecord && m.IsImplicitlyDeclared) nodes.Add(Key(m));
+                        // Synthesized equality over plain values has nothing to follow. Any other kind stays unresolved.
+                        if (type.IsRecord && PureApi.PlainEquality(type))
+                            foreach (var m in type.GetMembers().OfType<IMethodSymbol>())
+                                if (m.IsImplicitlyDeclared && m.Name is "op_Equality" or "op_Inequality" or "Equals") nodes.Add(Key(m));
                         foreach (var prop in type.GetMembers().OfType<IPropertySymbol>())
                             if (prop.IsImplicitlyDeclared || prop.DeclaringSyntaxReferences.Any(r =>
                                 r.GetSyntax() is ParameterSyntax))
@@ -191,16 +195,17 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
         foreach (var (method, kind) in ImplicitCalls.Of(op)) Follow(method, kind);
         switch (op)
         {
+            case IAnonymousFunctionOperation f when PureApi.IsInline(f): break;
             case IAnonymousFunctionOperation:
                 Unknown("Deferred lambda body");
                 return;
             case IMethodReferenceOperation x: Follow(x.Method, "method-group"); break;
             case ISpreadOperation x:
-                if (Formatting.Strip(x.Operand).Type is { } spread && spread is not IArrayTypeSymbol && spread.SpecialType != SpecialType.System_String)
-                    Unknown("Deferred enumeration: " + spread);
+                if (!PureApi.Materialized(x.Operand)) Unknown("Deferred enumeration: " + Formatting.Strip(x.Operand).Type);
                 break;
             case IInvocationOperation x: Follow(x.TargetMethod, "call"); break;
             case IObjectCreationOperation x: Follow(x.Constructor, "new"); break;
+            case IPropertyReferenceOperation { Property.Name: "Key" } x when PureApi.IsGrouping(x.Instance): break;
             case IPropertyReferenceOperation x:
                 if (x.Parent is not ISimpleAssignmentOperation a || a.Target != x)
                     Follow(x.Property.GetMethod,"get");
@@ -217,10 +222,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
             case IIncrementOrDecrementOperation x: Follow(x.OperatorMethod,"increment"); break;
             case ICompoundAssignmentOperation x: Follow(x.OperatorMethod,"compound"); break;
             case IForEachLoopOperation loop:
-                var operand = loop.Collection;
-                while (operand is IConversionOperation { IsImplicit:true } conversion) operand=conversion.Operand;
-                if (operand.Type is not IArrayTypeSymbol && operand.Type?.SpecialType != SpecialType.System_String)
-                    Unknown("Deferred enumeration: " + operand.Type);
+                if (!PureApi.Materialized(loop.Collection)) Unknown("Deferred enumeration: " + Formatting.Strip(loop.Collection).Type);
                 break;
         }
         foreach (var child in op.ChildOperations) Walk(owner,child,body,direct);

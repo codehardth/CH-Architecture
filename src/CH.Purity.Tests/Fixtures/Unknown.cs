@@ -13,4 +13,8 @@ public static class Unknown
     public static string FormatObject(object o) => $"{o}";
     public static string FormatGeneric<T>(T value) => "v" + value;
     public static bool GenericEquality<T>(ImmutableArray<T> xs, T x) => xs.Contains(x);
+    public static int WrappedDelegate(ImmutableArray<int> xs, Func<int, int> f) => xs.Sum(new Func<int, int>(f));
+    public static int StoredLambda(ImmutableArray<int> xs, Func<int, int> g) { Func<int, int> f = x => x; f = g; return xs.Sum(f); }
+    public static int ReassignedQuery(ImmutableArray<int> xs, IEnumerable<int> other) { var q = xs.Where(x => x > 0); q = other; return q.Sum(); }
+    public static int InjectedGroup(IGrouping<string, int> g) => g.Sum();
 }

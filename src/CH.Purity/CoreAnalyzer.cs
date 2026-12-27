@@ -75,11 +75,11 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             c.ReportDiagnostic(Diagnostic.Create(d, op.Syntax.GetLocation(), why, detail ?? op.Kind.ToString()));
         foreach (var (method, _) in ImplicitCalls.Of(op)) Classify(method.AssociatedSymbol ?? method);
         foreach (var value in Formatting.Values(op))
-            if (value.Doubt != null) Flag(Review,value.Doubt);
+            if (value.Doubt != null && !(value.Doubt == Formatting.Culture && PureApi.IsPinned(op))) Flag(Review,value.Doubt);
         if (op is IAssignmentOperation or IIncrementOrDecrementOperation)
         {
             var target = op is IAssignmentOperation a ? a.Target : ((IIncrementOrDecrementOperation)op).Target;
-            if (IsLocal(target, c.ContainingSymbol)) return;
+            if (IsLocal(target, c.ContainingSymbol) || op.Parent is IAnonymousObjectCreationOperation) return;
             if (target is IPropertyReferenceOperation { Property.SetMethod.IsInitOnly:true }) return;
             if (target is IFieldReferenceOperation { Field.IsReadOnly:true, Field.IsStatic:false }
                 && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
@@ -88,6 +88,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             return;
         }
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value, c.ContainingSymbol)) return;
+        // The compiler creates the handler for an interpolated string argument. Nobody else can see it.
+        if (op is IArgumentOperation { Value: IInterpolatedStringHandlerCreationOperation }) return;
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out })
         { Flag(Review,"Writable alias"); return; }
         if (op is IEventAssignmentOperation or ILockOperation)
@@ -120,9 +122,13 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             { Flag(Block,"Restricted API",display); return; }
             if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
             { Flag(Block,"Mutable global read",display); return; }
+            if (op is IPropertyReferenceOperation { Property.Name:"Key" } key && PureApi.IsGrouping(key.Instance)) return;
             if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
                 member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
             { Flag(Review,"Runtime dispatch",display); return; }
+            if (PureApi.Known(member))
+            { if (PureApi.Doubt(op,member) is { } doubt) Flag(Review,doubt,display); return; }
+            if (owner.Name == "DefaultInterpolatedStringHandler" && PureApi.IsPinned(op)) return;
             if (member is IFieldSymbol { IsStatic:true, IsReadOnly:true } field &&
                 !field.Type.IsValueType && field.Type.SpecialType != SpecialType.System_String)
             { Flag(Review,"Shared reference",display); return; }
@@ -133,9 +139,6 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly))
             {
                 if (type is "System.Math" or "System.MathF" ||
-                    owner.SpecialType == SpecialType.System_String && member.Name is "Length" or "Chars" ||
-                    owner.SpecialType == SpecialType.System_Decimal && member.Name.StartsWith("op_",StringComparison.Ordinal) ||
-                    type == "System.DateTime" && member.Name is "DayOfWeek" or "Year" or "Month" or "Day" ||
                     owner.SpecialType == SpecialType.System_Object && member.Name == ".ctor") return;
             }
             Flag(Review,"Outside analyzed source",display);
