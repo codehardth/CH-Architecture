@@ -43,7 +43,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-**Next** · POC-CORE06 will check the framework’s own architecture. The [CORE05 preview](poc-core05/README.md) packages the Core purity check for other repositories. [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
+**Self-check** · [POC-CORE06](poc-core06/README.md) checks the framework’s project boundaries and runs the packaged CLI against its three Core projects. The [CORE05 preview](poc-core05/README.md) packages the Core purity check for other repositories. [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
@@ -53,7 +53,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ### Framework implementation
 
-CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. CORE06 expands the first self-check to the framework.
+CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. CORE06 checks the Release project graph and both the source and packaged analyzers.
 
 | Stage | Experiment | Evidence needed |
 |---|---|---|
@@ -63,7 +63,7 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | [POC-CORE04](poc-core04/README.md) | Analyzer plugin protocol | [48 probes and two live scans](poc-core04/results/evidence.json) with a .NET 11 host, Python and Node.js adapters, coverage checks and failure handling |
 | [POC-CORE05](poc-core05/README.md) | CH.Architecture CLI and distribution | [Installation evidence](poc-core05/results/evidence.json) for a .NET tool, NuGet analyzer, repeatable init, text, JSON and SARIF output |
 | CORE05 adoption check | [Install in a different repository in five minutes](#five-minute-installation-goal) | Timed clean checkout, real diagnostic, successful repair and reproducible CI setup |
-| POC-CORE06 | Self-hosting | Enforce the framework's architecture on its own projects and demonstrate detection of seeded violations in CI |
+| [POC-CORE06](poc-core06/README.md) | Self-hosting | [12 projects and 18 deliberate violations](poc-core06/results/evidence.json) covering boundaries, source and package builds, analyzer removal and suppressed findings |
 
 ### Five-minute installation goal
 

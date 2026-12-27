@@ -1,0 +1,43 @@
+name: POC-CORE06 self-hosting
+on:
+  pull_request:
+    paths: &inputs
+      - 'poc-core0[1-6]/**'
+      - 'src/CH.Purity/**'
+      - 'Directory.Build.*'
+      - 'Directory.Packages.props'
+      - '.editorconfig'
+      - '.globalconfig'
+      - 'NuGet.Config'
+      - '.github/workflows/poc-core06.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  self-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - run: python3 -m pip install PyYAML==6.0.3
+      - name: Check the Release graph, analyzer execution and installed CLI
+        run: python3 -u poc-core06/verify.py
+      - name: Save self-check evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CH-Architecture-CORE06
+          path: poc-core06/.work/report.json
+          include-hidden-files: true
+          if-no-files-found: error

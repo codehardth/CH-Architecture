@@ -1,0 +1,315 @@
+{
+  "cli": {
+    "poc-core01/Core/Core.csproj": {
+      "covered": [
+        "FC012",
+        "FC012U"
+      ],
+      "diagnostics": [],
+      "exit": 0,
+      "project": "Core/Core.csproj",
+      "schema": "ch.architecture/1",
+      "status": "pass"
+    },
+    "poc-core02/Core/Core.csproj": {
+      "covered": [
+        "FC012",
+        "FC012U"
+      ],
+      "diagnostics": [],
+      "exit": 0,
+      "project": "Core/Core.csproj",
+      "schema": "ch.architecture/1",
+      "status": "pass"
+    },
+    "poc-core03/Core/Core.csproj": {
+      "covered": [
+        "FC012",
+        "FC012U"
+      ],
+      "diagnostics": [],
+      "exit": 0,
+      "project": "Core/Core.csproj",
+      "schema": "ch.architecture/1",
+      "status": "pass"
+    }
+  },
+  "compilerCoverage": {
+    "poc-core01/Core/Core.csproj": [
+      "FC012",
+      "FC012U"
+    ],
+    "poc-core02/Core/Core.csproj": [
+      "FC012",
+      "FC012U"
+    ],
+    "poc-core03/Core/Core.csproj": [
+      "FC012",
+      "FC012U"
+    ]
+  },
+  "mutations": {
+    "analyzer-as-runtime": {
+      "rule": "AR004",
+      "status": "block"
+    },
+    "callback": {
+      "rule": "FC012U",
+      "status": "block"
+    },
+    "clock": {
+      "rule": "FC012",
+      "status": "block"
+    },
+    "duplicate-version": {
+      "rule": "SPEC002",
+      "status": "check-failed"
+    },
+    "excluded-source": {
+      "rule": "AR003",
+      "status": "block"
+    },
+    "imported-shell-edge": {
+      "rule": "AR004",
+      "status": "block"
+    },
+    "io": {
+      "rule": "FC012",
+      "status": "block"
+    },
+    "late-binary": {
+      "rule": "AR004",
+      "status": "block"
+    },
+    "linked-shell-source": {
+      "rule": "AR003",
+      "status": "block"
+    },
+    "native-clock": {
+      "rule": "FC012",
+      "status": "block"
+    },
+    "no-warn": {
+      "rule": "AR006",
+      "status": "check-failed"
+    },
+    "package-in-core": {
+      "rule": "AR004",
+      "status": "block"
+    },
+    "relabelled-core": {
+      "rule": "SPEC004",
+      "status": "check-failed"
+    },
+    "removed-before-compile": {
+      "rule": "AR006",
+      "status": "check-failed"
+    },
+    "removed-package-analyzer": {
+      "rule": "AR006",
+      "status": "check-failed"
+    },
+    "removed-source-analyzer": {
+      "rule": "AR006",
+      "status": "check-failed"
+    },
+    "suppressed-generated-clock": {
+      "rule": "AR006",
+      "status": "check-failed"
+    },
+    "unmapped-project": {
+      "rule": "AR003",
+      "status": "block"
+    }
+  },
+  "projects": {
+    "poc-core01/Analyzer/Analyzer.csproj": {
+      "analyzers": [],
+      "binaries": [
+        "Microsoft.CodeAnalysis",
+        "Microsoft.CodeAnalysis.CSharp"
+      ],
+      "packages": [],
+      "references": [],
+      "role": "analyzer",
+      "sources": [
+        "src/CH.Purity/CallGraph.cs",
+        "src/CH.Purity/CallIndex.cs",
+        "src/CH.Purity/CoreAnalyzer.cs",
+        "src/CH.Purity/Formatting.cs",
+        "src/CH.Purity/ImplicitCalls.cs",
+        "src/CH.Purity/PureApi.cs"
+      ]
+    },
+    "poc-core01/Cli/Cli.csproj": {
+      "analyzers": [],
+      "binaries": [],
+      "packages": [],
+      "references": [
+        "poc-core01/Core/Core.csproj"
+      ],
+      "role": "shell",
+      "sources": [
+        "poc-core01/Cli/Program.cs"
+      ]
+    },
+    "poc-core01/Core/Core.csproj": {
+      "analyzers": [
+        "poc-core01/Analyzer/Analyzer.csproj"
+      ],
+      "binaries": [],
+      "packages": [],
+      "references": [],
+      "role": "core",
+      "sources": [
+        "poc-core01/Core/Gate.cs"
+      ]
+    },
+    "poc-core02/Core/Core.csproj": {
+      "analyzers": [
+        "poc-core01/Analyzer/Analyzer.csproj"
+      ],
+      "binaries": [],
+      "packages": [],
+      "references": [],
+      "role": "core",
+      "sources": [
+        "poc-core02/Core/Consistency.cs",
+        "poc-core02/Core/Specification.cs"
+      ]
+    },
+    "poc-core02/Reader/Reader.csproj": {
+      "analyzers": [],
+      "binaries": [],
+      "packages": [
+        "YamlDotNet"
+      ],
+      "references": [
+        "poc-core02/Core/Core.csproj"
+      ],
+      "role": "shell",
+      "sources": [
+        "poc-core02/Reader/Binding.cs",
+        "poc-core02/Reader/Document.cs",
+        "poc-core02/Reader/Program.cs"
+      ]
+    },
+    "poc-core03/Core/Core.csproj": {
+      "analyzers": [
+        "poc-core01/Analyzer/Analyzer.csproj"
+      ],
+      "binaries": [],
+      "packages": [],
+      "references": [],
+      "role": "core",
+      "sources": [
+        "poc-core02/Core/Consistency.cs",
+        "poc-core02/Core/Specification.cs",
+        "poc-core03/Core/Decision.cs",
+        "poc-core03/Core/Fcis.cs",
+        "poc-core03/Core/Gate.cs"
+      ]
+    },
+    "poc-core03/Shell/Shell.csproj": {
+      "analyzers": [],
+      "binaries": [],
+      "packages": [
+        "YamlDotNet"
+      ],
+      "references": [
+        "poc-core03/Core/Core.csproj"
+      ],
+      "role": "shell",
+      "sources": [
+        "poc-core02/Reader/Binding.cs",
+        "poc-core02/Reader/Document.cs",
+        "poc-core03/Shell/EvidenceReader.cs",
+        "poc-core03/Shell/Program.cs"
+      ]
+    },
+    "poc-core03/Tests/Tests.csproj": {
+      "analyzers": [],
+      "binaries": [],
+      "packages": [],
+      "references": [
+        "poc-core03/Core/Core.csproj"
+      ],
+      "role": "tests",
+      "sources": [
+        "poc-core03/Tests/Program.cs"
+      ]
+    },
+    "poc-core04/Host/Host.csproj": {
+      "analyzers": [],
+      "binaries": [],
+      "packages": [
+        "YamlDotNet"
+      ],
+      "references": [
+        "poc-core03/Core/Core.csproj"
+      ],
+      "role": "shell",
+      "sources": [
+        "poc-core02/Reader/Binding.cs",
+        "poc-core02/Reader/Document.cs",
+        "poc-core04/Host/Coverage.cs",
+        "poc-core04/Host/Program.cs",
+        "poc-core04/Host/Protocol.cs",
+        "poc-core04/Host/Transport.cs"
+      ]
+    },
+    "poc-core04/Tests/ProtocolTests.csproj": {
+      "analyzers": [],
+      "binaries": [],
+      "packages": [],
+      "references": [
+        "poc-core04/Host/Host.csproj"
+      ],
+      "role": "tests",
+      "sources": [
+        "poc-core04/Tests/Program.cs"
+      ]
+    },
+    "poc-core05/Analyzer/CH.Architecture.Purity.csproj": {
+      "analyzers": [],
+      "binaries": [
+        "Microsoft.CodeAnalysis",
+        "Microsoft.CodeAnalysis.CSharp"
+      ],
+      "packages": [],
+      "references": [],
+      "role": "analyzer",
+      "sources": [
+        "src/CH.Purity/CallGraph.cs",
+        "src/CH.Purity/CallIndex.cs",
+        "src/CH.Purity/CoreAnalyzer.cs",
+        "src/CH.Purity/Formatting.cs",
+        "src/CH.Purity/ImplicitCalls.cs",
+        "src/CH.Purity/PureApi.cs"
+      ]
+    },
+    "poc-core05/Cli/CH.Architecture.csproj": {
+      "analyzers": [],
+      "binaries": [],
+      "packages": [
+        "YamlDotNet"
+      ],
+      "references": [
+        "poc-core03/Core/Core.csproj"
+      ],
+      "role": "shell",
+      "sources": [
+        "poc-core02/Reader/Document.cs",
+        "poc-core04/Host/Coverage.cs",
+        "poc-core04/Host/Protocol.cs",
+        "poc-core04/Host/Transport.cs",
+        "poc-core05/Cli/Adapter.cs",
+        "poc-core05/Cli/Compiler.cs",
+        "poc-core05/Cli/Configuration.cs",
+        "poc-core05/Cli/Program.cs",
+        "poc-core05/Cli/Report.cs"
+      ]
+    }
+  },
+  "status": "pass"
+}
