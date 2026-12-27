@@ -3,4 +3,6 @@ service: orders.v1.Orders
 # Require every published method to be callable by both browser clients.
 requiredClients: [connectGrpcWeb, grpcWebText]
 block: WIRE_JSON
+# Deleting a published method breaks callers we cannot see. Buf reports these only under FILE.
+blockRules: [RPC_NO_DELETE, SERVICE_NO_DELETE]
 review: FILE

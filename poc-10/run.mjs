@@ -106,13 +106,18 @@ async function evaluate(work, id, source) {
   for (const mode of ["WIRE", "WIRE_JSON", "FILE"])
     diffs[mode] = breaking(cwd, path.join(work, "unchanged"), mode);
   const diagnostics = compile(out);
-  const { Orders } = await import(path.join(out, "es/orders_pb.js"));
+  const { Orders, file_orders } = await import(
+    path.join(out, "es/orders_pb.js")
+  );
   const stub = read(path.join(out, "web/OrdersServiceClientPb.ts"));
-  const methods = Orders.methods.map((m) => ({
-    name: m.name,
-    kind: m.methodKind,
-    webStub: stub.includes("'/" + Orders.typeName + "/" + m.name + "'"),
-  }));
+  // Every service in the file is published, not only the one the readers use.
+  const methods = file_orders.services
+    .flatMap((s) => s.methods)
+    .map((m) => ({
+      name: m.parent.name + "." + m.name,
+      kind: m.methodKind,
+      webStub: stub.includes("'/" + m.parent.typeName + "/" + m.name + "'"),
+    }));
   const unsupported = methods
     .filter((m) =>
       config.requiredClients.some((client) =>
@@ -125,6 +130,7 @@ async function evaluate(work, id, source) {
   const block =
     Orders.typeName !== config.service ||
     diffs[config.block].length ||
+    diffs.FILE.some((d) => config.blockRules.includes(d.type)) ||
     clients.some((c) => diagnostics[c].length) ||
     unsupported.length;
   const verdict = block
@@ -156,6 +162,10 @@ async function bench() {
       config.review === "FILE",
   );
   assert.equal(typeof config.service, "string");
+  assert(
+    Array.isArray(config.blockRules) &&
+      config.blockRules.every((r) => /^[A-Z_]+$/.test(r)),
+  );
   const cases = parse(read("cases.yaml"));
   const base = read("orders.proto");
   fs.mkdirSync(".work", { recursive: true });
@@ -172,7 +182,7 @@ async function bench() {
     results[id] = result;
     console.log(id, result.verdict);
   }
-  assert.equal(Object.keys(results).length, 24);
+  assert.equal(Object.keys(results).length, 29);
   const transport = await probe(work);
   assert.deepEqual(mismatch, []);
   const evidence = {

@@ -14,4 +14,10 @@ message Order {
 service Orders {
   rpc Get(Query) returns (Order);
   rpc Watch(Query) returns (stream Order);
+  // Published, but neither sample reader calls it.
+  rpc Export(Query) returns (Order);
+}
+
+service Admin {
+  rpc Purge(Query) returns (Order);
 }
