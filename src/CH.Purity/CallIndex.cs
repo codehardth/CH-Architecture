@@ -215,7 +215,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
             var type = target.ContainingType;
             var assembly = type.ContainingAssembly.Identity.Name;
             if (type.TypeKind is TypeKind.Interface or TypeKind.Delegate || target.IsAbstract ||
-                (target.IsVirtual || target.IsOverride) && !target.IsSealed && !type.IsSealed)
+                (target.IsVirtual || target.IsOverride) && !target.IsSealed && !type.IsSealed && kind != "sealed-format")
             {
                 if (!baseline.Any(f => f.Id == "FC012U")) Unknown("Runtime dispatch: " + target);
                 return;
@@ -242,6 +242,11 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
             case IAnonymousFunctionOperation:
                 Unknown("Deferred lambda body");
                 return;
+            case IMethodReferenceOperation x: Follow(x.Method, "method-group"); break;
+            case ISpreadOperation x:
+                if (Formatting.Strip(x.Operand).Type is { } spread && spread is not IArrayTypeSymbol && spread.SpecialType != SpecialType.System_String)
+                    Unknown("Deferred enumeration: " + spread);
+                break;
             case IInvocationOperation x: Follow(x.TargetMethod, "call"); break;
             case IObjectCreationOperation x: Follow(x.Constructor, "new"); break;
             case IPropertyReferenceOperation x:

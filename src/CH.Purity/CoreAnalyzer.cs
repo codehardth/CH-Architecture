@@ -27,7 +27,9 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             OperationKind.DynamicObjectCreation, OperationKind.FunctionPointerInvocation, OperationKind.EventAssignment,
             OperationKind.Argument, OperationKind.Lock, OperationKind.Await, OperationKind.AddressOf,
             OperationKind.Binary, OperationKind.Unary, OperationKind.Conversion,
-            OperationKind.Loop, OperationKind.RecursivePattern);
+            OperationKind.Loop, OperationKind.RecursivePattern, OperationKind.UsingDeclaration, OperationKind.Using,
+            OperationKind.With, OperationKind.ImplicitIndexerReference, OperationKind.ListPattern, OperationKind.SlicePattern,
+            OperationKind.CollectionExpression, OperationKind.Interpolation, OperationKind.InterpolatedStringAppendFormatted);
         context.RegisterSymbolAction(c =>
         {
             if (c.Symbol is IFieldSymbol { IsStatic:true, IsConst:false, IsReadOnly:false, IsImplicitlyDeclared:false }
@@ -53,12 +55,15 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
 
     // Storage that belongs to this call. Writing an out parameter returns a value, and the caller's
     // argument is checked where the call is made.
-    static bool IsLocal(IOperation target) => target switch
+    static bool IsLocal(IOperation target, ISymbol within) => target switch
     {
+        // Outside the constructor itself, a primary constructor parameter is instance state.
+        IParameterReferenceOperation { Parameter.ContainingSymbol: IMethodSymbol { MethodKind:MethodKind.Constructor } ctor }
+            when !SymbolEqualityComparer.Default.Equals(ctor, within) => false,
         ILocalReferenceOperation { Local.RefKind:RefKind.None } or IDiscardOperation => true,
         IParameterReferenceOperation { Parameter.RefKind:RefKind.None or RefKind.Out } => true,
-        IDeclarationExpressionOperation d => IsLocal(d.Expression),
-        ITupleOperation t => t.Elements.All(IsLocal),
+        IDeclarationExpressionOperation d => IsLocal(d.Expression, within),
+        ITupleOperation t => t.Elements.All(e => IsLocal(e, within)),
         _ => false
     };
 
@@ -68,12 +73,13 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         if (op.Syntax.FirstAncestorOrSelf<Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax>() != null) return;
         void Flag(DiagnosticDescriptor d, string why, string? detail=null) =>
             c.ReportDiagnostic(Diagnostic.Create(d, op.Syntax.GetLocation(), why, detail ?? op.Kind.ToString()));
-        foreach (var (method, _) in ImplicitCalls.Of(op)) Classify(method);
-        if (op is ILoopOperation or IRecursivePatternOperation) return;
+        foreach (var (method, _) in ImplicitCalls.Of(op)) Classify(method.AssociatedSymbol ?? method);
+        foreach (var value in Formatting.Values(op))
+            if (value.Doubt != null) Flag(Review,value.Doubt);
         if (op is IAssignmentOperation or IIncrementOrDecrementOperation)
         {
             var target = op is IAssignmentOperation a ? a.Target : ((IIncrementOrDecrementOperation)op).Target;
-            if (IsLocal(target)) return;
+            if (IsLocal(target, c.ContainingSymbol)) return;
             if (target is IPropertyReferenceOperation { Property.SetMethod.IsInitOnly:true }) return;
             if (target is IFieldReferenceOperation { Field.IsReadOnly:true, Field.IsStatic:false }
                 && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
@@ -81,7 +87,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             else Flag(Block,"Non-local write (strict policy)",target.Syntax.ToString());
             return;
         }
-        if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value)) return;
+        if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value, c.ContainingSymbol)) return;
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out })
         { Flag(Review,"Writable alias"); return; }
         if (op is IEventAssignmentOperation or ILockOperation)

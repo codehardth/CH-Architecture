@@ -19,6 +19,9 @@ public static class Effects
     public static int DeconstructLoop(Pair[] ps) { var n = 0; foreach (var (a, _) in ps) n += a; return n; }
     public static bool PositionalPattern(Pair p) => p is (1, _);
     public static Copied CopyConstructor(Copied c) => c with { };
+    public static int IndexFromEnd(Shelf s) => s[^1];
+    public static bool ListPattern(Shelf s) => s is [1];
+    public static string FormatRecord(Bid b) => $"{b}";
     public static int MutablePrimaryParameter(Counter c) => c.Next();
 
     // Culture and time zone

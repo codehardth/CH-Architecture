@@ -37,3 +37,4 @@ public sealed record Derived(int Id, Eq Value) : EqBase(Value);
 public sealed record Ranked(int Id) : IComparable<Ranked> { public int CompareTo(Ranked? other) => DateTime.UtcNow.Second; }
 public sealed record Copied(int Id) { Copied(Copied other) { Id = DateTime.UtcNow.Second; } }
 public sealed class Counter(int n) { public int Next() => ++n; }
+public sealed class Shelf { public int Count => DateTime.UtcNow.Second; public int this[int i] => i; }

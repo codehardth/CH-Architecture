@@ -48,3 +48,33 @@ public static partial class Cases
     public static int Block_ElementConversion(SplitRate pair) { (int x, int y) = pair; return x + y; }
     public static int Pass_OrdinaryRecord(PlainQuote q) { var (x, y) = q; return x + y; }
 }
+
+public class Resource : IDisposable { public void Dispose() { } }
+public sealed class Writer : Resource, IDisposable
+{
+    void IDisposable.Dispose() => Console.WriteLine(1);
+}
+public record Item(int Id);
+public sealed record Changed(int Id) : Item(Id)
+{
+    private Changed(Changed other) : base(other) => Console.WriteLine(1);
+}
+public record Audit(int Id)
+{
+    protected Audit(Audit other) { Console.WriteLine(1); Id = other.Id; }
+}
+public sealed record Entry(int Id) : Audit(Id);
+public class TextBase { public override string ToString() => DateTime.UtcNow.Year.ToString(); }
+public sealed class Shadow : TextBase { public new string ToString() => "constant"; }
+
+public static partial class Cases
+{
+    public static int Review_OpenDispose(Resource r) { using (r) return 1; }
+    public static int Block_ExactDispose(Writer r) { using (r) return 1; }
+    public static Item Review_VirtualClone(Item x) => x with { };
+    public static Changed Block_ExactClone(Changed x) => x with { };
+    public static Entry Block_InheritedCopy(Entry x) => x with { };
+    public static string Block_HiddenInterpolation(Shadow x) => $"{x}";
+    public static string Block_HiddenConcat(Shadow x) => "" + x;
+    public static string Pass_ExplicitHiddenMethod(Shadow x) => x.ToString();
+}
