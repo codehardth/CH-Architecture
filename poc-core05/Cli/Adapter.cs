@@ -10,8 +10,15 @@ internal static class Adapter
     private const string Name = "ch.purity";
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
+    // Validate the original build receipt before projecting it into the CLI policy report.
+    private static Diagnostic Apply(Policy policy, Diagnostic d) =>
+        d is { Id: "FC012", Severity: "error", SelfType: string name } && policy.ReviewEntities.Contains(name)
+            ? d with { Id = "FC012M", Severity = "warning",
+                Message = $"Review direct state change in {name}. Check ownership and invariants. Native FC012 remains an error." }
+            : d;
+
     // One entry per generator that the policy has not accepted. Its warning follows the unresolved setting.
-    private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. receipt.Diagnostics,
+    private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. receipt.Diagnostics.Select(d => Apply(policy, d)),
         .. receipt.Generators.Where(g => !policy.AcceptedGenerators.Contains(g.Name)).Select(g => g.First with
         {
             Message = $"{g.Name} generated code with {g.Findings} findings, {g.Forbidden} of them forbidden operations. " +
@@ -42,7 +49,7 @@ internal static class Adapter
             {
                 var (policy, bytes) = Configuration.Read();
                 if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
-                var receipt = await Compiler.Build(policy.Project);
+                var receipt = await Compiler.Build(policy.Project, policy.ReviewEntities);
                 var decision = Decide(policy, receipt);
                 exit = decision.Exit;
                 reply["status"] = decision.Status;
@@ -97,6 +104,7 @@ internal static class Adapter
         }
         return new(result.Check.Status, result.Check.Exit, policy.Project, result.Covered, Findings(policy, receipt),
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
-                new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))]);
+                new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))],
+            policy.ReviewEntities.Length == 0 ? null : new Purity("pragmatic", receipt.BuildExit));
     }
 }

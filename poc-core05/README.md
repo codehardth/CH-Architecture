@@ -32,6 +32,18 @@ project: "src/Shop.Core/Shop.Core.csproj"
 unresolved: review
 ```
 
+## Entity state changes
+
+Strict is the default. To ask for review of direct state changes in a specific class, append the following section to the manifest.
+
+```yaml
+purity:
+  profile: pragmatic
+  entities: [Shop.Order]
+```
+
+The CLI reports eligible writes as FC012M. Review returns exit 3, or exit 1 with `unresolved: block`. The native build still emits FC012 errors. Check the [POC-14B comparison](../poc-14b/README.md) for scope, examples and limitations.
+
 ## Verify enforcement
 
 After a clean check, temporarily add the following class to a compiled .cs file in Core.

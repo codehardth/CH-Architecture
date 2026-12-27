@@ -13,7 +13,7 @@ internal sealed class Problem(string code, string message, Diagnostic[]? diagnos
     public Diagnostic[] Diagnostics => diagnostics ?? [];
 }
 
-internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators);
+internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, string[] ReviewEntities);
 
 internal static class Configuration
 {
@@ -65,13 +65,37 @@ internal static class Configuration
         throw new Problem("CLI002", "Cannot identify one Core project. Use --project path/to/Core.csproj.");
     }
 
+    private static string[] ReviewEntities(Node root)
+    {
+        if (!root.Has("purity")) return [];
+        var purity = root["purity"].Map("profile", "entities");
+        if (!purity["profile"].Choice(("strict", false), ("pragmatic", true)))
+        {
+            if (purity.Has("entities")) throw purity.Error("SPEC004", "Strict does not accept entity exceptions");
+            return [];
+        }
+        purity.Map("profile entities");
+        var names = new List<string>();
+        foreach (var entry in purity["entities"].Sequence())
+        {
+            var name = entry.Text();
+            if (name.Split('.').Any(s => s.Length == 0 || char.IsAsciiDigit(s[0]) ||
+                s.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_')))
+                throw entry.Error("SPEC004", "Expected an exact entity type name");
+            if (names.Contains(name)) throw entry.Error("SPEC006", "Duplicate entity");
+            names.Add(name);
+        }
+        if (names.Count == 0) throw purity.Error("SPEC004", "Choose at least one entity");
+        return [.. names];
+    }
+
     public static (Policy Policy, byte[] Bytes) Read()
     {
         var file = new FileInfo(FileName);
         if (!file.Exists || file.LinkTarget != null || file.Length > 65536)
             throw new Problem("SPEC000", "Expected a regular architecture.yaml of at most 64 KiB. Run ch-arch init --template fcis.");
         var bytes = File.ReadAllBytes(FileName);
-        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators");
+        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators", "purity");
         root["version"].Version();
         root["profile"].Require("fcis-core");
         var accepted = new List<string>();
@@ -85,7 +109,7 @@ internal static class Configuration
                 accepted.Add(name);
             }
         var policy = new Policy(Project(root["project"].Text()),
-            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted]);
+            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted], ReviewEntities(root));
         return (policy, bytes);
     }
 

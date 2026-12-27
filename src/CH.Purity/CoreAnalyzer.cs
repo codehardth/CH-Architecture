@@ -56,10 +56,12 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return tree.FilePath[root.Length..].Split('/', '\\') is { Length: >= 3 } parts && parts.All(p => p is not ("" or "." or ".."));
     }
 
-    static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, Location? location, string why, string detail)
+    static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, Location? location, string why, string detail,
+        string? selfType = null)
     {
         if (location == null || !FromGenerator(options, location.SourceTree))
-            return Diagnostic.Create(d, location, why, detail);
+            return selfType == null ? Diagnostic.Create(d, location, why, detail) :
+                Diagnostic.Create(d, location, ImmutableDictionary<string, string?>.Empty.Add("chSelfType", selfType), why, detail);
 
         // SARIF locations honor #line. Keep the original tree identity and coordinates
         // separately so that a display mapping cannot select an accepted generator.
@@ -128,6 +130,31 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return true;
     }
 
+    // Evidence only. The compiler diagnostic remains an error even for an opted-in entity.
+    static string? SelfWrite(IOperation target, ISymbol within)
+    {
+        if (within is not IMethodSymbol { MethodKind:MethodKind.Ordinary, IsStatic:false } method ||
+            method.ContainingType is not { TypeKind:TypeKind.Class, IsGenericType:false, IsFileLocal:false,
+                ContainingType:null } owner ||
+            target is not IMemberReferenceOperation member || !IsOwnMember(target) ||
+            !SymbolEqualityComparer.Default.Equals(member.Member.ContainingType, owner)) return null;
+
+        // A setter with a body, virtual dispatch and ref returns may write to unrelated storage.
+        var direct = member.Member switch
+        {
+            IFieldSymbol { IsStatic:false, RefKind:RefKind.None } => true,
+            IPropertySymbol { IsStatic:false, IsIndexer:false, IsAbstract:false, IsVirtual:false, IsOverride:false,
+                RefKind:RefKind.None, SetMethod:not null } property =>
+                owner.GetMembers().OfType<IFieldSymbol>().Any(f => f.IsImplicitlyDeclared &&
+                    SymbolEqualityComparer.Default.Equals(f.AssociatedSymbol, property)) &&
+                property.SetMethod.DeclaringSyntaxReferences is [var setter] &&
+                setter.GetSyntax() is Microsoft.CodeAnalysis.CSharp.Syntax.AccessorDeclarationSyntax
+                    { Body:null, ExpressionBody:null },
+            _ => false
+        };
+        return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
+    }
+
     static void Check(OperationAnalysisContext c)
     {
         var op = c.Operation;
@@ -146,7 +173,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
             if (IsInitialization(target, c.ContainingSymbol) || IsConstruction(op, target, c.ContainingSymbol)) return;
             if (target is ITupleOperation or IDiscardOperation) Flag(Review,"Check destination");
-            else Flag(Block,"Non-local write (strict policy)",target.Syntax.ToString());
+            else c.ReportDiagnostic(Describe(Block, c.Options, op.Syntax.GetLocation(),
+                "Non-local write (strict policy)", target.Syntax.ToString(), SelfWrite(target, c.ContainingSymbol)));
             return;
         }
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value, c.ContainingSymbol)) return;

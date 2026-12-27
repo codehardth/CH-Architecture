@@ -3,7 +3,9 @@ using System.Text.Json;
 
 namespace ChArch;
 
-internal sealed record Diagnostic(string Id, string Severity, string Message, string? File = null, int Line = 0, int Column = 0);
+internal sealed record Diagnostic(string Id, string Severity, string Message, string? File = null, int Line = 0, int Column = 0,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? SelfType = null);
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
 internal sealed record Generator(string Name, int Findings, int Forbidden, Diagnostic First);
 internal sealed record Receipt(string Project, int BuildExit, string[] Rules, Diagnostic[] Diagnostics, Generator[] Generators);
@@ -12,7 +14,7 @@ internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
-    public static async Task<Receipt> Build(string project)
+    public static async Task<Receipt> Build(string project, string[] entities)
     {
         Configuration.RequireReference(project);
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
@@ -36,7 +38,7 @@ internal static class Compiler
                 throw new Problem("AR006", "No compiler report. Check package restore, the selected target and dotnet build -c Release.");
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
-            return Read(run, project, child.ExitCode) with { Generators = Generators(run, evaluated) };
+            return Read(run, project, child.ExitCode, entities) with { Generators = Generators(run, evaluated) };
         }
         finally { temp.Delete(recursive: true); }
     }
@@ -114,7 +116,7 @@ internal static class Compiler
         })];
     }
 
-    private static Receipt Read(JsonElement run, string project, int exit)
+    private static Receipt Read(JsonElement run, string project, int exit, string[] entities)
     {
         var hidden = Suppressed(run);
         if (hidden.Length != 0) throw new Problem("AR006", "Suppressed findings in source.", hidden);
@@ -167,7 +169,14 @@ internal static class Compiler
             }
             if (severity != "error" && !(id == "FC012U" && severity == "warning"))
                 throw new Problem("AR006", "Downgraded " + id);
-            findings.Add(Locate(row, id, severity));
+            var diagnostic = Locate(row, id, severity);
+            if (id == "FC012" && entities.Length != 0 &&
+                row.TryGetProperty("properties", out var props) &&
+                props.TryGetProperty("customProperties", out var custom) &&
+                custom.TryGetProperty("chSelfType", out var type) &&
+                type.GetString() is string name && entities.Contains(name))
+                diagnostic = diagnostic with { SelfType = name };
+            findings.Add(diagnostic);
         }
         if ((exit != 0) != findings.Any(d => d.Severity == "error"))
             throw new Problem("AR006", "Build exit disagrees with analyzer results. Run dotnet build -c Release.");
