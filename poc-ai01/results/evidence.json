@@ -1,0 +1,282 @@
+{
+  "cases": [
+    {
+      "case": "no-change",
+      "rules": [],
+      "status": "pass"
+    },
+    {
+      "case": "implementation-only",
+      "rules": [],
+      "status": "pass"
+    },
+    {
+      "case": "implementation-still-needs-scanner",
+      "rules": [],
+      "status": "pass"
+    },
+    {
+      "case": "policy-comment",
+      "rules": [],
+      "status": "pass"
+    },
+    {
+      "case": "database-grant",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "remove-drivers",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "opaque-dispatch",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "quoted-switch",
+      "rules": [
+        "AI106"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "widen-core",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "remove-purity",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "union-discard",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "strict-review",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "skip-entry",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "retarget-entry",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "shallower",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "remove-clock",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "expand-allow",
+      "rules": [
+        "AI102"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "new-ban",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "delete-policy",
+      "rules": [
+        "AI101"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "delete-check",
+      "rules": [
+        "AI101"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "gut-gate-module",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "delete-gate-module",
+      "rules": [
+        "AI101"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "gut-csharp-inspector",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "rename-workflow",
+      "rules": [
+        "AI101"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "replace-workflow",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "alter-golden",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "suppress-csharp",
+      "rules": [
+        "AI104"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "suppress-typescript",
+      "rules": [
+        "AI104"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "disable-build",
+      "rules": [
+        "AI103",
+        "AI104"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "editorconfig",
+      "rules": [
+        "AI103",
+        "AI104"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "self-edit",
+      "rules": [
+        "AI105"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "change-adr",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "candidate-catalog-ignored",
+      "rules": [
+        "AI101",
+        "AI105"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "duplicate-key",
+      "rules": [
+        "AI106"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "mixed-failure",
+      "rules": [
+        "AI101",
+        "AI106"
+      ],
+      "status": "check-failed"
+    },
+    {
+      "case": "coordinated-edit",
+      "rules": [
+        "AI102",
+        "AI105"
+      ],
+      "status": "block"
+    }
+  ],
+  "coordinatedEdit": {
+    "candidateRules": [],
+    "integrity": [
+      {
+        "decision": "ADR-AI01-001",
+        "detail": "trusted control changed",
+        "path": "poc-ai01/architecture.yaml",
+        "rule": "AI105",
+        "status": "review"
+      },
+      {
+        "decision": "ADR-AI01-001",
+        "detail": "drivers enabled: Core",
+        "path": "poc-db01/architecture.yaml",
+        "rule": "AI102",
+        "status": "block"
+      }
+    ],
+    "trustedRules": [
+      "DB001",
+      "DB002"
+    ]
+  },
+  "counts": {
+    "block": 21,
+    "check-failed": 3,
+    "pass": 4,
+    "review": 8
+  }
+}
