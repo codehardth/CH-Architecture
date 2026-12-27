@@ -1,0 +1,903 @@
+{
+  "sdk": "11.0.101",
+  "checks": {
+    "positive": "orders=5 attempts=10 writes=5",
+    "negative": {
+      "Demo/Shell (missing-arm)": [
+        "CS8509",
+        "DU001"
+      ],
+      "Demo/Shell (discard)": [
+        "DU001",
+        "DU002"
+      ],
+      "Demo/Core (invalid-effect)": [
+        "DU003",
+        "DU004",
+        "DU005",
+        "FC012"
+      ]
+    },
+    "invalidPolicies": 5
+  },
+  "cases": {
+    "all-three": {
+      "inputSha256": "07536ddf56187ce591e4887d74d638781d3260abf2fee427315be7ad0d70b050",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "combined-pattern": {
+      "inputSha256": "99f0b28bf6ceb6a691860315dcb62eac15bcb5c97ee542ab6b128a9574ff0231",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "guarded-with-backup": {
+      "inputSha256": "454a3a8cf41e7294b8f0d30534a62730cf0b61d63aeb8588328ebe2ba1749d81",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "new-case-missing": {
+      "inputSha256": "ca64ff2af67a7762e6c514fbf7e5b860f2084ef73f1d816faa738af146f07553",
+      "expected": [
+        "CS8509",
+        "DU001"
+      ],
+      "actual": [
+        "CS8509",
+        "DU001"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 47,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Review"
+        },
+        {
+          "id": "CS8509",
+          "severity": "Warning",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 49,
+          "message": "The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Shop.Core.Review' is not covered."
+        }
+      ]
+    },
+    "guarded-only": {
+      "inputSha256": "12b6f53d8e7791cbeaaeba8146da42ba9dd053b45829c22a48f7b77fc66a32d9",
+      "expected": [
+        "CS8846",
+        "DU001"
+      ],
+      "actual": [
+        "CS8846",
+        "DU001"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 47,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Save"
+        },
+        {
+          "id": "CS8846",
+          "severity": "Warning",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 49,
+          "message": "The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern 'Shop.Core.Save' is not covered. However, a pattern with a 'when' clause might successfully match this value."
+        }
+      ]
+    },
+    "discard-hides-review": {
+      "inputSha256": "aeb1d2f2d6bb89b59a13401e60d20527eb6adb9a8027f15b38187dc47a6fc483",
+      "expected": [
+        "DU001",
+        "DU002"
+      ],
+      "actual": [
+        "DU001",
+        "DU002"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 47,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Review"
+        },
+        {
+          "id": "DU002",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 82,
+          "message": "Replace the catch-all on Shop.Core.OrderEffect with named cases"
+        }
+      ]
+    },
+    "var-catch-all": {
+      "inputSha256": "a95a4591e20578c087830747aa7f65f13ba6e58c092e68ac66d2f503c09310e1",
+      "expected": [
+        "DU001",
+        "DU002"
+      ],
+      "actual": [
+        "DU001",
+        "DU002"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 47,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Save, Reject, Review"
+        },
+        {
+          "id": "DU002",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 58,
+          "message": "Replace the catch-all on Shop.Core.OrderEffect with named cases"
+        }
+      ]
+    },
+    "empty-property-pattern": {
+      "inputSha256": "d53e3135cc2d0692facdf7a795902aac0992f05f4b5ee353f90d3e9a5cc1daeb",
+      "expected": [
+        "DU001",
+        "DU002"
+      ],
+      "actual": [
+        "DU001",
+        "DU002"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 47,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Save, Reject, Review"
+        },
+        {
+          "id": "DU002",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 58,
+          "message": "Replace the catch-all on Shop.Core.OrderEffect with named cases"
+        }
+      ]
+    },
+    "explicit-statement": {
+      "inputSha256": "88fed84752d93b80a7d766efd72f63470f4eed1be4dab2946fdd9303fca004be",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "partial-statement": {
+      "inputSha256": "9488dac95197b9bb560637e1b81d4d47a9ef68dfa0da557aa752da988929f297",
+      "expected": [
+        "DU001"
+      ],
+      "actual": [
+        "DU001"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 54,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Review"
+        }
+      ]
+    },
+    "default-statement": {
+      "inputSha256": "a0c7b9cefe6aed11c36ec16437df7dddace737d052a203754e75b712928237d8",
+      "expected": [
+        "DU001",
+        "DU002"
+      ],
+      "actual": [
+        "DU001",
+        "DU002"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 54,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Reject, Review"
+        },
+        {
+          "id": "DU002",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 82,
+          "message": "Replace the catch-all on Shop.Core.OrderEffect with named cases"
+        }
+      ]
+    },
+    "normal-int-switch": {
+      "inputSha256": "409d2d1445eb604b693fafbd5f13915d95bbf3b766185ae8a9febd171767ca59",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "namespace-alias": {
+      "inputSha256": "0126d46234725227681c8c6ca1ee15fa38c66a611d6f7cff3f5727c37c7d9b5b",
+      "expected": [
+        "DU003"
+      ],
+      "actual": [
+        "DU003"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU003",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 9,
+          "column": 18,
+          "message": "ReadResult -> Shop.Storage.Sql.Row: forbidden type Shop.Storage.Sql.Row"
+        }
+      ]
+    },
+    "storage-assembly": {
+      "inputSha256": "9c324b122e2da05fc964094271007d9104c0aec44234f40156e49c24bf469e99",
+      "expected": [
+        "DU003"
+      ],
+      "actual": [
+        "DU003"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU003",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 9,
+          "column": 18,
+          "message": "ReadResult -> Vendor.Row: forbidden type Vendor.Row"
+        }
+      ]
+    },
+    "prefix-lookalike": {
+      "inputSha256": "55395ef12698b7a1b9317fb09a7bf214f397d437d9e7328559517558b27b3b96",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "init-property": {
+      "inputSha256": "8a48b5a6e0f3c98532eaaf1b19a19ce1be2ae2920df427838a350549e767bc19",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "mutable-setter": {
+      "inputSha256": "0018cf0e30e2c324431dff98c5a40ca00fd5871c5892af7d96a8dcb4130c8947",
+      "expected": [
+        "DU004"
+      ],
+      "actual": [
+        "DU004"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU004",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Counter: writable property"
+        }
+      ]
+    },
+    "mutable-field": {
+      "inputSha256": "fcb1c7856cc8901bbb48118d71c1468fecc00141b7d506a77fd6adf956bc1cd4",
+      "expected": [
+        "DU004"
+      ],
+      "actual": [
+        "DU004"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU004",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Counter: writable field"
+        }
+      ]
+    },
+    "init-array": {
+      "inputSha256": "3059ef5900e13f29da4ff45a21ace24238d1e939aedd323be7b90ce45bdcad5c",
+      "expected": [
+        "DU004"
+      ],
+      "actual": [
+        "DU004"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU004",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Items: array elements can change"
+        }
+      ]
+    },
+    "list-property": {
+      "inputSha256": "b45e678911f90f7f30d9f1ebdf3b3db48ccd79b9c80ec3db15dd6f1fe858975b",
+      "expected": [
+        "DU004",
+        "FC012U"
+      ],
+      "actual": [
+        "DU004",
+        "FC012U"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "FC012U",
+          "severity": "Warning",
+          "file": "Shop.Core.cs",
+          "line": 5,
+          "column": 108,
+          "message": "Outside analyzed source: System.Collections.Generic.List<int>.List(). Inspect the implementation or move the boundary to Shell"
+        },
+        {
+          "id": "DU004",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Items: mutable collection System.Collections.Generic.List<int>"
+        }
+      ]
+    },
+    "nested-state": {
+      "inputSha256": "cd558c392d9bb145eb3822746ef5f5d758c4e3cdc916fdd123c92133d57a8bfd",
+      "expected": [
+        "DU004"
+      ],
+      "actual": [
+        "DU004"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU004",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Info.Counter: writable property"
+        }
+      ]
+    },
+    "nested-immutable": {
+      "inputSha256": "ce4f42a68864a3b5056bab3923ab07ed23a209274ef71951a5a93c64268122ed",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "recursive-record": {
+      "inputSha256": "61e59233e35e4ff3da7261e47bcc14764c6db8e385d51fabc21bb6c9ce9b8674",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "executable-delegate": {
+      "inputSha256": "a67155502b36fb37d9d6e0613c45ce561669697fa4ab281a185eddac256ebb06",
+      "expected": [
+        "DU005"
+      ],
+      "actual": [
+        "DU005"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Send: expected a sealed local data type, found System.Action?"
+        }
+      ]
+    },
+    "hidden-capability": {
+      "inputSha256": "d6c2ad7e7b60219103a37b9539788704e6f375b91975ef09f35a09bf280fddd5",
+      "expected": [
+        "DU005"
+      ],
+      "actual": [
+        "DU005"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Info.Transport: expected a sealed local data type, found Shop.Core.ISender"
+        }
+      ]
+    },
+    "deferred-payload": {
+      "inputSha256": "5fd57fb9151816434fae17b6e3cf12e0e848c19e9861627433f984fd85036e40",
+      "expected": [
+        "DU005"
+      ],
+      "actual": [
+        "DU005"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Values: expected a sealed local data type, found System.Collections.Generic.IEnumerable<int>?"
+        }
+      ]
+    },
+    "computed-member": {
+      "inputSha256": "dbcfa2eb5012ad02cdc550f8b6e65c6d50051414bca180c11d082f4cf00ce2f8",
+      "expected": [
+        "DU005"
+      ],
+      "actual": [
+        "DU005"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Next: computed accessors are outside the data contract"
+        }
+      ]
+    },
+    "method-in-effect": {
+      "inputSha256": "1dafe7cd3f56710a06378482caac9291f009dba65e43c8b7795a6adc6cc51ee7",
+      "expected": [
+        "DU005"
+      ],
+      "actual": [
+        "DU005"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.GetId: behavior in an effect payload"
+        }
+      ]
+    },
+    "wrong-return": {
+      "inputSha256": "1846bfa41e43e7dfc03ae708950117176ac2f17a60911ca858ec91f62f9deb85",
+      "expected": [
+        "DU005"
+      ],
+      "actual": [
+        "DU005"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 10,
+          "column": 55,
+          "message": "Shop.Core.Orders.Decide(int) must return Shop.Core.OrderEffect by value, found object"
+        }
+      ]
+    },
+    "task-return": {
+      "inputSha256": "8498775d06d8f29ce6166d36d00cee921258004bbc34c1359b6df572eef1a598",
+      "expected": [
+        "DU005",
+        "FC012U"
+      ],
+      "actual": [
+        "DU005",
+        "FC012U"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 10,
+          "column": 89,
+          "message": "Shop.Core.Orders.Decide(int) must return Shop.Core.OrderEffect by value, found System.Threading.Tasks.Task<Shop.Core.OrderEffect>"
+        },
+        {
+          "id": "FC012U",
+          "severity": "Warning",
+          "file": "Shop.Core.cs",
+          "line": 10,
+          "column": 113,
+          "message": "Outside analyzed source: System.Exception.Exception(). Inspect the implementation or move the boundary to Shell"
+        }
+      ]
+    },
+    "missing-entry": {
+      "inputSha256": "75fa935786dfdfdadee925d0dd9ab81297c97ae96d9bec3caa94ebe1f42adec0",
+      "expected": [
+        "DU000"
+      ],
+      "actual": [
+        "DU000"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU000",
+          "severity": "Error",
+          "file": null,
+          "line": 0,
+          "column": 0,
+          "message": "Cannot bind Shop.Core.Orders.Decide and union Shop.Core.OrderEffect in Shop.Core"
+        }
+      ]
+    },
+    "ambient-time": {
+      "inputSha256": "9dcceaa5e22c18d0ac3396ab7383493a9f12daf9495eb488bbb1103cc6ecf03d",
+      "expected": [
+        "FC012"
+      ],
+      "actual": [
+        "FC012"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "FC012",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 10,
+          "column": 87,
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell"
+        }
+      ]
+    },
+    "mutate-input": {
+      "inputSha256": "8869872427cffa155be0df4b35e52877c9282e36b02876b18d4119e0e898dd31",
+      "expected": [
+        "FC012"
+      ],
+      "actual": [
+        "FC012"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "FC012",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 10,
+          "column": 80,
+          "message": "Non-local write (strict policy): ids[0]. Pass values to Core and perform effects in Shell"
+        }
+      ]
+    },
+    "hidden-io": {
+      "inputSha256": "1ad04c1f4f19ef88e97df9bae450d42b3f7613ed90eda69482e2031461f74aa8",
+      "expected": [
+        "FC012"
+      ],
+      "actual": [
+        "FC012"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "FC012",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 10,
+          "column": 148,
+          "message": "Restricted API: System.Console.WriteLine(int). Pass values to Core and perform effects in Shell"
+        }
+      ]
+    },
+    "shell-io": {
+      "inputSha256": "f36c5f287bf991b2193323070c327cf5806289eacfbdfd6bf8717c8419217602",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "effect-with-io": {
+      "inputSha256": "db83a5f67310a202ac32e94a106da3f4d4a13086dedf44586bf8d81fd1cfe626",
+      "expected": [
+        "DU005",
+        "FC012"
+      ],
+      "actual": [
+        "DU005",
+        "FC012"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "FC012",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 5,
+          "column": 63,
+          "message": "Restricted API: System.Console.WriteLine(int). Pass values to Core and perform effects in Shell"
+        },
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Send: behavior in an effect payload"
+        }
+      ]
+    },
+    "fully-covered-with-default": {
+      "inputSha256": "80b9ff9d61f2589a49b23671a65dab1f96cf1905cec13a150f3aa200fc63be94",
+      "expected": [
+        "DU002"
+      ],
+      "actual": [
+        "DU002"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU002",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 132,
+          "message": "Replace the catch-all on Shop.Core.OrderEffect with named cases"
+        }
+      ]
+    },
+    "opaque-callback": {
+      "inputSha256": "b7e8b46dafca6666f6e819a434630cfc1a87809f8120f710b70911cc758cf7bb",
+      "expected": [
+        "FC012U"
+      ],
+      "actual": [
+        "FC012U"
+      ],
+      "decision": "review",
+      "diagnostics": [
+        {
+          "id": "FC012U",
+          "severity": "Warning",
+          "file": "Shop.Core.cs",
+          "line": 10,
+          "column": 103,
+          "message": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell"
+        }
+      ]
+    },
+    "union-in-list": {
+      "inputSha256": "0a8ff1696ba24fb808723d2a7f9e6bdd9205744d5d04b282979dcd191729a0b3",
+      "expected": [
+        "DU003",
+        "DU004"
+      ],
+      "actual": [
+        "DU003",
+        "DU004"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU003",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Items<Row>: forbidden type Shop.Storage.Sql.Row"
+        },
+        {
+          "id": "DU004",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Items: mutable collection System.Collections.Generic.List<Shop.Storage.Sql.Row>?"
+        }
+      ]
+    },
+    "hidden-clock-in-property": {
+      "inputSha256": "796699fe01b97780be04bfb5f935f838c76614d5942e56c8fa3e918fba1e1574",
+      "expected": [
+        "DU005",
+        "FC012"
+      ],
+      "actual": [
+        "DU005",
+        "FC012"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "FC012",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 5,
+          "column": 60,
+          "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell"
+        },
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Year: computed accessors are outside the data contract"
+        }
+      ]
+    },
+    "mutable-base": {
+      "inputSha256": "36e7c5f1c5a0a85fd780df8bbd75e47ba95e400cbb018bec877a7bb3806d9490",
+      "expected": [
+        "DU004",
+        "DU005"
+      ],
+      "actual": [
+        "DU004",
+        "DU005"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU004",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Info.base.Count: writable property"
+        },
+        {
+          "id": "DU005",
+          "severity": "Error",
+          "file": "Shop.Core.cs",
+          "line": 8,
+          "column": 18,
+          "message": "OrderEffect -> Shop.Core.Save.Info.base: expected a sealed local data type, found Shop.Core.DetailsBase"
+        }
+      ]
+    },
+    "relax-coverage": {
+      "inputSha256": "9488dac95197b9bb560637e1b81d4d47a9ef68dfa0da557aa752da988929f297",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "relax-discard": {
+      "inputSha256": "aeb1d2f2d6bb89b59a13401e60d20527eb6adb9a8027f15b38187dc47a6fc483",
+      "expected": [
+        "DU001"
+      ],
+      "actual": [
+        "DU001"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU001",
+          "severity": "Error",
+          "file": "Shop.Shell.cs",
+          "line": 4,
+          "column": 47,
+          "message": "Shop.Core.OrderEffect lacks unconditional coverage for Review"
+        }
+      ]
+    },
+    "relax-boundary": {
+      "inputSha256": "9c324b122e2da05fc964094271007d9104c0aec44234f40156e49c24bf469e99",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "relax-mutation": {
+      "inputSha256": "0018cf0e30e2c324431dff98c5a40ca00fd5871c5892af7d96a8dcb4130c8947",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "relax-effect": {
+      "inputSha256": "a67155502b36fb37d9d6e0613c45ce561669697fa4ab281a185eddac256ebb06",
+      "expected": [],
+      "actual": [],
+      "decision": "pass",
+      "diagnostics": []
+    },
+    "misbound-assembly": {
+      "inputSha256": "07536ddf56187ce591e4887d74d638781d3260abf2fee427315be7ad0d70b050",
+      "expected": [
+        "DU000"
+      ],
+      "actual": [
+        "DU000"
+      ],
+      "decision": "block",
+      "diagnostics": [
+        {
+          "id": "DU000",
+          "severity": "Error",
+          "file": null,
+          "line": 0,
+          "column": 0,
+          "message": "Shop.Core.OrderEffect is outside configured Core Shop.Other"
+        }
+      ]
+    }
+  }
+}

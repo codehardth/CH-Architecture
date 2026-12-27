@@ -1,0 +1,14 @@
+version: 1
+coreAssembly: Shop.Core
+entryPoint: Shop.Core.Orders.Decide
+effectUnion: Shop.Core.OrderEffect
+forbiddenNamespaces: [Shop.Storage, Shop.Shell, System.IO, System.Net]
+forbiddenAssemblies: [Shop.Storage, Shop.Shell]
+unions:
+  exhaustiveMatching: required
+  allowDiscardPattern: false
+  allowInfrastructureCases: false
+  allowMutableState: false
+effects:
+  representation: data
+  execution: shell

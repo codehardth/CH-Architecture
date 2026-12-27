@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <RootDirPoc>$(MSBuildThisFileDirectory)../</RootDirPoc>
+    <PythonExe Condition="'$(PythonExe)' == ''">python3</PythonExe>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RootDirPoc)Analyzer/Analyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Condition="'$(MSBuildProjectName)' == 'Core'" Include="$(RootDirPoc)Purity/Purity.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <AdditionalFiles Include="$(IntermediateOutputPath)architecture.json" />
+  </ItemGroup>
+  <Target Name="CompilePolicy" BeforeTargets="CoreCompile" Inputs="$(RootDirPoc)policy.py;$(RootDirPoc)architecture.yaml" Outputs="$(IntermediateOutputPath)architecture.json">
+    <Exec Command="&quot;$(PythonExe)&quot; &quot;$(RootDirPoc)policy.py&quot; &quot;$(RootDirPoc)architecture.yaml&quot; &quot;$(IntermediateOutputPath)architecture.json&quot;" />
+  </Target>
+</Project>
