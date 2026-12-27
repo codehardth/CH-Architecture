@@ -43,7 +43,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
-**Next** · POC-CORE03 will use the [typed specifications](poc-core02/README.md) from CORE02. [POC-AI01](https://github.com/codehardth/CH-Architecture/pull/21) and [POC-AI02](https://github.com/codehardth/CH-Architecture/pull/22) have separate draft PRs. POC-12 remains deferred. The existing POC-04 gate remains available independently.
+**Next** · POC-CORE04 will define how analyzers supply evidence to the [functional policy engine](poc-core03/README.md). [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
@@ -59,8 +59,8 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 |---|---|---|
 | [POC-CORE01](poc-core01/README.md) | Python vs C# .NET 11 | [16,492 cases](poc-core01/results/correctness.json), [benchmarks](poc-core01/results/benchmark.json), deployment, maintainability, CH.Purity self-check and [ADR](poc-core01/ADR-CORE01-001.md) |
 | [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [96 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
-| POC-CORE03 | Functional policy engine | Pure functions and discriminated unions that preserve all four gate outcomes |
-| POC-CORE04 | Analyzer plugin protocol | Versioned multi-language contracts with capability and failure handling |
+| [POC-CORE03](poc-core03/README.md) | Functional policy engine | [C# union decisions](poc-core03/results/evidence.json) across 16,492 gate cases, 32 FCIS replays, 512 graphs and 25 additional probes |
+| POC-CORE04 | Analyzer plugin protocol | Versioned multi-language contracts with capability, analyzer coverage and failure handling |
 | POC-CORE05 | CH.Architecture CLI | Installable .NET tool with stable diagnostics and CI exit codes |
 | POC-CORE06 | Self-hosting | Enforce the framework's architecture on its own projects and demonstrate detection of seeded violations in CI |
 
@@ -68,8 +68,8 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
-| POC-AI01 | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
-| POC-AI02 | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
+| [POC-AI01](poc-ai01/README.md) | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
+| [POC-AI02](poc-ai02/README.md) | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
 | POC-AI03 | AI-generated code adversarial testing | High | Which plausible generated changes pass unit tests yet violate architecture? |
 | POC-AI04 | Architecture drift detection | High | Can we trace changes in dependencies and accepted risks over successive revisions? |
 | POC-AI05 | Agent feedback and automated repair | High | Can agents repair findings and verify the result without weakening the policy? |

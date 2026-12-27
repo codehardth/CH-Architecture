@@ -1,0 +1,42 @@
+name: POC-CORE03 functional policy decisions
+on:
+  pull_request:
+    paths:
+      - 'poc-core03/**'
+      - 'poc-core02/Core/**'
+      - 'poc-core02/Reader/**'
+      - 'poc-core01/Analyzer/**'
+      - 'poc-core01/Directory.Build.props'
+      - 'poc-core01/selfcheck.py'
+      - 'poc-core01/suite.py'
+      - 'poc-core01/results/correctness.json'
+      - 'src/CH.Purity/**'
+      - 'poc-04/architecture.yaml'
+      - 'poc-04/cases.yaml'
+      - 'poc-04/results/evidence.json'
+      - 'poc-13/architecture.yaml'
+      - 'poc-13/gate.py'
+      - 'poc-13/results/evidence.json'
+      - '.github/workflows/poc-core03.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: poc-core03
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.101'
+      - run: python3 -m pip install PyYAML==6.0.3
+      - run: python3 ../poc-core01/selfcheck.py --project-root .
+      - run: python3 verify.py

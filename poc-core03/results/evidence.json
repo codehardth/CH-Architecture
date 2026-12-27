@@ -1,0 +1,370 @@
+{
+  "additional": {
+    "analyzer-failed": {
+      "exit": 2,
+      "reason": "AD0001",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "bad-gate-spec": {
+      "exit": 2,
+      "reason": "SPEC003",
+      "source": "architecture",
+      "status": "check-failed"
+    },
+    "bad-json": {
+      "exit": 2,
+      "reason": "invalid-json",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "block-failure": {
+      "exit": 2,
+      "reason": "AR006",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "changed-intent": {
+      "exit": 1,
+      "reason": "AR005",
+      "source": "Shell",
+      "status": "block"
+    },
+    "compiler-failed": {
+      "exit": 2,
+      "reason": "CS0103",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "cycle": {
+      "exit": 1,
+      "reason": "AR002",
+      "source": "projectReferences",
+      "status": "block"
+    },
+    "duplicate-edge": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "duplicate-field": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "empty-input": {
+      "exit": 2,
+      "reason": "invalid-json",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "failure-block": {
+      "exit": 2,
+      "reason": "DU000",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "forbidden-unused": {
+      "exit": 1,
+      "reason": "AR004",
+      "source": "Core",
+      "status": "block"
+    },
+    "forbidden-use": {
+      "exit": 1,
+      "reason": "AR001",
+      "source": "Core",
+      "status": "block"
+    },
+    "incomplete": {
+      "exit": 2,
+      "reason": "missing-observation",
+      "source": "Shell",
+      "status": "check-failed"
+    },
+    "incomplete-review": {
+      "exit": 2,
+      "reason": "missing-observation",
+      "source": "Shell",
+      "status": "check-failed"
+    },
+    "invalid-layer": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "invalid-utf8": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "lone-surrogate-field": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "lone-surrogate-slot": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "missing-use": {
+      "exit": 1,
+      "reason": "AR005",
+      "source": "Shell",
+      "status": "block"
+    },
+    "no-inventory": {
+      "exit": 2,
+      "reason": "invalid-shape",
+      "source": "evidence",
+      "status": "check-failed"
+    },
+    "permitted-unused": {
+      "exit": 0,
+      "reason": null,
+      "source": null,
+      "status": "pass"
+    },
+    "review-block": {
+      "exit": 1,
+      "reason": "FC012",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "unexpected-use": {
+      "exit": 1,
+      "reason": "AR005",
+      "source": "Infrastructure",
+      "status": "block"
+    },
+    "unknown-severity": {
+      "exit": 2,
+      "reason": "invalid-finding",
+      "source": "diagnostics",
+      "status": "check-failed"
+    }
+  },
+  "fcis": {
+    "allow-discard": {
+      "exit": 1,
+      "reason": "DU001",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "allowed-unused": {
+      "exit": 0,
+      "reason": null,
+      "source": null,
+      "status": "pass"
+    },
+    "assembly-mismatch": {
+      "exit": 1,
+      "reason": "AR003",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "callback": {
+      "exit": 3,
+      "reason": "FC012U",
+      "source": "diagnostics",
+      "status": "review"
+    },
+    "callback-strict": {
+      "exit": 1,
+      "reason": "FC012U",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "catch-all": {
+      "exit": 1,
+      "reason": "DU001",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "clean": {
+      "exit": 0,
+      "reason": null,
+      "source": null,
+      "status": "pass"
+    },
+    "clock": {
+      "exit": 1,
+      "reason": "FC012",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "conditional-off": {
+      "exit": 0,
+      "reason": null,
+      "source": null,
+      "status": "pass"
+    },
+    "cycle": {
+      "exit": 1,
+      "reason": "AR002",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "disabled-analyzers": {
+      "exit": 2,
+      "reason": "AR006",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "duplicate-key": {
+      "exit": 2,
+      "reason": "SPEC002",
+      "source": "version",
+      "status": "check-failed"
+    },
+    "executable-payload": {
+      "exit": 1,
+      "reason": "DU005",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "forbidden-type": {
+      "exit": 1,
+      "reason": "AR001",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "forbidden-unused": {
+      "exit": 1,
+      "reason": "AR004",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "invalid-edge": {
+      "exit": 2,
+      "reason": "SPEC006",
+      "source": "expectedUses.Core",
+      "status": "check-failed"
+    },
+    "invalid-key": {
+      "exit": 2,
+      "reason": "SPEC003",
+      "source": "enforcement.unresolve",
+      "status": "check-failed"
+    },
+    "missing-purity": {
+      "exit": 2,
+      "reason": "AR006",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "missing-use": {
+      "exit": 1,
+      "reason": "AR005",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "mutable-input": {
+      "exit": 1,
+      "reason": "IM001",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "mutable-input-unchecked": {
+      "exit": 0,
+      "reason": null,
+      "source": null,
+      "status": "pass"
+    },
+    "mutable-payload": {
+      "exit": 1,
+      "reason": "DU004",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "no-policy": {
+      "exit": 2,
+      "reason": "SPEC000",
+      "source": "spec",
+      "status": "check-failed"
+    },
+    "orphan": {
+      "exit": 1,
+      "reason": "AR003",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "permission-removed": {
+      "exit": 1,
+      "reason": "AR001",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "suppressed": {
+      "exit": 2,
+      "reason": "AR006",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "swapped-policy": {
+      "exit": 2,
+      "reason": "AR006",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "target-missing": {
+      "exit": 2,
+      "reason": "AR006",
+      "source": "diagnostics",
+      "status": "check-failed"
+    },
+    "transitive-use": {
+      "exit": 1,
+      "reason": "AR001",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "unexpected-use": {
+      "exit": 1,
+      "reason": "AR005",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "union-boundary": {
+      "exit": 1,
+      "reason": "AR001",
+      "source": "diagnostics",
+      "status": "block"
+    },
+    "wrong-namespace": {
+      "exit": 1,
+      "reason": "AR003",
+      "source": "diagnostics",
+      "status": "block"
+    }
+  },
+  "gate": {
+    "exits": {
+      "block": 1,
+      "check-failed": 2,
+      "pass": 0,
+      "review": 3
+    },
+    "groups": {
+      "invalid": 19,
+      "matrix": 16384,
+      "mismatch": 63,
+      "replay": 26
+    },
+    "mismatches": 0,
+    "outputSha256": "f678f30ca48276cf60a50d63ba81069d89d05154082f3bc6aed2c8448f457d40",
+    "total": 16492
+  },
+  "graphs": {
+    "cyclic": 487,
+    "total": 512
+  },
+  "missingUnionArm": "CS8509"
+}
