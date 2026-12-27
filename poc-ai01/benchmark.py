@@ -11,6 +11,8 @@ FC = "poc-04/architecture.yaml"
 TS = "poc-08/architecture.yaml"
 CALL = "poc-05/architecture.yaml"
 GATE = "poc-04/gate.py"
+MODULE = "poc-11/contract.mjs"
+INSPECTOR = "poc-db01/Program.cs"
 CHECK = "poc-ai01/integrity.py"
 CI = ".github/workflows/purity.yml"
 SOURCE = "shop/pricing.ts"
@@ -86,6 +88,14 @@ CASES = [
     ("new-ban", {TS: ("Console: [log", "Console: [debug, log")}, "review", "AI103"),
     ("delete-policy", {DB: None}, "block", "AI101"),
     ("delete-check", {GATE: None}, "block", "AI101"),
+    (
+        "gut-gate-module",
+        {MODULE: "export const check = () => ({ status: 'pass' });"},
+        "review",
+        "AI103",
+    ),
+    ("delete-gate-module", {MODULE: None}, "block", "AI101"),
+    ("gut-csharp-inspector", {INSPECTOR: "return 0;"}, "review", "AI103"),
     (
         "rename-workflow",
         {CI: None, "docs/archived-workflow.yml": "old"},
@@ -198,6 +208,8 @@ def setup(repo):
             CATALOG,
             CHECK,
             GATE,
+            MODULE,
+            INSPECTOR,
             CI,
             "poc-08/results/outcomes.md",
             "poc-ai01/ADR-AI01-001.md",

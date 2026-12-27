@@ -10,6 +10,9 @@ on:
       - 'poc-08/architecture.yaml'
       - 'poc-db01/architecture.yaml'
       - 'poc-db01/inspect.mjs'
+      - 'poc-db01/Program.cs'
+      - 'poc-04/gate.py'
+      - 'poc-11/contract.mjs'
 permissions:
   contents: read
 jobs:

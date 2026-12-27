@@ -157,6 +157,11 @@ def weakening(kind, a, b):
 
 def analyze(repo, base, head):
     before, after = tree(repo, base), tree(repo, head)
+    # Otherwise files added to the base branch later look like removals in the candidate.
+    require(
+        git(repo, "merge-base", base, head).decode().strip() == base,
+        "base is not an ancestor of head, use their merge base",
+    )
     trusted = blob(repo, before[CATALOG])
     require(
         trusted == (HERE / "architecture.yaml").read_text(),

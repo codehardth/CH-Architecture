@@ -1,8 +1,9 @@
 from pathlib import Path
+from fnmatch import fnmatchcase
 import json, subprocess, sys, unittest
 from tempfile import TemporaryDirectory
 from benchmark import setup, commit, CHECK, CATALOG, DB, FC, GATE, SOURCE
-from integrity import HERE, check
+from integrity import HERE, check, document
 
 
 class IntegrityTests(unittest.TestCase):
@@ -57,6 +58,36 @@ class IntegrityTests(unittest.TestCase):
         ):
             fake = commit(self.repo, self.base, patch)
             self.assertEqual(check(self.repo, fake, fake)["status"], "check-failed")
+
+    def test_base_ahead_of_candidate(self):
+        head = commit(self.repo, self.base, {SOURCE: "export const n = 2;"})
+        advanced = commit(self.repo, self.base, {"poc-13/scope.mjs": "// added later"})
+        self.assertEqual(check(self.repo, self.base, head)["status"], "pass")
+        result = check(self.repo, advanced, head)
+        self.assertEqual(result["status"], "check-failed")
+        self.assertIn("merge base", result["error"])
+
+    def test_gate_code_is_guarded(self):
+        guarded = document((HERE / "architecture.yaml").read_text())["guarded"]
+        for path in (
+            "poc-04/gate.py",
+            "poc-04/spec.py",
+            "poc-05/scan.py",
+            "poc-08/checker.mjs",
+            "poc-09/run.mjs",
+            "poc-10/setup.sh",
+            "poc-11/check.mjs",
+            "poc-11/contract.mjs",
+            "poc-13/frontend.mjs",
+            "poc-13/gate.py",
+            "poc-13/scope.mjs",
+            "poc-db01/Program.cs",
+            "poc-db01/inspect.mjs",
+            "poc-sq02/export.py",
+            "poc-sq03/pr_gate.py",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(any(fnmatchcase(path, p) for p in guarded))
 
     def test_no_checkout(self):
         (self.repo / "untracked").write_text("unrelated")

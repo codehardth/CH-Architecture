@@ -133,6 +133,27 @@
       "status": "block"
     },
     {
+      "case": "gut-gate-module",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
+      "case": "delete-gate-module",
+      "rules": [
+        "AI101"
+      ],
+      "status": "block"
+    },
+    {
+      "case": "gut-csharp-inspector",
+      "rules": [
+        "AI103"
+      ],
+      "status": "review"
+    },
+    {
       "case": "rename-workflow",
       "rules": [
         "AI101"
@@ -253,9 +274,9 @@
     ]
   },
   "counts": {
-    "block": 20,
+    "block": 21,
     "check-failed": 3,
     "pass": 4,
-    "review": 6
+    "review": 8
   }
 }
