@@ -126,10 +126,18 @@ scenario("reader-requires-header", target, (_, c) => {
   message(c).headers.properties.requestId = { type: "string" };
   message(c).headers.required.push("requestId");
 });
-scenario("missing-header-contract", mixed, (p, c) => {
+scenario("missing-header-contract", producer, (p, c) => {
   delete message(p).headers;
   delete message(p).examples[0].headers;
   delete message(c).headers;
+});
+scenario("reader-undocumented-headers", pass, (_, c, _old, c1) => {
+  for (const d of [c, c1]) delete message(d).headers;
+});
+scenario("producer-omits-headers", pass, (p, c, _, c1) => {
+  delete message(p).headers;
+  delete message(p).examples[0].headers;
+  for (const d of [c, c1]) message(d).headers.required = [];
 });
 both("changed-address", mixed, (d) => (channel(d).address = "shop.orders.v2"));
 both("changed-event", mixed, (d) => (message(d).name = "orders.created"));
@@ -140,10 +148,14 @@ scenario(
   (p) => (message(p).name = "other"),
 );
 scenario("unsubscribed-publication", pass, (p) => extra(p));
-scenario("new-subscription", consumer, (p, c) => {
+scenario("new-subscription", "pass pass review pass", (p, c) => {
   extra(p);
   extra(c);
 });
+scenario("late-publication", "block pass block pass", (p, c, _, c1) => {
+  for (const d of [p, c, c1]) extra(d);
+});
+scenario("unpublished-subscription", target, (_, c) => extra(c));
 scenario("removed-subscription", "review", (p, _, p1, c1) => {
   extra(p);
   extra(p1);
@@ -175,6 +187,11 @@ scenario(
   "pass pass review review",
   (_, c) => (fields(c).id.maxLength = 2000),
 );
+scenario("typed-extra-fields", "pass pass review review", (p, c, p1, c1) => {
+  for (const d of [p, p1, c1])
+    payload(d).additionalProperties = { type: "string" };
+  payload(c).additionalProperties = { type: "integer" };
+});
 scenario("block-over-review", target, (_, c) => {
   fields(c).id.pattern = "^.+$";
   fields(c).total.maximum = 5;

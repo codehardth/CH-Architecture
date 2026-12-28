@@ -13,7 +13,7 @@ The default [policy](architecture.yaml) allows Shell to depend on Core and Infra
 | MQ001 | Block | Core invokes a configured SDK member, constructs a provider object or accesses a provider member such as `IChannel.IsOpen`. |
 | MQ002 | Block | Core references a provider type, package or method group, or a source dependency violates the layer policy. |
 | MQ003 | Block | Shell directly references or uses a configured SDK when broker access is restricted to adapters. |
-| MQ001U | Review | Core calls an opaque port, delegate or dynamically selected target. These paths may have no messaging effect. |
+| MQ001U | Review | Core calls an opaque port, delegate or dynamically selected target, or passes one to a library method such as `ForEach`. These paths may have no messaging effect. |
 
 A block takes precedence over review. One probe may produce several findings. A blocked reference establishes coupling. It cannot establish that a message was sent.
 
@@ -39,10 +39,12 @@ In the paired adapter cases, calling `Outbox.Save(id)` from Shell passes. Return
 ## Experiment and evidence
 
 - [Roslyn](Program.cs) checks the declaring assembly of types and bound operations. The locked references cover RabbitMQ.Client, Confluent.Kafka, NATS.Client.Core and its abstractions, Azure.Messaging.ServiceBus, AWSSDK.SQS and MassTransit.Abstractions. The three layer identities are `Shop.Core`, `Shop.Shell` and `Shop.Infrastructure`.
-- [TypeScript](inspect.mjs) resolves module paths and signature declarations against amqplib, kafkajs and @nats-io/nats-core. Probes include type-only imports, re-exports, aliases, optional calls, a destructured producer and dynamic imports.
+- [TypeScript](inspect.mjs) resolves module paths and signature declarations against amqplib, kafkajs and @nats-io/nats-core. Probes include type-only imports, `import = require`, re-exports, aliases, optional calls, a destructured producer and dynamic imports. An SDK object exposed by the adapter is followed through named, namespace, destructured and re-exported access.
 - Both inspectors compile against small synthetic adapter and Core definitions. The SDK types are real. Local functions with broker-like names, immutable events, string operations and a data-only adapter are controls.
+- Attributes such as MassTransit's `[EntityName]` count as a reference, so an event that carries one is not data only. An abstract class is treated as a port in both languages.
+- Standard library members such as `IReadOnlyList<T>.Count` and `Exception.Message` do not need review. In C#, `IObserver<T>` and `IProgress<T>` still do because they exist to push values to a receiver.
 - The [runner](run.py) expands each source across its labeled layers. Only the source, layer and policy reach the inspectors. It compares exact rule sets, verifies source locations and keeps a source hash per probe. The policy control changes only `Shell.broker` to `true`. The reports retain the default findings and record the second result for every change.
-- All 111 labeled source/layer pairs matched. The default gave 68 blocks, 8 reviews and 35 passes. Allowing direct SDK access in Shell removed 30 blocks. All 81 other outputs stayed identical. These are fixture counts, not production detection rates.
+- All 147 labeled source/layer pairs matched. The default gave 84 blocks, 15 reviews and 48 passes. Allowing direct SDK access in Shell removed 39 blocks. All 108 other outputs stayed identical. These are fixture counts, not production detection rates.
 
 ## Reproduce
 
@@ -61,4 +63,4 @@ The runner restores NuGet in locked mode and compares both reports byte for byte
 
 ## Limits
 
-This is a standalone fixture experiment. It does not change the installed CLI, inspect arbitrary solutions or enforce every package reference. A layer label is supplied by the harness. Coverage is limited to configured assemblies, packages and the syntax exercised here. Unused references, reflection, indirect wrappers, nested generic types, type erasure, computed imports and dispatch through dependency injection can hide access. Review can include benign callbacks. The test does not assess message compatibility, transactions, delivery, ordering, retries or idempotency. Those questions belong to the [remaining messaging experiments](../README.md#messaging-track).
+This is a standalone fixture experiment. It does not change the installed CLI, inspect arbitrary solutions or enforce every package reference. A layer label is supplied by the harness. Coverage is limited to configured assemblies, packages and the syntax exercised here. Unused references, reflection, indirect wrappers, nested generic types such as `Task<IChannel>`, whole adapter modules passed as values, callbacks inside option objects, other standard library base classes such as `Stream`, type erasure, computed imports and dispatch through dependency injection can hide access. Review can include benign callbacks. The test does not assess message compatibility, transactions, delivery, ordering, retries or idempotency. Those questions belong to the [remaining messaging experiments](../README.md#messaging-track).

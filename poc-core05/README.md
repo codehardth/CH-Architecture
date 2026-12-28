@@ -4,7 +4,7 @@
 
 ## Quick start
 
-Use a trusted C# repository and the .NET 11 SDK (tested on Linux x64 with 11.0.101). Download **CH-Architecture-CORE05** from a successful [workflow run](https://github.com/codehardth/CH-Architecture/actions/workflows/poc-core05.yml). Extract the two .nupkg files together to a new, stable directory outside the application. Each CI build has its own version, such as `0.1.0-core05.1.12`, because NuGet reuses a cached package when the version is unchanged. This preview uses a local feed. It has no public NuGet release.
+Use a trusted C# repository and the .NET 10 or 11 SDK (tested on Linux x64). Download **CH-Architecture-CORE05** from a successful [workflow run](https://github.com/codehardth/CH-Architecture/actions/workflows/poc-core05.yml). Extract the two .nupkg files together to a new, stable directory outside the application. Each CI build has its own version, such as `0.1.0-core05.1.12`, because NuGet reuses a cached package when the version is unchanged. This preview uses a local feed. It has no public NuGet release.
 
 From the application root, set `feed` to that absolute directory. Register it once for NuGet restore if both packages are not already on your configured feed. The example adds a user-level source. If the application's NuGet.Config clears inherited sources, add the source to that configuration instead. Keep the feed available for subsequent restores.
 
@@ -17,7 +17,7 @@ ch-arch init --template fcis
 ch-arch check
 ```
 
-Review the diff. Init creates `architecture.yaml` and adds one exact-version `CH.Architecture.Purity` reference with `PrivateAssets="all"`. Repeating it preserves compatible files and edits to the unresolved policy. A conflict stops initialization. After installing a newer build, set the reference to the version shown by `ch-arch --version`. Auto-selection prefers one project called Core or ending in .Core, then falls back to a sole C# project. In a large repository select explicitly on the first run.
+Review the diff. Init creates `architecture.yaml` and adds one exact-version `CH.Architecture.Purity` reference with `PrivateAssets="all"` or reuses a compatible reference from Release imports. Under central package management it uses `VersionOverride` or your own entry in `Directory.Packages.props`. Repeating it preserves compatible files and edits to the unresolved policy. A conflict stops initialization. After installing a newer build, set the reference to the version shown by `ch-arch --version`. Auto-selection prefers one project called Core or ending in .Core, then falls back to a sole C# project. In a large repository select explicitly on the first run.
 
 ```bash
 ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
@@ -71,7 +71,7 @@ ch-arch check --format json > architecture.json
 ch-arch check --format sarif > architecture.sarif
 ```
 
-JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].properties.status`, the exit in `invocations[0].exitCode` and findings in `results`. Locations are one-based. A rejected configuration has a SPEC or CLI code. Missing compiler telemetry produces AR006. A suppression in source also produces AR006 with the file and first line for each rule. FC012G is described under [Generated code](#generated-code). Run `dotnet build -c Release` on the selected project to investigate restore or compiler failures.
+JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].properties.status`, the exit in `invocations[0].exitCode` and findings in `results`. Locations are one-based. A rejected configuration has a SPEC or CLI code. Missing compiler telemetry or a resolved analyzer package version that differs from the CLI produces AR006. A suppression in source also produces AR006 with the file and first line for each rule. FC012G is described under [Generated code](#generated-code). Run `dotnet build -c Release` on the selected project to investigate restore or compiler failures.
 
 ### Generated code
 
@@ -115,11 +115,11 @@ Commit the initialized policy and project. Configure the runner with the SDK and
 
 The CLI uses the [CORE02 YAML reader](../poc-core02/Reader/Document.cs), the [CORE03 decision engine](../poc-core03/Core/Fcis.cs) and the [CORE04 process protocol](../poc-core04/README.md). A built-in adapter runs in a separate process under the consumer directory. The CLI validates the selected project, coverage and decision against the returned findings. A fresh compiler SARIF path per check prevents an old report from satisfying a later invocation. The package requests compiler telemetry only for the selected project during a CLI scan.
 
-The check targets the selected project's Release compilation, including generated code. Use a UTF-8 SDK-style, single-target .csproj with project-local package versions. The template declines Directory.Packages.props and inline TargetFrameworks. MSBuild can run arbitrary targets. Use trusted projects and package feeds. A pass does not prove mathematical purity or verify the full dependency graph, union rules, other projects or the seven-slot POC-13 profile.
+The check targets the selected project's Release compilation, including generated code. Use a UTF-8 SDK-style, single-target .csproj. The template declines several target frameworks. [Central package management](../poc-14d/README.md) is supported. MSBuild can run arbitrary targets. Use trusted projects and package feeds. A pass does not prove mathematical purity or verify the full dependency graph, union rules, other projects or the seven-slot POC-13 profile.
 
 ## Reproduce the adoption test
 
-From this directory in the framework checkout run `python3 verify.py` with .NET 11.0.101, Python 3.12 and Git. Only packaging and the test harness require this checkout. The two consumers are new Git clones in a separate temporary directory. They receive both packages from a local folder with other sources cleared. The script checks a real Shell-to-Core reference, preserves existing project comments, UTF-8 BOM and line endings, and exercises suppression, generated and look-alike files, entity factories, build versions, missing analyzers, malformed policies and incompatible projects.
+From this directory in the framework checkout run `python3 verify.py` with .NET 11.0.101, a .NET 10.0.1xx SDK, Python 3.12 and Git. Only packaging and the test harness require this checkout. The two consumers are new Git clones in a separate temporary directory. They receive both packages from a local folder with other sources cleared. The script checks a real Shell-to-Core reference, preserves existing project comments, UTF-8 BOM and line endings, and exercises suppression, generated and look-alike files, entity factories, build versions, missing analyzers, malformed policies and incompatible projects.
 
 [Recorded evidence](results/evidence.json) includes both measurements, exact commands, the observed diagnostic and regression names. Each trial starts at tool installation and includes the version check, two init calls, clean scan, injected clock read, failing scan, repair and successful rerun. Both must finish within 300 seconds. The warm run reuses package caches with a new checkout and tool directory. CI publishes its own timings with the packages and compares all deterministic results to the snapshot.
 

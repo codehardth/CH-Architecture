@@ -2,9 +2,9 @@
 
 [Method](../README.md) · [Scenarios](../fixtures.mjs) · [Evidence](evidence.json)
 
-48 scenarios · 5 pass · 30 block · 3 review · 10 check-failed
+53 scenarios · 7 pass · 31 block · 5 review · 10 check-failed
 
-25 blocked scenarios passed both the baseline and target checks. Cross-version checks exposed the incompatibility.
+24 blocked scenarios passed both the baseline and target checks. Cross-version checks exposed the incompatibility.
 In 19 scenarios a generated message exposed a mismatch that the supplied examples for that route and phase missed.
 
 | Scenario | Baseline | Producer first | Consumer first | Target | Overall | First finding |
@@ -33,19 +33,24 @@ In 19 scenarios a generated message exposed a mismatch that the supplied example
 | header-added | pass | block | pass | pass | block | headers additionalProperties |
 | header-optional | pass | block | pass | pass | block | headers required |
 | reader-requires-header | pass | pass | block | block | block | headers required |
-| missing-header-contract | pass | block | block | pass | block | headers required |
+| missing-header-contract | pass | block | pass | pass | block | headers required |
+| reader-undocumented-headers | pass | pass | pass | pass | pass | — |
+| producer-omits-headers | pass | pass | pass | pass | pass | — |
 | changed-address | pass | block | block | pass | block | missing-route |
 | changed-event | pass | block | block | pass | block | missing-route |
 | changed-transport | pass | block | block | pass | block | missing-route |
 | missing-publication | pass | block | pass | block | block | missing-route |
 | unsubscribed-publication | pass | pass | pass | pass | pass | — |
-| new-subscription | pass | pass | block | pass | block | missing-route |
+| new-subscription | pass | pass | review | pass | review | awaiting-producer |
+| late-publication | block | pass | block | pass | block | missing-route |
+| unpublished-subscription | pass | pass | block | block | block | missing-route |
 | removed-subscription | pass | pass | pass | pass | review | subscription removed |
 | second-event-incompatible | pass | pass | block | block | block | payload maximum |
 | baseline-broken | block | block | pass | pass | block | payload maximum |
 | sample-breaks | pass | block | pass | pass | block | payload minimum |
 | pattern-unproven | pass | pass | review | review | review | unproven |
 | large-bound-unproven | pass | pass | review | review | review | unproven |
+| typed-extra-fields | pass | pass | review | review | review | unproven |
 | block-over-review | pass | pass | block | block | block | payload maximum |
 | bad-producer-example | — | — | — | — | check-failed | invalid-example |
 | no-producer-example | — | — | — | — | check-failed | missing-example |

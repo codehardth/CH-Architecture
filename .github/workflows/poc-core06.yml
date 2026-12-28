@@ -29,7 +29,10 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '11.0.101'
+          # The analyzer package is built with .NET 10 so that both SDKs can load it.
+          dotnet-version: |
+            10.0.1xx
+            11.0.101
       - run: python3 -m pip install PyYAML==6.0.3
       - name: Check the Release graph, analyzer execution and installed CLI
         run: python3 -u poc-core06/verify.py

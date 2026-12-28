@@ -1,11 +1,11 @@
 {
   "counts": {
-    "pass": 5,
-    "block": 30,
-    "review": 3,
+    "pass": 7,
+    "block": 31,
+    "review": 5,
     "check-failed": 10
   },
-  "hidden": 25,
+  "hidden": 24,
   "generated": 19,
   "rows": [
     {
@@ -987,7 +987,7 @@
       "phases": {
         "baseline": "pass",
         "producer-first": "block",
-        "consumer-first": "block",
+        "consumer-first": "pass",
         "target": "pass"
       },
       "removed": [],
@@ -1016,35 +1016,32 @@
               "total": 0
             }
           }
-        },
-        {
-          "phase": "consumer-first",
-          "route": {
-            "transport": "amqp",
-            "address": "shop.orders",
-            "event": "order.created"
-          },
-          "status": "block",
-          "reason": "schema",
-          "section": "headers",
-          "instancePath": "",
-          "schemaPath": "#/additionalProperties",
-          "keyword": "additionalProperties",
-          "params": {
-            "additionalProperty": "traceId"
-          },
-          "source": "example",
-          "witness": {
-            "headers": {
-              "traceId": "trace-01"
-            },
-            "payload": {
-              "id": "ก01",
-              "total": 0
-            }
-          }
         }
       ]
+    },
+    {
+      "id": "reader-undocumented-headers",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "producer-omits-headers",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
     },
     {
       "id": "changed-address",
@@ -1210,9 +1207,32 @@
     },
     {
       "id": "new-subscription",
-      "status": "block",
+      "status": "review",
       "phases": {
         "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "review",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "review",
+          "reason": "awaiting-producer"
+        }
+      ]
+    },
+    {
+      "id": "late-publication",
+      "status": "block",
+      "phases": {
+        "baseline": "block",
         "producer-first": "pass",
         "consumer-first": "block",
         "target": "pass"
@@ -1220,7 +1240,50 @@
       "removed": [],
       "findings": [
         {
+          "phase": "baseline",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
           "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        }
+      ]
+    },
+    {
+      "id": "unpublished-subscription",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "block"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
+          "phase": "target",
           "route": {
             "transport": "amqp",
             "address": "shop.orders",
@@ -1469,6 +1532,45 @@
     },
     {
       "id": "large-bound-unproven",
+      "status": "review",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "review",
+        "target": "review"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typed-extra-fields",
       "status": "review",
       "phases": {
         "baseline": "pass",

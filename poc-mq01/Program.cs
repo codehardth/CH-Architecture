@@ -12,6 +12,8 @@ var providers = input.Policy.Providers
     .ToDictionary(p => p.assembly, p => p.provider, StringComparer.Ordinal);
 var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
 var refs = platform.Distinct().Select(file => MetadataReference.CreateFromFile(file)).ToArray();
+// Broker packages sit beside this program. Only the shared runtime directory is the standard library.
+var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
 var options = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
     nullableContextOptions: NullableContextOptions.Enable);
 
@@ -80,12 +82,54 @@ Finding[] Inspect(Probe probe)
         return false;
     }
 
+    bool Standard(ISymbol symbol) => symbol.ContainingAssembly is { } assembly &&
+        compilation.GetMetadataReference(assembly) is PortableExecutableReference { FilePath: { } file } &&
+        Path.GetDirectoryName(file) == runtime;
+
+    // The target is chosen by the caller, so this source cannot show what runs.
+    bool Opaque(ISymbol member)
+    {
+        if (member.ContainingType is not { } owner) return false;
+        if (owner.TypeKind == TypeKind.Delegate) return true;
+        if (owner.TypeKind != TypeKind.Interface && !member.IsAbstract &&
+            (!(member.IsVirtual || member.IsOverride) || member.IsSealed || owner.IsSealed)) return false;
+        // Reading a list or calling ToString is ordinary computation. These two exist to push values out.
+        if (owner.OriginalDefinition.ToDisplayString() is "System.IObserver<T>" or "System.IProgress<T>") return true;
+        var root = member;
+        while (root switch
+        {
+            IMethodSymbol m => m.OverriddenMethod,
+            IPropertySymbol p => p.OverriddenProperty,
+            IEventSymbol e => e.OverriddenEvent,
+            _ => (ISymbol?)null
+        } is { } parent) root = parent;
+        return !Standard(root);
+    }
+
+    // A library may run a callback that it receives. Inspected source shows its own calls.
+    void Callbacks(IEnumerable<IArgumentOperation> arguments)
+    {
+        foreach (var argument in arguments.Where(a => a.ArgumentKind == ArgumentKind.Explicit))
+        {
+            var value = argument.Value;
+            while (value is IConversionOperation conversion) value = conversion.Operand;
+            if (value is IDelegateCreationOperation creation) value = creation.Target;
+            if (value is IMethodReferenceOperation method ? Opaque(method.Method)
+                : value.Type?.TypeKind == TypeKind.Delegate)
+                Add("MQ001U", "Unresolved callback " + value.Syntax, value.Syntax);
+        }
+    }
+
     foreach (var node in tree.GetRoot().DescendantNodes())
     {
         if (node is SimpleNameSyntax simple)
         {
             var symbol = model.GetSymbolInfo(simple).Symbol;
             if (symbol is INamedTypeSymbol type) Check(type, simple, false);
+            // An attribute name binds to its constructor, not to the attribute type.
+            if (symbol is IMethodSymbol { MethodKind: MethodKind.Constructor } attribute &&
+                simple.FirstAncestorOrSelf<AttributeSyntax>()?.Name.Span.Contains(simple.Span) == true)
+                Check(attribute.ContainingType, simple, false);
             // A method group can leak a provider capability without invoking it.
             if (symbol is IMethodSymbol method && model.GetOperation(simple.Parent is MemberAccessExpressionSyntax
                     ? simple.Parent : simple) is IMethodReferenceOperation)
@@ -114,11 +158,16 @@ Finding[] Inspect(Probe probe)
         // Even when the caller uses var, an adapter may expose a broker object.
         if (op?.Type is INamedTypeSymbol result && providers.ContainsKey(result.ContainingAssembly.Identity.Name))
             Check(result, node, false);
-        var owner = member.ContainingType;
-        if (probe.Layer == "Core" && owner is not null &&
-            (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate || member.IsAbstract ||
-             ((member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)))
-            Add("MQ001U", "Unresolved dispatch " + owner.Name + "." + member.Name, node);
+        if (probe.Layer != "Core") continue;
+        if (Opaque(member))
+            Add("MQ001U", "Unresolved dispatch " + member.ContainingType.Name + "." + member.Name, node);
+        if (!SymbolEqualityComparer.Default.Equals(member.ContainingAssembly, compilation.Assembly))
+            Callbacks(op switch
+            {
+                IInvocationOperation call => call.Arguments,
+                IObjectCreationOperation creation => creation.Arguments,
+                _ => []
+            });
     }
     return found.OrderBy(f => f.Line).ThenBy(f => f.Column).ThenBy(f => f.Rule, StringComparer.Ordinal)
         .ThenBy(f => f.Reason, StringComparer.Ordinal).ToArray();

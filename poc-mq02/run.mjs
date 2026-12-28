@@ -99,6 +99,10 @@ for (const { id, docs, expect, reason } of fixtures) {
         }
       } else if (event.reason === "missing-route") {
         assert.equal(writer, undefined, id);
+      } else if (event.reason === "awaiting-producer") {
+        assert.equal(phase, "consumer-first", id);
+        assert.equal(writer, undefined, id);
+        assert.ok((await load(docs.producerV2, "send")).has(key), id);
       } else assert.equal(event.reason, "unproven", id);
       findings.push({ phase, ...event });
     }

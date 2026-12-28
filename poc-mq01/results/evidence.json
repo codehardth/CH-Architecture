@@ -166,6 +166,21 @@
     "sourceSha256": "3f8ec0031fa1d3b70241c95f6ba9cdd019a8b31c7909e1a5489d5c4b6441ad14",
     "status": "pass"
   },
+  "dotnet/delegate-callback-core": {
+    "findings": [
+      {
+        "column": 21,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "Unresolved callback publish",
+        "rule": "MQ001U",
+        "text": "publish"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "72039adce455d7f6e042b7267aaad13ff24b7d124251bc81b00c3ba93f027189",
+    "status": "review"
+  },
   "dotnet/delegate-core": {
     "findings": [
       {
@@ -195,6 +210,46 @@
     "layer": "Core",
     "sourceSha256": "9f8a6d8f121ad1936ec597855514e6e09a7bb424e77a12a4e4ac908937fdde2b",
     "status": "review"
+  },
+  "dotnet/event-attribute-core": {
+    "findings": [
+      {
+        "column": 2,
+        "file": "Core.cs",
+        "line": 2,
+        "reason": "masstransit reference EntityNameAttribute",
+        "rule": "MQ002",
+        "text": "EntityName"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "526f1766263a8d4e7394f76b61bc1b291745d5200f1571a925fdbb171e4fe141",
+    "status": "block"
+  },
+  "dotnet/event-attribute-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "526f1766263a8d4e7394f76b61bc1b291745d5200f1571a925fdbb171e4fe141",
+    "status": "pass"
+  },
+  "dotnet/event-attribute-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 2,
+        "file": "Shell.cs",
+        "line": 2,
+        "reason": "masstransit reference EntityNameAttribute",
+        "rule": "MQ003",
+        "text": "EntityName"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "526f1766263a8d4e7394f76b61bc1b291745d5200f1571a925fdbb171e4fe141",
+    "status": "block"
   },
   "dotnet/kafka-produce-core": {
     "findings": [
@@ -323,6 +378,18 @@
     "layer": "Shell",
     "sourceSha256": "ace1e364e08a5c3891a830d086eec60e66a9e423e8ea520311bffd7ffce4c610",
     "status": "block"
+  },
+  "dotnet/known-callback-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "9eed7f1eff4814aecd858dd978dafee8a47aec61ef73f8a0f74703e166981581",
+    "status": "pass"
+  },
+  "dotnet/local-attribute-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "e47b5d1d2dc5d0dff7042422636c16227f230cdc2e919735e6c137fcea8bfc57",
+    "status": "pass"
   },
   "dotnet/mass-contract-core": {
     "findings": [
@@ -625,6 +692,42 @@
     "sourceSha256": "5029f4c099c0ac9fb3e41c33bb98b749de0c0f801131c2c645cbfd309d3f8cc8",
     "status": "block"
   },
+  "dotnet/observer-core": {
+    "findings": [
+      {
+        "column": 54,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "Unresolved dispatch IObserver.OnNext",
+        "rule": "MQ001U",
+        "text": "bus.OnNext(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "c2780e96e14ee8806f8b186d66a5b9ebf1ebb27a7b9ccce42e91990d359ae68d",
+    "status": "review"
+  },
+  "dotnet/port-callback-core": {
+    "findings": [
+      {
+        "column": 81,
+        "file": "Core.cs",
+        "line": 3,
+        "reason": "Unresolved callback bus.Publish",
+        "rule": "MQ001U",
+        "text": "bus.Publish"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "aede9d2faae53303f1b711572b9f7d2a80c08bf5918c3b982fadffc662f492fd",
+    "status": "review"
+  },
+  "dotnet/port-callback-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "aede9d2faae53303f1b711572b9f7d2a80c08bf5918c3b982fadffc662f492fd",
+    "status": "pass"
+  },
   "dotnet/port-core": {
     "findings": [
       {
@@ -675,6 +778,21 @@
     ],
     "layer": "Core",
     "sourceSha256": "b90a46b47b27b380623e90c3c42eb805cc196c4c8808b169782112ddd8118863",
+    "status": "block"
+  },
+  "dotnet/qualified-attribute-core": {
+    "findings": [
+      {
+        "column": 14,
+        "file": "Core.cs",
+        "line": 1,
+        "reason": "masstransit reference EntityNameAttribute",
+        "rule": "MQ002",
+        "text": "EntityNameAttribute"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "2a7cb4b3a3b5b019bf760e460dafdd44c5e6138a2c08900aec93a5ca7429ca39",
     "status": "block"
   },
   "dotnet/rabbit-ack-core": {
@@ -956,6 +1074,12 @@
     "sourceSha256": "ea40599fc3cdd75ae81b0e873a302a27e0377300f2ccc6f3f0d5ba6819e93ef0",
     "status": "block"
   },
+  "dotnet/returned-callback-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "77540d8fada53d966b90fae2e77d7004b0d6943557b36fd58a803119da4db3b0",
+    "status": "pass"
+  },
   "dotnet/same-name-core": {
     "findings": [],
     "layer": "Core",
@@ -1152,6 +1276,12 @@
     "sourceSha256": "9ad99063b94201aed8f5269a67ce1cf1d403731465a6ba94c5da3c4fbfe994b6",
     "status": "block"
   },
+  "dotnet/standard-library-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "5091c8ff93eaab7d4c7e4b252ba84930c30a1de6e5c14b4133fc7b3b52326879",
+    "status": "pass"
+  },
   "dotnet/virtual-core": {
     "findings": [
       {
@@ -1166,6 +1296,27 @@
     "layer": "Core",
     "sourceSha256": "bb50d1ddb25663ba5bde50aabf6d33c18ff537a7cce1e58428220b8d95bca345",
     "status": "review"
+  },
+  "typescript/abstract-port-core": {
+    "findings": [
+      {
+        "column": 34,
+        "file": "abstract-port-core.ts",
+        "line": 2,
+        "reason": "Unresolved dispatch bus.publish",
+        "rule": "MQ001U",
+        "text": "bus.publish(1)"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "c9938e9fe5c8f52ae1d3e2ce95cead9be9b00a116d7eba1314b12250ae5e8aae",
+    "status": "review"
+  },
+  "typescript/abstract-port-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "c9938e9fe5c8f52ae1d3e2ce95cead9be9b00a116d7eba1314b12250ae5e8aae",
+    "status": "pass"
   },
   "typescript/adapter-core": {
     "findings": [
@@ -1282,6 +1433,12 @@
     "sourceSha256": "633b894c68b1820142fd45358afed82939cfeb64bd2ee3e7fdb9aff38ee1c77f",
     "status": "block"
   },
+  "typescript/adapter-reexport-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "5e07a105de4c67e9be8c4c95bea9a3993d29a8858439a1b532edf2cfcb2ae99c",
+    "status": "pass"
+  },
   "typescript/adapter-shell": {
     "findings": [],
     "layer": "Shell",
@@ -1309,11 +1466,32 @@
     "sourceSha256": "67a837e7dbd7b1a662c163a6f890b46e138dc95ed6cfe8c837265a78bc596cd3",
     "status": "review"
   },
+  "typescript/concrete-class-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "f6bd76a092a1209f98643753f3ddc8c2fa786077c8418ffc4f9892768c1a7eb3",
+    "status": "pass"
+  },
   "typescript/data-core": {
     "findings": [],
     "layer": "Core",
     "sourceSha256": "a775118c2e4acacde4707745685e16b32f45a9630bf029575378d9ea2134e77b",
     "status": "pass"
+  },
+  "typescript/delegate-callback-core": {
+    "findings": [
+      {
+        "column": 79,
+        "file": "delegate-callback-core.ts",
+        "line": 1,
+        "reason": "Unresolved callback send",
+        "rule": "MQ001U",
+        "text": "send"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "4310fefc803a3cf12111cec357bc0de03919e7397c8c4a7389122dcbd4532374",
+    "status": "review"
   },
   "typescript/delegate-core": {
     "findings": [
@@ -1329,6 +1507,25 @@
     "layer": "Core",
     "sourceSha256": "6552f3873802b9c4cf97be71406076b7b67b9619e60098b9c0a6584e7a47743c",
     "status": "review"
+  },
+  "typescript/destructured-leak-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 16,
+        "file": "destructured-leak-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "channel"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "8186139f4e90f2c5bfb59ffc02d3d8941779ec8229172c3ddd43003d2b208776",
+    "status": "block"
   },
   "typescript/dynamic-import-core": {
     "findings": [
@@ -1369,6 +1566,80 @@
     "layer": "Shell",
     "sourceSha256": "003a6f4cf41651d8678468da4c7bf3531cc3c0699198b7a524e31bd9b98e9496",
     "status": "block"
+  },
+  "typescript/element-leak-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 23,
+        "file": "element-leak-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "infra[\"channel\"]"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "38337980883fd3de775e87a9683bc5c3d1314bceeaf23f74a885ea22807c759f",
+    "status": "block"
+  },
+  "typescript/import-equals-core": {
+    "findings": [
+      {
+        "column": 27,
+        "file": "import-equals-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "\"amqplib\""
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "6a5bbae3592ed4feaa986be1a7246652bf0f6aa4c2ba99f47c427c06e5018fdd",
+    "status": "block"
+  },
+  "typescript/import-equals-infrastructure": {
+    "findings": [],
+    "layer": "Infrastructure",
+    "sourceSha256": "6a5bbae3592ed4feaa986be1a7246652bf0f6aa4c2ba99f47c427c06e5018fdd",
+    "status": "pass"
+  },
+  "typescript/import-equals-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 27,
+        "file": "import-equals-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "\"amqplib\""
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "6a5bbae3592ed4feaa986be1a7246652bf0f6aa4c2ba99f47c427c06e5018fdd",
+    "status": "block"
+  },
+  "typescript/indirect-call-core": {
+    "findings": [
+      {
+        "column": 52,
+        "file": "indirect-call-core.ts",
+        "line": 1,
+        "reason": "Unresolved callback send",
+        "rule": "MQ001U",
+        "text": "send"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "ad86ad2df97a0dbbfb27f02ca61f90597c3e6a59b4c2b5a32e29f8e8fe4cb10c",
+    "status": "review"
   },
   "typescript/kafka-new-core": {
     "findings": [
@@ -1578,6 +1849,12 @@
     "sourceSha256": "6800f8a7dea19dd125099f378baf415f8dc7d7be6128ba5f1d0f42526325d97a",
     "status": "block"
   },
+  "typescript/known-callback-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "62f9893b4d9c69d06c744f7bd75463b24bd7b3f161ec412896402cc4975c0e96",
+    "status": "pass"
+  },
   "typescript/method-reference-shell": {
     "allowShellBroker": {
       "findings": [],
@@ -1634,6 +1911,90 @@
     ],
     "layer": "Core",
     "sourceSha256": "5ce6c332cddd2a903a8127c849c8881257110099406e5a90a9e34d6baf3cbd4d",
+    "status": "block"
+  },
+  "typescript/named-reexport-core": {
+    "findings": [
+      {
+        "column": 32,
+        "file": "named-reexport-core.ts",
+        "line": 1,
+        "reason": "Forbidden dependency Infrastructure",
+        "rule": "MQ002",
+        "text": "\"./Infrastructure\""
+      },
+      {
+        "column": 21,
+        "file": "named-reexport-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "bus"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "bacc9f5e3e1d7d7cc7e89f2fa941bc11671badbf0defcf707144916e8ec51385",
+    "status": "block"
+  },
+  "typescript/named-reexport-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 21,
+        "file": "named-reexport-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "bus"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "bacc9f5e3e1d7d7cc7e89f2fa941bc11671badbf0defcf707144916e8ec51385",
+    "status": "block"
+  },
+  "typescript/namespace-leak-core": {
+    "findings": [
+      {
+        "column": 24,
+        "file": "namespace-leak-core.ts",
+        "line": 1,
+        "reason": "Forbidden dependency Infrastructure",
+        "rule": "MQ002",
+        "text": "\"./Infrastructure\""
+      },
+      {
+        "column": 23,
+        "file": "namespace-leak-core.ts",
+        "line": 2,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "infra.channel"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "be2d249c3818da629faeb726d8a28993792cdab7b167862a5cf568abb804b31c",
+    "status": "block"
+  },
+  "typescript/namespace-leak-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 23,
+        "file": "namespace-leak-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "infra.channel"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "be2d249c3818da629faeb726d8a28993792cdab7b167862a5cf568abb804b31c",
     "status": "block"
   },
   "typescript/nats-publish-core": {
@@ -1770,6 +2131,27 @@
     "layer": "Core",
     "sourceSha256": "9c62317add00effbbb7ec3a324baa819f347edef40e930938b2086f528346fd8",
     "status": "block"
+  },
+  "typescript/port-callback-core": {
+    "findings": [
+      {
+        "column": 61,
+        "file": "port-callback-core.ts",
+        "line": 2,
+        "reason": "Unresolved callback bus.publish",
+        "rule": "MQ001U",
+        "text": "bus.publish"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "90bd1c6a6ca0b3a2f46ad78093e356e28be271d109b932cbc530e80af331512b",
+    "status": "review"
+  },
+  "typescript/port-callback-shell": {
+    "findings": [],
+    "layer": "Shell",
+    "sourceSha256": "90bd1c6a6ca0b3a2f46ad78093e356e28be271d109b932cbc530e80af331512b",
+    "status": "pass"
   },
   "typescript/port-core": {
     "findings": [
@@ -2050,6 +2432,54 @@
     "sourceSha256": "56c37da4aea6967ed98967ecabc7fc75e3341501e44e13b2d5006bdc43737b5e",
     "status": "block"
   },
+  "typescript/returned-callback-core": {
+    "findings": [],
+    "layer": "Core",
+    "sourceSha256": "5dfed827df8e2216c407f06ee097a93f6d016dca3be16679100c626396dcba7c",
+    "status": "pass"
+  },
+  "typescript/returned-leak-core": {
+    "findings": [
+      {
+        "column": 22,
+        "file": "returned-leak-core.ts",
+        "line": 1,
+        "reason": "Forbidden dependency Infrastructure",
+        "rule": "MQ002",
+        "text": "\"./Infrastructure\""
+      },
+      {
+        "column": 23,
+        "file": "returned-leak-core.ts",
+        "line": 2,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "open()"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "a1f9604678a41a7692132dafbf332283932aec480fcdcae9a5be17ef4c41f017",
+    "status": "block"
+  },
+  "typescript/returned-leak-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 23,
+        "file": "returned-leak-shell.ts",
+        "line": 2,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "open()"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "a1f9604678a41a7692132dafbf332283932aec480fcdcae9a5be17ef4c41f017",
+    "status": "block"
+  },
   "typescript/same-name-core": {
     "findings": [],
     "layer": "Core",
@@ -2061,6 +2491,67 @@
     "layer": "Shell",
     "sourceSha256": "11e88b1ce20996d25099e58ae35de79d5881d58130d776b78df04b9a04c2d608",
     "status": "pass"
+  },
+  "typescript/star-reexport-core": {
+    "findings": [
+      {
+        "column": 15,
+        "file": "star-reexport-core.ts",
+        "line": 1,
+        "reason": "Forbidden dependency Infrastructure",
+        "rule": "MQ002",
+        "text": "\"./Infrastructure\""
+      },
+      {
+        "column": 1,
+        "file": "star-reexport-core.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ002",
+        "text": "export * from \"./Infrastructure\";"
+      }
+    ],
+    "layer": "Core",
+    "sourceSha256": "66dde40bd4ae540cf7e33c8c065e79e55cc600b9cda99402179996ad38bd6a5a",
+    "status": "block"
+  },
+  "typescript/star-reexport-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 1,
+        "file": "star-reexport-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "export * from \"./Infrastructure\";"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "66dde40bd4ae540cf7e33c8c065e79e55cc600b9cda99402179996ad38bd6a5a",
+    "status": "block"
+  },
+  "typescript/type-query-leak-shell": {
+    "allowShellBroker": {
+      "findings": [],
+      "status": "pass"
+    },
+    "findings": [
+      {
+        "column": 53,
+        "file": "type-query-leak-shell.ts",
+        "line": 1,
+        "reason": "rabbitmq reference",
+        "rule": "MQ003",
+        "text": "channel"
+      }
+    ],
+    "layer": "Shell",
+    "sourceSha256": "b4d3410f876879d2f0f7e7fb8a31815ba2556b34eaeefcdb3a7e50ff4f850763",
+    "status": "block"
   },
   "typescript/unknown-call-core": {
     "findings": [

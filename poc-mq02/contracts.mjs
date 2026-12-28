@@ -66,6 +66,9 @@ const emptyHeaders = {
   additionalProperties: false,
 };
 
+// A reader that documents no headers has not promised to reject any.
+const anyHeaders = { type: "object" };
+
 const parser = new Parser();
 export async function compile(doc, role) {
   const json = preflight(doc);
@@ -120,7 +123,8 @@ export async function compile(doc, role) {
         "unsupported-message",
       );
       const route = { transport, address: ch.address, event: m.name };
-      const schema = { headers: m.headers ?? emptyHeaders, payload: m.payload };
+      const undocumented = role === "send" ? emptyHeaders : anyHeaders;
+      const schema = { headers: m.headers ?? undocumented, payload: m.payload };
       let validate;
       try {
         validate = {

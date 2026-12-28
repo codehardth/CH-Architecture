@@ -167,6 +167,66 @@ dotnet:
       abstract class Bus { public abstract void Send(); }
       class Probe { void Run(Bus b) => b.Send(); }
     expect: {Core: [MQ001U]}
+  event-attribute:
+    source: |
+      using MassTransit;
+      [EntityName("order-confirmed")]
+      record OrderConfirmed(int Id);
+    expect: *reference
+  qualified-attribute:
+    source: |
+      [MassTransit.EntityNameAttribute("order-confirmed")]
+      record OrderConfirmed(int Id);
+    expect: {Core: [MQ002]}
+  local-attribute:
+    source: |
+      class EntityNameAttribute(string name) : System.Attribute { public string Name => name; }
+      [EntityName("order-confirmed")]
+      record OrderConfirmed(int Id);
+    expect: {Core: []}
+  port-callback:
+    source: |
+      interface IBus { void Publish(int id); }
+      class Probe {
+          void Run(IBus bus, System.Collections.Generic.List<int> ids) => ids.ForEach(bus.Publish);
+      }
+    expect: *opaque
+  delegate-callback:
+    source: |
+      class Probe {
+          void Run(System.Action<int> publish, System.Collections.Generic.List<int> ids) =>
+              ids.ForEach(publish);
+      }
+    expect: {Core: [MQ001U]}
+  known-callback:
+    source: |
+      class Probe {
+          static bool Large(int id) => id > 10;
+          int Count(System.Collections.Generic.List<int> ids) =>
+              ids.FindAll(Large).FindAll(id => id < 99).Count;
+      }
+    expect: {Core: []}
+  standard-library:
+    source: |
+      using System.Collections.Generic;
+      record Order(int Id);
+      class Probe {
+          string Read(IReadOnlyList<Order> orders, System.Exception e) =>
+              orders.Count + orders[0].ToString() + e.Message;
+      }
+    expect: {Core: []}
+  observer:
+    source: |
+      class Probe { void Run(System.IObserver<int> bus) => bus.OnNext(1); }
+    expect: {Core: [MQ001U]}
+  returned-callback:
+    source: |
+      using System;
+      class Probe {
+          static Action<int> Keep(Action<int> publish) => publish;
+          Action<int> Run(Action<int> publish) => Keep(publish);
+      }
+    expect: {Core: []}
 typescript:
   rabbit-publish:
     source: |
@@ -293,3 +353,81 @@ typescript:
       import { channel as raw } from "./Infrastructure";
       export const leaked = raw;
     expect: {Core: [MQ002], Shell: [MQ003]}
+  import-equals:
+    source: |
+      import type sdk = require("amqplib");
+      export type Bus = sdk.Channel;
+    expect: *reference
+  namespace-leak:
+    source: |
+      import * as infra from "./Infrastructure";
+      export const leaked = infra.channel;
+    expect: &leak {Core: [MQ002], Shell: [MQ003]}
+  element-leak:
+    source: |
+      import * as infra from "./Infrastructure";
+      export const leaked = infra["channel"];
+    expect: {Shell: [MQ003]}
+  destructured-leak:
+    source: |
+      import * as infra from "./Infrastructure";
+      export const { channel: leaked } = infra;
+    expect: {Shell: [MQ003]}
+  returned-leak:
+    source: |
+      import { open } from "./Infrastructure";
+      export const leaked = open();
+    expect: *leak
+  named-reexport:
+    source: |
+      export { channel as bus } from "./Infrastructure";
+    expect: *leak
+  star-reexport:
+    source: |
+      export * from "./Infrastructure";
+    expect: *leak
+  type-query-leak:
+    source: |
+      export type Bus = typeof import("./Infrastructure").channel;
+    expect: {Shell: [MQ003]}
+  adapter-reexport:
+    source: |
+      import * as infra from "./Infrastructure";
+      export { save } from "./Infrastructure";
+      export const run = () => infra.save("1");
+    expect: {Shell: []}
+  abstract-port:
+    source: |
+      abstract class Bus { abstract publish(id: number): void; }
+      export const run = (bus: Bus) => bus.publish(1);
+    expect: *opaque
+  concrete-class:
+    source: |
+      abstract class Rule { abstract test(id: number): boolean; }
+      class Large extends Rule { test(id: number) { return id > 10; } }
+      export const run = (id: number) => new Large().test(id);
+    expect: {Core: []}
+  port-callback:
+    source: |
+      interface Bus { publish(id: number): void; }
+      export const run = (bus: Bus, ids: number[]) => ids.forEach(bus.publish);
+    expect: *opaque
+  delegate-callback:
+    source: |
+      export const run = (send: (id: number) => void, ids: number[]) => ids.forEach(send);
+    expect: {Core: [MQ001U]}
+  indirect-call:
+    source: |
+      export const run = (send: (id: number) => void) => send.call(null, 1);
+    expect: {Core: [MQ001U]}
+  known-callback:
+    source: |
+      const large = (id: number) => id > 10;
+      export const run = (ids: number[]) => ids.filter(large).filter(id => id < 99).map(String);
+    expect: {Core: []}
+  returned-callback:
+    source: |
+      type Send = (id: number) => void;
+      const keep = (send: Send) => send;
+      export const run = (send: Send) => keep(send);
+    expect: {Core: []}

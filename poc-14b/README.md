@@ -44,7 +44,7 @@ The package looks for the nearest `architecture.yaml` in the project directory o
 
 ## Reproduce
 
-From the repository root with Git, Python 3.12 and .NET SDK 11.0.101 run `python3 poc-14b/compare.py`. The harness packs both packages, installs them in a temporary consumer and compares actual results with the snapshot. Use `--record` only when deliberately updating evidence.
+From the repository root with Git, Python 3.12 and .NET SDKs 11.0.101 and 10.0.1xx run `python3 poc-14b/compare.py`. The harness packs both packages, installs them in a temporary consumer and compares actual results with the snapshot. Use `--record` only when deliberately updating evidence.
 
 ## Replay on a private repository
 
@@ -56,4 +56,4 @@ The four reclassifications above measure the checked-in fixture only. Evaluate a
 4. Run `python3 /path/to/CH-Architecture/poc-14b/totals.py strict.json pragmatic.json`. This local script checks project, generator summaries and diagnostic locations, then prints counts and statuses only. Keep raw reports private. Confirm the source revision independently.
 5. Review the reclassified writes and sample unchanged FC012 errors against domain invariants before estimating precision or recall.
 
-The CORE05 transport size limit and Central Package Management / .NET 10 SDK limitations remain open under POC-14C and POC-14D.
+The CORE05 transport size limit remains open under POC-14C. [POC-14D](../poc-14d/README.md) covers central package management and the .NET 10 SDK.

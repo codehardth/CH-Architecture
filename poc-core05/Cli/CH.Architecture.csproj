@@ -4,10 +4,15 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ch-arch</ToolCommandName>
     <Description>Initialize and check an FCIS Core project with CH.Architecture.</Description>
+    <!-- Run on .NET 10, or on a newer runtime when that is the only one installed. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>15.0</LangVersion>
+    <RollForward>Major</RollForward>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../poc-core03/Core/Core.csproj" />
+    <!-- CORE03 targets .NET 11 and is checked there. Compile the same sources for .NET 10. -->
+    <Compile Include="../../poc-core03/Core/*.cs;../../poc-core02/Core/*.cs" />
     <Compile Include="../../poc-core02/Reader/Document.cs" />
     <Compile Include="../../poc-core04/Host/*.cs" Exclude="../../poc-core04/Host/Program.cs" />
     <PackageReference Include="YamlDotNet" Version="[18.1.2]" />

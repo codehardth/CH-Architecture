@@ -23,6 +23,7 @@ for (const [layer, body] of Object.entries({
   Infrastructure: `
     export declare function save(id:string):void;
     export declare const channel:import("amqplib").Channel;
+    export declare function open():import("amqplib").Channel;
   `,
 })) {
   const file = path.join(dir, layer + ".ts");
@@ -80,10 +81,33 @@ function unresolved(node, decl) {
   )
     return false;
   return (
+    // Interfaces vanish at run time, so an abstract class often serves as the port.
+    (ts.isMethodDeclaration(decl) &&
+      ts.getCombinedModifierFlags(decl) & ts.ModifierFlags.Abstract) ||
     ts.isMethodSignature(decl) ||
     ts.isFunctionTypeNode(decl) ||
     ts.isCallSignatureDeclaration(decl) ||
     ts.isConstructSignatureDeclaration(decl)
+  );
+}
+
+function vendorType(type) {
+  const decl = (type.aliasSymbol ?? type.getSymbol())?.declarations?.[0];
+  return decl && vendor(decl.getSourceFile().fileName);
+}
+
+// An adapter can expose a broker object without any local SDK import.
+function leaked(symbol, node) {
+  if (symbol && symbol.flags & ts.SymbolFlags.Alias)
+    symbol = checker.getAliasedSymbol(symbol);
+  if (
+    !symbol?.declarations?.some((d) => layers.has(d.getSourceFile().fileName))
+  )
+    return;
+  return vendorType(
+    symbol.flags & ts.SymbolFlags.Type
+      ? checker.getDeclaredTypeOfSymbol(symbol)
+      : checker.getTypeOfSymbolAtLocation(symbol, node),
   );
 }
 
@@ -133,24 +157,66 @@ function inspect(file, probe) {
     if (other && other !== probe.layer && !layer.dependsOn.includes(other))
       add("MQ002", "Forbidden dependency " + other, spec);
   }
+  function leak(symbol, node) {
+    const name = leaked(symbol, node);
+    if (name) sdk(name, node, false);
+  }
+  // A library may run a callback that it receives. Inspected source shows its own calls.
+  function callbacks(node, decl) {
+    if (!decl || decl.getSourceFile() === source) return;
+    const receiver = ts.isPropertyAccessExpression(node.expression)
+      ? [node.expression.expression]
+      : [];
+    for (const value of [...receiver, ...(node.arguments ?? [])]) {
+      const [signature] = checker.getTypeAtLocation(value).getCallSignatures();
+      if (signature?.declaration && unresolved(node, signature.declaration))
+        add("MQ001U", "Unresolved callback " + value.getText(), value);
+    }
+  }
   function visit(node) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       if (node.moduleSpecifier) moduleUse(node.moduleSpecifier);
-    } else if (ts.isImportSpecifier(node)) {
-      // An adapter can re-export a broker object without any local SDK import.
-      const target = checker.getAliasedSymbol(
-        checker.getSymbolAtLocation(node.name),
-      );
+      // export * names nothing, so look at everything that it passes on.
       if (
-        target.declarations?.some((d) => layers.has(d.getSourceFile().fileName))
+        ts.isExportDeclaration(node) &&
+        node.moduleSpecifier &&
+        !(node.exportClause && ts.isNamedExports(node.exportClause))
       ) {
-        const type = checker.getTypeAtLocation(node.name);
-        const decl = (type.aliasSymbol ?? type.getSymbol())?.declarations?.[0];
-        const name = decl && vendor(decl.getSourceFile().fileName);
-        if (name) sdk(name, node.name, false);
+        const target = checker.getSymbolAtLocation(node.moduleSpecifier);
+        const name = checker
+          .getExportsOfModule(target)
+          .map((s) => leaked(s, node))
+          .find(Boolean);
+        if (name) sdk(name, node, false);
       }
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference)
+    ) {
+      moduleUse(node.moduleReference.expression);
+    } else if (ts.isImportSpecifier(node)) {
+      leak(checker.getSymbolAtLocation(node.name), node.name);
+    } else if (ts.isExportSpecifier(node)) {
+      if (node.parent.parent.moduleSpecifier)
+        leak(checker.getSymbolAtLocation(node.name), node.name);
     } else if (ts.isImportTypeNode(node)) {
       moduleUse(node.argument.literal);
+      if (node.qualifier)
+        leak(checker.getSymbolAtLocation(node.qualifier), node.qualifier);
+    } else if (ts.isBindingElement(node)) {
+      const key = node.propertyName ?? node.name;
+      if (ts.isObjectBindingPattern(node.parent) && ts.isIdentifier(key))
+        leak(checker.getTypeAtLocation(node.parent).getProperty(key.text), key);
+    } else if (
+      ts.isElementAccessExpression(node) &&
+      ts.isStringLiteralLike(node.argumentExpression)
+    ) {
+      leak(
+        checker
+          .getTypeAtLocation(node.expression)
+          .getProperty(node.argumentExpression.text),
+        node,
+      );
     } else if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
       const expr = node.expression;
       const requireCall =
@@ -165,16 +231,23 @@ function inspect(file, probe) {
         const decl = checker.getResolvedSignature(node)?.declaration;
         const name = decl && vendor(decl.getSourceFile().fileName);
         if (name) sdk(name, node, true);
-        else if (probe.layer === "Core" && unresolved(node, decl)) {
-          add("MQ001U", "Unresolved dispatch " + expr.getText(), node);
+        else if (decl && layers.has(decl.getSourceFile().fileName)) {
+          const result = vendorType(checker.getTypeAtLocation(node));
+          if (result) sdk(result, node, false);
+        } else if (probe.layer === "Core") {
+          if (unresolved(node, decl))
+            add("MQ001U", "Unresolved dispatch " + expr.getText(), node);
+          else callbacks(node, decl);
         }
       }
-    } else if (
-      ts.isPropertyAccessExpression(node) &&
-      node.parent.expression !== node
-    ) {
-      const decl = checker.getSymbolAtLocation(node.name)?.valueDeclaration;
-      const name = decl && vendor(decl.getSourceFile().fileName);
+    } else if (ts.isPropertyAccessExpression(node)) {
+      const symbol = checker.getSymbolAtLocation(node.name);
+      leak(symbol, node);
+      const decl = symbol?.valueDeclaration;
+      const name =
+        node.parent.expression !== node &&
+        decl &&
+        vendor(decl.getSourceFile().fileName);
       if (name) sdk(name, node, false);
     }
     ts.forEachChild(node, visit);

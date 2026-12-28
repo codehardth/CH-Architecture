@@ -24,8 +24,8 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-13 · Unified gate](poc-13/README.md) | Can seven checks share one gate and evidence format? | 11.0.101 + Node 24 | [26 scenarios](poc-13/results/evidence.json) |
 | [POC-SQ03 · Quality Gate and CI](poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](poc-sq03/results/main.json) |
 | [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
-| [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [111 probes](poc-mq01/results/outcomes.md) |
-| [POC-MQ02 · Message contracts](poc-mq02/README.md) | Which message changes fail during a rolling deployment even when both same-version pairs pass? | Node 24 | [48 scenarios](poc-mq02/results/outcomes.md) |
+| [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](poc-mq01/results/outcomes.md) |
+| [POC-MQ02 · Message contracts](poc-mq02/README.md) | Which message changes fail during a rolling deployment even when both same-version pairs pass? | Node 24 | [53 scenarios](poc-mq02/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
@@ -54,7 +54,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 | [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30) | Generated code and object initialization · Complete | Summarize generator output, retain counts for accepted generators, distinguish construction from mutation and verify physical source identity under `#line`. |
 | [POC-14B](poc-14b/README.md) | Entity mutation and purity profiles · Fixture verified | [24 cases](poc-14b/results/evidence.json) produced 25 findings in each profile. Pragmatic moved four to review and keeps ordinary builds working. Strict remains the default. |
 | POC-14C | Large reports · High | Preserve counts, locations and the strongest decision when reports exceed the process output limit. Test bounded transfer and incomplete results. |
-| POC-14D | Central package management and .NET 10 SDK · High | Test installation, restore and enforcement in an unmodified repository using Directory.Packages.props and a .NET 10 toolchain. |
+| [POC-14D](poc-14d/README.md) | Central package management and .NET 10 SDK · Verified | [20 cases](poc-14d/results/evidence.json) cover installation, restore and analyzer version checks on a runner with only .NET 10. |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
 
 [The first domain trial](https://github.com/codehardth/CH-Architecture/pull/30) reported 956 hand-written findings after separating generator output and initialization. The author identified 737 as entity state changes. These counts are a starting point for POC-14B. Establish ground truth before claiming a false-positive rate. The trial used a copy with central package management removed.
@@ -113,7 +113,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
 | [POC-MQ01](poc-mq01/README.md) | Messaging dependencies and FCIS boundaries | Critical | Can C# and TypeScript distinguish direct SDK use, forbidden dependencies and unresolved dispatch from data-only events? |
-| [POC-MQ02](poc-mq02/README.md) | Message contracts and schema compatibility | Critical | [48 scenarios](poc-mq02/results/outcomes.md) extend [POC-11](poc-11/README.md). Cross-version checks caught 25 incompatibilities missed by checking the baseline and target pairs alone. |
+| [POC-MQ02](poc-mq02/README.md) | Message contracts and schema compatibility | Critical | [53 scenarios](poc-mq02/results/outcomes.md) extend [POC-11](poc-11/README.md). Cross-version checks caught 24 incompatibilities missed by checking the baseline and target pairs alone. |
 | POC-MQ03 | Transactional outbox and inbox | Critical | Do state, pending events and consumer receipts commit or roll back together at the appropriate boundary? Coordinate with POC-DB06. |
 | POC-MQ04 | Consumer idempotency and deduplication | Critical | Can duplicate or concurrent deliveries repeat a business effect? |
 | POC-MQ05 | Retries, acknowledgements and dead letters | High | When do consumers acknowledge, retry or isolate a message that repeatedly fails? |

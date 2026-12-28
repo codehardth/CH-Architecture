@@ -97,6 +97,13 @@ test("contains only a supported implication, with unknowns sent for review", () 
       { type: "array", items: false },
     ),
   );
+  // Typed extra fields are neither open nor closed.
+  const extras = (additionalProperties) => ({
+    type: "object",
+    additionalProperties,
+  });
+  assert.ok(!covers(extras({ type: "string" }), extras({ type: "integer" })));
+  assert.ok(!covers(extras(true), extras({ type: "integer" })));
 });
 
 test("the release example catches an optional field even though all examples pass", async () => {

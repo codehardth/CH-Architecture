@@ -2,12 +2,12 @@
 
 [Method](../README.md) · [Cases](../cases.yaml) · [Diagnostics](evidence.json)
 
-111 matched probes. Allowing direct SDK use in Shell changed 30 blocks to passes. All other findings were identical.
+147 matched probes. Allowing direct SDK use in Shell changed 39 blocks to passes. All other findings were identical.
 
 | Language | Block | Review | Pass |
 |---|---:|---:|---:|
-| dotnet | 36 | 4 | 18 |
-| typescript | 32 | 4 | 17 |
+| dotnet | 39 | 7 | 24 |
+| typescript | 45 | 8 | 24 |
 
 ## Decisions
 
@@ -73,6 +73,18 @@ Each row is a source and layer pair. A block takes precedence over review.
 | dotnet/name-only | Core | block | MQ002 | block |
 | dotnet/private-helper | Core | block | MQ001, MQ002 | block |
 | dotnet/virtual | Core | review | MQ001U | review |
+| dotnet/event-attribute | Core | block | MQ002 | block |
+| dotnet/event-attribute | Shell | block | MQ003 | pass |
+| dotnet/event-attribute | Infrastructure | pass | — | pass |
+| dotnet/qualified-attribute | Core | block | MQ002 | block |
+| dotnet/local-attribute | Core | pass | — | pass |
+| dotnet/port-callback | Core | review | MQ001U | review |
+| dotnet/port-callback | Shell | pass | — | pass |
+| dotnet/delegate-callback | Core | review | MQ001U | review |
+| dotnet/known-callback | Core | pass | — | pass |
+| dotnet/standard-library | Core | pass | — | pass |
+| dotnet/observer | Core | review | MQ001U | review |
+| dotnet/returned-callback | Core | pass | — | pass |
 | typescript/rabbit-publish | Core | block | MQ001, MQ002 | block |
 | typescript/rabbit-publish | Shell | block | MQ003 | pass |
 | typescript/rabbit-publish | Infrastructure | pass | — | pass |
@@ -126,3 +138,27 @@ Each row is a source and layer pair. A block takes precedence over review.
 | typescript/method-reference | Shell | block | MQ003 | pass |
 | typescript/adapter-object | Core | block | MQ002 | block |
 | typescript/adapter-object | Shell | block | MQ003 | pass |
+| typescript/import-equals | Core | block | MQ002 | block |
+| typescript/import-equals | Shell | block | MQ003 | pass |
+| typescript/import-equals | Infrastructure | pass | — | pass |
+| typescript/namespace-leak | Core | block | MQ002 | block |
+| typescript/namespace-leak | Shell | block | MQ003 | pass |
+| typescript/element-leak | Shell | block | MQ003 | pass |
+| typescript/destructured-leak | Shell | block | MQ003 | pass |
+| typescript/returned-leak | Core | block | MQ002 | block |
+| typescript/returned-leak | Shell | block | MQ003 | pass |
+| typescript/named-reexport | Core | block | MQ002 | block |
+| typescript/named-reexport | Shell | block | MQ003 | pass |
+| typescript/star-reexport | Core | block | MQ002 | block |
+| typescript/star-reexport | Shell | block | MQ003 | pass |
+| typescript/type-query-leak | Shell | block | MQ003 | pass |
+| typescript/adapter-reexport | Shell | pass | — | pass |
+| typescript/abstract-port | Core | review | MQ001U | review |
+| typescript/abstract-port | Shell | pass | — | pass |
+| typescript/concrete-class | Core | pass | — | pass |
+| typescript/port-callback | Core | review | MQ001U | review |
+| typescript/port-callback | Shell | pass | — | pass |
+| typescript/delegate-callback | Core | review | MQ001U | review |
+| typescript/indirect-call | Core | review | MQ001U | review |
+| typescript/known-callback | Core | pass | — | pass |
+| typescript/returned-callback | Core | pass | — | pass |
