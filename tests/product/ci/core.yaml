@@ -1,0 +1,8 @@
+version: 1
+profile: fcis-core
+project: src/product/Core/CH.Architecture.Core.csproj
+unresolved: block
+purity:
+  profile: strict
+dependencies:
+  allowProjects: []

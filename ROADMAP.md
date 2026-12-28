@@ -22,6 +22,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 | DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | [Create, diff and update](docs/baseline.md#finding-baselines) for Core and solution checks |
 | DEV-07 | High | Compare PR findings against the base revision and gate new violations. | [PR gate](docs/ci-cd.md#pull-request-gate) for Core and solution commits |
 | DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | [Reusable CI templates](docs/ci-cd.md#reusable-consumer-templates) for PR, merge queue and branch builds |
+| DEV-08B | High | Check Product with its own packaged CLI and analyzer. | [Product self-hosting](docs/product.md#product-self-hosting) with Core and solution baselines, an independent PR gate and JSON/SARIF evidence |
 | DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | Planned |
 | DEV-10 | High | Require a reason and expiry for policy exceptions and flag expired entries. | Planned |
 | DEV-11 | Medium | Surface diagnostics and configuration help in IDEs, starting with VS Code. | Planned |

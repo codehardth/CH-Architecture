@@ -1,0 +1,12 @@
+{
+  "schema": "ch.architecture.baseline/1",
+  "policy": "tests/product/ci/core.yaml",
+  "project": "src/product/Core/CH.Architecture.Core.csproj",
+  "solution": null,
+  "covered": [
+    "AR004",
+    "FC012",
+    "FC012U"
+  ],
+  "findings": []
+}

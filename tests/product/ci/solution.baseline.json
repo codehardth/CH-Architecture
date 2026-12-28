@@ -1,0 +1,11 @@
+{
+  "schema": "ch.architecture.baseline/1",
+  "policy": "tests/product/ci/solution.yaml",
+  "project": null,
+  "solution": "tests/product/ci/Product.slnx",
+  "covered": [
+    "AR002",
+    "AR004"
+  ],
+  "findings": []
+}

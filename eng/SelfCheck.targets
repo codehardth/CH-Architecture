@@ -1,0 +1,11 @@
+<Project>
+  <!-- Imported only by the self-check runner in disposable checkouts, including CLI gate snapshots.
+       Replace the bootstrap DLL with the exact package built by the selected revision. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'CH.Architecture.Core'">
+    <RestoreSources>$(ChSelfFeed)</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'CH.Architecture.Core'">
+    <Analyzer Remove="../Purity/bin/$(Configuration)/net10.0/CH.Architecture.Purity.dll" />
+    <PackageReference Include="CH.Architecture.Purity" Version="[$(ChSelfVersion)]" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
