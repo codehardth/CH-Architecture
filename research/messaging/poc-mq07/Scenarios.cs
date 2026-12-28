@@ -1,7 +1,7 @@
 public enum Schedule
 {
     Serial, ParallelClean, Reversed, Parallel, Retry, DuplicateRace, OtherKey, Join, Gap, Conflict,
-    CrashBefore, CrashStaged, CrashAfter
+    CrashBefore, CrashStaged, CrashAfter, CrashDrain
 }
 
 public sealed record Scenario(string Name, Schedule Schedule, Strategy Strategy, string Expected, string Reason)
@@ -22,6 +22,7 @@ public sealed record Scenario(string Name, Schedule Schedule, Strategy Strategy,
         new("retry-sequenced", Schedule.Retry, Strategy.Sequenced, "Pass", "Contiguous"),
         new("read-write-race", Schedule.DuplicateRace, Strategy.ReadThenWrite, "Block", "DuplicateEffect"),
         new("cas-race", Schedule.DuplicateRace, Strategy.Sequenced, "Pass", "Contiguous"),
+        new("skip-gap-race", Schedule.DuplicateRace, Strategy.SkipGap, "Review", "NoGapRecovery"),
         new("independent-orders", Schedule.OtherKey, Strategy.Sequenced, "Pass", "Contiguous"),
         new("consumer-joins", Schedule.Join, Strategy.Sequenced, "Pass", "Contiguous"),
         new("missing-paid", Schedule.Gap, Strategy.Sequenced, "Review", "MissingPredecessor"),
@@ -29,6 +30,7 @@ public sealed record Scenario(string Name, Schedule Schedule, Strategy Strategy,
         new("restart-before-write", Schedule.CrashBefore, Strategy.Sequenced, "Pass", "Contiguous"),
         new("restart-staged", Schedule.CrashStaged, Strategy.Sequenced, "Pass", "Contiguous"),
         new("restart-blind", Schedule.CrashAfter, Strategy.Blind, "Block", "DuplicateEffect"),
-        new("restart-sequenced", Schedule.CrashAfter, Strategy.Sequenced, "Pass", "Contiguous")
+        new("restart-sequenced", Schedule.CrashAfter, Strategy.Sequenced, "Pass", "Contiguous"),
+        new("restart-mid-drain", Schedule.CrashDrain, Strategy.Sequenced, "Pass", "Contiguous")
     ];
 }

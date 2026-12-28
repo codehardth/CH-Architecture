@@ -24,7 +24,7 @@ sequenceDiagram
 
 [MQ04](../poc-mq04/README.md) tested repeated consumer effects. [MQ05](../poc-mq05/README.md) distinguished handler retries from broker redelivery. This experiment asks whether **distinct versions** commit once in the required order for each key. The second key can progress during a pause on the first.
 
-[Lab.cs](Lab.cs) publishes persistent messages with publisher confirms to disposable RabbitMQ classic queues. [Consumers.cs](Consumers.cs) runs Wolverine 7.4.3 inline listeners with prefetch 1 per consumer. The test waits for passive queue declarations to confirm consumer counts. The competing listeners use separate hosts in the same process. Four restart cases use a separate process for the interrupted consumer.
+[Lab.cs](Lab.cs) publishes persistent messages with publisher confirms to disposable RabbitMQ classic queues. [Consumers.cs](Consumers.cs) runs Wolverine 7.4.3 inline listeners with prefetch 1 per consumer. The test waits for passive queue declarations to confirm consumer counts. The competing listeners use separate hosts in the same process. Five restart cases use a separate process for the interrupted consumer.
 
 The normal fixture publishes one version and waits for the effect before sending the next. The reversed fixture deliberately publishes 1, 3, 2. Other schedules use explicit barriers to force overlap. A timeout fails the run. No sleep determines which payment wins.
 
@@ -48,7 +48,9 @@ The order row is locked by each update before its journal entry gets a sequence 
 - **Pass** requires the complete guarded lifecycle on this fixture.
 - **CheckFailed** represents missing consumer evidence. The harness also fails on a timeout, unexpected worker, leftover delivery, mismatched checkpoint or changed snapshot.
 
-The retry case injects one exception and pauses the Wolverine retry before the write. The recovery cases publish a payment once, terminate a child inside the handler and wait until the queue again has one ready message and zero consumers. The replacement must receive the original envelope ID and payload. The parent publishes no replacement payment. Exit codes 71, 73 and 72 identify a stop before writing, after staging and after committing the effect respectively.
+The live schedules cannot reach missing consumer evidence, inconsistent state or stalled work while the store behaves correctly. Six explicit histories check those outcomes at the start of `--replay`, `--check` and `--write`.
+
+The retry case injects one exception and pauses the Wolverine retry before the write. The recovery cases publish a payment once, terminate a child inside the handler and wait until the queue again has one ready message and zero consumers. The replacement must receive the original envelope ID and payload. The parent publishes no replacement payment. Exit codes 71, 73 and 72 identify a stop before writing, after staging and after committing the effect respectively. Exit code 74 stops after version 2 commits while an acknowledged version 3 still waits. Only the redelivered payment can then finish the order, so a handler that returns early for an applied version would leave version 3 stalled.
 
 ## Reproduce
 
@@ -74,4 +76,6 @@ Expected `RetryPayment` errors appear in the Wolverine logs. The live check exit
 
 ## Limits
 
-This fixture assumes one producer-assigned version per event with a known three-step lifecycle. It checks database effects. External payment calls, broker outages, distributed partition assignment and automatic repair of permanently missing events are outside the experiment. The join case adds a competing RabbitMQ consumer to an existing queue. The restart cases test reassignment after a disconnect. The experiment makes no claim about partition rebalancing in other brokers. Staged slots are retained for the run. A production design would also need a retention policy, gap monitoring and a recovery trigger if no further delivery arrives.
+This fixture assumes one producer-assigned version per event with a known three-step lifecycle. It checks database effects. External payment calls, broker outages, distributed partition assignment and automatic repair of permanently missing events are outside the experiment. The join case adds a competing RabbitMQ consumer to an existing queue. The restart cases test reassignment after a disconnect. The experiment makes no claim about partition rebalancing. Staged slots are retained for the run. A production design would also need a retention policy, gap monitoring and a recovery trigger if no further delivery arrives.
+
+Wolverine 7.4.3 also ships its own ordering tools: `ListenWithStrictOrdering`, [partitioned sequential messaging](https://wolverine.netlify.app/guide/messaging/partitioning) with sharded RabbitMQ queues, and `ResequencerSaga` for numbered messages. None of them is tested here, so these results do not show that a custom staging table is necessary. The custom table shows what the database must enforce when deliveries overlap or arrive out of order.

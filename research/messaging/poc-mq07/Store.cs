@@ -90,7 +90,8 @@ public sealed class Store(NpgsqlDataSource db)
         return true;
     }
 
-    public async Task<int> Handle(OrderEvent e, Strategy strategy, Func<Task>? afterRead = null)
+    public async Task<int> Handle(OrderEvent e, Strategy strategy, Func<Task>? afterRead = null,
+        Action? afterWrite = null)
     {
         if (strategy == Strategy.Blind)
         {
@@ -101,12 +102,12 @@ public sealed class Store(NpgsqlDataSource db)
         {
             if (Policy.Next(await Current(e.OrderId), e.Version) != ActionKind.Apply) return 0;
             if (afterRead != null) await afterRead();
-            await Write(e, strategy == Strategy.SkipGap);
-            return 0;
+            return await Write(e, strategy == Strategy.SkipGap) ? 0 : 1;
         }
 
         // Commit the receipt before draining. A redelivery must try draining again
-        // even if this same version has already been staged.
+        // even if this same version has already been staged or applied: a later slot
+        // may be waiting with its own delivery already acknowledged.
         if (!await Stage(e)) return 0;
         var lost = 0;
         while (true)
@@ -119,7 +120,8 @@ public sealed class Store(NpgsqlDataSource db)
                 await afterRead();
                 afterRead = null;
             }
-            if (!await Write(next, true)) lost++;
+            if (await Write(next, true)) afterWrite?.Invoke();
+            else lost++;
         }
     }
 

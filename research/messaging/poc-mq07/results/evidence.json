@@ -475,6 +475,43 @@
     }
   },
   {
+    "name": "skip-gap-race",
+    "schedule": "DuplicateRace",
+    "strategy": "SkipGap",
+    "consumers": 2,
+    "publications": 4,
+    "handlerRetries": 0,
+    "casMisses": 1,
+    "differentWorkers": true,
+    "recoveredSameId": false,
+    "checkpoint": {
+      "version": 2,
+      "effects": [
+        1,
+        2
+      ],
+      "pending": [],
+      "conflicts": 0,
+      "paidUnits": 1
+    },
+    "final": {
+      "version": 3,
+      "effects": [
+        1,
+        2,
+        3
+      ],
+      "pending": [],
+      "conflicts": 0,
+      "paidUnits": 1
+    },
+    "otherOrder": null,
+    "decision": {
+      "verdict": "Review",
+      "reason": "NoGapRecovery"
+    }
+  },
+  {
     "name": "independent-orders",
     "schedule": "OtherKey",
     "strategy": "Sequenced",
@@ -753,6 +790,45 @@
         2
       ],
       "pending": [],
+      "conflicts": 0,
+      "paidUnits": 1
+    },
+    "final": {
+      "version": 3,
+      "effects": [
+        1,
+        2,
+        3
+      ],
+      "pending": [],
+      "conflicts": 0,
+      "paidUnits": 1
+    },
+    "otherOrder": null,
+    "decision": {
+      "verdict": "Pass",
+      "reason": "Contiguous"
+    }
+  },
+  {
+    "name": "restart-mid-drain",
+    "schedule": "CrashDrain",
+    "strategy": "Sequenced",
+    "consumers": 1,
+    "publications": 3,
+    "handlerRetries": 0,
+    "casMisses": 0,
+    "differentWorkers": false,
+    "recoveredSameId": true,
+    "checkpoint": {
+      "version": 2,
+      "effects": [
+        1,
+        2
+      ],
+      "pending": [
+        3
+      ],
       "conflicts": 0,
       "paidUnits": 1
     },

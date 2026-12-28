@@ -68,6 +68,7 @@ public sealed class Lab(IChannel channel, Consumers consumers, Store store, stri
             var expected = plan.Point switch
             {
                 Schedule.CrashBefore => 71, Schedule.CrashAfter => 72, Schedule.CrashStaged => 73,
+                Schedule.CrashDrain => 74,
                 _ => throw new InvalidOperationException("Unknown crash point")
             };
             if (proc.ExitCode != expected)
@@ -133,6 +134,9 @@ public sealed class Lab(IChannel channel, Consumers consumers, Store store, stri
             case Schedule.CrashBefore:
             case Schedule.CrashStaged:
             case Schedule.CrashAfter:
+            case Schedule.CrashDrain:
+                // The shipment is acknowledged while its slot waits for the payment.
+                if (schedule == Schedule.CrashDrain) await Deliver(shipped);
                 route = schema + "_restart_" + index;
                 await Declare(route);
                 var outstanding = await Send(route, paid, strategy);
@@ -141,7 +145,7 @@ public sealed class Lab(IChannel channel, Consumers consumers, Store store, stri
                 await consumers.Start("Replacement" + index, [route]);
                 await Finish(outstanding);
                 recovered = true;
-                await Deliver(shipped);
+                if (schedule != Schedule.CrashDrain) await Deliver(shipped);
                 break;
             default:
                 var first = await Send(route, paid, strategy, schedule);

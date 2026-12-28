@@ -60,6 +60,12 @@ public sealed class OrderHandler
                 });
                 throw new InvalidOperationException("Missed the staged checkpoint");
             }
+            if (crash.Point == Schedule.CrashDrain)
+            {
+                // This version is committed. The next waiting slot is not.
+                await listener.Store.Handle(message, crash.Strategy, afterWrite: () => Environment.Exit(74));
+                throw new InvalidOperationException("Missed the drain checkpoint");
+            }
             await listener.Store.Handle(message, crash.Strategy);
             Environment.Exit(72);
         }

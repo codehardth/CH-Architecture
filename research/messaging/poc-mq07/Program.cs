@@ -8,6 +8,7 @@ static string Required(string key) => Environment.GetEnvironmentVariable(key) is
 
 if (args is not (["--check"] or ["--write"] or ["--worker"] or ["--replay"]))
     throw new ArgumentException("Use --check, --replay or --write");
+if (args is not ["--worker"]) Evidence.CheckPolicy();
 if (args is ["--replay"])
 {
     Evidence.Replay();

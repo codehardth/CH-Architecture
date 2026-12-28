@@ -25,7 +25,7 @@ public static class Evidence
         var s = test.Schedule;
         var guarded = test.Strategy == Strategy.Sequenced;
         var racing = s is Schedule.Parallel or Schedule.Retry or Schedule.Join;
-        var crash = s is Schedule.CrashBefore or Schedule.CrashStaged or Schedule.CrashAfter;
+        var crash = s is Schedule.CrashBefore or Schedule.CrashStaged or Schedule.CrashAfter or Schedule.CrashDrain;
         Require(row.Name == test.Name && row.Schedule == s && row.Strategy == test.Strategy, "wrong fixture");
         Require(row.Decision == Policy.Evaluate(test.Strategy, row.Consumers, row.Final)
             && row.Decision == new Decision(test.Expected, test.Reason), "wrong decision");
@@ -38,7 +38,7 @@ public static class Evidence
             ? 2 : 1), "broker consumer count");
         Require(row.DifferentWorkers == (racing || s is Schedule.DuplicateRace or Schedule.OtherKey), "worker overlap");
         Require(row.HandlerRetries == (s == Schedule.Retry ? 1 : 0), "retry count");
-        Require(row.CasMisses == (guarded && s == Schedule.DuplicateRace ? 1 : 0), "lost update control");
+        Require(row.CasMisses == (s == Schedule.DuplicateRace && test.Strategy != Strategy.ReadThenWrite ? 1 : 0), "lost update control");
         Require(row.RecoveredSameId == crash, "recovery");
         Require((row.OtherOrder != null) == (s == Schedule.OtherKey), "other key");
         if (row.OtherOrder != null) Require(Policy.Evaluate(test.Strategy, row.Consumers, row.OtherOrder).Verdict == "Pass", "other order");
@@ -47,7 +47,8 @@ public static class Evidence
         {
             Schedule.Gap => [1],
             Schedule.Reversed when test.Strategy == Strategy.SkipGap => [1, 2],
-            Schedule.CrashAfter or Schedule.DuplicateRace when !guarded => [1, 2, 2, 3],
+            Schedule.CrashAfter when !guarded => [1, 2, 2, 3],
+            Schedule.DuplicateRace when test.Strategy == Strategy.ReadThenWrite => [1, 2, 2, 3],
             _ when !guarded && (racing || s == Schedule.Reversed) => [1, 3, 2],
             _ => [1, 2, 3]
         };
@@ -60,11 +61,33 @@ public static class Evidence
         Require((checkpoint == null) == (s is Schedule.Serial or Schedule.ParallelClean or Schedule.Conflict), "checkpoint");
         if (checkpoint == null) return;
         var ahead = racing || s is Schedule.Reversed or Schedule.Gap;
-        int[] atPause = s is Schedule.CrashAfter or Schedule.DuplicateRace ? [1, 2]
+        int[] atPause = s is Schedule.CrashAfter or Schedule.CrashDrain or Schedule.DuplicateRace ? [1, 2]
             : ahead && test.Strategy == Strategy.Blind ? [1, 3] : [1];
         Require(checkpoint.Effects.SequenceEqual(atPause) && checkpoint.Version == atPause[^1], "paused effects");
-        int[] pending = s == Schedule.CrashStaged ? [2] : ahead && guarded ? [3] : [];
+        int[] pending = s == Schedule.CrashStaged ? [2] : s == Schedule.CrashDrain || ahead && guarded ? [3] : [];
         Require(checkpoint.Pending.SequenceEqual(pending), "paused slots");
+    }
+
+    // The live schedules never reach these outcomes when the store and harness work.
+    // Explicit histories keep the policy from accepting them unnoticed.
+    public static void CheckPolicy()
+    {
+        var clean = new History(3, [1, 2, 3], [], 0, 1);
+        (string Name, uint Consumers, History History, Decision Expected)[] cases =
+        [
+            ("complete lifecycle", 1, clean, new("Pass", "Contiguous")),
+            ("no consumer observed", 0, clean, new("CheckFailed", "NoConsumerEvidence")),
+            ("version ahead of effects", 1, clean with { Effects = [1, 2] }, new("Block", "StateMismatch")),
+            ("changed paid units", 1, clean with { PaidUnits = 99 }, new("Block", "StateMismatch")),
+            ("next slot never drained", 1, new(2, [1, 2], [3], 0, 1), new("Block", "StalledWork")),
+            ("applied slot still pending", 1, clean with { Pending = [3] }, new("Block", "StalledWork"))
+        ];
+        foreach (var (name, consumers, history, expected) in cases)
+        {
+            var actual = Policy.Evaluate(Strategy.Sequenced, consumers, history);
+            if (actual != expected) throw new InvalidOperationException($"Policy case {name}: {actual}");
+        }
+        Console.WriteLine($"Verified {cases.Length} policy cases");
     }
 
     public static void Replay()

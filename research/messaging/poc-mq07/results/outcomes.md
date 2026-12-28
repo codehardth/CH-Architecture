@@ -23,6 +23,7 @@ the initial queue, updated after the join. Each restart used one replacement for
 | retry-sequenced | 2 | 1 | 3 | 1 → 2 → 3 | Pass | Contiguous |
 | read-write-race | 2 | 1 → 2 | — | 1 → 2 → 2 → 3 | Block | DuplicateEffect |
 | cas-race | 2 | 1 → 2 | — | 1 → 2 → 3 | Pass | Contiguous |
+| skip-gap-race | 2 | 1 → 2 | — | 1 → 2 → 3 | Review | NoGapRecovery |
 | independent-orders | 2 | 1 | — | 1 → 2 → 3 | Pass | Contiguous |
 | consumer-joins | 2 | 1 | 3 | 1 → 2 → 3 | Pass | Contiguous |
 | missing-paid | 1 | 1 | 3 | 1 | Review | MissingPredecessor |
@@ -31,3 +32,4 @@ the initial queue, updated after the join. Each restart used one replacement for
 | restart-staged | 1 | 1 | 2 | 1 → 2 → 3 | Pass | Contiguous |
 | restart-blind | 1 | 1 → 2 | — | 1 → 2 → 2 → 3 | Block | DuplicateEffect |
 | restart-sequenced | 1 | 1 → 2 | — | 1 → 2 → 3 | Pass | Contiguous |
+| restart-mid-drain | 1 | 1 → 2 | 3 | 1 → 2 → 3 | Pass | Contiguous |
