@@ -145,6 +145,24 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) �
 <a id="research"></a>
 ### R&D
 
+#### Research sequence
+
+This sequence connects the messaging experiments with Discovery and IAM. Discovery comes before the first IAM checks so that route and provider evidence can be reused. Track priorities below describe the impact of each question.
+
+| Order | Experiment | Evidence to collect |
+|---|---|---|
+| 1 | [POC-MQ07 · Ordering and concurrency](research/messaging/poc-mq07/README.md) | [Fixture results](research/messaging/poc-mq07/results/outcomes.md) cover competing Wolverine consumers, retries, worker changes and redelivery. |
+| 2 | [POC-MQ08 · Sagas and distributed transactions](#messaging-track) | Trace compensation, late replies and timeouts against business invariants. |
+| 3 | [POC-DISC01 · Discovery model](#architecture-discovery-track) | Define shared observations with source locations, confidence and missing evidence. |
+| 4 | [POC-DISC02 · ASP.NET Core endpoints](#architecture-discovery-track) | Capture endpoint, group, fallback and anonymous metadata. |
+| 5 | [POC-DISC03 · Keycloak configuration](#architecture-discovery-track) | Map clients, roles and scopes from a redacted realm export or a read-only adapter. |
+| 6 | [POC-IAM01 · Authentication boundary](#identity-and-access-management-track) | Compare discovered schemes and JWT validation with the required boundary. |
+| 7 | [POC-IAM02 · Endpoint authorization](#identity-and-access-management-track) | Check effective route policies against conventions and reviewed exceptions. |
+| 8 | [POC-MQ09 · Architecture drift](#messaging-track) | Compare publisher, handler and broker observations with declared message flows. |
+| 9 | [POC-MQ10 · Failure injection and recovery](#messaging-track) | Measure pending work and duplicate effects through outages, restarts and replay. |
+
+#### Research status
+
 **Self-check** · [POC-CORE06](research/core/poc-core06/README.md) checks the framework’s project boundaries and runs the packaged CLI against its three Core projects. The [CORE05 preview](research/core/poc-core05/README.md) packages the Core purity check for other repositories. [POC-AI01](research/ai/poc-ai01/README.md) and [POC-AI02](research/ai/poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
@@ -220,7 +238,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | [POC-MQ04](research/messaging/poc-mq04/README.md) | Consumer idempotency and deduplication | Critical | [20 scenarios](research/messaging/poc-mq04/results/outcomes.md) detected six broken controls. A receipt committed with the reservation prevented duplicate effects under concurrent delivery and a retry after commit. Wolverine's own SQL transaction also prevented duplicates but did not detect changed units. |
 | [POC-MQ05](research/messaging/poc-mq05/README.md) | Retries, acknowledgements and dead letters | High | [20 scenarios](research/messaging/poc-mq05/results/outcomes.md) distinguish handler retries from RabbitMQ redelivery. The durable listener acknowledged before the effect with a stored inbox row. The dead-letter setting, not the listener mode, decided where failures went. Seven broken controls were detected. |
 | [POC-MQ06](research/messaging/poc-mq06/README.md) | Event ownership and service topology | High | [23 scenarios](research/messaging/poc-mq06/results/outcomes.md) found an extra receiver even when all bindings were approved. Matching patterns against declared keys found the same leak without traffic. The policy blocked 13 scenarios and flagged unobserved events and cycles for review. |
-| POC-MQ07 | Ordering and concurrency | High | Which per-key ordering guarantees survive parallel workers, retries and rebalancing? |
+| [POC-MQ07](research/messaging/poc-mq07/README.md) | Ordering and concurrency | High | [22 scenarios](research/messaging/poc-mq07/results/outcomes.md) exposed out-of-order writes, lost future events and duplicate effects. Staging by order and version with a conditional update preserved the tested commit order. A missing predecessor still requires review. |
 | POC-MQ08 | Sagas and distributed transactions | High | Do timeouts, late replies and compensations preserve business invariants? |
 | POC-MQ09 | Event-driven architecture drift | High | Which changes to code, routing and permissions introduce undeclared message flows? |
 | POC-MQ10 | Failure injection and recovery | High | What happens to pending, duplicated and in-flight messages during crashes, outages and replay? |
