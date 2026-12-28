@@ -84,8 +84,12 @@ public static class BrokerLab
                 {
                     var item = await channel.BasicGetAsync(queue.Name, false, token);
                     if (item == null) continue;
-                    if (item.Redelivered || item.BasicProperties.MessageId != id.ToString() ||
-                        !item.Body.Span.SequenceEqual(id.ToByteArray())) throw new InvalidDataException("Unrelated receipt");
+                    if (item.BasicProperties.MessageId != id.ToString())
+                        throw new InvalidDataException("Message ID changed");
+                    if (!item.Body.Span.SequenceEqual(id.ToByteArray()))
+                        throw new InvalidDataException("Message body changed");
+                    if (item.Redelivered)
+                        throw new InvalidDataException("Delivery marked as redelivered");
                     copies.Add((queue.Name, item));
                 }
                 if (copies.Count < count) await Task.Delay(15, token);
