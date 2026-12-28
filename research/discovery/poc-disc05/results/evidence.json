@@ -1,0 +1,758 @@
+[
+  {
+    "scenario": "baseline",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "changed publisher",
+    "engine": "Wolverine",
+    "publisher": "backoffice",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "moved queue",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "warehouse",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "warehouse",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "warehouse",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "moved exchange",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "sales"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "sales"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "replaced handler",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.ReplacementHandler",
+        "durable": true,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.ReplacementHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "fanout",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "accounting",
+        "queue": "audit",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.AuditHandler",
+        "durable": true,
+        "mode": "Inline"
+      },
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "audit",
+        "durable": true
+      },
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "accounting",
+        "queue": "audit",
+        "handler": "Shop.AuditHandler",
+        "contract": "Shop.OrderPlaced"
+      },
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "temporary queue",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": false,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": false
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "buffered",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "BufferedInMemory"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "persistent inbox",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "Durable"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": true
+  },
+  {
+    "scenario": "baseline",
+    "engine": "MassTransit",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockConsumer",
+        "durable": true,
+        "mode": "Unknown"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockConsumer",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "changed publisher",
+    "engine": "MassTransit",
+    "publisher": "backoffice",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockConsumer",
+        "durable": true,
+        "mode": "Unknown"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockConsumer",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "moved queue",
+    "engine": "MassTransit",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "warehouse",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockConsumer",
+        "durable": true,
+        "mode": "Unknown"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "warehouse",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "warehouse",
+        "handler": "Shop.StockConsumer",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "moved exchange",
+    "engine": "MassTransit",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "sales"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockConsumer",
+        "durable": true,
+        "mode": "Unknown"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "sales"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockConsumer",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "replaced handler",
+    "engine": "MassTransit",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.ReplacementConsumer",
+        "durable": true,
+        "mode": "Unknown"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.ReplacementConsumer",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "fanout",
+    "engine": "MassTransit",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "accounting",
+        "queue": "audit",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.AuditConsumer",
+        "durable": true,
+        "mode": "Unknown"
+      },
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockConsumer",
+        "durable": true,
+        "mode": "Unknown"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "audit",
+        "durable": true
+      },
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "accounting",
+        "queue": "audit",
+        "handler": "Shop.AuditConsumer",
+        "contract": "Shop.OrderPlaced"
+      },
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockConsumer",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  },
+  {
+    "scenario": "temporary queue",
+    "engine": "MassTransit",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockConsumer",
+        "durable": false,
+        "mode": "Unknown"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": false
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockConsumer",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": null
+  }
+]

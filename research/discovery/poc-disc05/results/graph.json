@@ -1,0 +1,2088 @@
+{
+  "schema": "ch.discovery/1",
+  "dataset": "disc05-wolverine-traffic",
+  "expected": [
+    "Wolverine"
+  ],
+  "sources": [
+    {
+      "provider": "Wolverine",
+      "coverage": "Complete"
+    }
+  ],
+  "facts": [
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "baseline",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "baseline",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "baseline",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "baseline",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "baseline",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "baseline",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "baseline",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "buffered",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "buffered",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "buffered",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "buffered",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "buffered",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "buffered",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "buffered",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "changed publisher",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "changed publisher",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "changed publisher",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "changed publisher",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "changed publisher",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "changed publisher",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "changed publisher",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "audit"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "fanout",
+        "name": "audit"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "audit"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "fanout",
+        "name": "accounting"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "audit"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "audit"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "fanout",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/1",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "fanout",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/1",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/1",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "fanout",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/1",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved exchange",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "moved exchange",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved exchange",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "moved exchange",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved exchange",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "moved exchange",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved exchange",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved queue",
+        "name": "warehouse"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "moved queue",
+        "name": "warehouse"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved queue",
+        "name": "warehouse"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "moved queue",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved queue",
+        "name": "warehouse"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "moved queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "moved queue",
+        "name": "warehouse"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "persistent inbox",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "persistent inbox",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "persistent inbox",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "persistent inbox",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "persistent inbox",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "persistent inbox",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "persistent inbox",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "replaced handler",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "replaced handler",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "replaced handler",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "replaced handler",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "replaced handler",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "replaced handler",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "replaced handler",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "temporary queue",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "temporary queue",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "temporary queue",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "temporary queue",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "temporary queue",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "temporary queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "temporary queue",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "baseline",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "buffered",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "changed publisher",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "moved exchange",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "moved queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "persistent inbox",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "replaced handler",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "temporary queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "baseline",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "baseline",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "baseline",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "baseline",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "baseline",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "baseline",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "baseline/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "buffered",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "buffered",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "buffered",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "buffered",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "buffered",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "buffered",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "buffered/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "changed publisher",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "changed publisher",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "changed publisher",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "changed publisher",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "changed publisher",
+        "name": "backoffice"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "changed publisher",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "changed publisher/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "fanout",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "fanout",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "fanout/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved exchange",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "moved exchange",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved exchange",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved exchange",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "moved exchange",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved exchange",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "moved exchange/sales",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "moved queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "moved queue",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "moved queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "moved queue/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "persistent inbox",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "persistent inbox",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "persistent inbox",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "persistent inbox",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "persistent inbox",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "persistent inbox",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "persistent inbox/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "replaced handler",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "replaced handler",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "replaced handler",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "replaced handler",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "replaced handler",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "replaced handler",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "replaced handler/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "temporary queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "temporary queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/published/contract",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "temporary queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/published",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "temporary queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "temporary queue",
+        "name": "checkout"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "temporary queue",
+        "name": "Shop.OrderPlaced"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "temporary queue/orders",
+        "name": "\u0022\u0022"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "baseline",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "buffered",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "changed publisher",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "fanout",
+        "name": "audit"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "fanout",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/1",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "moved exchange",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "moved queue",
+        "name": "warehouse"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "persistent inbox",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "replaced handler",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "temporary queue",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "baseline/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "buffered/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "changed publisher/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "fanout/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "moved exchange/sales",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "moved queue/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "persistent inbox/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "replaced handler/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "temporary queue/orders",
+        "name": "\u0022\u0022"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/routingKey",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "baseline",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "baseline",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/0/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "buffered",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "buffered",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/7/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "changed publisher",
+        "name": "backoffice"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "changed publisher",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/1/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "fanout",
+        "name": "accounting"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "fanout",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "fanout",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/5/receipts/1",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "moved exchange",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "moved exchange",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/3/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "moved queue",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "moved queue",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/2/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "persistent inbox",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "persistent inbox",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/8/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "replaced handler",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "replaced handler",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/4/receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "temporary queue",
+        "name": "checkout"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/publisher",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "temporary queue",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/discovery/poc-disc05/results/evidence.json",
+        "locator": "/6/receipts/0",
+        "confidence": "Observed"
+      }
+    }
+  ]
+}

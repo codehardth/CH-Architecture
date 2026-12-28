@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Adapters.Core.csproj" />
+    <ProjectReference Include="../poc-disc01/Core/Discovery.Core.csproj" />
+    <ProjectReference Include="../poc-disc04/Core/Topology.Core.csproj" />
+    <PackageReference Include="WolverineFx.RabbitMQ" Version="7.4.3" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.3" />
+    <PackageReference Include="WolverineFx.Postgresql" Version="7.4.3" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.7" />
+    <Compile Include="*.cs" />
+    <Compile Include="../poc-disc01/Wire.cs" Link="Discovery/Wire.cs" />
+  </ItemGroup>
+</Project>
