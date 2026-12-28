@@ -26,6 +26,7 @@
 | หลัง restart ไม่รู้ว่างานไหนหายหรือทำซ้ำ | [MQ10](messaging/poc-mq10/README.md) | งานค้างใน RabbitMQ, inbox และ outbox เทียบกับยอดจองก่อนและหลัง replay |
 | ข้อความที่ถูก reject ไปผิดคิวทั้งที่ binding เหมือนเดิม | [DISC04](discovery/poc-disc04/README.md) | ค่า dead-letter จาก queue และ policy เทียบกับปลายทางที่รับข้อความจริง |
 | คิวเป็น durable แล้วรู้ได้ไหมว่าแอปบันทึก inbox ด้วย | [DISC05](discovery/poc-disc05/README.md) | เทียบ handler และโหมดประมวลผลกับ RabbitMQ และแถวใน PostgreSQL |
+| กฎทับกันหรือข้อยกเว้นติดไปกับ handler ตัวใหม่ | [DISC06](discovery/poc-disc06/README.md) | ดูขอบเขตกฎที่ตรงกัน ผลก่อนยกเว้น และวันหมดอายุของแต่ละรายการ |
 | แก้ policy แล้วผลตรวจที่เคยพบหายไป | [AI01](ai/poc-ai01/README.md) | ข้อกำหนดเดิมกับการเปลี่ยนแปลงที่ต้องรีวิว |
 
 ผลที่บันทึกไว้ครอบคลุมชุดทดลองของแต่ละ POC เท่านั้น ดู [สิ่งที่ติดตั้งใช้ได้ใน Product](../README.md#capabilities) และ [งานถัดไป](../ROADMAP.md#research-sequence) แยกกัน
@@ -106,6 +107,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DISC03 · Keycloak configuration](discovery/poc-disc03/README.md) | Can a realm export preserve role namespaces, scope mappings and mapper settings while keeping sensitive fields out of reports? | .NET 10.0.405 + Keycloak 26.8.4 + Java 21 + Python 3.12 | [Round trip](discovery/poc-disc03/results/keycloak.json) · [53 controls](discovery/poc-disc03/results/outcomes.md) · [DISC01 graph](discovery/poc-disc03/results/graph.json) |
 | [POC-DISC04 · RabbitMQ topology](discovery/poc-disc04/README.md) | Can exported definitions predict the queues reached before and after rejection? | .NET 10.0.405 + RabbitMQ 4 Management + Python 3.12 | [18 deployments and 53 controls](discovery/poc-disc04/results/outcomes.md) · [Inventory](discovery/poc-disc04/results/inventory.json) · [DISC01 graph](discovery/poc-disc04/results/graph.json) |
 | [POC-DISC05 · Wolverine and MassTransit](discovery/poc-disc05/README.md) | Can both adapters recover runtime routes and handlers, and distinguish durable queues from persistent inboxes? | .NET 10.0.405 + Wolverine 7.4.3 + MassTransit 8.5.7 + RabbitMQ 4 + PostgreSQL 17 | [17 deployments](discovery/poc-disc05/results/outcomes.md) · [Observations](discovery/poc-disc05/results/evidence.json) · [Wolverine graph](discovery/poc-disc05/results/graph.json) |
+| [POC-DISC06 · Conventions and exceptions](discovery/poc-disc06/README.md) | Can defaults and scoped approvals resolve HTTP and messaging requirements without relying on file order? | .NET 10.0.405 + YamlDotNet 18.1.2 + Python 3.12 | [20 snapshots](discovery/poc-disc06/results/outcomes.md) · [Decision traces](discovery/poc-disc06/results/evidence.json) |
 
 ## IAM
 

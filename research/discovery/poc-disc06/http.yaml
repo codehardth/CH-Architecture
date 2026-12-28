@@ -1,0 +1,17 @@
+version: 1
+kind: http
+conventions:
+  - {id: reads, method: GET, require: "{resource}.read"}
+  - {id: writes, method: POST, require: "{resource}.write"}
+  - {id: order-reads, method: GET, prefix: /api/orders, require: order.read}
+  - {id: order-writes, method: POST, prefix: /api/orders, require: order.write}
+exceptions:
+  - id: public-status
+    rule: order-reads
+    service: shop
+    method: GET
+    path: /api/orders/status
+    allow: anonymous
+    owner: shop-team
+    reason: Public status during the client migration
+    expires: "2027-03-31"
