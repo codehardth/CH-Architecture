@@ -3,7 +3,7 @@
 [Experiment](../README.md) · [Measurements](evidence.json) · [Expected outcomes](../Checks.cs)
 
 Verified 21 cases. Pass 5, Block 16.
-All verdicts, findings, checkpoint counts and eight policy controls matched expectations.
+All verdicts, findings, checkpoint counts and 35 policy controls matched expectations.
 
 ## Work in transit
 

@@ -50,7 +50,9 @@ Each listener has three guards at each of two transaction boundaries plus one br
 
 Five cases maintained one reservation at every recovery checkpoint. Six had zero reservations at the first restart. Replaying the original envelope repaired the three buffered pre-commit cases, but all three isolated claims continued to suppress the reservation. Two unguarded cases had already duplicated it at restart. The other failures appear later during replay. All 21 follow-up orders produced one reservation each.
 
-The [Core](Core/Recovery.cs) receives broker and database measurements only. A missing or duplicate effect at recovery still blocks if a later replay changes the total. A pending inbox can require review. Contradictory evidence fails the check. [Checks.cs](Checks.cs) independently asserts each expected checkpoint, finding and verdict plus eight controls with altered evidence. Intentional blocks are successful test outcomes.
+A pass belongs to one crash point. Compare both transaction boundaries before choosing a listener. `Operation` passes at both with Inline (3 and 6) and Durable (10 and 13). Buffered passes in case 20 only because the reservation was already committed. The same handler in case 17 lost the work when the worker died before the commit.
+
+The [Core](Core/Recovery.cs) receives broker and database measurements only. A missing or duplicate effect at recovery still blocks if a later replay changes the total. A pending inbox requires review, and blocks if that work is later marked `Handled` without a reservation. A replay that never reached a handler also requires review, because an unchanged total then proves nothing. The same ID is exempt when the durable inbox already holds it. Contradictory evidence fails the check. [Checks.cs](Checks.cs) independently asserts each expected checkpoint, finding and verdict plus 35 controls with altered evidence. Intentional blocks are successful test outcomes.
 
 ## Reproduce
 

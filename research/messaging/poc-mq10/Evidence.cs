@@ -37,7 +37,7 @@ public static class Evidence
             Checks.Verify(test, sample, result);
             return new Row(test, sample, result);
         }).ToArray();
-        Checks.Controls(samples[2], samples[9]);
+        var controls = Checks.Controls(samples[2], samples[9], samples[19]);
         var passed = rows.Count(r => r.Assessment.Verdict == Verdict.Pass);
         var blocked = rows.Count(r => r.Assessment.Verdict == Verdict.Block);
         if (passed != 5 || blocked != 16) throw new InvalidOperationException("Unexpected matrix");
@@ -48,7 +48,7 @@ public static class Evidence
         report.AppendLine("[Experiment](../README.md) · [Measurements](evidence.json) · [Expected outcomes](../Checks.cs)");
         report.AppendLine();
         report.AppendLine(summary);
-        report.AppendLine("All verdicts, findings, checkpoint counts and eight policy controls matched expectations.");
+        report.AppendLine($"All verdicts, findings, checkpoint counts and {controls} policy controls matched expectations.");
         report.AppendLine();
         report.AppendLine("## Work in transit");
         report.AppendLine();
