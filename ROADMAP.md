@@ -171,6 +171,11 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 | Experiment | Priority | Acceptance criteria and evidence |
 |---|---|---|
 | [POC-DDD06 · Aggregate Root Discovery](research/ddd/poc-ddd06/README.md) | Critical | Four synthetic lifecycle labels verified, including an inherited ID, a root without a base class and an identified child. Revisit with 14E, 14F and owner review. |
+| POC-DDD06A · Aggregate Root Convention Discovery | Critical | With no configuration, report concrete types that implement `IAggregateRoot` or derive from `AggregateRoot` as candidates. Show the marker and source location. Keep a similarly named class with no marker as a negative control. |
+| POC-DDD06B · Configurable Aggregate Root Recognition | Critical | Accept optional lists of fully qualified marker interfaces and base classes. Label matching concrete types as declared roots. Test a custom marker, an unrelated type with the same short name and an unresolved configuration entry. Report the unresolved entry for review. |
+| POC-DDD06C · Inheritance & Generic Type Resolution | High | Use Roslyn symbols to follow inherited interfaces and indirect base classes across projects. Match a closed generic base to its configured generic definition. Verify that an abstract intermediate class and an unrelated generic type produce no extra roots. |
+| POC-DDD06D · Aggregate Ownership Graph | Critical | Map each root to its children and collections. Cite creation, mutation and persistence sites for each proposed ownership edge. Compare a private list exposed through a read-only wrapper with a getter that returns the mutable list. Keep shared references unresolved until ownership is established. |
+| POC-DDD06E · Declaration & Behavioral Conflict Detection | High | Compare declarations with the ownership graph and repository calls. Flag a declared root that another aggregate creates and manages as a child. Show both evidence paths and test an independent root as a control. Route conflicts to the domain owner before DDD07. |
 | POC-DDD07 · Aggregate Boundary Enforcement | Critical | Compare a child update through its root with direct mutation through a leaked reference or collection. Reuse POC-14J. Apply cross-aggregate reference restrictions only where the approved model requires them. |
 | POC-DDD08 · Entity Identity & Lifecycle | High | Follow identity through creation, persistence, reload and state transitions. Detect an illegal identity change and a forbidden transition. Include a permitted rehydration path. |
 | POC-DDD09 · Value Object Semantics | High | Check construction guards, equality, hashing and mutation through nested collections. Compare handwritten and generated typed IDs. Keep generator findings separate from use-site findings. |
@@ -182,6 +187,21 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 | POC-DDD15 · Cross-Aggregate Transaction Boundary | High | Map the roots changed by one command and compare the observed commit scope with the approved consistency boundary. Exercise an allowed atomic update and a retryable workflow with partial failure. |
 | POC-DDD16 · Real-world DDD Benchmark | Critical | Replay the reviewed strategic and tactical cases on the same revisions as POC-14O. Publish synthetic reproductions and per-rule counts of correct findings, false positives, misses and unresolved cases. Keep private evidence internal. |
 
+#### Aggregate root recognition
+
+Run DDD06A–E before DDD07. Start with conventions and use DDD06 lifecycle evidence to infer roots even when a project has no markers. DDD06B will test the following optional `architecture.yaml` keys. The current CLI does not accept them.
+
+```yaml
+ddd:
+  aggregateRoots:
+    interfaces:
+      - Shop.Domain.IAggregateRoot
+    baseClasses:
+      - Shop.Domain.AggregateRoot
+```
+
+Record how each result was reached. Use `Declared` for an explicit configuration match, `Candidate` for a convention match and `Inferred` for lifecycle evidence alone. Use `Uncertain` for insufficient evidence. A `Conflict` takes precedence when the evidence disagrees. Discovery never grants a Pragmatic purity exception. DDD07 uses only boundaries the domain owner has confirmed.
+
 #### Shared validation sequence
 
 Freeze the two private C# samples in POC-14H. Use the Domain-only sample for local rules and the full solution for cross-layer claims. Record an unavailable layer as untested. Keep source, identifiers and raw reports private.
@@ -192,7 +212,10 @@ flowchart TD
     H --> C["DDD01 · Context candidates"]
     H --> A["DDD06 · Root candidates"]
     C --> M["Review context map and invariants"]
-    A --> M
+    A --> B["DDD06A–C · Resolve root markers"]
+    B --> G["DDD06D · Map ownership"]
+    G --> E["DDD06E · Check conflicts"]
+    E --> M
     O --> X["14K–N · Trace calls and effects"]
     X --> T["14P–Q · Replay writes and time"]
     M --> S["DDD02–05 · Strategic checks"]
