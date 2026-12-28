@@ -74,6 +74,7 @@ def run(a, work):
     sdk = original["sdk"]
     freeze = dict(snapshot=original["sha256"], sdk=sdk, product=original["product"], inputs=pins)
     baseline = json.loads(a.baseline.read_bytes()) if a.baseline else None
+    require(not a.retry or baseline, "a retry requires the original benchmark")
     if baseline:
         require(baseline["freeze"] == freeze and baseline["complete"], "benchmark drift")
     (source / "global.json").write_text(json.dumps({"sdk": {"version": sdk, "rollForward": "disable"}}))
@@ -95,7 +96,7 @@ def run(a, work):
     subprocess.run(["dotnet", "tool", "install", "CH.Architecture", "--version", version,
                     "--tool-path", "../tools"], cwd=source, env=env, check=True)
     result = dict(freeze=freeze, packages=packages, profiles={}, complete=False)
-    for profile in profiles:
+    for profile in ([a.retry] if a.retry else profiles):
         expected = json.loads((a.reference / f"{profile}.json").read_bytes())
         shutil.copyfile(a.reference / f"{profile}.yaml", source / "architecture.yaml")
         costs = []
@@ -120,7 +121,8 @@ def run(a, work):
             withinBudget=all(x <= y for x, y in zip(med, limits)), counts=Counter(d["id"] for d in rows))
         print(profile, result["profiles"][profile], flush=True)
         (a.output / f"{profile}.json").write_text(json.dumps(actual))
-    result["complete"] = True
+    result["complete"] = not a.retry
+    result["retry"] = a.retry
     (a.output / "metrics.json").write_text(json.dumps(result, indent=2))
     require(all(p["withinBudget"] for p in result["profiles"].values()), "budget exceeded")
 
@@ -130,6 +132,7 @@ if __name__ == "__main__":
     for arg in ("source", "reference", "feed", "output"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--retry", choices=["strict", "pragmatic", "pragmatic-plus"])
     args = parser.parse_args()
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
     (args.output / "metrics.json").write_text('{"complete": false}')

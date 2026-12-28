@@ -1,0 +1,63 @@
+{
+  "fixture": "synthetic",
+  "profiles": {
+    "pragmatic": {
+      "original": {
+        "clean": 10,
+        "exact": 11,
+        "falseAlerts": 9,
+        "missedBlocks": 5,
+        "mustBlock": 12,
+        "review": 18,
+        "silentReviews": 0
+      },
+      "after14I": {
+        "clean": 10,
+        "exact": 18,
+        "falseAlerts": 5,
+        "missedBlocks": 5,
+        "mustBlock": 12,
+        "review": 18,
+        "silentReviews": 0
+      },
+      "after14J": {
+        "clean": 10,
+        "exact": 40,
+        "falseAlerts": 0,
+        "missedBlocks": 0,
+        "mustBlock": 12,
+        "review": 18,
+        "silentReviews": 0
+      }
+    },
+    "strict": {
+      "original": {
+        "clean": 10,
+        "exact": 11,
+        "falseAlerts": 9,
+        "missedBlocks": 5,
+        "mustBlock": 13,
+        "review": 17,
+        "silentReviews": 0
+      },
+      "after14I": {
+        "clean": 10,
+        "exact": 18,
+        "falseAlerts": 5,
+        "missedBlocks": 5,
+        "mustBlock": 13,
+        "review": 17,
+        "silentReviews": 0
+      },
+      "after14J": {
+        "clean": 10,
+        "exact": 40,
+        "falseAlerts": 0,
+        "missedBlocks": 0,
+        "mustBlock": 13,
+        "review": 17,
+        "silentReviews": 0
+      }
+    }
+  }
+}

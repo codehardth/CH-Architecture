@@ -57,6 +57,16 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-14B · Entity mutation and purity profiles](fcis/poc-14b/README.md) | Which entity mutations move to review under the pragmatic profile? | 11.0.101 + 10.0.1xx | [24 cases](fcis/poc-14b/results/evidence.json) |
 | [POC-14C · Large reports](fcis/poc-14c/README.md) | Can a report retain its verdict and counts when it exceeds the size limit? | 11.0.101 + 10.0.1xx | [13 cases](fcis/poc-14c/results/evidence.json) |
 | [POC-14D · Central package management](fcis/poc-14d/README.md) | Can a .NET 10 consumer install the analyzer with centrally managed versions? | .NET 10 consumer | [20 cases](fcis/poc-14d/results/evidence.json) |
+| [POC-14H · Real-world benchmark](fcis/poc-14h/README.md) | Does a packaged scan retain known effects under both profiles? | 11.0.101 + 10.0.1xx | [40 controls](fcis/poc-14h/results/controls.json) |
+| [POC-14I · Tuple and BCL](fcis/poc-14i/README.md) | Which reads and formatters can pass? | Same replay | [14 cases](fcis/poc-14i/Cases.cs) |
+| [POC-14J · Collection ownership](fcis/poc-14j/README.md) | Which concrete list mutations stay local? | Same replay | [26 cases](fcis/poc-14j/Cases.cs) |
+
+## Domain-driven design
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-DDD01 · Bounded contexts](ddd/poc-ddd01/README.md) | Can a context span projects or share an assembly? | 10.0.1xx + Python 3.12 | [13 synthetic assignments](ddd/poc-ddd01/results/evidence.json) |
+| [POC-DDD06 · Aggregate roots](ddd/poc-ddd06/README.md) | What distinguishes a root from an identified child? | Same discovery run | [4 lifecycle cases](ddd/poc-ddd06/results/evidence.json) |
 
 ## Core
 

@@ -79,5 +79,7 @@ if __name__ == "__main__":
     for name, item in data.items():
         print(name, item["counts"])
         if not args.observe:
+            summary = json.loads((HERE / "results/controls.json").read_bytes())
+            require(item["counts"] == summary["profiles"][name]["after14J"], item["counts"])
             require(len(item["cases"]) == 40 and item["counts"]["exact"] == 40,
                     {k: v for k, v in item["cases"].items() if v["expected"] != v["actual"]})

@@ -45,6 +45,11 @@ def verify():
     for group, path in [("contexts", HERE / "map.json"), ("aggregates", D06 / "lifecycle.json")]:
         labels = json.loads(path.read_bytes())
         require(expected[group] == labels[group], (group, expected[group]))
+        snapshot = json.loads((path.parent / "results/evidence.json").read_bytes())
+        compact = [{**row, "evidence": [
+            f"{f['kind']} {f['target']} @ {f['file']}:{f['line']}" for f in row["evidence"]
+        ]} for row in data[group]]
+        require(snapshot[group] == compact, f"{group} evidence changed")
     order = "Modules/Shop.Sales.Domain.Order"
     invoice = "Modules/Shop.Billing.Domain.Invoice"
     line = "Modules/Shop.Sales.Domain.Line"
