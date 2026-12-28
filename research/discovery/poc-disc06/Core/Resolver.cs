@@ -4,6 +4,8 @@ public static class Resolver
 {
     public const string DefaultHttp = "default-http";
     public const string DefaultMessaging = "default-messaging";
+    // IAM02 reports * for an endpoint that declares no HTTP method and therefore accepts all of them.
+    public const string AnyMethod = "*";
 
     private static bool Covers(string? broad, string? narrow) => broad == null || broad == narrow;
 
@@ -14,6 +16,12 @@ public static class Resolver
         Covers(broad.Handler, narrow.Handler) &&
         (Covers(broad.Path, narrow.Path) || narrow.Path != null &&
             narrow.Path.StartsWith(broad.Path + "/", StringComparison.Ordinal));
+
+    // A rule can concern a target without matching it. An endpoint that accepts every method also answers
+    // the rule's method, and ASP.NET Core routes /api/Orders and /api/orders to the same endpoint.
+    private static bool Concerns(Scope rule, Scope target) => !Includes(rule, target) && Includes(
+        rule with { Method = target.Method == AnyMethod ? null : rule.Method, Path = rule.Path?.ToLowerInvariant() },
+        target with { Path = target.Path?.ToLowerInvariant() });
 
     // Specificity is set inclusion. A service-only rule and a contract-only
     // rule overlap but neither contains the other. File order never breaks ties.
@@ -29,7 +37,6 @@ public static class Resolver
     private static Finding Evaluate(Fact fact, string expected)
     {
         var prior = fact.Default;
-        if (prior.Level is Level.Block or Level.CheckFailed) return prior;
         if (fact.Target.Domain == Domain.Messaging)
         {
             if (fact.Mode == null) return new(Level.Review, "UnknownProcessing");
@@ -59,13 +66,17 @@ public static class Resolver
             : best.Select(r => r.Id).ToArray();
         var values = best.Select(r => Expand(r.Require, target)).Distinct().ToArray();
         var expected = values.Length == 1 ? values[0] : null;
-        var before = best.Length == 0 || fact.Default.Level is Level.Block or Level.CheckFailed ? fact.Default :
+        // Such a rule can neither confirm the target nor leave it to a clean default.
+        var uncertain = policy.Conventions.Any(r => Concerns(r.Scope, target));
+        var before = uncertain && fact.Default.Level == Level.Pass
+                ? new(Level.Review, target.Method == AnyMethod ? "UnboundedMethod" : "PathCaseDiffers") :
+            best.Length == 0 || fact.Default.Level is Level.Block or Level.CheckFailed ? fact.Default :
             values.Any(v => v == null) ? new(Level.Review, "UnresolvedResource") :
             expected == null ? new(Level.Review, "AmbiguousConvention") : Evaluate(fact, expected);
 
         // A waiver never clears an unrelated finding or picks a winner.
         var approval = policy.Exceptions.SingleOrDefault(a => a.Target == target);
-        var applied = approval != null && today <= approval.Expires && ids.Length == 1 && ids[0] == approval.Rule &&
+        var applied = approval != null && today <= approval.Expires && !uncertain && ids.Length == 1 && ids[0] == approval.Rule &&
             (approval.Allow == "anonymous" && before.Code == "AllowAnonymous" && fact.Default.Code == "AllowAnonymous" ||
              approval.Allow == fact.Mode && expected == "durable-inbox" && before.Code == "ProcessingMismatch" &&
              fact.Default.Level == Level.Pass);

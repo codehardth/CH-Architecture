@@ -86,10 +86,14 @@ public static class PolicyFile
         {
             n.Map(required + "method path");
             n["allow"].Require("anonymous");
-            Require(Methods.Contains(n["method"].Text()));
-            var path = Match(n["path"].Text(), @"(?:/(?:[A-Za-z0-9_.-]+|\{[A-Za-z0-9_:-]+\}))+");
+            // Both values are compared literally. * names an endpoint without a method restriction, and a
+            // template may contain a catch-all, an optional parameter or a constraint.
+            var method = n["method"].Text();
+            Require(method == Resolver.AnyMethod || Methods.Contains(method));
+            var path = Match(n["path"].Text(),
+                @"(?:/|(?:/(?:[A-Za-z0-9_.~-]|\{\*{0,2}[A-Za-z0-9_][^{}/\s]*\})+)+)");
             Require(!path.Split('/').Any(p => p is "." or ".."));
-            target = new(domain, Label(n["service"]), n["method"].Text(), path);
+            target = new(domain, Label(n["service"]), method, path);
         }
         else
         {

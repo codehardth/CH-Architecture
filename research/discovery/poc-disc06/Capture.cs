@@ -24,7 +24,8 @@ public static class Capture
         {
             if (e == null) throw new InvalidDataException("Null endpoint");
             Require(Valid(e.Method) && Valid(e.Path) && e.Path.StartsWith('/') &&
-                e.Method.All(char.IsAsciiLetterUpper) && e.Policies.All(Valid) && e.Issues.All(Valid) &&
+                (e.Method == Resolver.AnyMethod || e.Method.All(char.IsAsciiLetterUpper)) &&
+                e.Policies.All(Valid) && e.Issues.All(Valid) &&
                 e.AllOf.All(c => c != null && c.AnyOf.All(Valid)));
         }
         var baseline = Coverage.Evaluate(snapshot);
@@ -36,8 +37,9 @@ public static class Capture
                 Verdict.Configured => Level.Pass, Verdict.Review => Level.Review,
                 Verdict.Block => Level.Block, _ => Level.CheckFailed
             }, check.Code);
-            // An approval addresses only an explicit anonymous marker.
-            if (e.Anonymous && check.Code == "AllowAnonymous" && e.Issues is not ["AllowAnonymous"])
+            // An approval addresses only an explicit anonymous marker. IAM02 already separates issues that
+            // leave the route unresolved from application-wide ones, such as a claims transformation.
+            if (check.Code == "AllowAnonymous" && !(e.Anonymous && e.Issues.Contains("AllowAnonymous")))
                 observed = new(Level.Review, "UnresolvedEvidence");
             var permissions = e.AllOf.Where(x => x.Kind == Check.Permission).ToArray();
             return new Fact(new(Domain.Http, service, e.Method, e.Path), $"/endpoints/{i}", observed,
@@ -70,9 +72,9 @@ public static class Capture
             var target = new Scope(Domain.Messaging, l.Service, Engine: sample.Engine.ToString(),
                 Contract: l.Contract, Queue: l.Queue, Handler: l.Handler);
             // The source has one inbox probe per publication. Never attribute
-            // a single row to multiple consumers.
+            // a single row to multiple consumers, or to a contract that was not published.
             return new Fact(target, $"/listeners/{i}", observed, [], [], mode,
-                sample.Listeners.Length == 1 ? sample.InboxRow : null);
+                sample.Listeners.Length == 1 && l.Contract == sample.Published.Contract ? sample.InboxRow : null);
         }).ToArray();
         return new(facts, issues);
     }

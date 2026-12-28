@@ -96,6 +96,10 @@ check("dynamic resource", web(route(3, path="/api/{id}")), 3, config(broad), tar
 check("missing policy", web(route(0, 0)), 1, config(broad), target="NoPolicy")
 check("broad alternatives", web(route(8, 1)), 1, config(rule("post", method="POST", require="order.write")),
       target="PermissionIsOptional")
+either = next(r["anyOf"] for r in route(8, 1)["allOf"] if len(r["anyOf"]) > 1)
+for value in either:
+    check("one of several alternatives", web(route(8, 1)), 1, config(rule("post", method="POST", require=value)),
+          target="PermissionIsOptional")
 check("role is not a permission", web(route(7)), 1, config(rule("post", method="POST", require="invoices.write")),
       target="PermissionNotRequired")
 check("unknown requirement", web(route(5)), 3, config(broad), target="UnmodelledRequirement")
@@ -106,7 +110,42 @@ check("identity finding survives", web(route(4, authentication="Block")), 1, acc
       target="AuthenticationFinding", audit="Mismatch")
 check("failed check survives", web(route(4, authentication="CheckFailed")), 2, accepted, audit="Mismatch")
 check("unresolved route", web(route(4, source="Unresolved")), 3, accepted, audit="Mismatch")
+check("unresolved route cannot prove a missing permission", web(route(6, path="/api/orders", source="Unresolved")), 3,
+      config(alias), target="UnresolvedEvidence")
 check("additional issue", web(route(4, issues=["AllowAnonymous", "AmbiguousEndpoint"])), 3, accepted, audit="Mismatch")
+check("claims transformation keeps the anonymous finding", web(route(4, issues=["AllowAnonymous", "ClaimsTransformation"])), 1,
+      config(alias), target="AllowAnonymous")
+check("claims transformation keeps the approval", web(route(4, issues=["AllowAnonymous", "ClaimsTransformation"])), 0,
+      accepted, audit="Applied")
+check("anonymous flag without its finding", web(route(4, issues=[])), 3, accepted, target="UnresolvedEvidence", audit="Mismatch")
+health = web(route(4, method="*", path="/health"))
+check("any method by default", health, 3, target="AllowAnonymous")
+check("any method approved exactly", health, 0, config(approvals=[waiver | {"rule": "default-http", "method": "*",
+      "path": "/health"}]), audit="Applied")
+check("any method approval is not a wildcard", status, 3, config(approvals=[waiver | {"rule": "default-http", "method": "*"}]),
+      target="AllowAnonymous", audit="Unused")
+check("any method under a rule", web(route(3), route(3, method="*")), 3, config(alias))
+check("any method alone under a rule", web(route(3, method="*")), 3, config(alias), target="UnboundedMethod")
+check("any method approval under a rule", web(route(4, method="*")), 3,
+      config(alias, approvals=[waiver | {"rule": "default-http", "method": "*"}]), audit="Mismatch")
+check("any method outside rules", web(route(3), route(3, method="*", path="/internal")), 0, config(alias))
+cased = web(route(3, path="/api/Orders/{id}"), route(3))
+check("path case under a rule", cased, 3, config(alias), target="PathCaseDiffers")
+check("path case in the rule", order, 3, config(alias | {"prefix": "/api/Orders"}), target="PathCaseDiffers")
+check("path case without a rule", cased, 0)
+check("path case under a narrower rule", cased, 3, config(rule("broad", require="order.read"), alias), target="PathCaseDiffers")
+check("path case approval under a rule", web(route(4, path="/api/Orders/status")), 3,
+      config(alias, approvals=[waiver | {"rule": "default-http", "path": "/api/Orders/status"}]), audit="Mismatch")
+check("resource keeps its case", web(route(3, path="/api/Orders")), 1, config(broad), target="PermissionNotRequired")
+check("resource ignores the prefix", web(route(3, path="/api/v1/orders")), 1,
+      config(rule("v1", prefix="/api/v1", require="{resource}.read")), target="PermissionNotRequired")
+check("rule keeps an identity question", web(route(3, issues=["ClaimsTransformation"])), 3, config(alias),
+      target="AuthenticationReview")
+unused = check("unused rule", order, 3, config(alias, rule("post", method="POST")), target="PermissionRequired")
+assert unused["issues"] == [{"level": "Review", "code": "Unused:post"}], unused
+for path in ["/", "/api/files/{name?}", "/docs/{**slug}", "/api/x/{id:range(1,5)}", "/files/{name}.{ext}"]:
+    check("literal template " + path, web(route(4, path=path)), 0,
+          config(approvals=[waiver | {"rule": "default-http", "path": path}]), audit="Applied")
 check("snapshot gap", status | {"issues": [secret]}, 3, accepted, audit="Applied")
 check("empty inventory", web(), 3)
 check("duplicate endpoint", web(route(3), route(3)), 2)
@@ -127,15 +166,19 @@ for candidates, level, code in [
         first = result
 check("waiver cannot break tie", status, 3, config(alias, service_rule, approvals=[waiver]),
       target="AmbiguousConvention", audit="Mismatch")
+check("waiver names one of two winners", status, 1, config(alias, alias | {"id": "same"}, approvals=[waiver]),
+      target="AllowAnonymous", audit="Mismatch")
 check("joint rule supersedes approval", status, 1, config(alias, specific, approvals=[waiver]), audit="Mismatch")
 
 for key in ["owner", "reason", "expires", "path", "service", "rule", "method", "id", "allow"]:
     check("missing " + key, status, 2, config(alias, approvals=[{k: v for k, v in waiver.items() if k != key}]))
 for key, value in [("owner", " "), ("reason", "line\nbreak"), ("expires", "2027-02-29"),
                    ("expires", "2027-3-31"), ("path", "/api/*"), ("method", "get"), ("rule", "missing"),
-                   ("allow", "ignore"), ("id", "orders"), ("mystery", secret)]:
+                   ("path", "/api/../status"), ("path", "/api/{id"), ("path", "/api/a b"), ("method", "GET,POST"),
+                   ("owner", "*"), ("owner", "a b"), ("allow", "ignore"), ("id", "orders"), ("mystery", secret)]:
     check("invalid " + key, status, 2, config(alias, approvals=[waiver | {key: value}]))
 check("duplicate waiver scope", status, 2, config(alias, approvals=[waiver, waiver | {"id": "another"}]))
+check("reserved rule id", order, 2, config(alias | {"id": "default-http"}))
 check("duplicate rule id", order, 2, config(alias, alias))
 for invalid in ["", "version: 1\nkind: http", "x: [", "kind: http\nkind: http", "version: &v 1\nkind: http",
                 json.dumps(accepted) + "\n---\n{}", config(alias | {"prefix": "/api/*"}), config(alias | {"extra": 4}),
@@ -170,6 +213,20 @@ check("incomplete route", mq[0] | {"routes": []}, 1, rules, bus=True, audit="Mis
 check("MassTransit", mq[10], 3, rules, bus=True, audit="Unused")
 check("ambiguous consumer", mq[0], 3, policy(stock, dict(id="contract", contract="Shop.OrderPlaced",
       require="inline")), bus=True, target="AmbiguousConvention")
+check("unattributed row", mq[5] | {"listeners": [l | {"mode": "Durable"} for l in mq[5]["listeners"]], "inboxRow": True}, 3,
+      policy(dict(id="all", require="durable-inbox")), bus=True, target="UnverifiedInbox")
+idle = [mq[8]["listeners"][0] | {"contract": "Shop.OrderCancelled"}]
+gap = check("unpublished contract", mq[8] | {"listeners": idle, "destinations": [], "receipts": [], "inboxRow": False}, 3,
+            policy(stock), bus=True, target="UnverifiedInbox")
+assert gap["issues"] == [{"level": "Review", "code": "NoListener"}], gap
+check("unexercised listener", mq[0] | {"listeners": mq[0]["listeners"] + [idle[0] | {"queue": "idle"}]}, 3, bus=True)
+check("incomplete evidence stays", mq[8] | {"routes": []}, 3, policy(stock), bus=True, target="IncompleteEvidence")
+lost = check("change is reported", mq[0] | {"receipts": []}, 1, bus=True, target="DeliveryFinding")
+assert lost["issues"] == [{"level": "Block", "code": "MissingReceipt"}], lost
+for key, value in [("queue", "other"), ("engine", "MassTransit"), ("contract", "Other")]:
+    check("rule scope " + key, mq[0], 3, policy(stock | {key: value}), bus=True, target="DeliveryObserved")
+check("approval needs a durable rule", mq[0], 2, policy(stock | {"require": "inline"}, approvals=[migration]), bus=True)
+check("no default for messaging", mq[0], 2, policy(stock, approvals=[migration | {"rule": "default-http"}]), bus=True)
 for key in ["service", "queue", "contract", "handler", "engine"]:
     change = migration | {key: "MassTransit" if key == "engine" else "other"}
     check("scope " + key, mq[0], 1, policy(stock, approvals=[change]), bus=True, audit="Unused")
