@@ -423,6 +423,51 @@
     "inboxRow": true
   },
   {
+    "scenario": "storage without inbox",
+    "engine": "Wolverine",
+    "publisher": "checkout",
+    "routes": [
+      {
+        "contract": "Shop.OrderCancelled",
+        "exchange": "cancellations"
+      },
+      {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    ],
+    "listeners": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "contract": "Shop.OrderPlaced",
+        "handler": "Shop.StockHandler",
+        "durable": true,
+        "mode": "Inline"
+      }
+    ],
+    "published": {
+      "contract": "Shop.OrderPlaced",
+      "exchange": "orders"
+    },
+    "routingKey": "",
+    "destinations": [
+      {
+        "queue": "stock",
+        "durable": true
+      }
+    ],
+    "receipts": [
+      {
+        "service": "inventory",
+        "queue": "stock",
+        "handler": "Shop.StockHandler",
+        "contract": "Shop.OrderPlaced"
+      }
+    ],
+    "inboxRow": false
+  },
+  {
     "scenario": "baseline",
     "engine": "MassTransit",
     "publisher": "checkout",

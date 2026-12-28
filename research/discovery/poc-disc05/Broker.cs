@@ -27,7 +27,7 @@ public sealed class Broker : IDisposable
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(login));
     }
 
-    public async Task<Observation> Isolate(Func<string, Uri, IChannel, Task<Observation>> test)
+    public async Task<T> Isolate<T>(Func<string, Uri, IChannel, Task<T>> test)
     {
         var scope = $"disc05_{Guid.NewGuid():N}";
         using var create = await _http.PutAsJsonAsync("vhosts/" + scope, new { });

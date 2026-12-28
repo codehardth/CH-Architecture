@@ -20,6 +20,11 @@ public static class Lab
             samples.Add(await broker.Isolate((scope, uri, channel) =>
                 RunOne(engine, trial, broker, scope, uri, channel, pg.ConnectionString)));
         }
+        await broker.Isolate(async (_, uri, _) =>
+        {
+            await WolverineApp.RejectOtherRoutes(uri);
+            return true;
+        });
         return samples.ToArray();
     }
 
@@ -30,7 +35,7 @@ public static class Lab
         var body = new OrderPlaced(Guid.NewGuid());
         var schema = "inbox_" + Guid.NewGuid().ToString("N");
         await using var db = NpgsqlDataSource.Create(database);
-        var persistent = trial.Mode == Processing.Durable;
+        var persistent = trial.UsesDatabase;
         if (persistent) await db.CreateCommand($"CREATE SCHEMA {schema}").ExecuteNonQueryAsync();
         try
         {
@@ -55,7 +60,7 @@ public static class Lab
                     throw new InvalidDataException("Wrong message or publication identity");
 
                 bool? persisted = null;
-                if (persistent)
+                if (trial.Mode == Processing.Durable)
                 {
                     await using var cmd = db.CreateCommand(
                         $"SELECT count(*) FROM {schema}.wolverine_incoming_envelopes WHERE id=@id AND status='Handled'");
@@ -69,6 +74,12 @@ public static class Lab
                     copies.Select(x => x.Receipt).OrderBy(x => x.Queue, StringComparer.Ordinal).ToArray(), persisted);
             }
             if (arrivals.Reader.TryPeek(out _)) throw new InvalidDataException("Extra receipt");
+            if (persistent && trial.Mode != Processing.Durable)
+            {
+                // The host has stopped, so a missing row can no longer be a late one.
+                await using var rows = db.CreateCommand($"SELECT count(*) FROM {schema}.wolverine_incoming_envelopes");
+                sample = sample with { InboxRow = (long)(await rows.ExecuteScalarAsync())! != 0 };
+            }
             return sample;
         }
         finally

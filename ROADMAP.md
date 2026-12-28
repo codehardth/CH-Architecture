@@ -62,7 +62,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 8 | [POC-MQ09 · Architecture drift](research/messaging/poc-mq09/README.md) | [34 comparisons](research/messaging/poc-mq09/results/outcomes.md) combine Wolverine traffic and RabbitMQ bindings with 72 broker permission probes. |
 | 9 | [POC-MQ10 · Failure injection and recovery](research/messaging/poc-mq10/README.md) | [21 cases](research/messaging/poc-mq10/results/outcomes.md) follow in-flight reservations through a worker kill, a RabbitMQ outage, restart and replay with the same and new message IDs. |
 | 10 | [POC-DISC04 · RabbitMQ topology discovery](research/discovery/poc-disc04/README.md) | [18 deployments](research/discovery/poc-disc04/results/outcomes.md) compare single-vhost definitions and verify the predicted destinations against 37 initial and 19 dead-letter deliveries. |
-| 11 | [POC-DISC05 · Wolverine and MassTransit discovery](research/discovery/poc-disc05/README.md) | [16 deployments](research/discovery/poc-disc05/results/outcomes.md) link runtime routes and handler registrations to 18 receipts. The same durable queue supported three Wolverine processing modes. |
+| 11 | [POC-DISC05 · Wolverine and MassTransit discovery](research/discovery/poc-disc05/README.md) | [17 deployments](research/discovery/poc-disc05/results/outcomes.md) link runtime routes and handler registrations to 19 receipts. The same durable queue supported three Wolverine processing modes. |
 
 ### Research status
 

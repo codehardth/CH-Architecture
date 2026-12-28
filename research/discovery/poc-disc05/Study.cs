@@ -29,7 +29,7 @@ public static class Study
             s.Published != route || s.RoutingKey != "" || !s.Listeners.SequenceEqual(expected) ||
             !s.Destinations.SequenceEqual(expected.Select(x => new Target(x.Queue, x.Durable))) ||
             !s.Receipts.SequenceEqual(expected.Select(x => new Receipt(x.Service, x.Queue, x.Handler, placed))) ||
-            s.InboxRow != (trial.Mode == Processing.Durable ? true : (bool?)null))
+            s.InboxRow != (trial.Mode == Processing.Durable ? true : trial.Storage ? false : (bool?)null))
             throw new InvalidDataException($"Unexpected observation for {engine} / {trial.Name}");
         var check = Analysis.Inspect(s);
         if (check.Verdict != (w ? Verdict.Pass : Verdict.Review) ||
@@ -42,7 +42,7 @@ public static class Study
 
     private static string Expected(string scenario) => scenario switch
     {
-        "baseline" => "",
+        "baseline" or "storage without inbox" => "",
         "changed publisher" => "PublisherChanged",
         "moved queue" => "AddedQueue, RemovedQueue",
         "moved exchange" => "RouteChanged",
@@ -55,7 +55,7 @@ public static class Study
 
     public static void Run(Observation[] samples, bool write)
     {
-        if (samples.Length != 16 || samples.Length != Matrix().Length)
+        if (samples.Length != 17 || samples.Length != Matrix().Length)
             throw new InvalidDataException("Incomplete matrix");
         var report = new StringBuilder();
         report.AppendLine("# POC-DISC05 · Framework discovery results");
@@ -78,7 +78,7 @@ public static class Study
             var baseline = samples.Single(x => x.Engine == s.Engine && x.Scenario == "baseline");
             var result = Analysis.Compare(baseline, s);
             var changes = string.Join(", ", result.Changes);
-            var expected = s.Scenario != "baseline" ? Verdict.Block :
+            var expected = Expected(s.Scenario) != "" ? Verdict.Block :
                 s.Engine == Engine.Wolverine ? Verdict.Pass : Verdict.Review;
             if (result.Verdict != expected || changes != Expected(s.Scenario) ||
                 string.Join(",", result.Gaps) != (s.Engine == Engine.Wolverine ? "" : "UnknownProcessing"))
@@ -90,11 +90,12 @@ public static class Study
         report.AppendLine();
         report.AppendLine("All 14 changes were intentional. MassTransit retained UnknownProcessing in all seven cases. " +
             "The PostgreSQL check found a Handled inbox row for the Wolverine persistent case. " +
+            "Storage without inbox used the same database setup with an Inline listener and left no row. " +
             "A null inboxRow means the lab did not query an inbox for that case.");
         var graph = Projection.Traffic(samples);
         if (Wire.Inspect(graph).Quality != Quality.Complete ||
-            graph.Facts.Count(f => f.Relation == Relation.PublishedBy) != 9 ||
-            graph.Facts.Count(f => f.Relation == Relation.ConsumedBy) != 10 ||
+            graph.Facts.Count(f => f.Relation == Relation.PublishedBy) != 10 ||
+            graph.Facts.Count(f => f.Relation == Relation.ConsumedBy) != 11 ||
             graph.Facts.Any(f => f.Subject.Name.Contains("Cancelled", StringComparison.Ordinal)))
             throw new InvalidOperationException("Traffic projection changed");
         Save(Evidence, Wire.Write(samples), write);

@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 samples = json.loads(Path("results/evidence.json").read_text())
-w, mt, durable = samples[0], samples[9], samples[8]
+w, durable, unused, mt = samples[0], samples[8], samples[9], samples[10]
 secret = "NEVER-ECHO-THIS"
 checks = 0
 env = {k: v for k, v in os.environ.items() if not k.startswith("DISC05_")}
@@ -53,9 +53,10 @@ check("buffered without queue drift", samples[7], 1, ["ProcessingChanged"], base
 check("verified inbox", durable, 0)
 check("missing row", durable | {"inboxRow": False}, 1, ["MissingInboxRow"])
 check("inbox not probed", durable | {"inboxRow": None}, 3, gaps=["UnverifiedInbox"])
+check("storage without inbox", unused, 0, baseline=w)
 check("contradictory row", w | {"inboxRow": True}, 1, ["UnexpectedInboxRow"])
 check("wrong provider", w, 2, gaps=["ScopeMismatch"], baseline=mt)
-check("changed legacy consumer", samples[13], 1, ["HandlerChanged"], ["UnknownProcessing"], mt)
+check("changed legacy consumer", samples[14], 1, ["HandlerChanged"], ["UnknownProcessing"], mt)
 check("legacy ordering", mt | {"routes": mt["routes"][::-1]}, 3, gaps=["UnknownProcessing"], baseline=mt)
 check("MT cannot invent a processing mode", first(mt, "listeners", mode="Durable"), 2, gaps=["InvalidEvidence"])
 check("missing receipt", w | {"receipts": []}, 1, ["MissingReceipt"])
@@ -72,6 +73,29 @@ check("cold route drift", first(w, "routes", exchange=secret), 1, ["RouteChanged
 check("empty vs non-empty key", w | {"routingKey": secret}, 1, ["RouteChanged"], baseline=w)
 check("unconfirmed receiver", w | {"listeners": [], "receipts": [], "destinations": []}, 3, gaps=["NoListener"])
 check("unknown mode", first(w, "listeners", mode="Unknown"), 3, gaps=["UnknownProcessing"], baseline=w)
+cold = first(w, "listeners", queue="cancelled", contract="Shop.OrderCancelled", mode="Durable")["listeners"]
+check("idle listener loses its known mode", w | {"listeners": w["listeners"] + [cold[0] | {"mode": "Unknown"}]}, 3,
+      gaps=["UnknownProcessing"], baseline=w | {"listeners": w["listeners"] + cold})
+idle = w | {"listeners": w["listeners"] + cold}
+check("idle listener changes contract", w | {"listeners": w["listeners"] + [cold[0] | {"contract": "Shop.OrderReturned"}]},
+      1, ["HandlerChanged"], baseline=idle)
+moved = first(w, "listeners", service="returns")
+check("queue moves to another service", moved | {"receipts": first(w, "receipts", service="returns")["receipts"]},
+      1, ["HandlerChanged"], baseline=w)
+check("new route", w, 3, gaps=["RouteCoverage"], baseline=w | {"routes": w["routes"][1:]})
+check("published exchange moves without a resolved route", samples[3] | {"routes": w["routes"][:1]}, 1,
+      ["RouteChanged"], ["UnknownRoute"], w | {"routes": w["routes"][:1]})
+check("baseline mismatch stays visible", w, 1, ["MissingReceipt"], baseline=w | {"receipts": []})
+check("candidate mismatch stays visible", w | {"receipts": []}, 1, ["MissingReceipt"], baseline=w)
+check("baseline gap stays visible", durable, 3, gaps=["UnverifiedInbox"], baseline=durable | {"inboxRow": None})
+check("invalid baseline", w, 2, gaps=["InvalidEvidence"], baseline=w | {"routes": w["routes"] * 2})
+check("another contract", json.dumps(w).replace("OrderPlaced", "OrderShipped"), 2, gaps=["ScopeMismatch"], baseline=w)
+check("inbox row with an unknown mode", first(w, "listeners", mode="Unknown") | {"inboxRow": True}, 3,
+      gaps=["UnknownProcessing"])
+check("MT cannot invent an inbox row", mt | {"inboxRow": True}, 2, gaps=["InvalidEvidence"])
+for label, invalid in [("padded name", w | {"publisher": " checkout"}), ("control character", w | {"publisher": "a\u0007b"}),
+                       ("control character in key", w | {"routingKey": "\n"}), ("null receipt", w | {"receipts": [None]})]:
+    check(label, invalid, 2, gaps=["InvalidEvidence"])
 check("provider gap with known drift", first(mt, "destinations", durable=False), 1,
       ["QueueDurabilityMismatch"], ["UnknownProcessing"])
 check("reorder", {k: v[::-1] if isinstance(v, list) else v for k, v in samples[5].items()}, 0, baseline=samples[5])

@@ -8,7 +8,9 @@
 
 ## What we measured
 
-The [16 deployments](results/outcomes.md) used separate publishers and consumers in disposable RabbitMQ virtual hosts. Seven scenarios ran on both frameworks. Two more exercised Wolverine buffering and PostgreSQL persistence. All 16 publications reached their predicted destinations. The two fanout trials each produced two receipts, for 18 receipts in total. All 14 intentional differences from the corresponding baseline were detected.
+The [17 deployments](results/outcomes.md) used separate publishers and consumers in disposable RabbitMQ virtual hosts. Seven scenarios ran on both frameworks. Three more exercised Wolverine buffering and PostgreSQL persistence. All 17 publications reached their predicted destinations. The two fanout trials each produced two receipts, for 19 receipts in total. All 14 intentional differences from the corresponding baseline were detected.
+
+The last Wolverine case configured the same PostgreSQL storage but kept the listener `Inline`. It left no inbox row and matched the baseline. Database setup alone does not make a consumer persistent.
 
 ```mermaid
 flowchart TD
@@ -29,7 +31,7 @@ flowchart TD
 | Evidence | [Wolverine 7.4.3](WolverineApp.cs) | [MassTransit 8.5.7](MassTransitApp.cs) |
 |---|---|---|
 | Sender | Runtime service name matched the incoming envelope source | Registered service label, with the incoming source URI checked against the sending bus address |
-| Route candidate | `IWolverineRuntime.RoutingFor` and the endpoint descriptor | `IBusTopology.TryGetPublishAddress` |
+| Route candidate | `IWolverineRuntime.RoutingFor`, resolved to a RabbitMQ exchange endpoint. The lab confirms that queue, routing key and local queue routes are rejected | `IBusTopology.TryGetPublishAddress` |
 | Handler | `HandlerGraph` calls for the contract on a host with one application listener | `IConsumerConfigurationObserver` attached to each receive endpoint |
 | Queue | Application listener and `IRabbitMqQueue.IsDurable` | Input address matched to `GetProbeResult()` transport topology, excluding the generated response queue |
 | Processing | Runtime endpoint mode. The durable case also required a matching database row | Unknown with this adapter. Queue durability alone cannot establish consumer persistence |
@@ -64,7 +66,7 @@ dotnet run -c Release --no-build -- --compare "$tmp/base.json" < "$tmp/changed.j
 | 2 | CheckFailed for malformed data, duplicate identities or incompatible provider or publication contract |
 | 3 | Review for incomplete evidence, including an unverified persistent inbox or unknown processing mode |
 
-A comparison reports changes relative to a chosen baseline. A team still decides which changes to approve. The [49 process checks](verify_cli.py) cover input validation, missing evidence, duplications, handler swaps, route coverage and the distinction between queue and application durability.
+A comparison reports changes relative to a chosen baseline. A team still decides which changes to approve. The [66 process checks](verify_cli.py) cover input validation, missing evidence, duplications, handler swaps, route coverage and the distinction between queue and application durability.
 
 ## Repeat the live study
 
@@ -83,4 +85,4 @@ docker compose down -v
 
 ## Limits
 
-This is an instrumented host experiment. It needs the composition root, a bounded set of message types and the runtime adapters. It covers one active contract, fanout exchanges, one application listener per worker and one handler per queue. It does not enumerate arbitrary application call sites, prove route coverage beyond the supplied types, or establish exactly-once effects. The database probe checks one handled ID. It leaves inbox evidence null in other trials. The product CLI and shared discovery schema are unchanged.
+This is an instrumented host experiment. It needs the composition root, a bounded set of message types and the runtime adapters. It covers one active contract, fanout exchanges, one application listener per worker and one handler per queue. It does not enumerate arbitrary application call sites, prove route coverage beyond the supplied types, or establish exactly-once effects. The database probe checks one handled ID and one unused inbox. It leaves inbox evidence null in other trials. Queue auto-delete and exclusive flags are not compared here. [DISC04](../poc-disc04/README.md) covers them for exported queues. The product CLI and shared discovery schema are unchanged.

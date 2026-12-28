@@ -51,7 +51,7 @@ public static class Analysis
         ]), Codes([
             !s.Routes.Any(r => r.Contract == s.Published.Contract) ? "UnknownRoute" : null,
             active.Length == 0 ? "NoListener" : null,
-            active.Any(l => l.Mode == Processing.Unknown) ? "UnknownProcessing" : null,
+            s.Listeners.Any(l => l.Mode == Processing.Unknown) ? "UnknownProcessing" : null,
             durable && s.InboxRow == null ? "UnverifiedInbox" : null
         ]));
     }

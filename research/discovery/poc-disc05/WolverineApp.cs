@@ -8,6 +8,7 @@ using Wolverine;
 using Wolverine.Configuration;
 using Wolverine.Postgresql;
 using Wolverine.RabbitMQ;
+using Wolverine.RabbitMQ.Internal;
 using Wolverine.Runtime;
 using Wolverine.Runtime.Handlers;
 
@@ -44,7 +45,7 @@ public sealed class WolverineApp : IApplication
             var builder = Host.CreateApplicationBuilder();
             builder.Logging.ClearProviders();
             builder.Services.AddSingleton(new Sink(name, output));
-            if (handler != null && trial.Mode == Processing.Durable) builder.Services.AddResourceSetupOnStartup();
+            if (handler != null && trial.UsesDatabase) builder.Services.AddResourceSetupOnStartup();
             builder.UseWolverine(o =>
             {
                 o.ServiceName = name;
@@ -64,13 +65,13 @@ public sealed class WolverineApp : IApplication
                     q.IsDurable = !trial.Temporary;
                     q.AutoDelete = q.IsExclusive = trial.Temporary;
                 });
-                if (trial.Mode == Processing.Durable)
+                if (trial.UsesDatabase)
                 {
                     o.PersistMessagesWithPostgresql(database, schema);
                     o.Durability.Mode = DurabilityMode.Solo;
                     o.Durability.KeepAfterMessageHandling = TimeSpan.FromMinutes(5);
-                    listen.UseDurableInbox();
                 }
+                if (trial.Mode == Processing.Durable) listen.UseDurableInbox();
                 else if (trial.Mode == Processing.Inline) listen.ProcessInline();
                 else listen.BufferedInMemory();
             });
@@ -86,10 +87,44 @@ public sealed class WolverineApp : IApplication
     public Route[] Routes()
     {
         var runtime = Runtime(_hosts[0]);
-        return (from type in Names.Contracts
-                from route in runtime.RoutingFor(type).Routes
-                let address = route.Describe().Endpoint
-                select new Route(type.FullName!, Names.Resource(address))).ToArray();
+        return Names.Contracts.SelectMany(type => Routes(runtime, type)).ToArray();
+    }
+
+    // Queues, routing keys and local queues also end in a plain name. Never report one as an exchange.
+    private static Route[] Routes(IWolverineRuntime runtime, Type type) => runtime.RoutingFor(type).Routes.Select(route =>
+    {
+        var address = route.Describe().Endpoint;
+        return runtime.Options.Transports.AllEndpoints().Single(e => e.Uri == address) is RabbitMqExchange exchange
+            ? new Route(type.FullName!, exchange.ExchangeName)
+            : throw new NotSupportedException("Only exchange routes are supported");
+    }).ToArray();
+
+    public static async Task RejectOtherRoutes(Uri broker)
+    {
+        Action<WolverineOptions>[] others = [
+            o => o.PublishMessage<OrderCancelled>().ToRabbitQueue("cancellations"),
+            o => o.PublishMessage<OrderCancelled>().ToRabbitRoutingKey("orders", "cancellations"),
+            o => o.PublishMessage<OrderCancelled>().ToLocalQueue("cancellations")
+        ];
+        foreach (var configure in others)
+        {
+            var builder = Host.CreateApplicationBuilder();
+            builder.Logging.ClearProviders();
+            builder.UseWolverine(o =>
+            {
+                o.CodeGeneration.TypeLoadMode = JasperFx.CodeGeneration.TypeLoadMode.Dynamic;
+                o.Discovery.DisableConventionalDiscovery();
+                o.UseRabbitMq(broker).AutoProvision();
+                configure(o);
+            });
+            using var host = builder.Build();
+            await host.StartAsync();
+            var rejected = false;
+            try { Routes(Runtime(host), typeof(OrderCancelled)); }
+            catch (NotSupportedException) { rejected = true; }
+            await host.StopAsync();
+            if (!rejected) throw new InvalidOperationException("Another route type was reported as an exchange");
+        }
     }
 
     public Listener[] Listeners()
