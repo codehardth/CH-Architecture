@@ -1,0 +1,164 @@
+# เริ่มใช้ CH-Architecture กับโปรเจกต์ C#
+
+[ภาพรวม](../README.md) · [ติดตั้ง](#install) · [ลองกับแอปตัวอย่าง](#demo) · [ใช้กับแอปของทีม](#adopt) · [อ่านผล](#results) · [ใช้ใน CI](#ci)
+
+สมมติร้านมีโปรส่งฟรีทุกวันที่ 1 ตามเวลา UTC ทีมต้องการทดสอบทั้งวันที่ได้และไม่ได้สิทธิ์ โดยไม่ต้องรอให้วันที่เปลี่ยน ถ้าโค้ดตัดสินสิทธิ์อ่านนาฬิกาเอง เวลาจะกลายเป็นข้อมูลที่มีผลต่อคำตอบแต่ผู้เรียกกำหนดไม่ได้
+
+ในคู่มือนี้เราจะใช้ `ch-arch` หาจุดที่อ่านนาฬิกา ย้ายการอ่านไปที่ **Shell** ซึ่งติดต่อกับระบบภายนอก แล้วให้ **Core** ซึ่งเก็บกฎธุรกิจรับวันเป็นตัวเลข ผลที่ควรเห็นคือ `pass → block → pass`
+
+> มีโปรเจกต์อยู่แล้วให้ [ติดตั้ง](#install) แล้วข้ามไป [ใช้กับแอปของทีม](#adopt) ได้เลย ถ้าต้องการตรวจว่าโปรเจกต์ไหนอ้างถึงกันได้ ให้ใช้ [ตัวอย่างสามเลเยอร์](../README.md#try-the-gate) แยกต่างหาก
+
+<a id="install"></a>
+## 1. ติดตั้ง CLI และเตรียม analyzer
+
+ตัวอย่างใช้ Bash บน Linux กับ .NET SDK 10 หรือ 11 ตรวจด้วย `dotnet --version` จากโฟลเดอร์ที่จะทำงาน เพราะ `global.json` อาจเลือก SDK ต่างจากที่อื่น ใช้เฉพาะโค้ดและแพ็กเกจที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งในโปรเจกต์และไฟล์ที่ import ได้
+
+1. ลงชื่อเข้าใช้ GitHub แล้วเปิด [POC-CORE05 install and check](https://github.com/codehardth/CH-Architecture/actions/workflows/poc-core05.yml) เลือก run ที่สำเร็จบน `main` และดาวน์โหลด **CH-Architecture-CORE05** ในส่วน Artifacts
+2. แตกไฟล์ให้ `$HOME/ch-core05` มีไฟล์ `.nupkg` สองไฟล์จาก run เดียวกันโดยตรง ได้แก่ `CH.Architecture` สำหรับคำสั่ง CLI และ `CH.Architecture.Purity` สำหรับ Roslyn analyzer ที่ทำงานตอน build ใช้โฟลเดอร์ใหม่ที่เก็บไว้ได้ตลอด เพราะ NuGet ต้องใช้ตอน restore
+3. รันชุดคำสั่งนี้ครั้งแรกเพื่อเพิ่ม NuGet source ระดับผู้ใช้และติดตั้ง CLI แบบ global รุ่น preview นี้ใช้ไฟล์แพ็กเกจในเครื่อง ยังไม่มีรุ่นเผยแพร่บน NuGet.org
+
+```bash
+feed="$HOME/ch-core05"
+dotnet nuget add source "$feed" --name ch-core05
+dotnet tool install --global CH.Architecture --source "$feed" --prerelease
+export PATH="$HOME/.dotnet/tools:$PATH"
+ch-arch --version
+```
+
+เก็บเลขเวอร์ชันที่พิมพ์ออกมาไว้ใช้ใน CI ถ้าเปิด terminal ใหม่แล้วหา `ch-arch` ไม่เจอ ให้รันบรรทัด `export PATH` อีกครั้ง หากติดตั้งไว้แล้ว ให้ตรวจเวอร์ชันก่อนอัปเดต เพราะ CLI และ analyzer ต้องตรงกัน
+
+หาก artifact หมดอายุ ผู้พัฒนาที่มี SDK ทั้งสองรุ่นสามารถ [สร้างและทดสอบแพ็กเกจจากซอร์ส](../poc-core05/README.md#reproduce-the-adoption-test) แล้วใช้ไฟล์จาก `poc-core05/.work/feed` แทน
+
+<a id="demo"></a>
+## 2. ลองให้ตัวตรวจจับปัญหา แล้วแก้ให้ผ่าน
+
+ใช้โฟลเดอร์ใหม่แยกจากแอปจริง ตัวอย่างถัดไปจะเขียนไฟล์ `Shipping.cs` สองครั้ง ให้รันทีละชุดใน terminal เดียวกัน
+
+### เริ่มจากโปรเจกต์ที่ไม่มีปัญหา
+
+```bash
+mkdir -p "$HOME/ch-arch-demo"
+cd "$HOME/ch-arch-demo"
+dotnet new classlib -n Shop.Core -o src/Shop.Core
+ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
+ch-arch check
+```
+
+ควรเห็น `pass · src/Shop.Core/Shop.Core.csproj · 0 diagnostic(s)` ถ้าได้ `check-failed` ให้ [แก้ปัญหาการตั้งค่า](#results) ก่อนทดลองต่อ
+
+### ใส่กฎที่อ่านเวลาจากใน Core
+
+```bash
+cat > src/Shop.Core/Shipping.cs <<'CS'
+public static class Shipping
+{
+    public static bool IsFree() => System.DateTime.UtcNow.Day == 1;
+}
+CS
+ch-arch check
+echo "$?"
+```
+
+รอบนี้ตั้งใจให้คำสั่งคืน exit code 1 ถ้าใช้สคริปต์ที่เปิด `set -e` ให้รันขั้นตอนนี้แยกจากสคริปต์
+
+```text
+src/Shop.Core/Shipping.cs(3,36): error FC012: Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell
+block · src/Shop.Core/Shop.Core.csproj · 1 diagnostic(s)
+1
+```
+
+เปิด `Shipping.cs` บรรทัด 3 คอลัมน์ 36 จุดที่เครื่องมือชี้คือการอ่าน `UtcNow` ส่วนการเปรียบเทียบกับวันที่ 1 เป็นกฎที่ควรเก็บไว้ใน Core
+
+### ให้ผู้เรียกส่งวันเข้ามา
+
+```bash
+cat > src/Shop.Core/Shipping.cs <<'CS'
+public static class Shipping
+{
+    public static bool IsFree(int utcDay) => utcDay == 1;
+}
+CS
+ch-arch check
+```
+
+ผลควรกลับเป็น `pass` และ exit code 0 เมื่อนำไปใช้ในแอป ให้โค้ดฝั่ง Shell อ่านเวลาเพียงครั้งเดียวต่อการตัดสินใจ เช่น
+
+```csharp
+var now = System.DateTime.UtcNow;
+var freeShipping = Shipping.IsFree(now.Day);
+```
+
+ตัวอย่างข้างบนเป็นโค้ดของผู้เรียกใน Shell ให้เก็บไว้นอก `Shop.Core` ส่วนใน unit test ให้ตรวจว่า `Shipping.IsFree(1)` คืน `true` และ `Shipping.IsFree(2)` คืน `false` หากเผลอเปลี่ยนเงื่อนไขเป็น `utcDay == 2` ตัวตรวจสถาปัตยกรรมก็ยังผ่านได้ เทสต์ธุรกิจจึงยังจำเป็น
+
+<a id="adopt"></a>
+## 3. ใช้กับแอปของทีม
+
+กลับไปที่ root ของ repo แอป เลือกโปรเจกต์ที่เก็บกฎธุรกิจ เช่น `Shop.Domain` หรือ `Shop.Core` เลือกไฟล์ UTF-8 แบบ SDK-style ที่มี target framework เดียว ถ้าเริ่มจาก Web API ที่รวมการอ่านเวลา ฐานข้อมูล และกฎธุรกิจไว้ด้วยกัน การตรวจจะครอบคลุมโค้ดทั้งหมดในโปรเจกต์นั้นด้วย
+
+ตรวจว่า Release build เดิมผ่าน จากนั้นแทน path ตัวอย่างด้วย path จริงที่สัมพันธ์กับ root ใช้ `/` และไม่ต้องนำหน้าด้วย `./`
+
+```bash
+dotnet build src/Shop.Core/Shop.Core.csproj -c Release
+ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
+git status --short
+git diff -- src/Shop.Core/Shop.Core.csproj
+cat architecture.yaml
+ch-arch check
+```
+
+ตรวจการเปลี่ยนแปลงก่อน commit
+
+- **`architecture.yaml`** ระบุโปรเจกต์เดียวและวิธีจัดการจุดที่ตัวตรวจยังสรุปไม่ได้ ให้รัน `check` จากโฟลเดอร์ที่มีไฟล์นี้เสมอ
+- **`.csproj`** ได้ reference ของ `CH.Architecture.Purity` แบบระบุเวอร์ชันแน่นอนพร้อม `PrivateAssets="all"` หากมี reference ที่เข้ากันได้อยู่แล้ว `init` จะใช้ของเดิม รันซ้ำกับโปรเจกต์เดิมได้
+- **กรณีใช้ Central Package Management** ตัวติดตั้งใช้เวอร์ชันกลางที่ตรงกันหรือ `VersionOverride` ตามการตั้งค่า ถ้าไม่อนุญาตให้ override ให้เพิ่มรายการตามข้อความที่ CLI แจ้งใน `Directory.Packages.props` แล้วรันใหม่ ดู [กรณีที่รองรับ](../poc-14d/README.md#result) และอัปเดต `packages.lock.json` ตามขั้นตอนของทีมถ้าใช้ locked mode
+
+ไฟล์เริ่มต้นสำหรับตัวอย่างนี้คือ
+
+```yaml
+version: 1
+profile: fcis-core
+project: "src/Shop.Core/Shop.Core.csproj"
+unresolved: review
+```
+
+ค่าเริ่มต้นใช้ **Strict** การละเมิด FC012 ทำให้ `dotnet build` ปกติล้มเหลวได้ ลองบน branch แยกก่อน หากทีมใช้ entity ที่เปลี่ยนสถานะตัวเอง อ่าน [เงื่อนไขของ Pragmatic](../poc-14b/README.md#policy-decision) ก่อนเลือกใช้ โหมดนี้ส่งการเขียนบางชนิดให้คนรีวิว และลดระดับรายงานทั้งหมดของ purity analyzer ใน build ปกติ จึงต้องใช้ `ch-arch check` ใน CI เพื่อบังคับกฎ
+
+<a id="results"></a>
+## 4. อ่านผลแล้วตัดสินใจ
+
+| Exit | ผลรวม | สิ่งที่ควรทำ |
+|---:|---|---|
+| 0 | `pass` | ตรวจว่าเลือกโปรเจกต์ถูกตัว แล้วรัน unit test และ integration test ต่อ |
+| 1 | `block` | แก้จุดที่ละเมิดกฎ เช่น ย้ายการอ่านนาฬิกาไปไว้ใน Shell จากนั้นตรวจซ้ำ |
+| 2 | `check-failed` | ยังเชื่อผลตรวจไม่ได้ ให้แก้การตั้งค่าหรือ build ก่อน |
+| 3 | `review` | อ่านเหตุผลและตรวจโค้ดที่เกี่ยวข้อง ผลนี้ยังเป็น nonzero ใน CI |
+
+ถ้าผลไม่ตรงที่คาด ให้ดูรหัสของแต่ละรายการ
+
+| รหัสหรืออาการ | ตรวจอะไรต่อ |
+|---|---|
+| `FC012` | ดู API หรือการเขียนค่าที่ถูกชี้ ลองส่งค่าที่ต้องใช้เข้ามา หรือคืนผลให้ Shell นำไปทำงานต่อ |
+| `FC012U` | เช่น `f()` ที่รับ `Func<int>` มาจากผู้เรียก ให้ตามดูว่า callback ทำอะไร ถ้าทำได้ให้ส่งผลลัพธ์เข้ามาแทน การตั้ง `unresolved: block` จะเปลี่ยนผลที่ต้องรีวิวเป็นการบล็อก |
+| `FC012M` | ใน Pragmatic ให้ตรวจว่าการเปลี่ยนสถานะของ entity มีผลกับผู้ใช้รายอื่นหรือทำให้กฎของ entity ผิดหรือไม่ |
+| `FC012G` | ตรวจชื่อและจำนวนปัญหาของ [source generator](../poc-core05/README.md#generated-code) ก่อนยอมรับ generator นั้น |
+| `CLI002` หรือ `SPEC000` | ตรวจโฟลเดอร์ปัจจุบัน ตำแหน่ง YAML และ path ของโปรเจกต์ ถ้ามีหลายโปรเจกต์ ให้ระบุ `--project` ตอน init |
+| `AR006` | รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
+| restore หาแพ็กเกจไม่เจอ | รัน `dotnet nuget list source` ใน root แอป ตรวจว่าไฟล์ยังอยู่และ `NuGet.Config` ที่มี `<clear />` ไม่ได้ตัด source ออก หากถูกตัด ให้เพิ่ม source ใน config ที่แอปใช้งาน |
+
+<a id="ci"></a>
+## 5. เก็บรายงานใน CI
+
+Commit policy และการเปลี่ยนแปลงของโปรเจกต์ ให้ runner เข้าถึงแพ็กเกจทั้งคู่ในเวอร์ชันเดียวกับที่ทีมใช้ และติดตั้ง CLI เวอร์ชันนั้นก่อนรัน ไม่ต้อง `init` ซ้ำใน CI
+
+```bash
+status=0
+ch-arch check --format json > architecture.json || status=$?
+cat architecture.json
+exit "$status"
+```
+
+ชุดคำสั่งนี้ใช้ใน CI step เพราะ `exit` จะจบ shell อ่านผลรวมจาก `status` ตรวจขอบเขตจาก `project` และ `covered` แล้วใช้ `diagnostics` เพื่อดูไฟล์ บรรทัด คอลัมน์ และข้อความของแต่ละรายการ การนับจำนวนรายการอย่างเดียวอาจทำให้ตีความการตรวจที่ไม่สำเร็จผิดไป
+
+ถ้าต้องการแสดงตำแหน่งในเครื่องมือรีวิว ใช้ `ch-arch check --format sarif > architecture.sarif` ดู [ตัวอย่าง GitHub Actions](../poc-core05/README.md#consumer-ci) สำหรับเก็บทั้ง JSON และ SARIF แม้ขั้นตอนตรวจจะไม่ผ่าน
+
+[ดูตัวอย่างโค้ดที่ผ่านและต้องรีวิว](../src/README.md#what-passes-and-what-needs-review) · [กลับไปเลือกการทดลองอื่น](../README.md#experiments)

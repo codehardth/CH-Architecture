@@ -1,8 +1,54 @@
 # CH-Architecture
+**ตรวจว่ากฎธุรกิจใน C# อ่านข้อมูลภายนอกหรือเปลี่ยนสถานะตรงไหน ก่อนรวมโค้ดเข้าโปรเจกต์**
 
 Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The experiments also test REST compatibility and database access rules.
 
-**เริ่มที่ [POC-CORE05](poc-core05/README.md)** เพื่อติดตั้ง CLI และตรวจ FC012/FC012U ในโปรเจกต์ C# ของคุณ หรือใช้ [POC-04](poc-04/README.md) เพื่อทดลองตรวจสถาปัตยกรรมสามเลเยอร์จาก YAML ไฟล์เดียว
+ใช้ `ch-arch` ตรวจ Core ในเครื่องหรือใน CI ได้ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมตัดสินใจว่าจะแก้โค้ดหรือส่งให้คนรีวิว
+
+[เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [ติดตั้งและตั้งค่า CI (English)](poc-core05/README.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
+
+## ปัญหาที่แก้
+
+สมมติร้านให้ส่งฟรีทุกวันที่ 1 ตามเวลา UTC ถ้า `IsFree()` อ่าน `DateTime.UtcNow` เอง เทสต์เดียวกันอาจผ่านวันนี้และพรุ่งนี้กลับล้มเหลว คนรีวิวต้องตามหาว่ากฎนี้อ่านเวลาจากไหน แม้โค้ดจะคอมไพล์ได้ตามปกติก่อนติดตั้งตัวตรวจ
+
+แนวทาง **Functional Core, Imperative Shell (FCIS)** แยกหน้าที่ให้ทดสอบได้ตรงจุด
+
+```csharp
+// Core ก่อนแก้ — ch-arch รายงาน FC012 ที่การอ่านนาฬิกา
+public static bool IsFree() => System.DateTime.UtcNow.Day == 1;
+
+// Core หลังแก้ — ลองส่ง 1 กับ 2 เพื่อทดสอบได้ทุกวัน
+public static bool IsFree(int utcDay) => utcDay == 1;
+```
+
+**Shell** อ่านเวลาแล้วเรียก `Shipping.IsFree(System.DateTime.UtcNow.Day)` ส่วน **Core** ตัดสินจากค่าที่รับมา ใน [ตัวอย่างรับคำสั่งซื้อ](poc-04/Demo/Core/Orders.cs) Core คืนผลว่าจะบันทึก ปฏิเสธ หรือส่งให้ตรวจสอบ จากนั้น [Shell](poc-04/Demo/Shell/Program.cs) เรียก [Infrastructure](poc-04/Demo/Infrastructure/Outbox.cs) เพื่อบันทึกผล
+
+## เลือกวิธีใช้
+
+| สิ่งที่อยากตรวจ | เริ่มที่ไหน | ขอบเขต |
+|---|---|---|
+| Core มีการอ่านเวลาหรือเปลี่ยนสถานะที่ไม่ควรเกิดขึ้นหรือไม่ | [คู่มือ CLI พร้อมตัวอย่างที่ลองได้](docs/getting-started.th.md) | แพ็กเกจ preview สำหรับ Core ทีละหนึ่ง `.csproj` ใช้ .NET SDK 10 หรือ 11 |
+| Core อ้างถึง Infrastructure ผิดทิศทาง หรือ Shell จัดการผลลัพธ์ไม่ครบหรือไม่ | [POC-04](#try-the-gate) | ตรวจตัวอย่างสามเลเยอร์ด้วย Python และ .NET 11 ใน repo นี้ |
+| การเปลี่ยน API ทำให้ client เดิมพังหรือไม่ | [REST](poc-09/README.md) · [gRPC](poc-10/README.md) · [SSE / WebSocket](poc-11/README.md) | ทดลองกับสัญญาและข้อมูลตัวอย่างของแต่ละ POC |
+| ต้องการตรวจหลายส่วนพร้อมกัน | [POC-13](poc-13/README.md) | รวมผลจากตัวตรวจ 7 ด้านบนชุดตัวอย่างที่กำหนด |
+
+หลัง [ติดตั้ง CLI และเพิ่ม NuGet source](docs/getting-started.th.md#install) ให้รันจาก root ของแอปที่เชื่อถือได้ เปลี่ยน path เป็นโปรเจกต์ Core ของทีม
+
+```bash
+ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
+ch-arch check
+```
+
+`init` สร้าง `architecture.yaml` และเพิ่มหรือใช้ analyzer ที่เข้ากันได้ ส่วน `check` ตรวจ Release build ของโปรเจกต์ที่เลือก ใช้ exit code เพื่อตัดสินผลใน CI
+
+| Exit | ผล | ขั้นต่อไป |
+|---:|---|---|
+| 0 | `pass` | กฎที่ตรวจผ่านแล้ว รันเทสต์พฤติกรรมธุรกิจต่อ |
+| 1 | `block` | ดูตำแหน่งที่รายงาน แก้การละเมิดกฎแล้วตรวจซ้ำ |
+| 2 | `check-failed` | ตรวจ YAML, restore, build และการโหลด analyzer เพราะยังสรุปผลไม่ได้ |
+| 3 | `review` | ให้คนตรวจจุดที่ยังสรุปไม่ได้ เช่น callback ที่ผู้เรียกส่งเข้ามา |
+
+**ขอบเขตของ preview** คำสั่ง `ch-arch check` ตรวจความบริสุทธิ์ของ Core ตามกฎที่รองรับเท่านั้น การตรวจข้ามเลเยอร์และสัญญา API ใช้คำสั่งของแต่ละ POC แยกกัน แม้ไฟล์ตั้งค่าจะชื่อ `architecture.yaml` เหมือนกัน โครงสร้างของไฟล์ก็ต่างกัน
 
 ## Experiments
 
@@ -29,7 +75,7 @@ Use the toolchain specified in each experiment. Enter the relevant directory bef
 
 ## Try the gate
 
-Use a trusted Linux checkout with Python 3.12 and .NET SDK 11.0.101. MSBuild can run custom project targets.
+ทดลองตรวจระบบรับคำสั่งซื้อสามเลเยอร์จาก root ของ CH-Architecture บน Linux ที่มี Python 3.12 และ .NET SDK 11.0.101 ใช้ repo ฉบับเต็มที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งของโปรเจกต์ได้ ตัวอย่างนี้มี [policy ของตัวเอง](poc-04/architecture.yaml) และรันได้โดยไม่ต้องติดตั้ง CLI
 
 ```bash
 cd poc-04
@@ -38,6 +84,8 @@ source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 python3 gate.py --json
 ```
+
+ตัวอย่างเดิมควรได้ `"status": "pass"` และ `diagnostics` เป็นรายการว่าง ลองเทียบ `projectReferences` กับ `observedUses` เพื่อดูความต่างระหว่างสิ่งที่โปรเจกต์อ้างถึงกับสิ่งที่โค้ดใช้จริง ใน [กรณี forbidden-unused](poc-04/results/outcomes.md) Core อ้างถึง Infrastructure โดยไม่ได้เรียกใช้เลย จึง build ผ่าน แต่ตัวตรวจรายงาน AR004 ให้ลบ reference ที่ผิดกฎออก
 
 The coordinator distinguishes pass (0), block (1), incomplete check (2) and human review (3). Read the [policy](poc-04/architecture.yaml) and [scope limits](poc-04/README.md#limits) before using the results. A clean scan cannot prove that every path is pure.
 
