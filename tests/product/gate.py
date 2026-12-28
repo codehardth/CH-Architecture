@@ -235,7 +235,11 @@ def exercise(app, feed, major):
     message = run(tool, "gate", "--base", ahead, code=2, cwd=app / "shallow")
     assert "GATE001" in message and "fetch-depth: 0" in message, message
     # Git's own test switch for a repository that belongs to another user.
-    message = run(tool, "gate", "--base", ahead, "--head", stale, code=2, GIT_TEST_ASSUME_DIFFERENT_OWNER="1")
+    # A runner-wide safe.directory=* would authorize even the simulated foreign owner.
+    # Reset the allowlist only for this subprocess. Keep Git's ownership check enabled.
+    message = run(tool, "gate", "--base", ahead, "--head", stale, code=2,
+                  GIT_TEST_ASSUME_DIFFERENT_OWNER="1", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                  GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="safe.directory", GIT_CONFIG_VALUE_0="")
     assert "dubious ownership" in message, message
     git("checkout", "-q", "stale")
     (domain / "Words.cs").write_text("public partial class Words { [System.Text.RegularExpressions.GeneratedRegex(\"a+b\")] "
