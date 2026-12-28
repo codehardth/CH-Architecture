@@ -15,9 +15,37 @@ from uuid import uuid4
 import jsonschema
 import pika
 import psycopg
+import yaml
 from psycopg import sql
 
-import pipeline as app
+
+@contextmanager
+def checked():
+    """Use the same CLI failure path for fixture loading and replay."""
+    try:
+        yield
+    except (
+        RuntimeError,
+        ValueError,
+        OSError,
+        LookupError,
+        TypeError,
+        subprocess.SubprocessError,
+        psycopg.Error,
+        pika.exceptions.AMQPError,
+        jsonschema.exceptions.ValidationError,
+        jsonschema.exceptions.SchemaError,
+        yaml.YAMLError,
+    ) as error:
+        if __name__ != "__main__":
+            raise
+        print(f"CHECK FAILED — {error}", file=sys.stderr)
+        sys.exit(2)
+
+
+# pipeline loads the two MQ02 documents when imported, before any service I/O.
+with checked():
+    import pipeline as app
 
 
 def check(value, expected, label):
@@ -137,15 +165,52 @@ def sandbox(name):
         yield *stores, ch
 
 
-def observe(orders, inventory, ch, name, expected_ready):
-    # Requeue on TCP disconnect is asynchronous. Poll a passive declaration,
-    # never pop messages just to count them.
-    deadline = time.monotonic() + 5
+def queue_counts(name):
+    # A passive AMQP declaration hides deliveries still owned by a dead worker.
+    # Ask the queue for both counters in a single broker-side snapshot.
+    container = os.environ.get("MQ03_RABBIT_CONTAINER")
+    prefix = ["docker", "exec", container] if container else []
+    vhost = pika.URLParameters(os.environ["MQ03_AMQP"]).virtual_host
+    result = subprocess.run(
+        [
+            *prefix,
+            "rabbitmqctl",
+            "-q",
+            "list_queues",
+            "-p",
+            vhost,
+            "name",
+            "messages_ready",
+            "messages_unacknowledged",
+            "--formatter=json",
+        ],
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+        timeout=15,
+    )
+    for row in json.loads(result.stdout):
+        if row["name"] == name:
+            return row["messages_ready"], row["messages_unacknowledged"]
+    raise RuntimeError(f"Queue {name} missing from broker snapshot")
+
+
+def settled_ready(name, expected_ready, timeout=5):
+    deadline = time.monotonic() + timeout
     while True:
-        ready = ch.queue_declare(queue=name, passive=True).method.message_count
-        if ready == expected_ready or time.monotonic() > deadline:
-            break
-        time.sleep(0.025)
+        ready, unacked = queue_counts(name)
+        if (ready, unacked) == (expected_ready, 0):
+            return ready
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"{name}: expected ready={expected_ready}, unacknowledged=0, "
+                f"observed ready={ready}, unacknowledged={unacked}"
+            )
+        time.sleep(0.1)
+
+
+def observe(orders, inventory, name, expected_ready):
+    ready = settled_ready(name, expected_ready)
     o = orders.execute("SELECT id,body FROM orders").fetchall()
     out = orders.execute("SELECT message_id,order_id,headers,body,sent FROM outbox").fetchall()
     receipts = inventory.execute("SELECT message_id,headers,body FROM inbox").fetchall()
@@ -200,7 +265,7 @@ def run(case):
         if case.point == "unroutable":
             ch.queue_unbind(queue=name, exchange=name, routing_key=app.ROUTE)
         stop = worker(name, case)
-        before = observe(orders, inventory, ch, name, case.stopped.ready)
+        before = observe(orders, inventory, name, case.stopped.ready)
         check(before, case.stopped, case.point + " after stop")
         check(violations(before), [case.violation] if case.violation else [], "invariant at stop")
 
@@ -220,7 +285,7 @@ def run(case):
                 deliveries.append(received)
             else:
                 raise RuntimeError("Queue did not drain")
-        after = observe(orders, inventory, ch, name, case.recovered.ready)
+        after = observe(orders, inventory, name, case.recovered.ready)
         check(after, case.recovered, case.point + " after recovery")
         # The same message ID may be published twice, or redelivered after a lost ACK.
         expected_deliveries = before.ready + after.sent - before.sent
@@ -313,17 +378,5 @@ def main():
 
 
 if __name__ == "__main__":
-    try:
+    with checked():
         main()
-    except (
-        RuntimeError,
-        ValueError,
-        OSError,
-        KeyError,
-        subprocess.SubprocessError,
-        psycopg.Error,
-        pika.exceptions.AMQPError,
-        jsonschema.ValidationError,
-    ) as error:
-        print(f"CHECK FAILED — {error}", file=sys.stderr)
-        sys.exit(2)

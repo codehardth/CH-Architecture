@@ -17,7 +17,8 @@ EVENT_ID = "order-event-001"
 
 
 def contract(role):
-    doc = yaml.safe_load((CONTRACTS / f"{role}-v2.yaml").read_text())
+    with (CONTRACTS / f"{role}-v2.yaml").open(encoding="utf-8") as source:
+        doc = yaml.safe_load(source)
     channel = doc["channels"]["orders"]
     msg = channel["messages"]["created"]
     action = "send" if role == "producer" else "receive"

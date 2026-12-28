@@ -56,17 +56,21 @@ python -m pip install -r requirements.txt
 docker compose up -d --wait
 export MQ03_PG='postgresql://mq03:mq03@127.0.0.1:15432/mq03'
 export MQ03_AMQP='amqp://mq03:mq03@127.0.0.1:15678/%2F'
+export MQ03_RABBIT_CONTAINER="$(docker compose ps -q rabbit)"
 python -m unittest -v
 python run.py --check
 docker compose down -v
 ```
 
-Use `python run.py --write` to regenerate the reports after an intentional change. A matching replay returns 0, including all expected blocks. A failed check or stale evidence returns 2. The [CI job](../.github/workflows/poc-mq03.yml) uses disposable PostgreSQL 17 and RabbitMQ 4 services.
+The runner calls `rabbitmqctl list_queues` inside the specified RabbitMQ container. For a native broker, leave `MQ03_RABBIT_CONTAINER` unset and run with `rabbitmqctl` on PATH and access to the same broker. The [CI job](../.github/workflows/poc-mq03.yml) passes the ID of its disposable RabbitMQ 4 service alongside the PostgreSQL 17 connection.
+
+Use `python run.py --write` to regenerate the reports after an intentional change. A matching replay returns 0, including all expected blocks. A failed check, unreadable or mismatched MQ02 contract, or stale evidence returns 2. Run `python -m unittest -v test_runner` for checks that need no live services.
 
 ## How to read the evidence
 
 - Each scenario creates two unique schemas, an exchange and a queue. Cleanup drops only that scenario's objects. A separate [worker](worker.py) prints its checkpoint and sends itself SIGKILL. The runner verifies the checkpoint and exit signal. Two cases instead trigger a PostgreSQL CHECK violation. Another removes a binding so an unroutable mandatory publish must leave the row pending.
-- The runner reads committed rows through separate sessions and counts ready messages by passive queue declaration. It waits up to five seconds for automatic requeue. After recovery it checks order IDs, message IDs, headers, payloads, receipt counts, units, broker redelivery flags and the expected state. Each reservation is one unit. There is deliberately no uniqueness constraint on reservations that could mask a broken inbox.
+- The runner reads committed rows through separate sessions. Each broker snapshot must show the expected ready count and zero unacknowledged deliveries together. A passive queue declaration alone can report zero while a dead consumer still owns a delivery. The runner polls for up to five seconds for requeue and fails if the queue is missing or the counters do not settle.
+- After recovery the runner checks order IDs, message IDs, headers, payloads, receipt counts, units, broker redelivery flags and the expected state. Each reservation is one unit. There is deliberately no uniqueness constraint on reservations that could mask a broken inbox.
 - The [23 scenarios](results/outcomes.md) produced 17 reference passes and 6 expected blocks. The six controls commit the order alone, publish before commit, mark sent before publish, ACK before commit, commit the receipt alone or commit the effect alone. In the early-publication case a later retry leaves a healthy final state. The snapshot at the crash still proves that the broker held an event for an uncommitted order.
 - The [JSON evidence](results/evidence.json) distinguishes duplicate publications from broker redelivery. In `broker-confirmed` the relay publishes twice. In `inventory-committed` the broker returns the original unacknowledged delivery. Each path ends with one reservation. The replay compares both evidence files byte for byte.
 

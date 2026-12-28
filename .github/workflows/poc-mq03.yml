@@ -52,6 +52,7 @@ jobs:
         env:
           MQ03_PG: postgresql://mq03:mq03@127.0.0.1:${{ job.services.postgres.ports[5432] }}/mq03
           MQ03_AMQP: amqp://mq03:mq03@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+          MQ03_RABBIT_CONTAINER: ${{ job.services.rabbit.id }}
         run: |
           python -m unittest -v
           python run.py --check
