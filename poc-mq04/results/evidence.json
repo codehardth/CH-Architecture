@@ -1,0 +1,722 @@
+[
+  {
+    "Number": 1,
+    "Name": "same envelope",
+    "Guard": "Inbox",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "redelivery",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "redelivery",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 1,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "redelivery",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 2,
+    "Name": "new envelopes, inbox only",
+    "Guard": "Inbox",
+    "Verdict": "Control \u00B7 DuplicateEffect",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "republished",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "republished",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "republished",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "republished",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 3,
+    "Name": "new envelopes, same intent",
+    "Guard": "WolverineKey",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "repeat-WolverineKey",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "repeat-WolverineKey",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 1,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "repeat-WolverineKey",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 4,
+    "Name": "distinct tenant, consumer and operation",
+    "Guard": "WolverineKey",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "scope-WolverineKey",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "south",
+          "Operation": "scope-WolverineKey",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 3,
+        "Request": {
+          "Consumer": "audit",
+          "Tenant": "north",
+          "Operation": "scope-WolverineKey",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 4,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "scope-WolverineKey-next",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 4,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "audit",
+        "Tenant": "north",
+        "Operation": "scope-WolverineKey",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-WolverineKey",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-WolverineKey-next",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "south",
+        "Operation": "scope-WolverineKey",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 5,
+    "Name": "same key, changed units",
+    "Guard": "WolverineKey",
+    "Verdict": "Control \u00B7 MissingConflict",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "conflict-WolverineKey",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "conflict-WolverineKey",
+          "Units": 7
+        }
+      }
+    ],
+    "Calls": 1,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "conflict-WolverineKey",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 6,
+    "Name": "new envelopes, same intent",
+    "Guard": "Receipt",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "repeat-Receipt",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "repeat-Receipt",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "repeat-Receipt",
+        "Units": 3
+      }
+    ],
+    "Receipts": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "repeat-Receipt",
+        "Units": 3
+      }
+    ]
+  },
+  {
+    "Number": 7,
+    "Name": "distinct tenant, consumer and operation",
+    "Guard": "Receipt",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "scope-Receipt",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "south",
+          "Operation": "scope-Receipt",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 3,
+        "Request": {
+          "Consumer": "audit",
+          "Tenant": "north",
+          "Operation": "scope-Receipt",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 4,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "scope-Receipt-next",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 4,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "audit",
+        "Tenant": "north",
+        "Operation": "scope-Receipt",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-Receipt",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-Receipt-next",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "south",
+        "Operation": "scope-Receipt",
+        "Units": 3
+      }
+    ],
+    "Receipts": [
+      {
+        "Consumer": "audit",
+        "Tenant": "north",
+        "Operation": "scope-Receipt",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-Receipt",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-Receipt-next",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "south",
+        "Operation": "scope-Receipt",
+        "Units": 3
+      }
+    ]
+  },
+  {
+    "Number": 8,
+    "Name": "same key, changed units",
+    "Guard": "Receipt",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "conflict-Receipt",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "conflict-Receipt",
+          "Units": 7
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 1,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "conflict-Receipt",
+        "Units": 3
+      }
+    ],
+    "Receipts": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "conflict-Receipt",
+        "Units": 3
+      }
+    ]
+  },
+  {
+    "Number": 9,
+    "Name": "second ID while first transaction is open",
+    "Guard": "WolverineKey",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "in-flight",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "in-flight",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 1,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": true,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "in-flight",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 10,
+    "Name": "two concurrent handlers",
+    "Guard": "CheckThenInsert",
+    "Verdict": "Control \u00B7 DuplicateEffect",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "race-CheckThenInsert",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "race-CheckThenInsert",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 0,
+    "Participants": 2,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "race-CheckThenInsert",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "race-CheckThenInsert",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 11,
+    "Name": "two concurrent handlers",
+    "Guard": "Receipt",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "race-Receipt",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "race-Receipt",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 0,
+    "Participants": 2,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "race-Receipt",
+        "Units": 3
+      }
+    ],
+    "Receipts": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "race-Receipt",
+        "Units": 3
+      }
+    ]
+  },
+  {
+    "Number": 12,
+    "Name": "retry before commit",
+    "Guard": "Receipt",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "rollback",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 1,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "rollback",
+        "Units": 3
+      }
+    ],
+    "Receipts": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "rollback",
+        "Units": 3
+      }
+    ]
+  },
+  {
+    "Number": 13,
+    "Name": "retry after commit",
+    "Guard": "Inbox",
+    "Verdict": "Control \u00B7 DuplicateEffect",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "retry-Inbox",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 1,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "retry-Inbox",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "retry-Inbox",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 14,
+    "Name": "retry after commit",
+    "Guard": "WolverineKey",
+    "Verdict": "Control \u00B7 DuplicateEffect",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "retry-WolverineKey",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 1,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "retry-WolverineKey",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "retry-WolverineKey",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 15,
+    "Name": "retry after commit",
+    "Guard": "Receipt",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "retry-Receipt",
+          "Units": 3
+        }
+      }
+    ],
+    "Calls": 2,
+    "Faults": 1,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "retry-Receipt",
+        "Units": 3
+      }
+    ],
+    "Receipts": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "retry-Receipt",
+        "Units": 3
+      }
+    ]
+  }
+]
