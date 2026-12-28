@@ -147,3 +147,19 @@ public static partial class Cases
     public static Node Block_LocalAlias(Node shared) { var local = shared; local.Value = 1; return local; }
     public static T Block_GenericNew<T>() where T : Node, new() => new T { Value = 1 };
 }
+
+public static partial class Cases
+{
+    public static int Pass_TupleRead((int Id, int Count) input) => input.Count;
+    public static void Block_TupleWrite(ref (int Id, int Count) input) => input.Count++;
+    public static int Block_TupleReceiver() => (Id: 3, Day: DateTime.Now.Day).Day;
+    public static string Pass_GuidText(Guid id) => id.ToString();
+    public static string Block_GuidCreation() => Guid.NewGuid().ToString();
+    public static string Review_GuidProvider(Guid id, IFormatProvider provider) => id.ToString("N", provider);
+    public static int Pass_LocalList() { var xs = new List<int>(); var ys = xs; ys.Add(2); return xs.Count; }
+    public static void Block_ExternalList(List<int> xs) => xs.Add(2);
+    public static List<int> Review_ReturnList() { var xs = new List<int>(); xs.Add(1); return xs; }
+    public static void Review_Mixed(List<int> input) { var xs = new List<int>(); xs = input; xs.Add(1); }
+    public static object Review_View() { var xs = new List<int>(); xs.Clear(); return xs.AsReadOnly(); }
+    public static void Block_ListClock() { var xs = new List<int>(); xs.Add(DateTime.Now.Day); }
+}

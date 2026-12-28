@@ -273,6 +273,19 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
                 member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
             { Flag(Review,"Runtime dispatch",display); return; }
+            if (member is IMethodSymbol list && ListOwnership.IsList(list, c.Compilation))
+            {
+                if (ListOwnership.Fresh(list) && op is IObjectCreationOperation or ICollectionExpressionOperation { Elements.Length:0 }) return;
+                if (op is IInvocationOperation call && ListOwnership.Mutates(list))
+                {
+                    var origin = ListOwnership.Of(call, c.Compilation);
+                    if (origin == ListOwnership.Origin.External) Flag(Block,"External collection mutation",display);
+                    if (origin == ListOwnership.Origin.Unknown || !ListOwnership.Simple(call))
+                        Flag(Review,"Unverified collection ownership or callback",display);
+                    return;
+                }
+                if (op is IInvocationOperation read && ListOwnership.Simple(read)) return;
+            }
             if (PureApi.Known(member))
             { if (PureApi.Doubt(op,member) is { } doubt) Flag(Review,doubt,display); return; }
             if (owner.Name == "DefaultInterpolatedStringHandler" && PureApi.IsPinned(op)) return;
