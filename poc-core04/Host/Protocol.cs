@@ -7,7 +7,7 @@ namespace Architecture.Plugins;
 
 internal sealed record Plugin(string Id, string Executable, string[] Arguments, string? WorkingDirectory = null);
 internal sealed record Job(string Slot, Plugin Plugin, string[] Required, object Inputs,
-    Action<string, string, JsonElement>? VerifyEvidence = null);
+    Action<string, string, JsonElement>? VerifyEvidence = null, int OutputLimit = 1024 * 1024);
 
 internal static class Registry
 {

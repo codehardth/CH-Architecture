@@ -5,8 +5,10 @@ namespace ChArch;
 
 internal sealed record Generated(string Generator, int Findings, int Forbidden, bool Accepted);
 internal sealed record Purity(string Profile, int ScanBuildExit);
+// Present only when a full list would not fit. Findings is the real number, Entries the number listed.
+internal sealed record Summary(int Findings, int Entries);
 internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics,
-    Generated[]? Generated = null, Purity? Purity = null)
+    Generated[]? Generated = null, Purity? Purity = null, Summary? Summary = null)
 {
     public string Schema => "ch.architecture/1";
     public static Report Failure(Diagnostic issue, string? project = null) =>
@@ -20,13 +22,14 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             new
             {
                 tool = new { driver = new { name = "CH.Architecture", semanticVersion = Configuration.Version } },
-                properties = new { status = Status, project = Project, covered = Covered, generated = Generated, purity = Purity },
+                properties = new { status = Status, project = Project, covered = Covered, generated = Generated, purity = Purity, summary = Summary },
                 invocations = new[] { new { executionSuccessful = Exit != 2, exitCode = Exit } },
                 results = Diagnostics.Select(d => new
                 {
                     ruleId = d.Id,
                     level = d.Severity,
                     message = new { text = d.Message },
+                    occurrenceCount = d.Count,
                     locations = d.File == null ? null : new[]
                     {
                         new
@@ -58,10 +61,12 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
         foreach (var d in Diagnostics)
         {
             var location = d.File == null ? "" : $"{d.File}({d.Line},{d.Column}): ";
-            Console.WriteLine($"{location}{d.Severity} {d.Id}: {d.Message}");
+            Console.WriteLine($"{location}{d.Severity} {d.Id}: {d.Message}{(d.Count > 1 ? $" (first of {d.Count} in this file)" : "")}");
         }
         foreach (var g in Generated ?? [])
             if (g.Accepted) Console.WriteLine($"accepted FC012G: {g.Generator}, {g.Findings} findings, {g.Forbidden} forbidden operations");
+        if (Summary != null)
+            Console.WriteLine($"summarized · {Summary.Findings} findings in {Summary.Entries} entries, one per file and rule");
         Console.WriteLine($"{Status} · {Project ?? "ch-arch"} · {Diagnostics.Length} diagnostic(s)");
     }
 }

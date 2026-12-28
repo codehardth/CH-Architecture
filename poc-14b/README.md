@@ -56,4 +56,4 @@ The four reclassifications above measure the checked-in fixture only. Evaluate a
 4. Run `python3 /path/to/CH-Architecture/poc-14b/totals.py strict.json pragmatic.json`. This local script checks project, generator summaries and diagnostic locations, then prints counts and statuses only. Keep raw reports private. Confirm the source revision independently.
 5. Review the reclassified writes and sample unchanged FC012 errors against domain invariants before estimating precision or recall.
 
-The CORE05 transport size limit remains open under POC-14C. [POC-14D](../poc-14d/README.md) covers central package management and the .NET 10 SDK.
+[POC-14C](../poc-14c/README.md) covers reports that exceed the transport limit. The local comparison script rejects summarized reports. [POC-14D](../poc-14d/README.md) covers central package management and the .NET 10 SDK.

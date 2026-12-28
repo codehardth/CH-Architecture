@@ -1,0 +1,45 @@
+{
+  "drop-count": "check-failed purity-evidence",
+  "drop-half": "check-failed purity-evidence",
+  "empty": "check-failed purity-evidence",
+  "flood": "check-failed output-limit",
+  "full-report": {
+    "findings": 6000,
+    "status": "block",
+    "summary": null
+  },
+  "lower-count": "check-failed purity-evidence",
+  "one-forbidden-among-reviews": {
+    "entries": 41,
+    "findings": {
+      "FC012": 1,
+      "FC012M": 10000
+    },
+    "status": "block"
+  },
+  "summarized-block": {
+    "entries": 80,
+    "findings": {
+      "FC012": 8000,
+      "FC012U": 2000
+    },
+    "status": "block"
+  },
+  "summarized-pragmatic": {
+    "entries": 40,
+    "findings": {
+      "FC012M": 10000
+    },
+    "status": "review"
+  },
+  "summarized-review": {
+    "entries": 40,
+    "findings": {
+      "FC012U": 10000
+    },
+    "status": "review"
+  },
+  "summarized-unresolved-block": "block",
+  "summary-too-large": "check-failed Too many findings to report. 7000 FC012 in 7000 files.",
+  "truncated": "check-failed invalid-response"
+}
