@@ -1,0 +1,123 @@
+# Policy reference · architecture.yaml v1
+
+[เริ่มต้น](getting-started.th.md) · [CLI](cli-reference.md) · [รหัสผลตรวจ](diagnostics.md) · [Schema ต้นฉบับ](../src/product/schemas/architecture.v1.schema.json)
+
+ใช้ policy หนึ่งไฟล์ต่อการตรวจหนึ่งขอบเขต รันจาก root ของ repo เสมอ ตัวอย่างด้านล่างใช้ `ch-arch` สำหรับ global tool หรือแทนด้วย `dotnet tool run ch-arch` เมื่อติดตั้งแบบ local
+
+| คีย์ | `fcis-core` | `solution` |
+|---|---|---|
+| `version`, `profile` | `1` และ `fcis-core` | `1` และ `solution` |
+| `project`, `unresolved` | ต้องระบุ path ของ Core และ `review` หรือ `block` | ห้ามใส่ |
+| `dependencies.allowProjects` | ไม่ใส่ทั้งส่วนเพื่อปิด AR004 หรือใส่ `[]` เพื่อห้ามทุก direct reference | ใช้กฎใน `projects` แทน |
+| `purity`, `acceptedGenerators` | เลือกได้ ดูตัวอย่างด้านล่าง | ห้ามใส่ |
+| `solution`, `projects` | ห้ามใส่ | ต้องระบุไฟล์ solution และสมาชิกทุกตัว |
+| `projects[].project`, `projects[].allowProjects` | ห้ามใส่ | ต้องระบุทั้งสองคีย์ต่อสมาชิกหนึ่งตัว |
+
+### ตัวอย่าง policy สำหรับ Domain ที่มี entity
+
+```yaml
+version: 1
+profile: fcis-core
+project: Domain/Core.csproj
+unresolved: review
+dependencies:
+  allowProjects: []
+purity:
+  profile: pragmatic
+  entities: [Shop.Domain.Order]
+```
+
+หากไม่ใส่ `purity` จะใช้ Strict ซึ่งบล็อกการแก้สถานะที่ผิดกฎ หากใส่ `profile: strict` ภายใน `purity` ห้ามใส่ `entities` ส่วน Pragmatic ต้องระบุชื่อเต็มของคลาสที่มีอยู่จริงอย่างน้อยหนึ่งชื่อ ตรงตัวพิมพ์และไม่มี wildcard เฉพาะการแก้สถานะโดยตรงที่เข้าเกณฑ์จะเปลี่ยนเป็น `FC012M` การอ่านนาฬิกายังเป็น `FC012` และชื่อที่ไม่ตรงกับคลาสที่รองรับจะได้ `SPEC007` ดู [ตัวอย่างขอบเขตการแก้ state](../research/fcis/poc-14b/README.md#policy-decision)
+
+`unresolved: block` ยกระดับผลรวมที่ต้องรีวิวเป็น block รวมถึง `FC012M` และ generator ที่ยังไม่ได้รับการยอมรับ [acceptedGenerators](diagnostics.md#generated-code) ใช้ชื่อ assembly ตรงตัวหลังตรวจโค้ดที่สร้างแล้ว
+
+**ข้อควรระวังในการ build** ในโหมด Pragmatic การ build ปกติจะแสดงปัญหา purity เป็นข้อมูล ให้ใช้ `check` ตัดสินผลใน CI ตัว [MSBuild targets](../src/product/Purity/CH.Architecture.Purity.targets) ของการ build ปกติอ่าน `architecture.yaml` ที่ใกล้ที่สุดจากโฟลเดอร์โปรเจกต์ขึ้นไป การเลือก `--policy ci/core.yaml` มีผลเฉพาะคำสั่ง CLI ที่ระบุไฟล์นั้น
+
+## Editor and validation
+
+Use the [v1 JSON Schema](../src/product/schemas/architecture.v1.schema.json) bundled with your installed CLI. With a local tool manifest run these commands from the consumer root.
+
+```bash
+dotnet tool run ch-arch schema > architecture.schema.json
+dotnet tool run ch-arch validate
+dotnet tool run ch-arch validate --policy ci/core.yaml --format json
+```
+
+The last command assumes you have a second policy. In VS Code install **YAML by Red Hat** (`redhat.vscode-yaml`). Add this comment at the top of `architecture.yaml` for offline completion, descriptions and diagnostics.
+
+```yaml
+# yaml-language-server: $schema=./architecture.schema.json
+```
+
+The comment resolves relative to the YAML file. For `ci/core.yaml` use `../architecture.schema.json`. Project paths always resolve from the repository root. As an alternative, merge the following association into your workspace's `.vscode/settings.json`. Target just your product policies, since unrelated YAML files may use other formats.
+
+```json
+{
+  "yaml.schemas": {
+    "./architecture.schema.json": ["architecture.yaml", "ci/core.yaml"]
+  }
+}
+```
+
+Commit the exported file with the association and regenerate it on CLI upgrades. Neither `init` nor `validate` edits editor settings.
+
+| Command | What it verifies | Exit codes |
+|---|---|---|
+| `schema` | Exports the installed Draft 7 schema to stdout. No policy is required. | 0 on success |
+| `validate` | Uses the same policy reader as `check`, including YAML syntax, required keys, duplicate entries, project existence, self-references and symlinks. No restore, MSBuild evaluation or compilation. | 0 valid, 2 invalid or unreadable |
+| `check` | Evaluates the solution graph or builds the selected Core and evaluates rules. | 0 pass, 1 block, 2 incomplete, 3 review |
+
+The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. Quote a path or generator name that starts with a digit, for example `project: "3rdParty.Core/3rdParty.Core.csproj"`. The editor accepts it without quotes, but the CLI reports SPEC004. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif`. Validation reports use `operation: validate` and an empty `covered` list.
+
+## Policy selection
+
+Run `ch-arch check` in the repository root to use `architecture.yaml`. To select a complete policy for CI, run `ch-arch check --policy ci/core.yaml --format json`. Options can appear in either order. Paths in both policies start at the repository root. A selected file replaces the default for that invocation. The CLI does not merge policies or write changes during a check. Choose the policy explicitly in trusted CI configuration.
+
+```yaml
+version: 1
+profile: fcis-core
+project: src/Shop.Core/Shop.Core.csproj
+unresolved: review
+dependencies:
+  allowProjects:
+    - src/Contracts/Contracts.csproj
+```
+
+- Omit `dependencies` for the original purity coverage. Set `allowProjects: []` to forbid all project references. A nonempty list permits existing projects by exact, case-sensitive path. Entries are optional dependencies, so an unused permission creates no finding.
+- The CLI reads evaluated `ProjectReference` items from the same Release build as purity. An unlisted target produces AR004 even when unused. The location is the selected project because a reference may originate in an import. Only direct references count. If Core references Contracts and Contracts references Shared, Shared does not need an entry, even though the SDK makes its types available to Core. Direct assembly references (`<Reference>` with a `HintPath`), package dependencies, observed type usage and solution traversal are outside its scope, so a DLL reference to an unlisted project passes.
+- Text, JSON and SARIF share the same diagnostics and exit code. JSON and SARIF identify an explicitly selected policy and include AR004 in `covered` when checked. A forbidden reference and FC012U yield both findings and exit 1. Incomplete evidence yields exit 2 with no claimed coverage.
+- Use repository-relative `.yaml` or `.yml` files and forward slashes. Parent traversal and symlinks are rejected. A missing or invalid selection fails the check. FCIS `init` and ordinary builds still use `architecture.yaml`. Both `check` and `validate` accept an alternate policy. If it selects a different project, add the analyzer reference to that project by hand. AR006 prints the exact element.
+
+## Solution dependencies
+
+Run in a trusted checkout with .NET SDK 10 or 11. Restore your dependencies first so MSBuild can see generated imports. Use a separate policy if you already have a Core check.
+
+```bash
+ch-arch init --template solution --solution Shop.slnx --policy solution.yaml
+# Edit the permitted direct targets, then run both commands.
+ch-arch validate --policy solution.yaml
+ch-arch check --policy solution.yaml --format sarif > dependencies.sarif
+```
+
+Every member of the `.sln` or `.slnx` must be a C# project. One member of another type, such as `docker-compose.dcproj` or an `.fsproj`, stops `init`, `validate` and `check` with SPEC004, because skipping it would leave a gap in the graph. Use a separate solution file with only the C# projects in that case. `init` lists every member with an empty allowlist and needs the policy's folder to exist. Existing references earn no automatic permission. It preserves an existing policy for that solution and refuses a different scope. Omit `--policy` to use `architecture.yaml`. No analyzer installation or project edits are required for this profile.
+
+```yaml
+version: 1
+profile: solution
+solution: Shop.slnx
+projects:
+  - project: Domain/Core.csproj
+    allowProjects: []
+  - project: IO/Store.csproj
+    allowProjects: [Domain/Core.csproj]
+  - project: Web/Api.csproj
+    allowProjects: [IO/Store.csproj]
+```
+
+Use exact case-sensitive paths relative to the repository root, including when the solution is in a subdirectory. List every member once. Allowed targets must belong to the solution. Adding or removing a project requires updating the policy. Validation reads membership with Microsoft.VisualStudio.SolutionPersistence and runs no MSBuild processes.
+
+`check` evaluates each single-target C# project with `Configuration=Release` and `SolutionDir`. It reads direct `ProjectReference` items from MSBuild evaluation, including imported and unused references. It runs no restore, build or compiler targets. References added by running targets, solution build-order entries, per-project solution configuration mappings, package/DLL references and type usage are outside this check. Keep `fcis-core` as a separate check for purity.
+
+- AR004 blocks a direct edge outside the source project's allowlist, including edges leaving the solution. An indirect dependency needs no entry.
+- AR002 blocks a cycle even when every edge is permitted. Projects that can reach each other form one group. The report shows one example path per group. Breaking that path can reveal another one in the same group.
+- A complete scan includes the observed adjacency list in JSON `projects` and SARIF `runs[0].properties.projects`. A violation returns 1. Unsupported members, missing policies and incomplete evaluation return 2 with empty coverage. Multi-target projects require per-framework evaluation and currently fail the scan.

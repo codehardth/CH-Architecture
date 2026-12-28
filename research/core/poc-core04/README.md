@@ -78,4 +78,4 @@ Status and process exit must agree. CORE03 prioritizes `check-failed` (2), then 
 
 - The registry fixes executable names and adapter paths in code. The Python adapter calls the historical POC-13 checks, including the POC-04 demo. The Node adapter invokes POC-11 directly. CI separately checks CORE03 with CH.Purity.
 - Only run trusted builds and plugins. Process separation provides no sandbox. SHA-256 identifies the entry manifest only. It does not authenticate plugins, referenced files or fabricated evidence. Terminating descendants is best effort.
-- This experiment depends on the checkout and seven mandatory slots. Packaging, initialization in another repository and the [five-minute acceptance test](../../../README.md#five-minute-installation-goal) belong to CORE05.
+- This experiment depends on the checkout and seven mandatory slots. Packaging, initialization in another repository and the [five-minute acceptance test](../../../ROADMAP.md#five-minute-installation-goal) belong to CORE05.

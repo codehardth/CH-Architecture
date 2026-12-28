@@ -1,6 +1,6 @@
 # เริ่มใช้ CH-Architecture กับโปรเจกต์ C#
 
-[ภาพรวม](../README.md) · [ติดตั้ง](#install) · [ลองกับแอปตัวอย่าง](#demo) · [ใช้กับแอปของทีม](#adopt) · [ตรวจ solution](#solution) · [อ่านผล](#results) · [ใช้ใน CI](#ci)
+[ภาพรวม](../README.md) · [ติดตั้ง](#install) · [ลองกับแอปตัวอย่าง](#demo) · [ใช้กับแอปของทีม](#adopt) · [ตรวจ solution](#solution) · [อ่านผล](#results) · [ปัญหาเดิม](#baseline) · [ใช้ใน CI](#ci)
 
 สมมติร้านมีโปรส่งฟรีทุกวันที่ 1 ตามเวลา UTC ทีมต้องการทดสอบทั้งวันที่ได้และไม่ได้สิทธิ์ โดยไม่ต้องรอให้วันที่เปลี่ยน ถ้าโค้ดตัดสินสิทธิ์อ่านนาฬิกาเอง เวลาจะกลายเป็นข้อมูลที่มีผลต่อคำตอบแต่ผู้เรียกกำหนดไม่ได้
 
@@ -29,6 +29,13 @@ ch-arch --version
 เก็บเลขเวอร์ชันที่พิมพ์ออกมาไว้ใช้ใน CI ถ้าเปิด terminal ใหม่แล้วหา `ch-arch` ไม่เจอ ให้รันบรรทัด `export PATH` อีกครั้ง หากติดตั้งไว้แล้ว ให้ตรวจเวอร์ชันก่อนอัปเดต เพราะ CLI และ analyzer ต้องตรงกัน
 
 หากยังไม่มี artifact บน `main` หรือ artifact หมดอายุ ผู้พัฒนาที่มี SDK ทั้งสองรุ่นสามารถ [สร้างและทดสอบแพ็กเกจจากซอร์ส](product.md#build-and-test) แล้วใช้ไฟล์จาก `../ch-feed` แทน
+
+<a id="upgrade"></a>
+### อัปเกรดจากรุ่นเดิม
+
+เก็บ feed เดิมไว้ระหว่างทดสอบ แตก artifact ใหม่ในโฟลเดอร์ใหม่ อ่าน `version` จาก manifest แล้วเพิ่ม source ชื่อใหม่ตามขั้นตอนด้านบน หากใช้ global tool ที่ติดตั้งแล้ว ให้ใช้ `dotnet tool update --global CH.Architecture --source "$feed" --version "$version"` แทน install ถ้าทีมใช้ [local tool manifest](ci-cd.md#install-and-initialize) ให้ปรับเวอร์ชันใน manifest ของ repo แทน
+
+ตรวจ reference ของ `CH.Architecture.Purity` ใน Core หรือไฟล์กลางให้ตรงกับ `ch-arch --version` โดยคงรูปแบบการ pin เวอร์ชันและ `PrivateAssets="all"` ไว้ `init` จะหยุดเมื่อพบเวอร์ชันที่ขัดกัน หากใช้เฉพาะ Solution ไม่ต้องติดตั้ง analyzer เพิ่ม จากนั้น restore แล้วส่งออก schema ใหม่ รัน `validate` และ `check` กับ policy แต่ละฉบับ ตรวจ diff รวมถึง lock file ก่อน commit
 
 <a id="demo"></a>
 ## 2. ลองให้ตัวตรวจจับปัญหา แล้วแก้ให้ผ่าน
@@ -104,12 +111,13 @@ ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
 git status --short
 git diff -- src/Shop.Core/Shop.Core.csproj
 cat architecture.yaml
+ch-arch validate
 ch-arch check
 ```
 
 ตรวจการเปลี่ยนแปลงก่อน commit
 
-- **`architecture.yaml`** ระบุโปรเจกต์เดียวและวิธีจัดการจุดที่ตัวตรวจยังสรุปไม่ได้ ให้รัน `check` จากโฟลเดอร์ที่มีไฟล์นี้เสมอ
+- **`architecture.yaml`** ระบุโปรเจกต์เดียวและวิธีจัดการจุดที่ตัวตรวจยังสรุปไม่ได้ ให้รัน `check` จาก root ของ repo และใช้ `--policy` เมื่อเก็บไฟล์ไว้ที่อื่น
 - **`.csproj`** ได้ reference ของ `CH.Architecture.Purity` แบบระบุเวอร์ชันแน่นอนพร้อม `PrivateAssets="all"` หากมี reference ที่เข้ากันได้อยู่แล้ว `init` จะใช้ของเดิม รันซ้ำกับโปรเจกต์เดิมได้
 - **กรณีใช้ Central Package Management** ตัวติดตั้งใช้เวอร์ชันกลางที่ตรงกันหรือ `VersionOverride` ตามการตั้งค่า ถ้าไม่อนุญาตให้ override ให้เพิ่มรายการตามข้อความที่ CLI แจ้งใน `Directory.Packages.props` แล้วรันใหม่ ดู [กรณีที่รองรับ](../research/fcis/poc-14d/README.md#result) และอัปเดต `packages.lock.json` ตามขั้นตอนของทีมถ้าใช้ locked mode
 
@@ -141,7 +149,7 @@ ch-arch schema > architecture.schema.json
 
 ลองกด Ctrl+Space หลัง `unresolved: ` เพื่อเลือก `review` หรือ `block` วางเมาส์เหนือชื่อ field เพื่อดูคำอธิบายและตัวอย่าง ลองพิมพ์ `ignore` เพื่อดูคำเตือน แล้วแก้กลับเป็น `review` ก่อนบันทึก
 
-เก็บไฟล์ Schema ใน Git และส่งออกใหม่เมื่ออัปเกรด CLI ตำแหน่ง Schema ในคอมเมนต์นับจากไฟล์ YAML ถ้าใช้ `ci/core.yaml` ให้เปลี่ยนเป็น `../architecture.schema.json` ส่วน path ของโปรเจกต์ให้นับจาก root ของ repo เสมอ ทีมที่มีหลาย policy ใช้ [การตั้งค่า VS Code ร่วมกัน](product.md#editor-and-validation) ได้
+เก็บไฟล์ Schema ใน Git และส่งออกใหม่เมื่ออัปเกรด CLI ตำแหน่ง Schema ในคอมเมนต์นับจากไฟล์ YAML ถ้าใช้ `ci/core.yaml` ให้เปลี่ยนเป็น `../architecture.schema.json` ส่วน path ของโปรเจกต์ให้นับจาก root ของ repo เสมอ ทีมที่มีหลาย policy ใช้ [การตั้งค่า VS Code ร่วมกัน](policy-reference.md#editor-and-validation) ได้
 
 | Property | ตัวอย่าง | ความหมาย |
 |---|---|---|
@@ -194,6 +202,7 @@ ch-arch check --policy ci/core.yaml --format json
 รันจาก root ของ repo ที่เชื่อถือได้ ใช้ `--policy solution.yaml` เพื่อเก็บกฎนี้แยกจาก `architecture.yaml` ของ Core เปลี่ยนชื่อ solution เป็น `.sln` ได้เช่นกัน
 
 ```bash
+dotnet restore Shop.slnx -m:1
 ch-arch init --template solution --solution Shop.slnx --policy solution.yaml
 ch-arch validate --policy solution.yaml
 ```
@@ -218,13 +227,15 @@ ch-arch validate --policy solution.yaml
 ch-arch check --policy solution.yaml --format json
 ```
 
+[ลองสร้างทั้งสามโปรเจกต์และดูแผนภาพ](use-cases.md#solution) เพื่อทดสอบกับโฟลเดอร์ใหม่
+
 ถ้า API อ้างถึง Core โดยตรงจะได้ `AR004` แม้ API จะเข้าถึง Core ผ่าน Store อยู่แล้ว ถ้าเพิ่ม Core → API จะเกิดวงจร Core → API → Store → Core และได้ `AR002` ด้วย แม้อนุญาตทุกเส้นในวงจรแล้วก็ยังต้องตัดวงจรออก
 
 - ใส่ทุกโปรเจกต์ใน solution ให้ครบและไม่ซ้ำ ใช้ path จาก root ของ repo ถ้าเพิ่มโปรเจกต์ใหม่ให้เพิ่มกฎของโปรเจกต์นั้นด้วย `init` จะไม่เขียนทับไฟล์เดิม
 - `validate` ตรวจรายชื่อโดยไม่เรียก MSBuild ส่วน `check` อ่านรายการ `ProjectReference` ที่ MSBuild ประเมินใน Release รวมเงื่อนไขกับไฟล์ import ที่มีอยู่หลัง restore
 - ทุกโปรเจกต์ใน solution ต้องเป็น `.csproj` ถ้ามีชนิดอื่น เช่น `docker-compose.dcproj` คำสั่งจะหยุดด้วย `SPEC004` ให้แยกไฟล์ solution ที่มีเฉพาะโปรเจกต์ C# มาใช้ตรวจ
 - รองรับ C# แบบ target เดียว ตรวจเฉพาะ reference โดยตรงที่มีอยู่ตอนประเมินโปรเจกต์ การเพิ่ม reference ระหว่างรัน target, การใช้ type จริง, DLL และ NuGet อยู่นอกขอบเขตนี้
-- หากต้องการตรวจ purity ด้วย ให้เก็บคำสั่ง `ch-arch check` สำหรับ `fcis-core` ไว้อีกขั้นใน CI ใช้ [คู่มือภาษาอังกฤษ](product.md#solution-dependencies) สำหรับตัวอย่างและขอบเขตรายงาน
+- หากต้องการตรวจ purity ด้วย ให้เก็บคำสั่ง `ch-arch check` สำหรับ `fcis-core` ไว้อีกขั้นใน CI ใช้ [คู่มือภาษาอังกฤษ](policy-reference.md#solution-dependencies) สำหรับตัวอย่างและขอบเขตรายงาน
 
 <a id="results"></a>
 ## 4. อ่านผลแล้วตัดสินใจ
@@ -249,20 +260,11 @@ flowchart TD
 | 2 | `check-failed` | ยังเชื่อผลตรวจไม่ได้ ให้แก้การตั้งค่าหรือ build ก่อน |
 | 3 | `review` | อ่านเหตุผลและตรวจโค้ดที่เกี่ยวข้อง ผลนี้ยังเป็น nonzero ใน CI |
 
-ถ้าผลไม่ตรงที่คาด ให้ดูรหัสของแต่ละรายการ
+ดู [ตารางรหัสและวิธีแก้](diagnostics.md) เมื่อได้ `AR006` ให้ตรวจความครบถ้วนของการสแกนก่อน โดยเฉพาะ restore และเวอร์ชัน analyzer สำหรับ Core หรือการอ่าน MSBuild ของแต่ละโปรเจกต์สำหรับ Solution
 
-| รหัสหรืออาการ | ตรวจอะไรต่อ |
-|---|---|
-| `FC012` | ดู API หรือการเขียนค่าที่ถูกชี้ ลองส่งค่าที่ต้องใช้เข้ามา หรือคืนผลให้ Shell นำไปทำงานต่อ |
-| `FC012U` | เช่น `f()` ที่รับ `Func<int>` มาจากผู้เรียก ให้ตามดูว่า callback ทำอะไร ถ้าทำได้ให้ส่งผลลัพธ์เข้ามาแทน การตั้ง `unresolved: block` จะเปลี่ยนผลที่ต้องรีวิวเป็นการบล็อก |
-| `FC012M` | ใน Pragmatic ให้ตรวจว่าการเปลี่ยนสถานะของ entity มีผลกับผู้ใช้รายอื่นหรือทำให้กฎของ entity ผิดหรือไม่ |
-| `FC012G` | ตรวจชื่อและจำนวนปัญหาของ [source generator](product.md#generated-code) ก่อนยอมรับ generator นั้น |
-| `CLI002` หรือ `SPEC000` | ตรวจโฟลเดอร์ปัจจุบัน ตำแหน่ง YAML และ path ของโปรเจกต์ ถ้ามีหลายโปรเจกต์ ให้ระบุ `--project` ตอน init |
-| `AR002` | ไล่ตามวงจรที่รายงานแล้วตัด reference ที่ทำให้ย้อนกลับมายังโปรเจกต์ต้นทาง |
-| `AR004` | ดูชื่อโปรเจกต์ปลายทางในข้อความ ตรวจ `ProjectReference` และไฟล์ import แล้วลบ reference ที่ผิดทิศทาง หรือทบทวนสิทธิ์ใน `allowProjects` กับทีม |
-| `AR006` | สำหรับ solution ให้ตรวจว่าอ่าน MSBuild ของทุกโปรเจกต์ได้และใช้ target เดียว สำหรับ Core ให้รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
-| restore หาแพ็กเกจไม่เจอ | รัน `dotnet nuget list source` ใน root แอป ตรวจว่าไฟล์ยังอยู่และ `NuGet.Config` ที่มี `<clear />` ไม่ได้ตัด source ออก หากถูกตัด ให้เพิ่ม source ใน config ที่แอปใช้งาน |
+**รายงานขนาดใหญ่** ถ้า JSON มี `summary` ตัวตรวจ Core รวมปัญหาที่คล้ายกันไว้ในรายการเดียว อ่าน `summary.findings` และ `count` ของแต่ละกลุ่มแทนการนับบรรทัด ดู [วิธีนับและข้อจำกัดของ Baseline](diagnostics.md#large-reports)
 
+<a id="baseline"></a>
 ### เก็บปัญหาเดิมไว้ใน baseline
 
 ถ้าเริ่มใช้กับระบบที่มีปัญหาค้างอยู่ ให้ตรวจรายงานเต็มก่อน แล้วเก็บรายการที่ทีมรับทราบลงใน `architecture.baseline.json` และ commit ไฟล์นี้พร้อม policy
@@ -293,9 +295,9 @@ ch-arch baseline diff --policy solution.yaml --baseline solution.baseline.json -
 
 baseline นับ `AR002` เป็นรายเส้น คือทุก reference ที่อยู่ในวงจร จึงเห็นวงจรใหม่แม้มีวงจรเดิมค้างอยู่ ส่วน `check` แสดงตัวอย่างหนึ่งเส้นทางต่อกลุ่มโปรเจกต์ที่วนถึงกัน
 
-ถ้าเปลี่ยนขอบเขตของ policy เดิม เช่น เพิ่ม `allowProjects` ให้ตรวจรายงานเต็ม ลบไฟล์ baseline เดิม แล้วรัน `baseline create` ใหม่
+ถ้าเปิด `dependencies` เป็นครั้งแรกจะเพิ่ม `AR004` ในชุดกฎ ให้ตรวจรายงานเต็มแล้วสร้าง baseline ชุดใหม่ด้วย `--baseline` แยกไฟล์ไว้เทียบก่อนแทนที่ของเดิม การแก้รายการปลายทางในกฎที่เปิดใช้อยู่แล้วอาจทำให้ผลเปลี่ยนโดยที่ชุดรหัสกฎยังเหมือนเดิม
 
-ตรวจการแก้ policy ควบคู่กับ diff เสมอ เพราะการเปลี่ยนกฎอาจทำให้รายการหายไปได้ ดู [รายละเอียดการจับคู่และข้อจำกัด](product.md#finding-baselines)
+ตรวจการแก้ policy ควบคู่กับ diff เสมอ เพราะการเปลี่ยนกฎอาจทำให้รายการหายไปได้ ดู [รายละเอียดการจับคู่และข้อจำกัด](baseline.md#finding-baselines)
 
 <a id="ci"></a>
 ## 5. เก็บรายงานใน CI
@@ -311,6 +313,6 @@ exit "$status"
 
 ชุดคำสั่งนี้ใช้ใน CI step เพราะ `exit` จะจบ shell อ่านผลรวมจาก `status` ตรวจขอบเขตจาก `project` และ `covered` แล้วใช้ `diagnostics` เพื่อดูไฟล์ บรรทัด คอลัมน์ และข้อความของแต่ละรายการ การนับจำนวนรายการอย่างเดียวอาจทำให้ตีความการตรวจที่ไม่สำเร็จผิดไป
 
-ถ้าต้องการแสดงตำแหน่งในเครื่องมือรีวิว ใช้ `ch-arch check --format sarif > architecture.sarif` ดู [ตัวอย่าง GitHub Actions](product.md#github-actions) สำหรับเก็บทั้ง JSON และ SARIF แม้ขั้นตอนตรวจจะไม่ผ่าน
+ถ้าต้องการแสดงตำแหน่งในเครื่องมือรีวิว ใช้ `ch-arch check --format sarif > architecture.sarif` ดู [ตัวอย่าง GitHub Actions](ci-cd.md#github-actions) สำหรับเก็บทั้ง JSON และ SARIF แม้ขั้นตอนตรวจจะไม่ผ่าน หรือใช้ [Azure Pipelines](ci-cd.md#azure-pipelines) สำหรับงานบน Azure DevOps
 
-[ดูตัวอย่างโค้ดที่ผ่านและต้องรีวิว](../src/README.md#what-passes-and-what-needs-review) · [กลับไปเลือกการทดลองอื่น](../README.md#experiments)
+[ดูตัวอย่างโค้ดที่ผ่านและต้องรีวิว](../src/README.md#what-passes-and-what-needs-review) · [กลับไปเลือกการทดลองอื่น](../research/README.md)

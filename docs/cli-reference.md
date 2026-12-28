@@ -1,0 +1,68 @@
+# ch-arch · CLI reference
+
+[ติดตั้ง](getting-started.th.md#install) · [Policy](policy-reference.md) · [ผลตรวจ](diagnostics.md) · [CI/CD](ci-cd.md)
+
+รันจาก root ของ repo แอปที่เชื่อถือได้ ตัวอย่างใช้ global tool หากทีม commit tool manifest ไว้ ให้รัน `dotnet tool restore` แล้วเรียก `dotnet tool run ch-arch` แทน `ch-arch`
+
+## รูปแบบคำสั่ง
+
+วงเล็บเหลี่ยมคือส่วนที่เลือกใส่ได้ เครื่องหมาย `|` แยกตัวเลือก ดู [ตัวรับคำสั่งของรุ่นนี้](../src/product/Cli/Program.cs) หรือรัน `ch-arch --help` จากเครื่องที่ติดตั้ง
+
+```text
+ch-arch --help
+ch-arch --version
+ch-arch init --template fcis [--project path/to/Core.csproj]
+ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
+ch-arch schema
+ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
+ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
+ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
+```
+
+| คำสั่ง | ทำอะไร | มีผลกับไฟล์ใด |
+|---|---|---|
+| `init --template fcis` | เลือก Core ชื่อ `Core` หรือชื่อลงท้าย `.Core` ถ้ามีตัวเดียว ถ้าไม่พบจะเลือกโปรเจกต์ C# เดียวใน repo ได้ | สร้าง `architecture.yaml` และเพิ่มหรือใช้ reference ของ analyzer ในโปรเจกต์ |
+| `init --template solution` | อ่านสมาชิกใน `.sln` หรือ `.slnx` เริ่มด้วย allowlist ว่างทุกตัว | สร้างเฉพาะ YAML ระบุ `--policy` เพื่อแยกจาก Core |
+| `schema` | ส่ง JSON Schema ที่มากับ CLI ออกทาง stdout | ใช้ `> architecture.schema.json` เพื่อบันทึก |
+| `validate` | อ่าน policy และตรวจ path รวมถึงสมาชิก solution | ไม่เรียก MSBuild หรือ restore |
+| `check` | ตรวจโค้ด Core หรือกราฟโปรเจกต์ตาม profile | อาจสร้างไฟล์ build ในโหมด Core ไม่ปรับ policy หรือ baseline |
+| `baseline create` | สแกนแล้วบันทึกปัญหาปัจจุบัน รวมคำเตือน | สร้างไฟล์ใหม่ ไม่ทับไฟล์เดิม |
+| `baseline diff` | สแกนแล้วเทียบกับรายการที่บันทึก | ไม่เขียน snapshot |
+| `baseline update` | สแกนแล้วตัดรายการที่แก้ไขออก ถ้ามีรายการเพิ่มจะปฏิเสธทั้งรอบ | เขียนเมื่ออนุญาตให้ปรับเท่านั้น |
+
+## Options
+
+| Option | ความหมาย |
+|---|---|
+| `--project` | ใช้กับ `init --template fcis` เพื่อเลือกโปรเจกต์ให้ชัดเจน โดยเฉพาะ repo ที่มี Core หลายตัว |
+| `--solution` | ต้องระบุหลัง `init --template solution` |
+| `--policy` | เลือก YAML หนึ่งฉบับแทน `architecture.yaml` ไม่มีการ merge ใช้กับ solution init, validate, check และ baseline |
+| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว เฉพาะ validate และ check รองรับ SARIF |
+| `--baseline` | ค่าเริ่มต้น `architecture.baseline.json` ใช้ไฟล์ `.json` คนละไฟล์สำหรับคนละขอบเขต |
+| `--accept-new` | ใช้เฉพาะ `baseline update` หลังทบทวนรายการใหม่แล้ว จะบันทึกทุกปัญหาที่พบปัจจุบัน |
+
+ใช้ path จาก root ของ repo คั่นด้วย `/` หลีกเลี่ยง symlink, path แบบ absolute และส่วน `./` หรือ `../` สร้างโฟลเดอร์ปลายทางของ policy หรือ baseline ก่อนเริ่ม
+
+## Exit codes
+
+| คำสั่ง | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| `validate` | ไฟล์ถูกต้อง | — | ตรวจไม่ได้หรือไฟล์ผิด | — |
+| `check` | pass | block | check-failed | review |
+| `baseline create` | สร้างสำเร็จ | — | สร้างไม่ได้ | — |
+| `baseline diff` | ไม่มีรายการเพิ่ม | มีรายการเพิ่ม | เทียบไม่ได้ | — |
+| `baseline update` | อัปเดตสำเร็จ | มีรายการเพิ่มที่ยังไม่ได้ยอมรับ | อัปเดตไม่ได้ | — |
+
+`baseline diff` นับคำเตือนใหม่เป็นรายการเพิ่มด้วย จึงคืน 1 ได้แม้ `check` คืน 3 ดู [ตัวอย่างการเทียบ](baseline.md)
+
+## ตัวอย่างเก็บผล
+
+สมมติมี policy สำหรับ Core ที่ root และ policy สำหรับ Solution ที่ `solution.yaml` รันแต่ละคำสั่งเป็นขั้นแยกกันเพื่อเก็บ exit code ของแต่ละรอบ
+
+```bash
+ch-arch validate --policy solution.yaml
+ch-arch check --policy solution.yaml --format json > dependencies.json
+ch-arch check --format sarif > core.sarif
+```
+
+ดู `status` ก่อนอ่าน `diagnostics` และ [ตรวจว่ารายงานถูกสรุปหรือไม่](diagnostics.md#large-reports) สำหรับ JSON จาก baseline ที่สำเร็จ ให้ดู `scanStatus` กับ `exit` แยกกัน
