@@ -1,9 +1,8 @@
 # CH-Architecture
-**ตรวจว่ากฎธุรกิจใน C# อ่านข้อมูลภายนอกหรือเปลี่ยนสถานะตรงไหน ก่อนรวมโค้ดเข้าโปรเจกต์**
 
-Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The experiments also test REST compatibility and database access rules.
+**CH-Architecture** คือเครื่องมือสำหรับตรวจสอบและบังคับใช้กฎของ Software Architecture โดยอัตโนมัติ ช่วยให้ทีมตรวจพบการละเมิดขอบเขตของสถาปัตยกรรมตั้งแต่ระหว่างพัฒนาไปจนถึง CI/CD
 
-ใช้ `ch-arch` ตรวจ Core ในเครื่องหรือใน CI ได้ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมตัดสินใจว่าจะแก้โค้ดหรือส่งให้คนรีวิว
+รุ่น Preview ใช้ `ch-arch` ตรวจโปรเจกต์ C# ที่เป็น Core ได้ทีละโปรเจกต์ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมแก้โค้ดหรือส่งให้คนรีวิว
 
 [เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [ติดตั้งและตั้งค่า CI (English)](poc-core05/README.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
 
