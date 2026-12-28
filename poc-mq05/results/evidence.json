@@ -1,0 +1,502 @@
+[
+  {
+    "Index": 1,
+    "Name": "inline success",
+    "Listener": "Inline",
+    "SourceQueue": 1,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 1,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 0,
+      "Reserved": true,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 2,
+    "Name": "durable success",
+    "Listener": "Durable",
+    "SourceQueue": 2,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 0,
+      "Reserved": true,
+      "FinalInbox": "Handled",
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 3,
+    "Name": "buffer only",
+    "Listener": "Buffered",
+    "SourceQueue": 3,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 0,
+      "Reserved": true,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Control \u00B7 EarlyAck"
+  },
+  {
+    "Index": 4,
+    "Name": "inline recovery",
+    "Listener": "Inline",
+    "SourceQueue": 4,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 1,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 2,
+      "Failures": 1,
+      "Reserved": true,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 5,
+    "Name": "durable last attempt",
+    "Listener": "Durable",
+    "SourceQueue": 5,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 3,
+      "Failures": 2,
+      "Reserved": true,
+      "FinalInbox": "Handled",
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 6,
+    "Name": "inline exhausted",
+    "Listener": "Inline",
+    "SourceQueue": 6,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 1,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 3,
+      "Failures": 3,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": true,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 7,
+    "Name": "durable exhausted",
+    "Listener": "Durable",
+    "SourceQueue": 7,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 3,
+      "Failures": 3,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": "Transient"
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 8,
+    "Name": "inline invalid",
+    "Listener": "Inline",
+    "SourceQueue": 8,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 1,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 1,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": true,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 9,
+    "Name": "durable invalid",
+    "Listener": "Durable",
+    "SourceQueue": 9,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 1,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": "Permanent"
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 10,
+    "Name": "retry invalid",
+    "Listener": "Durable",
+    "SourceQueue": 10,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 2,
+      "Failures": 2,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": "Misclassified"
+    },
+    "Verdict": "Control \u00B7 RetriedPermanent"
+  },
+  {
+    "Index": 11,
+    "Name": "stop early",
+    "Listener": "Durable",
+    "SourceQueue": 11,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 2,
+      "Failures": 2,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": "ShortBudget"
+    },
+    "Verdict": "Control \u00B7 ShortBudget"
+  },
+  {
+    "Index": 12,
+    "Name": "over budget",
+    "Listener": "Inline",
+    "SourceQueue": 12,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 1,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 4,
+      "Failures": 4,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": true,
+      "StoredException": null
+    },
+    "Verdict": "Control \u00B7 ExtraAttempt"
+  },
+  {
+    "Index": 13,
+    "Name": "discard invalid",
+    "Listener": "Inline",
+    "SourceQueue": 13,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 1,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 1,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Control \u00B7 LostPoison"
+  },
+  {
+    "Index": 14,
+    "Name": "broker redelivery",
+    "Listener": "Durable",
+    "SourceQueue": 14,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 1
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 1
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 0,
+      "Reserved": true,
+      "FinalInbox": "Handled",
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 15,
+    "Name": "after inline exhausted",
+    "Listener": "Inline",
+    "SourceQueue": 6,
+    "Followup": true,
+    "Observation": {
+      "Parked": null,
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 0,
+      "Reserved": true,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 16,
+    "Name": "after durable exhausted",
+    "Listener": "Durable",
+    "SourceQueue": 7,
+    "Followup": true,
+    "Observation": {
+      "Parked": null,
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 0,
+      "Reserved": true,
+      "FinalInbox": "Handled",
+      "BrokerRejected": false,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  }
+]
