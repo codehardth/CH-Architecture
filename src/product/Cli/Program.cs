@@ -4,6 +4,7 @@ using YamlDotNet.Core;
 
 const string help = """
     ch-arch init --template fcis [--project path/to/Core.csproj]
+    ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
     ch-arch schema
     ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
     ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
@@ -12,6 +13,7 @@ const string help = """
     validate reads the policy and checks project paths without running MSBuild.
     Run in a trusted repository root. The default policy is architecture.yaml.
     fcis-core checks FC012 and FC012U. Set dependencies.allowProjects to also check AR004.
+    solution checks direct Release project references (AR004) and cycles (AR002).
     Exit codes: 0 pass, 1 block, 2 check-failed, 3 review.
     """;
 
@@ -33,6 +35,16 @@ try
         schema.CopyTo(Console.OpenStandardOutput());
         return 0;
     }
+    if (args is ["init", "--template", "solution", "--solution", _] or
+        ["init", "--template", "solution", "--solution", _, "--policy", _])
+    {
+        // Errors must name the policy that init reads, not the default one.
+        if (args.Length == 7) selectedPolicy = args[6];
+        var output = selectedPolicy ?? Configuration.FileName;
+        await SolutionPolicy.Init(args[4], output);
+        Console.WriteLine($"Configured {args[4]} with {output}. Review allowProjects before checking.");
+        return 0;
+    }
     if (args is ["init", "--template", "fcis"] or ["init", "--template", "fcis", "--project", _])
     {
         var project = await Configuration.Init(args.Length == 5 ? args[4] : null);
@@ -52,9 +64,18 @@ try
         else throw new Problem("CLI001", help);
     }
     var fileName = selectedPolicy ?? Configuration.FileName;
-    report = validating
-        ? new Report("pass", 0, Configuration.Read(fileName).Policy.Project, [], [])
-        : await Adapter.Check(fileName);
+    var (root, bytes) = Configuration.Document(fileName);
+    if (Configuration.IsSolution(root))
+    {
+        var solution = await SolutionPolicy.Read(root);
+        report = validating ? new Report("pass", 0, null, [], [], Solution: solution.FileName)
+            : await SolutionCheck.Run(solution);
+    }
+    else
+    {
+        var policy = Configuration.Core(root, fileName);
+        report = validating ? new Report("pass", 0, policy.Project, [], []) : await Adapter.Check(policy, bytes);
+    }
 }
 catch (SpecError e)
 {

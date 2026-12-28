@@ -27,13 +27,13 @@ internal static class Configuration
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     // Do not walk through a symlink or let a manifest pass MSBuild switches or property separators.
-    private static string Project(string path)
+    internal static string Project(string path, string extension = ".csproj")
     {
         var parts = path.Split('/');
-        if (!path.EndsWith(".csproj", StringComparison.Ordinal) || Path.IsPathRooted(path) ||
+        if (!path.EndsWith(extension, StringComparison.Ordinal) || Path.IsPathRooted(path) ||
             path.StartsWith('-') || path.Any(c => char.IsControl(c) || "\\:;,=%$*?\"".Contains(c)) ||
             parts.Any(p => p is "" or "." or ".."))
-            throw new Problem("CLI002", "Use a repository-relative .csproj path with forward slashes.");
+            throw new Problem("CLI002", $"Use a repository-relative {extension} path with forward slashes.");
         var current = ".";
         foreach (var part in parts)
         {
@@ -92,10 +92,8 @@ internal static class Configuration
         return [.. names];
     }
 
-    private static string[]? AllowedProjects(Node root, string project)
+    internal static string[] AllowedProjects(Node dependencies, string project)
     {
-        if (!root.Has("dependencies")) return null;
-        var dependencies = root["dependencies"].Map("allowProjects");
         var allowed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in dependencies["allowProjects"].Sequence())
         {
@@ -111,7 +109,7 @@ internal static class Configuration
         return [.. allowed];
     }
 
-    private static byte[] ReadPolicy(string path)
+    internal static void PolicyPath(string path, bool creating = false)
     {
         var parts = path.Split('/');
         if (Path.IsPathRooted(path) || path.StartsWith('-') || path.Any(c => char.IsControl(c) || c is '\\' or ':') ||
@@ -120,26 +118,46 @@ internal static class Configuration
             throw new Problem("CLI002", "Use a repository-relative YAML policy path with forward slashes.");
         var hint = path == FileName ? " Run ch-arch init --template fcis." : "";
         var current = ".";
-        foreach (var part in parts)
+        for (int i = 0; i < parts.Length; i++)
         {
-            current = Path.Combine(current, part);
+            current = Path.Combine(current, parts[i]);
             if (File.Exists(current) || Directory.Exists(current))
             {
                 if (File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
                     throw new Problem("CLI002", "Symlinks are unsupported in policy paths.");
             }
+            else if (creating && i == parts.Length - 1) return;
+            else if (creating) throw new Problem("SPEC000", $"Missing folder {string.Join('/', parts[..(i + 1)])}. Create it first.");
             else throw new Problem("SPEC000", $"Missing {path}.{hint}");
         }
         var file = new FileInfo(path);
         if (!file.Exists || file.Length > 65536)
             throw new Problem("SPEC000", $"Expected a regular {path} of at most 64 KiB.{hint}");
-        return File.ReadAllBytes(path);
+    }
+
+    internal static (Node Root, byte[] Bytes) Document(string path)
+    {
+        PolicyPath(path);
+        var bytes = File.ReadAllBytes(path);
+        return (Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')), bytes);
     }
 
     public static (Policy Policy, byte[] Bytes) Read(string path = FileName)
     {
-        var bytes = ReadPolicy(path);
-        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies");
+        var (root, bytes) = Document(path);
+        return (Core(root, path), bytes);
+    }
+
+    // Choose the reader by profile first. Otherwise a misspelled profile is reported as an unknown key.
+    internal static bool IsSolution(Node root) => root.Has("profile")
+        ? root["profile"].Choice(("fcis-core", false), ("solution", true)) : root.Has("solution");
+
+    // Accepted paths contain no quotes, backslashes or control characters, so they need no escapes.
+    internal static string Quote(string path) => $"\"{path}\"";
+
+    internal static Policy Core(Node root, string path)
+    {
+        root.Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies");
         root["version"].Version();
         root["profile"].Require("fcis-core");
         var accepted = new List<string>();
@@ -159,8 +177,9 @@ internal static class Configuration
         catch (IOException) { throw projectNode.Error("CLI002", "Missing or unreadable project " + projectNode.Text()); }
         var policy = new Policy(project,
             root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted],
-            ReviewEntities(root), path, AllowedProjects(root, project));
-        return (policy, bytes);
+            ReviewEntities(root), path,
+            root.Has("dependencies") ? AllowedProjects(root["dependencies"].Map("allowProjects"), project) : null);
+        return policy;
     }
 
     private static readonly string Pinned = $"[{Version}]";
@@ -316,7 +335,15 @@ internal static class Configuration
 
     public static async Task<string> Init(string? selected)
     {
-        var existing = File.Exists(FileName) ? Read().Policy : null;
+        Policy? existing = null;
+        if (File.Exists(FileName))
+        {
+            var root = Document(FileName).Root;
+            if (IsSolution(root))
+                throw new Problem("CLI003", $"{FileName} holds a solution policy. Rename it, for example to solution.yaml, " +
+                    "and select it with --policy. Then rerun ch-arch init --template fcis.");
+            existing = Core(root, FileName);
+        }
         var project = Project(selected ?? existing?.Project ?? Select());
         if (existing != null && existing.Project != project)
             throw new Problem("CLI003", "Existing policy selects a different project.");
@@ -334,7 +361,7 @@ internal static class Configuration
             {
                 using var file = new FileStream(FileName, FileMode.CreateNew, FileAccess.Write);
                 created = true;
-                file.Write(Utf8.GetBytes($"version: 1\nprofile: fcis-core\nproject: {JsonSerializer.Serialize(project)}\nunresolved: review\n"));
+                file.Write(Utf8.GetBytes($"version: 1\nprofile: fcis-core\nproject: {Quote(project)}\nunresolved: review\n"));
             }
             if (before != after) File.Move(staged, project, overwrite: true);
             return project;

@@ -48,6 +48,8 @@ async function verify() {
     mkdirSync(dirname(join(root, project)), { recursive: true })
     writeFileSync(join(root, project), 'Not an MSBuild document')
   }
+  writeFileSync(join(root, 'Shop.slnx'),
+    '<Solution><Project Path="' + base.project + '" /><Project Path="' + contracts + '" /></Solution>')
   const raw = cli(['schema'])
   assert.equal(raw, readFileSync(new URL('../../../src/product/schemas/architecture.v1.schema.json', import.meta.url), 'utf8'))
   writeFileSync(schemaFile, raw)
@@ -69,7 +71,9 @@ async function verify() {
     const items = result.items.map(item => item.label)
     for (const label of labels) assert.ok(items.includes(label), JSON.stringify({ text, label, items }))
   }
-  await complete('', Object.keys(schema.properties))
+  await complete('', Object.keys(schema.properties).filter(k => !['solution', 'projects'].includes(k)))
+  await complete('profile: ', ['fcis-core', 'solution'])
+  await complete('profile: solution\n', ['solution', 'projects'])
   await complete('unresolved: ', ['review', 'block'])
   await complete('purity:\n  profile: ', ['strict', 'pragmatic'])
   await complete('purity:\n  profile: pragmatic\n  ', ['entities'])
@@ -93,6 +97,13 @@ async function verify() {
     cases++
   }
   for (const policy of schema.examples) await compare(policy, true)
+  const graph = schema.examples.find(p => p.profile === 'solution')
+  for (const change of [{ solution: 'Bad.txt' }, { solution: '../Shop.sln' }, { projects: [] },
+    { project: base.project }, { unresolved: 'review' }, { projects: [{ project: base.project }] },
+    { projects: [{ project: base.project, allowProjects: [contracts, contracts] }] }]) {
+    await compare({ ...graph, ...change }, false)
+  }
+  await compare({ ...base, solution: 'Shop.slnx' }, false)
   for (const extra of [
     { project: 'My Domain/App.csproj' }, { acceptedGenerators: ['MyTeam.A-2', 'X_3'] },
     { purity: { profile: 'strict' } }, { purity: pragmatic }, { dependencies: { allowProjects: [] } }

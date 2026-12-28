@@ -2,7 +2,7 @@
 
 **CH-Architecture** คือเครื่องมือสำหรับตรวจสอบและบังคับใช้กฎของ Software Architecture โดยอัตโนมัติ ช่วยให้ทีมตรวจพบการละเมิดขอบเขตของสถาปัตยกรรมตั้งแต่ระหว่างพัฒนาไปจนถึง CI/CD
 
-รุ่น Preview ใช้ `ch-arch` ตรวจโปรเจกต์ C# ที่เป็น Core ได้ทีละโปรเจกต์ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมแก้โค้ดหรือส่งให้คนรีวิว
+รุ่น Preview ใช้ `ch-arch` ตรวจทิศทาง dependency ทั้ง solution หรือตรวจ purity ของ Core ทีละโปรเจกต์ได้ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมแก้โค้ดหรือส่งให้คนรีวิว
 
 [เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [ตั้งค่า IntelliSense](docs/getting-started.th.md#editor) · [สร้างแพ็กเกจและตั้งค่า CI (English)](docs/product.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
 
@@ -50,6 +50,7 @@ sequenceDiagram
 | สิ่งที่อยากตรวจ | เริ่มที่ไหน | ขอบเขต |
 |---|---|---|
 | Core มีการอ่านเวลาหรือเปลี่ยนสถานะที่ไม่ควรเกิดขึ้นหรือไม่ | [คู่มือ CLI พร้อมตัวอย่างที่ลองได้](docs/getting-started.th.md) | แพ็กเกจ preview สำหรับ Core ทีละหนึ่ง `.csproj` ใช้ .NET SDK 10 หรือ 11 |
+| โปรเจกต์ใดอ้างถึงกันได้ มี dependency วนเป็นวงจรหรือไม่ | [ตรวจ solution](docs/getting-started.th.md#solution) | ตรวจ `ProjectReference` โดยตรงของทุก C# project ใน `.sln` หรือ `.slnx` |
 | Core อ้างถึง Infrastructure ผิดทิศทาง หรือ Shell จัดการผลลัพธ์ไม่ครบหรือไม่ | [POC-04](#try-the-gate) | ตรวจตัวอย่างสามเลเยอร์ด้วย Python และ .NET 11 ใน repo นี้ |
 | การเปลี่ยน API ทำให้ client เดิมพังหรือไม่ | [REST](poc-09/README.md) · [gRPC](poc-10/README.md) · [SSE / WebSocket](poc-11/README.md) | ทดลองกับสัญญาและข้อมูลตัวอย่างของแต่ละ POC |
 | ต้องการตรวจหลายส่วนพร้อมกัน | [POC-13](poc-13/README.md) | รวมผลจากตัวตรวจ 7 ด้านบนชุดตัวอย่างที่กำหนด |
@@ -85,7 +86,7 @@ flowchart LR
 | 2 | `check-failed` | ตรวจ YAML, restore, build และการโหลด analyzer เพราะยังสรุปผลไม่ได้ |
 | 3 | `review` | ให้คนตรวจจุดที่ยังสรุปไม่ได้ เช่น callback ที่ผู้เรียกส่งเข้ามา |
 
-**ขอบเขตของ preview** คำสั่ง `ch-arch check` ตรวจ purity และเลือกตรวจ [ProjectReference ของ Core](docs/getting-started.th.md#dependencies) ได้ในรอบเดียว การตรวจทั้งกราฟข้ามเลเยอร์และสัญญา API ใช้คำสั่งของแต่ละ POC แยกกัน แม้ไฟล์ตั้งค่าจะชื่อ `architecture.yaml` เหมือนกัน โครงสร้างของไฟล์ก็ต่างกัน
+**ขอบเขตของ preview** คำสั่ง `ch-arch check` ตรวจ purity และเลือกตรวจ [ProjectReference ของ Core](docs/getting-started.th.md#dependencies) ได้ในรอบเดียว ใช้ [profile solution](docs/getting-started.th.md#solution) เพื่อตรวจทิศทาง reference และวงจร ส่วนการตรวจการใช้ type ข้ามเลเยอร์และสัญญา API ใช้คำสั่งของแต่ละ POC แยกกัน แม้ไฟล์ตั้งค่าจะชื่อ `architecture.yaml` เหมือนกัน โครงสร้างของไฟล์ก็ต่างกัน
 
 ## Experiments
 
@@ -140,7 +141,7 @@ Product Development turns verified checks into supported tooling. R&D continues 
 
 ### Product Development
 
-The first preview checks one C# Core project. [Product sources](src/product/) · [Build, test and release](docs/product.md) · [User guide](docs/getting-started.th.md)
+Check a C# solution graph or one Core project. [Product sources](src/product/) · [Build, test and release](docs/product.md) · [User guide](docs/getting-started.th.md)
 
 | ID | Priority | Deliverable | Status |
 |---|---|---|---|
@@ -148,7 +149,7 @@ The first preview checks one C# Core project. [Product sources](src/product/) ·
 | DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | Pipeline implemented, first publication pending |
 | DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | [Purity and project references](docs/product.md#policy-selection) for one Core |
 | DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | [Schema v1](src/product/schemas/architecture.v1.schema.json), [VS Code and CLI validation](docs/product.md#editor-and-validation) |
-| DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | Planned |
+| DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | [Direct references and cycles](docs/product.md#solution-dependencies) in .sln and .slnx |
 | DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | Planned |
 | DEV-07 | High | Compare PR findings against the base revision and gate new violations. | Planned |
 | DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | Planned |

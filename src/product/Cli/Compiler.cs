@@ -76,14 +76,14 @@ internal static class Compiler
     private const string Indirect = "Microsoft.PackageDependencyResolution";
 
     // Observe direct Release references from the same build, including imports and unused references.
-    private static ProjectInventory References(JsonElement items)
+    internal static ProjectInventory References(JsonElement items, bool afterBuild = true)
     {
         if (!items.TryGetProperty("ProjectReference", out var references) || references.ValueKind != JsonValueKind.Array)
             throw new Problem("AR006", "Missing ProjectReference inventory.");
         var paths = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var item in references.EnumerateArray())
         {
-            if (Configuration.Metadata(item, "DefiningProjectName") == Indirect) continue;
+            if (afterBuild && Configuration.Metadata(item, "DefiningProjectName") == Indirect) continue;
             var path = Configuration.Metadata(item, "FullPath");
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
                 throw new Problem("AR006", "Invalid ProjectReference path.");
