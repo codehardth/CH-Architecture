@@ -55,7 +55,7 @@ These versions describe planned scope. A completed development item can be avail
 <a id="research"></a>
 ## R&D
 
-[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
+[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Cross-layer FCIS](#cross-layer-fcis-validation) · [DDD](#domain-driven-design-track) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
 
 ### Research sequence
 
@@ -136,6 +136,74 @@ All 864 findings remained visible in each run. Adding one candidate moved 48 wri
 - **Accuracy.** Review both flagged and unflagged cases. Report false positives and false negatives against labeled cases for each profile, with denominators and unknowns. Require fewer confirmed false positives on the targeted cases and no new misses. Count severity changes separately.
 - **Cost.** Record elapsed time and peak memory on the same runner over repeated scans. Set budgets from the initial benchmark before evaluating changes. Record incomplete runs separately.
 - **Adoption.** Recheck with the packaged analyzer and CLI. Preserve Strict defaults and verify that discovery alone never changes a decision. Use the reviewed results to evaluate [DEV-13 through DEV-16](#fcis-adoption).
+
+#### Cross-layer FCIS validation
+
+A handler can supply a fixed timestamp while a nested domain method reads the clock again. A permitted project reference alone cannot explain the resulting change. These planned experiments follow decisions and effects across calls, then share their evidence with the [DDD track](#domain-driven-design-track).
+
+| Planned experiment | Priority | Acceptance criteria | Related DDD work |
+|---|---|---|---|
+| POC-14K · Cross-layer Purity Analysis | High | Follow a decision across project boundaries to a clock or write. Report the entry point, intervening calls and source locations. Keep a pure call chain and legitimate shell I/O as controls. | DDD02, DDD07 |
+| POC-14L · Delegate & Hidden Effect Detection | High | Pass a fixed value provider and an ID generator through the same delegate signature. Distinguish their call targets, trace captured mutable state and mark unresolved dispatch for review. | DDD11 |
+| POC-14M · Business Logic Leakage Detection | High | Reuse [POC-AI02](research/ai/poc-ai02/README.md). Change a decision while holding its inputs fixed. Detect a handler or UI that recomputes it and accept a consumer that forwards it unchanged. | DDD13, DDD14 |
+| POC-14N · End-to-End Side Effect Tracing | High | Correlate a command, domain event, outbox write, delivery and consumer effect across a retry. Reuse [POC-DISC05](research/discovery/poc-disc05/README.md) routes. Report any gap between a declared route and observed delivery. | DDD12 |
+| POC-14O · Real-world Solution Architecture Validation | High | Extend POC-14H to a complete solution. Compare evaluated references with observed type usage and call paths. Report coverage, restore failures and missed violations separately for each layer. | DDD16 |
+| POC-14P · Transaction & Persistence Boundary Analysis | High | Inject a failure between delete and insert, then retry. Verify persisted rows and outbox state after rollback and commit. Compare with [POC-MQ03](research/messaging/poc-mq03/README.md) and [POC-DB06](#database-track). A save call alone cannot prove a commit. | DDD10, DDD15 |
+| POC-14Q · Temporal Consistency Across Layers | Medium | Extend POC-14G with a fixed command instant and stable IDs. Replay across a business month boundary in two host zones. Detect a second clock read and verify each date against its declared calendar. | DDD13 |
+
+### Domain-driven design track
+
+Start with [architecture discovery](#architecture-discovery-track) and no configuration. Show candidate boundaries, supporting source locations and conflicting evidence. Domain owners confirm the context map and invariants before any proposed rule can block a change. Keep ambiguous classifications and modeling preferences in human review.
+
+#### Strategic design
+
+| Planned experiment | Priority | Acceptance criteria |
+|---|---|---|
+| POC-DDD01 · Bounded Context Discovery | Critical | Infer candidate contexts from domain terms, module dependencies, data ownership and messages. Compare with an owner-reviewed map. Include two contexts sharing one assembly and one context spanning multiple projects. |
+| POC-DDD02 · Bounded Context Dependency | Critical | Check allowed directions against the reviewed map. Detect a direct model import, an indirect call and a data access path that bypass the declared contract. Reuse [POC-DB05](#database-track) for storage ownership. |
+| POC-DDD03 · Context Mapping | High | Draw upstream and downstream relationships with their contracts and source evidence. Change a producer or consumer and show the affected edges. Leave relationship types unknown when the code cannot establish them. |
+| POC-DDD04 · Ubiquitous Language Consistency | Medium | Compare commands, events and types with a per-context glossary. Flag conflicting meanings within a context and preserve intentional differences between contexts. Have a domain owner label the suggestions. |
+| POC-DDD05 · Anti-Corruption Layer Validation | High | Trace external DTOs and vendor codes into the model. Detect a bypass of the agreed translation boundary, accept an explicit mapping and test the handling of an unknown external value. |
+
+#### Tactical design and benchmark
+
+| Planned experiment | Priority | Acceptance criteria |
+|---|---|---|
+| POC-DDD06 · Aggregate Root Discovery | Critical | Build on POC-14E and POC-14F. Compare candidates with reviewed lifecycle and consistency boundaries. Include a root without a base class and a child with its own ID. |
+| POC-DDD07 · Aggregate Boundary Enforcement | Critical | Compare a child update through its root with direct mutation through a leaked reference or collection. Reuse POC-14J. Apply cross-aggregate reference restrictions only where the approved model requires them. |
+| POC-DDD08 · Entity Identity & Lifecycle | High | Follow identity through creation, persistence, reload and state transitions. Detect an illegal identity change and a forbidden transition. Include a permitted rehydration path. |
+| POC-DDD09 · Value Object Semantics | High | Check construction guards, equality, hashing and mutation through nested collections. Compare handwritten and generated typed IDs. Keep generator findings separate from use-site findings. |
+| POC-DDD10 · Repository Boundary | High | For a root-only write policy, detect a repository that persists a child independently. Accept a root save and a declared read-only projection. Verify the effective write path through the adapter. |
+| POC-DDD11 · Domain Service Classification | High | Contrast a domain calculation with orchestration and persistence. Use POC-14L to identify I/O hidden behind a callback. Record why a mixed service needs review. |
+| POC-DDD12 · Domain Event Lifecycle | High | Trace raise, collection, dispatch and clearing through success, rollback and redelivery. Distinguish an internal event from its integration message and verify ownership against [POC-MQ06](research/messaging/poc-mq06/README.md). |
+| POC-DDD13 · Domain Invariant Enforcement | Critical | Define an executable invariant with a domain owner. Replay valid, invalid and boundary inputs through multiple entry points. Detect an alternate path that bypasses the guard and verify rejected commands leave state unchanged. |
+| POC-DDD14 · Anemic Domain Model Detection | Medium | Compare duplicated decisions in handlers with behavior owned by a domain model. Include intentional CRUD, read models and transaction scripts as controls. Return review evidence and measure false alarms. |
+| POC-DDD15 · Cross-Aggregate Transaction Boundary | High | Map the roots changed by one command and compare the observed commit scope with the approved consistency boundary. Exercise an allowed atomic update and a retryable workflow with partial failure. |
+| POC-DDD16 · Real-world DDD Benchmark | Critical | Replay the reviewed strategic and tactical cases on the same revisions as POC-14O. Publish synthetic reproductions and per-rule counts of correct findings, false positives, misses and unresolved cases. Keep private evidence internal. |
+
+#### Shared validation sequence
+
+Freeze the two private C# samples in POC-14H. Use the Domain-only sample for local rules and the full solution for cross-layer claims. Record an unavailable layer as untested. Keep source, identifiers and raw reports private.
+
+```mermaid
+flowchart TD
+    H["14H · Freeze samples"] --> O["14O · Solution coverage"]
+    H --> C["DDD01 · Context candidates"]
+    H --> A["DDD06 · Root candidates"]
+    C --> M["Review context map and invariants"]
+    A --> M
+    O --> X["14K–N · Trace calls and effects"]
+    X --> T["14P–Q · Replay writes and time"]
+    M --> S["DDD02–05 · Strategic checks"]
+    M --> D["DDD07–15 · Tactical checks"]
+    T --> R["DDD16 · Compare with reviewed cases"]
+    S --> R
+    D --> R
+```
+
+For each experiment, pair a known violation with an allowed control. Record the expected decision, observed result, coverage and evidence for a reviewer. Reuse the [benchmark criteria](#benchmark-and-acceptance-criteria) for regression and cost. Require a packaged consumer test before moving a rule into the product.
+
+A shared billing fixture should exercise two runs with the same IDs and time, an edited draft carried into the next period and a failure between persistence steps. Have the domain owner specify the expected treatment of that draft. Check the handler's repository calls separately from the rows committed in an isolated database.
 
 ### Framework implementation
 
