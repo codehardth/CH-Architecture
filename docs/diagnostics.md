@@ -19,6 +19,7 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 | `SPEC003` / `SPEC004` | Check for missing or extra keys, value formats, paths and the solution's members. Write `version: 1` without quotes |
 | `SPEC006` | Remove duplicate entities, generators, projects or allowed targets |
 | `SPEC007` | Check the full name and case of the entity in Pragmatic. A name that matches no supported type needs review |
+| `SPEC008` | A [temporary exception](policy-reference.md#time-limited-exceptions) expired. Remove it or review the reason and expiry again. Dates use UTC. |
 | `CLI001` | Check option names and order with `ch-arch --help`. For example, baseline supports only text and JSON |
 | `CLI003` | Read the MSBuild message, and check file access, the target framework and version conflicts during init |
 | `CLI004` | Check that the baseline exists for diff or update, use a new file name for create, and check that the policy, project and rules match those it was created with |

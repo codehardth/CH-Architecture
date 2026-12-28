@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Xml.Linq;
 using Architecture.Reader;
 using Architecture.Policy;
@@ -15,7 +16,7 @@ internal sealed class Problem(string code, string message, Diagnostic[]? diagnos
 }
 
 internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, Entity[] ReviewEntities,
-    string PolicyFile, string[]? AllowedProjects);
+    string PolicyFile, string[]? AllowedProjects, [property: JsonIgnore] Permission[] Permissions);
 internal sealed record Entity(string Name, int Line, int Column);
 
 internal static class Configuration
@@ -157,7 +158,7 @@ internal static class Configuration
 
     internal static Policy Core(Node root, string path)
     {
-        root.Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies");
+        root.Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies", "exceptions");
         root["version"].Version();
         root["profile"].Require("fcis-core");
         var accepted = new List<string>();
@@ -175,11 +176,10 @@ internal static class Configuration
         try { project = Project(projectNode.Text()); }
         catch (Problem e) { throw projectNode.Error(e.Code, e.Message); }
         catch (IOException) { throw projectNode.Error("CLI002", "Missing or unreadable project " + projectNode.Text()); }
-        var policy = new Policy(project,
+        var allowed = root.Has("dependencies") ? AllowedProjects(root["dependencies"].Map("allowProjects"), project) : null;
+        return new Policy(project,
             root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted],
-            ReviewEntities(root), path,
-            root.Has("dependencies") ? AllowedProjects(root["dependencies"].Map("allowProjects"), project) : null);
-        return policy;
+            ReviewEntities(root), path, allowed, Exceptions.Read(root, project, allowed));
     }
 
     private static readonly string Pinned = $"[{Version}]";

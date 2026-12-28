@@ -112,6 +112,9 @@ internal sealed class Node(string path, ParsingEvent token)
         @"\A(?:~|null|true|false|yes|no|on|off|[-+]?\.inf|\.nan|[-+]?(?:[0-9]|\.[0-9]).*)\z",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
+    // Dates and digests have exact grammars of their own and may begin with digits.
+    public string Literal() => token is Scalar value ? value.Value : throw Error("SPEC004", "Expected scalar");
+
     public string Text()
     {
         if (token is not Scalar value || string.IsNullOrWhiteSpace(value.Value)

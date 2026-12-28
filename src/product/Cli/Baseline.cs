@@ -187,13 +187,21 @@ internal sealed class Baseline
         var exit = comparison.MayUpdate ? 0 : 1;
         var total = comparison.Total;
         if (format == "json")
-            Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            // Keep v1 null fields and stream the changes through the original JSON serializer.
+            var result = new Dictionary<string, object>
             {
-                schema = "ch.architecture.baseline.result/1", action, path, policy, scanStatus = report.Status,
-                exit, written, total, changes
-            }, JsonSerializerOptions.Web));
+                ["schema"] = "ch.architecture.baseline.result/1", ["action"] = action, ["path"] = path,
+                ["policy"] = policy, ["scanStatus"] = report.Status, ["exit"] = exit,
+                ["written"] = written, ["total"] = total, ["changes"] = changes
+            };
+            if (report.Exceptions is { } evidence)
+                result["exceptions"] = JsonSerializer.SerializeToElement(evidence, Report.JsonOptions);
+            Console.WriteLine(JsonSerializer.Serialize(result, JsonSerializerOptions.Web));
+        }
         else
         {
+            foreach (var e in report.Exceptions ?? []) Console.WriteLine($"exception · {e}");
             foreach (var c in changes.Where(c => c.delta.Added + c.delta.Resolved > 0))
             {
                 var location = c.line is > 0 ? $"{c.file}({c.line})" : c.key.File;

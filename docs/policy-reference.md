@@ -12,6 +12,7 @@ Use one policy file for each scope and always run from the repository root. The 
 | `purity`, `acceptedGenerators` | Optional. See the example below | Not allowed |
 | `solution`, `projects` | Not allowed | Required. The solution file and every member |
 | `projects[].project`, `projects[].allowProjects` | Not allowed | Both keys are required for each member |
+| `exceptions` | AR004, FC012U, FC012M, FC012G | AR004 |
 
 ### Example policy for a Domain with entities
 
@@ -32,6 +33,45 @@ Without `purity`, the Strict profile applies and blocks prohibited state changes
 `unresolved: block` turns a result that needs review into a block, including `FC012M` and generators that are not accepted yet. [acceptedGenerators](diagnostics.md#generated-code) takes exact assembly names, after someone has reviewed the generated code.
 
 **Ordinary builds.** In the Pragmatic profile, an ordinary build shows purity findings as information, so use `check` for the decision in CI. The [MSBuild targets](../src/product/Purity/CH.Architecture.Purity.targets) of an ordinary build read the nearest `architecture.yaml` from the project folder upwards. Selecting `--policy ci/core.yaml` affects only that CLI command.
+
+## Time-limited exceptions
+
+Use a top-level `exceptions` list for a temporary migration. Every entry needs a nonblank, single-line `reason` and an `expires` date in `YYYY-MM-DD` form. The date is the **last valid UTC day**, inclusive. The CLI reads the clock once per invocation. Omitting the list keeps existing policies unchanged.
+
+```yaml
+version: 1
+profile: fcis-core
+project: Domain/Core.csproj
+unresolved: block
+dependencies:
+  allowProjects: []
+exceptions:
+  - rule: AR004
+    project: Domain/Core.csproj
+    target: Store/Store.csproj
+    reason: "CH-42 moves storage access to the shell"
+    expires: "2027-03-31"
+```
+
+This permits only the direct reference from Core to Store. In a solution policy use the same list alongside `projects`, and name two distinct solution members. An edge already allowed by `allowProjects` is invalid here. Cycles still block.
+
+For a Core warning, run `ch-arch baseline create --baseline review.json` with a fresh file name. Review the finding and copy `rule`, `file`, `subject` and `detail` from its `findings[].key`. Add the source `project`, `reason` and `expires`. Leave out `severity` and `target`. Keep the digest quoted. For example, this entry matches one specific callback in the example project.
+
+```yaml
+exceptions:
+  - rule: FC012U
+    project: Domain/Core.csproj
+    file: Domain/Quote.cs
+    subject: "M:Quote.Read(System.Func{System.Int32})"
+    detail: "ef704b2405e46d947c347383eb3bba2cd987fc2277af70edccff3916c43b6c60"
+    reason: "CH-43 replaces the reviewed callback with its computed value"
+    expires: "2027-03-31"
+```
+
+- Only warnings for FC012U, FC012M (Pragmatic entity writes) and FC012G (one generator's reviewed set of operations) qualify. Matching uses the physical source identity from the [baseline](baseline.md), including the enclosing member and operation digest. For FC012G the generator name fills both `file` and `subject`. Changes to the operation set require fresh review. One entry covers one occurrence. Duplicate keys are rejected even when reasons differ.
+- `validate` checks structure and dates without building. It reports entries as `configured`. A scan reports `applied` with the original finding or `unused` when there is no match. Find them under `exceptions` in JSON, `runs[0].properties.exceptions` in SARIF and Evidence in HTML. Remove unused entries. The compiler and ordinary builds still enforce their own rules. Direct FC012 violations, AR002, configuration errors and incomplete checks cannot be waived.
+- Starting the next UTC day, even an unused exception fails with SPEC008 and exit 2. The CLI checks dates before a baseline can be written, including with `--accept-new`. Baselines count remaining findings. A gate enforces expiry on the proposed policy and reconstructs the old allowance on the base so a repair PR can run. Removing an exception while keeping the violation exposes it as an addition. Changing the policy still triggers GATE003 review.
+- Run checks regularly to catch expiry even when the code is unchanged. Existing `allowProjects`, `acceptedGenerators` and `purity.entities` remain independent configuration. If an entry should be temporary, remove any standing permission for it first. The editor checks the shape. The CLI checks calendar validity, expiry and duplicate identities.
 
 ## Editor and validation
 
@@ -67,7 +107,7 @@ Commit the exported file with the association and regenerate it on CLI upgrades.
 | `validate` | Uses the same policy reader as `check`, including YAML syntax, required keys, duplicate entries, project existence, self-references and symlinks. No restore, MSBuild evaluation or compilation. | 0 valid, 2 invalid or unreadable |
 | `check` | Evaluates the solution graph or builds the selected Core and evaluates rules. | 0 pass, 1 block, 2 incomplete, 3 review |
 
-The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. Quote a path or generator name that starts with a digit, for example `project: "3rdParty.Core/3rdParty.Core.csproj"`. The editor accepts it without quotes, but the CLI reports SPEC004. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif`. Validation reports use `operation: validate` and an empty `covered` list.
+The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. Quote a path or generator name that starts with a digit, for example `project: "3rdParty.Core/3rdParty.Core.csproj"`. The editor accepts it without quotes, but the CLI reports SPEC004. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif|html`. Validation reports use `operation: validate` and an empty `covered` list.
 
 ## Policy selection
 
