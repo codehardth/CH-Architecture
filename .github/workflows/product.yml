@@ -278,9 +278,40 @@ jobs:
           dotnet tool install CH.Architecture --tool-path "$RUNNER_TEMP/policy-tools" --version "$version" --source "$PWD/dist"
           node tests/product/policy/verify.mjs "$RUNNER_TEMP/policy-tools/ch-arch"
 
+  vscode:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CH-Architecture-product
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Package VSIX and test the shipped extension in VS Code
+        run: |
+          npm ci --prefix tests/product/vscode --ignore-scripts --no-audit --no-fund
+          node --test tests/product/vscode/cli.test.js
+          bash tests/product/vscode/package.sh "$RUNNER_TEMP/vsix"
+          unzip -q "$RUNNER_TEMP/vsix/ch-architecture.vsix" -d "$RUNNER_TEMP/vsix"
+          xvfb-run -a node tests/product/vscode/run.js dist "$RUNNER_TEMP/vsix/extension" --host
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CH-Architecture-vscode
+          path: ${{ runner.temp }}/vsix/ch-architecture.vsix
+          if-no-files-found: error
+
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_type == 'tag'
-    needs: [pack, consumer, editor, template-smoke, template-tests, self-check]
+    needs: [pack, consumer, editor, vscode, template-smoke, template-tests, self-check]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: product-${{ github.ref }}

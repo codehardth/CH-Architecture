@@ -132,6 +132,27 @@ unresolved: review
 
 ค่าเริ่มต้นใช้ **Strict** การละเมิด FC012 ทำให้ `dotnet build` ปกติล้มเหลวได้ ลองบน branch แยกก่อน หากทีมใช้ entity ที่เปลี่ยนสถานะตัวเอง อ่าน [เงื่อนไขของ Pragmatic](../research/fcis/poc-14b/README.md#policy-decision) ก่อนเลือกใช้ โหมดนี้ส่งการเขียนบางชนิดให้คนรีวิว และลดระดับรายงานทั้งหมดของ purity analyzer ใน build ปกติ จึงต้องใช้ `ch-arch check` ใน CI เพื่อบังคับกฎ
 
+<a id="vscode"></a>
+### ดูผลตรวจใน VS Code
+
+1. ดาวน์โหลด artifact `CH-Architecture-vscode` จาก [Product workflow](https://github.com/codehardth/CH-Architecture/actions/workflows/product.yml) รอบเดียวกับแพ็กเกจ CLI แตก ZIP แล้วเลือก **Extensions: Install from VSIX…** และเปิดไฟล์ `ch-architecture.vsix` ใน VS Code 1.92 ขึ้นไป
+2. เปิด root ของ repo ที่เชื่อถือได้ ตรวจว่า `dotnet tool run ch-arch --version` ใช้งานได้ ถ้ามี tool manifest อยู่แล้วให้รัน `dotnet tool restore` ก่อน ถ้าติดตั้งแบบ global ให้ตั้ง `chArchitecture.tool` เป็น `global` และตรวจว่าเรียก `ch-arch` ได้จาก PATH
+3. บันทึกไฟล์แล้วเลือก **CH.Architecture: Check Architecture** ใน Command Palette เปิด **Problems** แล้วคลิก rule เช่น `FC012` เพื่อไปยังบรรทัดใน C# คำสั่งนี้อาจเรียก MSBuild ให้รันโค้ดในโปรเจกต์
+4. เลือก **Validate Policy** เพื่อตรวจเฉพาะการตั้งค่าและ path โดยไม่ build ถ้าพบ `SPEC008` ให้ตรวจเหตุผลและวันหมดอายุของข้อยกเว้น ใช้ **Show Output** ดูผลและ **Policy Help** เปิดคู่มือในเครื่อง
+
+ค่าปกติใช้ `architecture.yaml` ที่ root หากต้องการตรวจไฟล์อื่นชั่วคราวให้คลิกขวาที่ YAML ใน Explorer หรือกำหนดไฟล์ประจำโฟลเดอร์ใน Settings ตามตัวอย่างนี้
+
+```json
+{
+  "chArchitecture.policy": "ci/core.yaml",
+  "chArchitecture.validateOnSave": true
+}
+```
+
+การตรวจตอนบันทึกปิดไว้โดยค่าเริ่มต้น เมื่อเปิดจะรันเฉพาะ `validate` กับไฟล์ที่กำหนด ผลล่าสุดจะแทนที่ผลเดิมของโฟลเดอร์นั้น การแก้โค้ดจะล้างผล check เก่า และยกเลิก check ที่กำลังรันรวมถึง build ของมัน ให้สั่งตรวจใหม่หลังบันทึกและคงการตรวจใน CI ไว้ด้วย
+
+ถ้าติดตั้ง **YAML by Red Hat** เพิ่ม ส่วนขยายจะใช้ Schema ที่แนบมาสำหรับ `architecture.yaml` และ `architecture.yml` โดยอัตโนมัติ สำหรับชื่ออื่นหรือต้องการใช้เฉพาะ YAML ให้ตั้งค่าตามหัวข้อถัดไป
+
 <a id="editor"></a>
 ### เปิด IntelliSense ใน VS Code และตรวจไฟล์โดยไม่ build
 

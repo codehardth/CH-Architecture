@@ -1,0 +1,57 @@
+{
+  "name": "ch-architecture",
+  "displayName": "CH.Architecture",
+  "description": "Check C# architecture and validate policy YAML with the installed ch-arch CLI.",
+  "version": "0.1.0",
+  "publisher": "codehardth",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/codehardth/CH-Architecture.git" },
+  "engines": { "vscode": "^1.92.0" },
+  "categories": ["Linters"],
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "The CLI can execute project code through MSBuild." },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "files": ["extension.js", "cli.js", "architecture.v1.schema.json", "README.md", "LICENSE"],
+  "contributes": {
+    "commands": [
+      { "command": "chArchitecture.check", "title": "Check Architecture", "category": "CH.Architecture" },
+      { "command": "chArchitecture.validate", "title": "Validate Policy", "category": "CH.Architecture" },
+      { "command": "chArchitecture.openPolicy", "title": "Open Policy", "category": "CH.Architecture" },
+      { "command": "chArchitecture.help", "title": "Policy Help", "category": "CH.Architecture" },
+      { "command": "chArchitecture.output", "title": "Show Output", "category": "CH.Architecture" },
+      { "command": "chArchitecture.clear", "title": "Clear Diagnostics", "category": "CH.Architecture" }
+    ],
+    "menus": {
+      "explorer/context": [
+        { "command": "chArchitecture.validate", "when": "resourceExtname == .yaml || resourceExtname == .yml", "group": "chArchitecture@1" },
+        { "command": "chArchitecture.check", "when": "resourceExtname == .yaml || resourceExtname == .yml", "group": "chArchitecture@2" }
+      ]
+    },
+    "configuration": {
+      "title": "CH.Architecture",
+      "properties": {
+        "chArchitecture.policy": {
+          "type": "string", "default": "architecture.yaml", "scope": "resource",
+          "description": "Policy relative to this workspace folder. Use forward slashes."
+        },
+        "chArchitecture.tool": {
+          "type": "string", "enum": ["local", "global"], "default": "local", "scope": "resource",
+          "enumDescriptions": ["Run dotnet tool run ch-arch using the project manifest.", "Run ch-arch from PATH."],
+          "description": "How to invoke the installed tool in this folder."
+        },
+        "chArchitecture.validateOnSave": {
+          "type": "boolean", "default": false, "scope": "resource",
+          "description": "Validate the configured policy when you save it. Never starts a check or a build."
+        }
+      }
+    },
+    "yamlValidation": [
+      { "fileMatch": "architecture.yaml", "url": "./architecture.v1.schema.json" },
+      { "fileMatch": "architecture.yml", "url": "./architecture.v1.schema.json" }
+    ]
+  }
+}

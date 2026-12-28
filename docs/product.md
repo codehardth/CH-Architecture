@@ -6,6 +6,7 @@ This guide is for maintainers building the package pair. For applications, see [
 
 | Source | Responsibility |
 |---|---|
+| [VS Code](../src/product/vscode/) | Invoke the installed tool in trusted folders and convert CLI JSON to editor diagnostics. |
 | [Core](../src/product/Core/) | Compare finding counts, find project cycles, match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
 | [Cli](../src/product/Cli/) | Initialize the project, read YAML, invoke the compiler and render text, JSON, SARIF or HTML. Ships the Core assembly inside the `CH.Architecture` tool. |
 | [Purity](../src/product/Purity/) | Package the [shared analyzer sources](../src/CH.Purity/) and MSBuild targets as `CH.Architecture.Purity`. The analyzer also checks the product Core. |
@@ -73,6 +74,21 @@ npm ci --prefix tests/product/policy --ignore-scripts --no-audit --no-fund
 dotnet tool install CH.Architecture --tool-path ../policy-tools --version 0.1.0-ci.123.1 --source ../ch-feed
 node tests/product/policy/verify.mjs ../policy-tools/ch-arch
 ```
+
+### Package and test the VS Code extension
+
+Use the same feed on Linux with Node.js 24, unzip, Xvfb and the desktop libraries required by VS Code. The last step downloads VS Code and runs the extracted extension in a disposable project with a local tool manifest. Set `VSCODE_EXECUTABLE_PATH` to use an existing executable or omit `xvfb-run -a` and `--host` for the CLI integration test alone.
+
+```bash
+npm ci --prefix tests/product/vscode --ignore-scripts --no-audit --no-fund
+node --test tests/product/vscode/cli.test.js
+out=$(mktemp -d)
+bash tests/product/vscode/package.sh "$out"
+unzip -q "$out/ch-architecture.vsix" -d "$out"
+xvfb-run -a node tests/product/vscode/run.js ../ch-feed "$out/extension" --host
+```
+
+The product workflow uploads the tested VSIX as **CH-Architecture-vscode**. The preview has a separate extension version. Use the CLI and analyzer from the same workflow run. No step publishes to the VS Code Marketplace.
 
 ## Test the CI templates
 

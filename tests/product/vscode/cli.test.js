@@ -1,0 +1,93 @@
+'use strict'
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const { tmpdir } = require('node:os')
+const { command, parse, run, locations, localFile } = require('../../../src/product/vscode/cli')
+const manifest = require('../../../src/product/vscode/package.json')
+const policy = 'ci/shop app.yaml'
+const pass = { schema: 'ch.architecture/1', status: 'pass', exit: 0, policy, covered: ['AR004'], diagnostics: [] }
+const issue = { id: 'AR004', file: 'Shop.csproj', line: 8, column: 2, severity: 'error', message: 'Unexpected edge' }
+
+test('trusted folders only, opt-in save, bundled schema and fixed argument lists', () => {
+  assert.equal(manifest.capabilities.untrustedWorkspaces.supported, false)
+  assert.equal(manifest.contributes.configuration.properties['chArchitecture.validateOnSave'].default, false)
+  assert.deepEqual(manifest.contributes.yamlValidation.map(item => item.fileMatch), ['architecture.yaml', 'architecture.yml'])
+  assert.deepEqual(command('global', 'validate', policy), ['ch-arch', ['validate', '--policy', policy, '--format', 'json']])
+  assert.deepEqual(command('local', 'check', policy), ['dotnet', ['tool', 'run', 'ch-arch', 'check', '--policy', policy, '--format', 'json']])
+  for (const invalid of ['../x.yaml', 'a/../../x.yml', '/x.yaml', 'C:/x.yaml', 'a\\x.yaml', '--help.yaml', 'x.txt']) {
+    assert.throws(() => command('local', 'check', invalid))
+  }
+  assert.throws(() => command('other', 'check', policy))
+  assert.throws(() => command('local', 'init', policy))
+})
+
+test('reject malformed, mismatched and incomplete results instead of reporting a pass', () => {
+  const read = (doc, exit = 0) => parse(JSON.stringify(doc), exit, 'check', policy)
+  assert.deepEqual(read(pass), pass)
+  assert.throws(() => parse('no tool', 1, 'check', policy))
+  assert.throws(() => read(pass, 1))
+  for (const change of [{ schema: 'v2' }, { policy: 'other.yaml' }, { operation: 'validate' },
+    { covered: [] }, { status: 'review' }, { diagnostics: [issue] }]) {
+    assert.throws(() => read({ ...pass, ...change }))
+  }
+  const block = { ...pass, status: 'block', exit: 1 }
+  for (const change of [{ line: -1 }, { column: 0.1 }, { severity: 'bad' }, { message: {} }]) {
+    assert.throws(() => read({ ...block, diagnostics: [{ ...issue, ...change }] }, 1))
+  }
+  assert.throws(() => read(block, 1))
+  assert.throws(() => parse(JSON.stringify(pass), 0, 'validate', policy))
+})
+
+test('map one-based positions and grouped counts, keeping missing and external locations at the policy', async t => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'ch-mapping-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  fs.writeFileSync(path.join(root, issue.file), '')
+  fs.symlinkSync(root, path.join(root, 'link'))
+  const files = ['link/Shop.csproj', '../Other.cs', '/tmp/file.cs', 'missing.cs', undefined]
+  for (const file of files) assert.equal(await localFile(root, file), false)
+  const [first, ...rest] = await locations(root, policy, [{ ...issue, count: 7 }, ...files.map(file => ({ ...issue, file }))])
+  assert.deepEqual([first.file, first.line, first.column], ['Shop.csproj', 7, 1])
+  assert.match(first.message, /7 occurrences/)
+  assert.ok(rest.every(d => d.file === policy && !d.line && !d.column))
+  assert.match(rest[1].message, /Other.cs:8/)
+})
+
+test('stop the whole process tree on cancellation and timeout, and explain a missing program', async t => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'ch-stop-'))
+  const original = process.env.PATH
+  t.after(() => {
+    process.env.PATH = original
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+  // Stands in for the tool: a parent that waits for its own child, as ch-arch does for dotnet build.
+  const file = path.join(root, 'child')
+  fs.writeFileSync(path.join(root, 'ch-arch'), '#!/bin/sh\nsleep 60 &\necho $! > child.tmp\nmv child.tmp child\nwait\n', { mode: 0o755 })
+  process.env.PATH = root + path.delimiter + original
+  async function until(predicate) {
+    for (let i = 0; i < 100; i++) {
+      if (predicate()) return
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+    assert.fail('Timed out')
+  }
+  function running(pid) {
+    // A stopped orphan can stay in the process table until its new parent collects it.
+    try { return !/^State:\s+Z/m.test(fs.readFileSync('/proc/' + pid + '/status', 'utf8')) } catch { return false }
+  }
+  for (const [timeout, reason] of [[60000, /cancelled/], [1500, /timed out/]]) {
+    fs.rmSync(file, { force: true })
+    const controller = new AbortController()
+    const result = assert.rejects(run(root, 'global', 'check', policy, controller.signal, timeout), reason)
+    await until(() => fs.existsSync(file))
+    const pid = fs.readFileSync(file, 'utf8').trim()
+    assert.ok(running(pid))
+    if (timeout === 60000) controller.abort()
+    await result
+    await until(() => !running(pid))
+  }
+  await assert.rejects(run(root, 'global', 'check', policy, AbortSignal.abort()), /cancelled/)
+  process.env.PATH = path.join(root, 'empty')
+  await assert.rejects(run(root, 'global', 'check', policy), /Cannot start ch-arch.*PATH/)
+})
