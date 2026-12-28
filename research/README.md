@@ -24,6 +24,7 @@
 | ผู้บริโภคประมวลผลซ้ำหรือผิดลำดับ | [MQ03–MQ08](#messaging) | สิ่งที่ broker ส่งกับผลที่ฐานข้อมูลบันทึกจริง |
 | ผู้รับข้อความยังเหมือนเดิม แต่สิทธิ์บน broker เปลี่ยนไป | [MQ09](messaging/poc-mq09/README.md) | ผู้ส่งและผู้รับจริง เทียบกับสิทธิ์ส่งและอ่านที่ RabbitMQ อนุญาต |
 | หลัง restart ไม่รู้ว่างานไหนหายหรือทำซ้ำ | [MQ10](messaging/poc-mq10/README.md) | งานค้างใน RabbitMQ, inbox และ outbox เทียบกับยอดจองก่อนและหลัง replay |
+| ข้อความที่ถูก reject ไปผิดคิวทั้งที่ binding เหมือนเดิม | [DISC04](discovery/poc-disc04/README.md) | ค่า dead-letter จาก queue และ policy เทียบกับปลายทางที่รับข้อความจริง |
 | แก้ policy แล้วผลตรวจที่เคยพบหายไป | [AI01](ai/poc-ai01/README.md) | ข้อกำหนดเดิมกับการเปลี่ยนแปลงที่ต้องรีวิว |
 
 ผลที่บันทึกไว้ครอบคลุมชุดทดลองของแต่ละ POC เท่านั้น ดู [สิ่งที่ติดตั้งใช้ได้ใน Product](../README.md#capabilities) และ [งานถัดไป](../ROADMAP.md#research-sequence) แยกกัน
@@ -102,6 +103,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DISC01 · Unified discovery model](discovery/poc-disc01/README.md) | Can a shared graph retain source locations and uncertainty while reproducing existing policy results? | .NET 10.0.405 + Python 3.12 | [Example graph](discovery/poc-disc01/results/graph.json) · [23 MQ06 replays and 46 checks](discovery/poc-disc01/results/outcomes.md) |
 | [POC-DISC02 · ASP.NET Core endpoints](discovery/poc-disc02/README.md) | How do route declarations, inherited policies and anonymous overrides compare with observed requests when fallback changes? | .NET 10.0.405 | [DISC01 graph](discovery/poc-disc02/results/graph.json) · [442 requests and 23 controls](discovery/poc-disc02/results/outcomes.md) |
 | [POC-DISC03 · Keycloak configuration](discovery/poc-disc03/README.md) | Can a realm export preserve role namespaces, scope mappings and mapper settings while keeping sensitive fields out of reports? | .NET 10.0.405 + Keycloak 26.8.4 + Java 21 + Python 3.12 | [Round trip](discovery/poc-disc03/results/keycloak.json) · [53 controls](discovery/poc-disc03/results/outcomes.md) · [DISC01 graph](discovery/poc-disc03/results/graph.json) |
+| [POC-DISC04 · RabbitMQ topology](discovery/poc-disc04/README.md) | Can exported definitions predict the queues reached before and after rejection? | .NET 10.0.405 + RabbitMQ 4 Management + Python 3.12 | [18 deployments and 53 controls](discovery/poc-disc04/results/outcomes.md) · [Inventory](discovery/poc-disc04/results/inventory.json) · [DISC01 graph](discovery/poc-disc04/results/graph.json) |
 
 ## IAM
 

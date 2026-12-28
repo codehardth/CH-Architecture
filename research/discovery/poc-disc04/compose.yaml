@@ -1,0 +1,15 @@
+# Disposable fixtures only. Bind to loopback on non-default ports.
+services:
+  rabbit:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: disc04
+      RABBITMQ_DEFAULT_PASS: disc04
+    ports:
+      - "127.0.0.1:46478:5672"
+      - "127.0.0.1:46479:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

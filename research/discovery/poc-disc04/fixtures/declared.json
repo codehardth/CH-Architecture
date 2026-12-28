@@ -1,0 +1,30 @@
+{
+  "rabbitmq_definition_format": "single_virtual_host",
+  "original_vhost_name": "shop",
+  "default_queue_type": "classic",
+  "parameters": [],
+  "exchanges": [
+    { "name": "orders", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "events", "type": "fanout", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "failure", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} }
+  ],
+  "queues": [
+    { "name": "stock", "durable": true, "auto_delete": false, "arguments": { "x-queue-type": "classic" } },
+    { "name": "audit", "durable": true, "auto_delete": false, "arguments": { "x-queue-type": "classic" } },
+    { "name": "dead", "durable": true, "auto_delete": false, "arguments": { "x-queue-type": "classic" } },
+    { "name": "hold", "durable": true, "auto_delete": false, "arguments": { "x-queue-type": "classic" } }
+  ],
+  "bindings": [
+    { "source": "orders", "destination": "stock", "destination_type": "queue", "routing_key": "order.*", "arguments": {} },
+    { "source": "orders", "destination": "events", "destination_type": "exchange", "routing_key": "order.#", "arguments": {} },
+    { "source": "events", "destination": "audit", "destination_type": "queue", "routing_key": "", "arguments": {} },
+    { "source": "failure", "destination": "dead", "destination_type": "queue", "routing_key": "rejected", "arguments": {} },
+    { "source": "failure", "destination": "hold", "destination_type": "queue", "routing_key": "hold", "arguments": {} },
+    { "source": "failure", "destination": "hold", "destination_type": "queue", "routing_key": "order.created", "arguments": {} },
+    { "source": "failure", "destination": "hold", "destination_type": "queue", "routing_key": "", "arguments": {} }
+  ],
+  "policies": [
+    { "name": "on-reject", "pattern": "^stock$", "apply-to": "queues", "priority": 1,
+      "definition": { "dead-letter-exchange": "failure", "dead-letter-routing-key": "rejected" } }
+  ]
+}
