@@ -79,25 +79,37 @@ public sealed class Broker : IDisposable
         await channel.BasicNackAsync(first.DeliveryTag, multiple: false, requeue: true);
     }
 
-    // Inspect native dead letters while the host is stopped. Match the original ID, payload and source queue.
-    public static async Task<HashSet<Guid>> ReadRejected(IChannel channel, string queue, Dictionary<Guid, Probe> byId)
+    // Inspect RabbitMQ dead letters while the host is stopped. Match the original ID, payload and source queue.
+    // The value is true when the broker moved a rejected delivery and false when Wolverine published a copy.
+    public static async Task<Dictionary<Guid, bool>> ReadLetters(IChannel channel, string queue, Dictionary<Guid, Probe> byId)
     {
-        var result = new HashSet<Guid>();
+        var result = new Dictionary<Guid, bool>();
         while (await channel.BasicGetAsync(queue, autoAck: false) is { } item)
         {
             var props = item.BasicProperties;
             if (!Guid.TryParse(props.MessageId, out var id) || !byId.TryGetValue(id, out var p) ||
-                !result.Add(id) || JsonSerializer.Deserialize<Reserve>(item.Body.Span)?.Units != p.Index ||
-                props.Headers?["x-death"] is not IList<object?> { Count: 1 } deaths ||
-                deaths[0] is not IDictionary<string, object?> death ||
-                death["reason"] is not byte[] reason || Encoding.UTF8.GetString(reason) != "rejected" ||
-                death["queue"] is not byte[] source || Encoding.UTF8.GetString(source) != p.Queue ||
-                Convert.ToInt64(death["count"]) != 1)
+                JsonSerializer.Deserialize<Reserve>(item.Body.Span)?.Units != p.Index ||
+                props.Headers is not { } headers ||
+                !(headers.ContainsKey("x-death") ? IsRejection(headers, p) : IsCopy(headers, p)) ||
+                !result.TryAdd(id, headers.ContainsKey("x-death")))
                 throw new InvalidOperationException($"Unmatched or repeated RabbitMQ dead letter {props.MessageId}");
             await channel.BasicAckAsync(item.DeliveryTag, multiple: false);
         }
         return result;
     }
+
+    private static bool IsRejection(IDictionary<string, object?> headers, Probe p) =>
+        headers["x-death"] is IList<object?> { Count: 1 } deaths &&
+        deaths[0] is IDictionary<string, object?> death &&
+        Text(death, "reason") == "rejected" && Text(death, "queue") == p.Queue &&
+        Convert.ToInt64(death["count"]) == 1;
+
+    private static bool IsCopy(IDictionary<string, object?> headers, Probe p) =>
+        Text(headers, "exception-type") == Evidence.ExpectedException(p.Case.Fault) &&
+        Text(headers, "original-destination") == $"rabbitmq://queue/{p.Queue}";
+
+    private static string? Text(IDictionary<string, object?> table, string key) =>
+        table.TryGetValue(key, out var value) && value is byte[] bytes ? Encoding.UTF8.GetString(bytes) : null;
 
     public void Dispose() => _http.Dispose();
 }

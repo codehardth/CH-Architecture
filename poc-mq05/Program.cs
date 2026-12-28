@@ -66,9 +66,10 @@ try
             switch (p.Case.Mode)
             {
                 case Listener.Inline: listener.ProcessInline(); break;
-                case Listener.Durable: listener.UseDurableInbox().DisableDeadLetterQueueing(); break;
-                case Listener.Buffered: listener.BufferedInMemory().DisableDeadLetterQueueing(); break;
+                case Listener.Durable: listener.UseDurableInbox(); break;
+                case Listener.Buffered: listener.BufferedInMemory(); break;
             }
+            if (!p.Case.UsesRabbitLetters) listener.DisableDeadLetterQueueing();
             listener.UseInterop((_, mapper) => mapper.MapIncomingProperty(e => e.CorrelationId!, (envelope, props) =>
             {
                 envelope.CorrelationId = props.CorrelationId;
@@ -118,8 +119,8 @@ try
             throw new InvalidOperationException($"Listener did not drain for {p.Case.Name}");
     }
     var final = await Storage.Read(db);
-    var rejected = await Broker.ReadRejected(channel, dlq.QueueName, byId);
-    await Evidence.Verify(probes, followups, parked, final, rejected, before, after, recovery, args[0] == "--write");
+    var letters = await Broker.ReadLetters(channel, dlq.QueueName, byId);
+    await Evidence.Verify(probes, followups, parked, final, letters, before, after, recovery, args[0] == "--write");
 }
 finally
 {

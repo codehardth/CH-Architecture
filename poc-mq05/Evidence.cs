@@ -4,7 +4,7 @@ using System.Text.Json;
 public static class Evidence
 {
     public static async Task Verify(Probe[] probes, Probe[] followups, Storage parked, Storage final,
-        HashSet<Guid> rejected, Dictionary<string, Counters> before, Dictionary<string, Counters> after,
+        Dictionary<Guid, bool> letters, Dictionary<string, Counters> before, Dictionary<string, Counters> after,
         Dictionary<string, Counters> recovery, bool write)
     {
         var all = probes.Concat(followups).ToArray();
@@ -22,9 +22,10 @@ public static class Evidence
             Each row reached Wolverine once. The redelivery case starts with a separate AMQP get and requeue.
             Calls include the initial attempt. The first checkpoint holds the handler before it writes or throws.
             Follow-ups use the previous queue's terminal counters as their baseline.
+            "RabbitMQ" is the rejected delivery with `x-death`. "RabbitMQ copy" is published by Wolverine without it.
 
-            | # | Scenario | Mode | ACK while held | Inbox while held | Calls | Redelivered | Final ACK | Effect | Dead letter | Verdict |
-            |---|---|---|---:|---|---:|---:|---:|---:|---|---|
+            | # | Scenario | Mode | ACK while held | Inbox while held | Calls | Redelivered | Final ACK | Final inbox | Effect | Dead letter | Verdict |
+            |---|---|---|---:|---|---:|---:|---:|---|---:|---|---|
 
             """);
         var snapshots = new List<object>();
@@ -46,22 +47,23 @@ public static class Evidence
                 throw new InvalidOperationException($"Unexpected dead letter cause {stored} for {p.Case.Name}");
             var facts = new Facts(followup ? null : before[p.Queue], parked.Inbox.GetValueOrDefault(p.Id),
                 end, p.Received, p.Calls, p.Failures, reserved, final.Inbox.GetValueOrDefault(p.Id),
-                rejected.Contains(p.Id), stored);
+                letters.TryGetValue(p.Id, out var rejected) && rejected,
+                letters.ContainsKey(p.Id) && !rejected, stored);
             var violation = Policy.Evaluate(p.Case, facts, followup);
             if (violation != p.Case.Control)
                 throw new InvalidOperationException($"{p.Case.Name} expected {p.Case.Control}, observed {violation}");
             if (violation != Violation.None) controls++;
             var verdict = violation == Violation.None ? "Pass" : $"Control · {violation}";
-            var destination = facts.BrokerRejected ? "RabbitMQ" : stored != null ? "PostgreSQL" : "—";
+            var destination = facts.BrokerRejected ? "RabbitMQ" : facts.BrokerCopied ? "RabbitMQ copy" : stored != null ? "PostgreSQL" : "—";
             var source = probes.Single(source => source.Queue == p.Queue).Index;
             snapshots.Add(new
             {
                 p.Index, p.Case.Name, Listener = p.Case.Mode.ToString(), SourceQueue = source,
                 Followup = followup, Observation = facts, Verdict = verdict
             });
-            report.AppendLine($"| {p.Index} | {p.Case.Name} | {p.Case.Mode} | {facts.Parked?.Acks.ToString() ?? "—"} | {facts.ParkedInbox ?? "—"} | {p.Calls} | {end.Redelivered} | {end.Acks} | {(reserved ? 1 : 0)} | {destination} | {verdict} |");
+            report.AppendLine($"| {p.Index} | {p.Case.Name} | {p.Case.Mode} | {facts.Parked?.Acks.ToString() ?? "—"} | {facts.ParkedInbox ?? "—"} | {p.Calls} | {end.Redelivered} | {end.Acks} | {facts.FinalInbox ?? "—"} | {(reserved ? 1 : 0)} | {destination} | {verdict} |");
         }
-        if (controls != 5 || probes.Length != 14 || followups.Length != 2)
+        if (controls != 7 || probes.Length != 18 || followups.Length != 2)
             throw new InvalidOperationException("Incomplete scenario matrix");
         var json = JsonSerializer.Serialize(snapshots, new JsonSerializerOptions { WriteIndented = true });
         await Compare("results/evidence.json", json + "\n", write);
@@ -69,13 +71,13 @@ public static class Evidence
         Console.WriteLine($"Verified {all.Length} scenarios, including {controls} negative controls and {followups.Length} healthy follow-ups.");
     }
 
-    private static string ExpectedException(Failure fault) => fault switch
+    public static string ExpectedException(Failure fault) => fault switch
     {
         Failure.Transient => nameof(Transient),
         Failure.Permanent => nameof(Permanent),
         Failure.RetryPermanent => nameof(Misclassified),
         Failure.TooFew => nameof(ShortBudget),
-        _ => throw new InvalidOperationException("Unexpected stored dead letter")
+        _ => throw new InvalidOperationException("Unexpected dead letter cause")
     };
 
     private static async Task Compare(string path, string actual, bool write)

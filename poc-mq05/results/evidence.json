@@ -27,6 +27,7 @@
       "Reserved": true,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
@@ -59,6 +60,7 @@
       "Reserved": true,
       "FinalInbox": "Handled",
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
@@ -91,6 +93,7 @@
       "Reserved": true,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Control \u00B7 EarlyAck"
@@ -123,6 +126,7 @@
       "Reserved": true,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
@@ -155,6 +159,7 @@
       "Reserved": true,
       "FinalInbox": "Handled",
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
@@ -187,6 +192,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": true,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
@@ -219,6 +225,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": "Transient"
     },
     "Verdict": "Pass"
@@ -251,6 +258,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": true,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
@@ -283,6 +291,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": "Permanent"
     },
     "Verdict": "Pass"
@@ -315,6 +324,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": "Misclassified"
     },
     "Verdict": "Control \u00B7 RetriedPermanent"
@@ -347,6 +357,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": "ShortBudget"
     },
     "Verdict": "Control \u00B7 ShortBudget"
@@ -379,6 +390,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": true,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Control \u00B7 ExtraAttempt"
@@ -411,6 +423,7 @@
       "Reserved": false,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Control \u00B7 LostPoison"
@@ -443,12 +456,145 @@
       "Reserved": true,
       "FinalInbox": "Handled",
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
   },
   {
     "Index": 15,
+    "Name": "inline invalid, stored",
+    "Listener": "Inline",
+    "SourceQueue": 15,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 0,
+        "Unacked": 1,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 1,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "BrokerCopied": false,
+      "StoredException": "Permanent"
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 16,
+    "Name": "durable invalid, native",
+    "Listener": "Durable",
+    "SourceQueue": 16,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": "Incoming",
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 1,
+      "Reserved": false,
+      "FinalInbox": "Handled",
+      "BrokerRejected": false,
+      "BrokerCopied": true,
+      "StoredException": null
+    },
+    "Verdict": "Pass"
+  },
+  {
+    "Index": 17,
+    "Name": "buffered invalid, stored",
+    "Listener": "Buffered",
+    "SourceQueue": 17,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 1,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "BrokerCopied": false,
+      "StoredException": "Permanent"
+    },
+    "Verdict": "Control \u00B7 EarlyAck"
+  },
+  {
+    "Index": 18,
+    "Name": "buffered invalid, native",
+    "Listener": "Buffered",
+    "SourceQueue": 18,
+    "Followup": false,
+    "Observation": {
+      "Parked": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "ParkedInbox": null,
+      "Settled": {
+        "Deliveries": 1,
+        "Acks": 1,
+        "Unacked": 0,
+        "Ready": 0,
+        "Redelivered": 0
+      },
+      "Received": 1,
+      "Calls": 1,
+      "Failures": 1,
+      "Reserved": false,
+      "FinalInbox": null,
+      "BrokerRejected": false,
+      "BrokerCopied": true,
+      "StoredException": null
+    },
+    "Verdict": "Control \u00B7 EarlyAck"
+  },
+  {
+    "Index": 19,
     "Name": "after inline exhausted",
     "Listener": "Inline",
     "SourceQueue": 6,
@@ -469,12 +615,13 @@
       "Reserved": true,
       "FinalInbox": null,
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"
   },
   {
-    "Index": 16,
+    "Index": 20,
     "Name": "after durable exhausted",
     "Listener": "Durable",
     "SourceQueue": 7,
@@ -495,6 +642,7 @@
       "Reserved": true,
       "FinalInbox": "Handled",
       "BrokerRejected": false,
+      "BrokerCopied": false,
       "StoredException": null
     },
     "Verdict": "Pass"

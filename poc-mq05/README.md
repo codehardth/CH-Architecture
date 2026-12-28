@@ -33,29 +33,42 @@ flowchart TD
     Try -->|Success| Applied["Commit one reservation"]
     Try -->|Failure| Retry{"Transient and budget left?"}
     Retry -->|Yes| Try
-    Retry -->|No| Route{"Configured destination"}
-    Route -->|Inline| Rabbit["RabbitMQ dead-letter queue"]
-    Route -->|Durable| Postgres["PostgreSQL dead letters"]
+    Retry -->|No| Route{"Native dead-letter queueing?"}
+    Route -->|Disabled| Postgres["PostgreSQL dead letters"]
+    Route -->|"Enabled (default)"| Acked{"Already acknowledged?"}
+    Acked -->|"No: Inline"| Rabbit["RabbitMQ rejects to the DLQ with x-death"]
+    Acked -->|"Yes: Durable or Buffered"| Copy["Wolverine publishes a copy without x-death"]
 ```
 
-The diagram shows the two configured error routes. Buffered is a successful request used to expose an ownership gap. The test does not kill a process or claim it observed a lost buffered reservation.
+**The dead-letter setting chooses the destination, not the listener mode.** Native RabbitMQ dead-letter queueing is on by default. Cases 1–14 keep it for Inline and disable it for Durable and Buffered. Cases 15–18 cover the opposite setting and both settings for Buffered.
+
+| Invalid request | Native queueing enabled (default) | Disabled |
+|---|---|---|
+| Inline | RabbitMQ, with `x-death` (case 8) | PostgreSQL (case 15) |
+| Durable | RabbitMQ copy without `x-death`, inbox `Handled` (case 16) | PostgreSQL, no inbox row left (case 9) |
+| Buffered | RabbitMQ copy without `x-death` (case 18) | PostgreSQL (case 17) |
+
+In case 16 the inbox row reads `Handled` although nothing was reserved, and `wolverine_dead_letters` has no row for it. Monitoring only the database would miss that failure, so watch the RabbitMQ dead-letter queue as well.
+
+Buffered exposes an ownership gap while the handler is blocked. Its failed requests did reach a dead-letter destination because the process stayed alive. The test does not kill a process or claim it observed a lost buffered reservation.
 
 - **Inline** uses a run-specific native RabbitMQ dead-letter exchange. The [broker probe](Broker.cs) checks the original message ID, quantity and a single `x-death` entry with the source queue and reason `rejected`.
-- **Durable** uses `UseDurableInbox()` with native RabbitMQ dead-letter queueing disabled. The [storage probe](Storage.cs) checks the same ID, message type, nonempty body and exception type in `wolverine_dead_letters`. A consumer ACK can coexist with a failed reservation.
+- **Durable** uses `UseDurableInbox()`, in every case except 16 with native RabbitMQ dead-letter queueing disabled. The [storage probe](Storage.cs) checks the same ID, message type, nonempty body and exception type in `wolverine_dead_letters`. A consumer ACK can coexist with a failed reservation.
+- **Copies** published by Wolverine are matched by message ID, quantity, exception type and original queue.
 - **Broker redelivery** uses an AMQP get and NACK with requeue before starting Wolverine. Its first consumer delivery is marked as redelivered. The immediate retries in cases 4–7 each have a single delivery and no broker redelivery.
 
 ## Verification
 
 [Program.cs](Program.cs) creates fresh queues and a schema for each run. It publishes persistent requests with mandatory routing and publisher confirms. Those confirms are separate from the consumer ACKs measured through the [RabbitMQ management API](https://www.rabbitmq.com/docs/http-api-reference).
 
-1. Hold the first invocation on each of 14 queues before the [handler](Handler.cs) can commit or throw. Wait for sampled broker counters and read the inbox and effects while the handlers remain blocked.
+1. Hold the first invocation on each of 18 queues before the [handler](Handler.cs) can commit or throw. Wait for sampled broker counters and read the inbox and effects while the handlers remain blocked.
 2. Release the handlers. Wait for terminal database and queue evidence, then publish the two healthy follow-ups. Their counters are deltas from the previous settlement on each queue.
 3. Stop the host, check that each queue drained, validate dead letters and match all effects by ID and quantity. Missing evidence, extra deliveries, incorrect outcomes or timeouts fail the run.
-4. [Compare](Evidence.cs) the observations with versioned JSON and Markdown. Stable scenario numbers replace random identifiers. The five negative controls must expose exactly their designated problems.
+4. [Compare](Evidence.cs) the observations with versioned JSON and Markdown. Stable scenario numbers replace random identifiers. The seven negative controls must expose exactly their designated problems.
 
 | Control | Deliberate change |
 |---|---|
-| EarlyAck | Acknowledge while the only pending copy is in memory |
+| EarlyAck (three Buffered cases) | Acknowledge while the only pending copy is in memory |
 | RetriedPermanent | Retry an invalid request once |
 | ShortBudget | Stop after the second failure when a third attempt would succeed |
 | ExtraAttempt | Attempt a fourth time |
@@ -76,7 +89,7 @@ dotnet run -c Release --no-build -- --check
 docker compose down -v
 ```
 
-Injected failures appear in Wolverine logs. A successful run ends with `Verified 16 scenarios, including 5 negative controls and 2 healthy follow-ups.` Use `--write` only to refresh reviewed evidence. Both modes execute the policy checks. The [CI workflow](../.github/workflows/poc-mq05.yml) runs the locked build and comparison.
+Injected failures appear in Wolverine logs. A successful run ends with `Verified 20 scenarios, including 7 negative controls and 2 healthy follow-ups.` Use `--write` only to refresh reviewed evidence. Both modes execute the policy checks. The [CI workflow](../.github/workflows/poc-mq05.yml) runs the locked build and comparison.
 
 ## Limits
 

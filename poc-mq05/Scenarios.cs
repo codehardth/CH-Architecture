@@ -2,9 +2,12 @@ public enum Listener { Inline, Durable, Buffered }
 public enum Failure { Transient, Permanent, RetryPermanent, TooFew, TooMany, Drop }
 public enum Violation { None, EarlyAck, RetriedPermanent, ShortBudget, ExtraAttempt, LostPoison }
 public record Scenario(string Name, Listener Mode, Failure Fault = Failure.Transient, int Failures = 0,
-    Violation Control = Violation.None, bool Requeued = false)
+    Violation Control = Violation.None, bool Requeued = false, bool? NativeLetters = null)
 {
-    public bool ExpectsReject => Mode == Listener.Inline && (Fault == Failure.Permanent || Failures >= 3);
+    // The dead-letter setting is independent of the listener mode. By default only Inline cases use RabbitMQ.
+    public bool UsesRabbitLetters => NativeLetters ?? Mode == Listener.Inline;
+    public bool ExpectsRabbitLetter => UsesRabbitLetters && (Fault == Failure.Permanent || Failures >= 3);
+    public bool ExpectsReject => Mode == Listener.Inline && ExpectsRabbitLetter;
 
     public static Scenario[] All() =>
     [
@@ -21,7 +24,12 @@ public record Scenario(string Name, Listener Mode, Failure Fault = Failure.Trans
         new("stop early", Listener.Durable, Failure.TooFew, 2, Violation.ShortBudget),
         new("over budget", Listener.Inline, Failure.TooMany, 4, Violation.ExtraAttempt),
         new("discard invalid", Listener.Inline, Failure.Drop, Control: Violation.LostPoison),
-        new("broker redelivery", Listener.Durable, Requeued: true)
+        new("broker redelivery", Listener.Durable, Requeued: true),
+        // Swap the dead-letter setting. Buffered cases still acknowledge before any durable record exists.
+        new("inline invalid, stored", Listener.Inline, Failure.Permanent, NativeLetters: false),
+        new("durable invalid, native", Listener.Durable, Failure.Permanent, NativeLetters: true),
+        new("buffered invalid, stored", Listener.Buffered, Failure.Permanent, Control: Violation.EarlyAck),
+        new("buffered invalid, native", Listener.Buffered, Failure.Permanent, Control: Violation.EarlyAck, NativeLetters: true)
     ];
 }
 

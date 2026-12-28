@@ -3,7 +3,7 @@ public sealed record Counters(int Deliveries, int Acks, int Unacked, int Ready, 
 
 public sealed record Facts(Counters? Parked, string? ParkedInbox, Counters Settled,
     int Received, int Calls, int Failures, bool Reserved, string? FinalInbox,
-    bool BrokerRejected, string? StoredException);
+    bool BrokerRejected, bool BrokerCopied, string? StoredException);
 
 public static class Policy
 {
@@ -24,7 +24,8 @@ public static class Policy
         var redelivered = test.Requeued ? 1 : 0;
         var expectedAck = facts.BrokerRejected ? 0 : 1;
         if (facts.Settled != new Counters(1, expectedAck, 0, 0, redelivered) ||
-            facts.FinalInbox != (durable && facts.Reserved ? "Handled" : null))
+            // Wolverine also marks a durable row Handled after publishing its failed message to RabbitMQ.
+            facts.FinalInbox != (durable && (facts.Reserved || facts.BrokerCopied) ? "Handled" : null))
             throw new InvalidOperationException($"Unexpected settlement for {test.Name}");
 
         var early = false;
@@ -43,14 +44,18 @@ public static class Policy
         }
 
         var stored = facts.StoredException != null;
-        var lost = !facts.Reserved && !facts.BrokerRejected && !stored;
-        if (facts.BrokerRejected && test.Mode != Listener.Inline || stored && !durable ||
-            facts.Reserved && (facts.BrokerRejected || stored))
+        var outcomes = new[] { facts.Reserved, facts.BrokerRejected, facts.BrokerCopied, stored }.Count(x => x);
+        var lost = outcomes == 0;
+        // Inline can still reject the delivery. The other modes have already acknowledged it and publish a copy.
+        var inline = test.Mode == Listener.Inline;
+        if (outcomes > 1 || stored && test.UsesRabbitLetters ||
+            facts.BrokerRejected && !(inline && test.UsesRabbitLetters) ||
+            facts.BrokerCopied && (inline || !test.UsesRabbitLetters))
             throw new InvalidOperationException($"Contradictory outcomes for {test.Name}");
 
         // Each control changes exactly one property. Additional violations must fail the run.
         var mismatch = calls != expectedCalls;
-        if (early && !mismatch && facts.Reserved) return Violation.EarlyAck;
+        if (early && !mismatch && !lost) return Violation.EarlyAck;
         if (lost && !mismatch && invalid) return Violation.LostPoison;
         if (early || lost) throw new InvalidOperationException($"Unexpected loss or early ACK for {test.Name}");
         if (calls > expectedCalls) return invalid ? Violation.RetriedPermanent : Violation.ExtraAttempt;
