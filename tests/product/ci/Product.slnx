@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../../../src/product/Cli/CH.Architecture.csproj" />
+  <Project Path="../../../src/product/Core/CH.Architecture.Core.csproj" />
+  <Project Path="../../../src/product/Purity/CH.Architecture.Purity.csproj" />
+</Solution>

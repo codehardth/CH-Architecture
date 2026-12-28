@@ -41,7 +41,7 @@ The order row is locked by each update before its journal entry gets a sequence 
 
 ## Evidence and policy
 
-[Policy.cs](Policy.cs) takes an explicit strategy, observed consumer count and materialized database history. [Evidence.cs](Evidence.cs) independently checks the expected verdict, exact committed versions, pending slots and intermediate state. The configuration check uses the selected strategy and queue counts. Automatic discovery of arbitrary application code remains in the [Discovery roadmap](../../../README.md#architecture-discovery-track).
+[Policy.cs](Policy.cs) takes an explicit strategy, observed consumer count and materialized database history. [Evidence.cs](Evidence.cs) independently checks the expected verdict, exact committed versions, pending slots and intermediate state. The configuration check uses the selected strategy and queue counts. Automatic discovery of arbitrary application code remains in the [Discovery roadmap](../../../ROADMAP.md#architecture-discovery-track).
 
 - **Block** on incorrect order, repeated or missing effects, conflicting replays, inconsistent state or work that should already have drained.
 - **Review** a pending gap or a clean trace with a known unsafe strategy. A two-consumer trace can complete in order even when unconditional writes remain possible.

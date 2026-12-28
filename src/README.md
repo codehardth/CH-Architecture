@@ -35,7 +35,7 @@ The Functional Core purity analyzer, extracted from [POC-03](../research/fcis/po
 
 A setter written by hand, such as `set => id = value`, still blocks because its body may also run later. An auto-property has no such body.
 
-FC012G reports the same operations as information when they appear in source generator output. Only the package in [POC-CORE05](../research/core/poc-core05/README.md#generated-code) turns it on. Everywhere else generated files count as ordinary source.
+FC012G reports the same operations as information when they appear in source generator output. The [product analyzer targets](product/Purity/CH.Architecture.Purity.targets) and [CORE05 fixture](../research/core/poc-core05/README.md#generated-code) supply the compiler generator path. See [FC012G and generator review](../docs/diagnostics.md#generated-code) for the CLI decision.
 
 language-ext is not covered. Its types need review as code outside the analyzed source.
 

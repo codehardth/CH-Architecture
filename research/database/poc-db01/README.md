@@ -53,4 +53,4 @@ This example returns 3 for review. The other exits are 0 pass, 1 block and 2 che
 
 Single-file probes and synthetic project identities are used here. The CLI does not discover a real application's project graph or police unused package declarations. It cannot prove absence of dynamic access, hidden adapters, reflection, deferred execution or unmapped entities. A policy can flag harmless uses of provider-owned APIs. Provider coverage is limited to the configured assemblies and packages. No SQL, live CRUD, permissions, data migration or transaction behavior was tested.
 
-The [database roadmap](../../../README.md#database-track) separates relational migration compatibility, document validation, cache ownership, service access rights and transaction consistency into POC-DB02 through POC-DB06.
+The [database roadmap](../../../ROADMAP.md#database-track) separates relational migration compatibility, document validation, cache ownership, service access rights and transaction consistency into POC-DB02 through POC-DB06.

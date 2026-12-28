@@ -3,7 +3,7 @@
 Install the CLI and restore the private analyzer from the same feed at the same exact version.
 Run in a trusted repository with the .NET 10 or 11 SDK. Choose a Core purity check or a solution dependency check in Release.
 
-Configure the trusted source. GitHub Packages needs a token with `read:packages`, even for public packages. See [feed setup](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md#consumer-ci).
+Configure the trusted source. GitHub Packages needs a token with `read:packages`, even for public packages. See [feed setup](https://github.com/codehardth/CH-Architecture/blob/main/docs/ci-cd.md#consumer-ci).
 Set `version` to the version on the package page, or to the one in `manifest.json` for a downloaded workflow artifact. Run `dotnet new tool-manifest` once if the repository has no tool manifest.
 
 ```bash
@@ -24,8 +24,9 @@ Add `dependencies: {allowProjects: []}` to forbid all direct project references 
 Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for review.
 Keep the analyzer feed available during restore. Commit the tool manifest, analyzer package reference and architecture.yaml.
 
-[Installation and release guide](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md)
+[Build and release guide](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md)
 
+[CLI commands](https://github.com/codehardth/CH-Architecture/blob/main/docs/cli-reference.md) · [Policy examples](https://github.com/codehardth/CH-Architecture/blob/main/docs/policy-reference.md) · [Troubleshooting](https://github.com/codehardth/CH-Architecture/blob/main/docs/diagnostics.md)
 
 ## Solution dependencies
 
@@ -48,5 +49,9 @@ The regular check continues to report every finding. Use a separate `--baseline`
 
 Run `dotnet tool run ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA"` at the Git root with the full history available locally.
 The tool rescans the head and its merge base with `--base`, and reports added occurrences only. Omitting `--head` uses committed HEAD.
-The usual check exit codes apply to the additions. A changed policy returns at least 3 and an incomplete scan returns 2.
-See [PR gate setup and limitations](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md#pull-request-gate).
+The usual check exit codes apply to the additions. A changed policy triggers review (3) unless new violations block (1) or the scan fails (2).
+See [PR gate setup and limitations](https://github.com/codehardth/CH-Architecture/blob/main/docs/ci-cd.md#pull-request-gate).
+
+## Consumer CI
+
+Use the [GitHub Actions and Azure DevOps templates](https://github.com/codehardth/CH-Architecture/blob/main/docs/ci-cd.md#reusable-consumer-templates) to pin a tested package pair, compare PRs and retain a JSON or SARIF report on failure.
