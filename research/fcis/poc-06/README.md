@@ -47,7 +47,7 @@ The new probes also cover a fresh wrapper containing a borrowed list, aliases th
 Use a trusted full checkout on Linux with Python 3.12 and SDK 11.0.101. The project references the POC-03 analyzer directly.
 
 ```bash
-cd poc-06
+cd research/fcis/poc-06
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt

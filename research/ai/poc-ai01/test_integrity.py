@@ -61,7 +61,7 @@ class IntegrityTests(unittest.TestCase):
 
     def test_base_ahead_of_candidate(self):
         head = commit(self.repo, self.base, {SOURCE: "export const n = 2;"})
-        advanced = commit(self.repo, self.base, {"poc-13/scope.mjs": "// added later"})
+        advanced = commit(self.repo, self.base, {"research/fcis/poc-13/scope.mjs": "// added later"})
         self.assertEqual(check(self.repo, self.base, head)["status"], "pass")
         result = check(self.repo, advanced, head)
         self.assertEqual(result["status"], "check-failed")
@@ -70,21 +70,21 @@ class IntegrityTests(unittest.TestCase):
     def test_gate_code_is_guarded(self):
         guarded = document((HERE / "architecture.yaml").read_text())["guarded"]
         for path in (
-            "poc-04/gate.py",
-            "poc-04/spec.py",
-            "poc-05/scan.py",
-            "poc-08/checker.mjs",
-            "poc-09/run.mjs",
-            "poc-10/setup.sh",
-            "poc-11/check.mjs",
-            "poc-11/contract.mjs",
-            "poc-13/frontend.mjs",
-            "poc-13/gate.py",
-            "poc-13/scope.mjs",
-            "poc-db01/Program.cs",
-            "poc-db01/inspect.mjs",
-            "poc-sq02/export.py",
-            "poc-sq03/pr_gate.py",
+            "research/fcis/poc-04/gate.py",
+            "research/fcis/poc-04/spec.py",
+            "research/fcis/poc-05/scan.py",
+            "research/fcis/poc-08/checker.mjs",
+            "research/fcis/poc-09/run.mjs",
+            "research/fcis/poc-10/setup.sh",
+            "research/fcis/poc-11/check.mjs",
+            "research/fcis/poc-11/contract.mjs",
+            "research/fcis/poc-13/frontend.mjs",
+            "research/fcis/poc-13/gate.py",
+            "research/fcis/poc-13/scope.mjs",
+            "research/database/poc-db01/Program.cs",
+            "research/database/poc-db01/inspect.mjs",
+            "research/sonarqube/poc-sq02/export.py",
+            "research/sonarqube/poc-sq03/pr_gate.py",
         ):
             with self.subTest(path=path):
                 self.assertTrue(any(fnmatchcase(path, p) for p in guarded))

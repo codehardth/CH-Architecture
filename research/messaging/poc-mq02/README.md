@@ -6,7 +6,7 @@
 
 ## One change, four checks
 
-[POC-11](../poc-11/README.md) checks an observed SSE or WebSocket message against one AsyncAPI document. MQ02 compares the JSON messages that a producer may emit with those a consumer accepts. It takes separate AsyncAPI 3.0.0 documents for both roles at both revisions.
+[POC-11](../../fcis/poc-11/README.md) checks an observed SSE or WebSocket message against one AsyncAPI document. MQ02 compares the JSON messages that a producer may emit with those a consumer accepts. It takes separate AsyncAPI 3.0.0 documents for both roles at both revisions.
 
 | Check | Producer | Consumer | Example |
 |---|---|---|---|
@@ -33,7 +33,7 @@ A consumer that adds a subscription before the producer publishes the event rece
 Use Node 24 and npm 11 on Linux. No broker, account or credentials are needed.
 
 ```sh
-cd poc-mq02
+cd research/messaging/poc-mq02
 npm ci --ignore-scripts
 npm test
 ```
@@ -61,7 +61,7 @@ A block takes precedence over a review. [check.mjs](check.mjs) prints JSON with 
 - [Routing](rollout.mjs) matches each subscribed event by the exact tuple of transport, address and message name. It ignores unrelated publications. Removing a subscription triggers review even if all remaining pairs pass. A new subscription also triggers review while only the new producer publishes the event. If the same release removes another subscription, the missing route still blocks because the event may have moved and left messages behind. Use one pair of services per run. This assumes selective subscriptions and does not model wildcard or competing-consumer routing.
 - [Schema comparison](inclusion.mjs) checks writer-to-reader inclusion separately for headers and payload. It accepts identical schemas and handles a conservative subset of objects, required fields, extra fields, arrays, scalar types, enum or const, inclusive numeric ranges and length bounds. An open writer may already put a different type in a newly constrained optional field.
 - The comparator checks examples first. When inclusion is uncertain it tries field omission, extra keys, enum values, type changes and boundary values. It checks up to 512 generated candidates per section, at most eight nested levels, with synthesized lengths up to 128. It reports a generated mismatch only when the writer accepts the candidate and the reader rejects it. Changed patterns, combinations and constraints beyond those rules can require review.
-- The experiment does not certify arbitrary JSON Schema inclusion, implementation behavior, serializer defaults, event semantics, real broker routing or delivery. It does not modify the installed CLI, the unified gate or MQ01. Transactional outbox and inbox behavior belongs to [MQ03](../README.md#messaging-track).
+- The experiment does not certify arbitrary JSON Schema inclusion, implementation behavior, serializer defaults, event semantics, real broker routing or delivery. It does not modify the installed CLI, the unified gate or MQ01. Transactional outbox and inbox behavior belongs to [MQ03](../../../README.md#messaging-track).
 
 ## What the fixtures established
 

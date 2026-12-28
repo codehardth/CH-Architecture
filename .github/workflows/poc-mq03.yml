@@ -2,8 +2,8 @@ name: POC-MQ03 transactional outbox and inbox
 on:
   pull_request:
     paths: &inputs
-      - 'poc-mq03/**'
-      - 'poc-mq02/contracts/*-v2.yaml'
+      - 'research/messaging/poc-mq03/**'
+      - 'research/messaging/poc-mq02/contracts/*-v2.yaml'
       - '.github/workflows/poc-mq03.yml'
   push:
     branches: [main]
@@ -39,7 +39,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
     defaults:
       run:
-        working-directory: poc-mq03
+        working-directory: research/messaging/poc-mq03
     steps:
       - uses: actions/checkout@v4
         with:

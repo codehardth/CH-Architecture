@@ -9,12 +9,12 @@
 From a trusted repository checkout with SDK 11.0.101, Python 3.12 and access to NuGet, run the following commands.
 
 ```sh
-cd poc-core02
+cd research/core/poc-core02
 python3 -m pip install PyYAML==6.0.3
 python3 ../poc-core01/selfcheck.py --project-root .
 python3 verify.py
-dotnet Reader/bin/Release/net11.0/Reader.dll fcis ../poc-04/architecture.yaml
-dotnet Reader/bin/Release/net11.0/Reader.dll gate ../poc-13/architecture.yaml
+dotnet Reader/bin/Release/net11.0/Reader.dll fcis ../../fcis/poc-04/architecture.yaml
+dotnet Reader/bin/Release/net11.0/Reader.dll gate ../../fcis/poc-13/architecture.yaml
 ```
 
 The reader itself only needs .NET and its published dependencies. The verifier performs a locked restore, builds the CLI and checks the evidence. Use `python3 verify.py --record` only after reviewing an intentional change. Python is the reference and test harness.
@@ -23,8 +23,8 @@ The reader itself only needs .NET and its published dependencies. The verifier p
 
 | Argument | Input | Domain meaning |
 |---|---|---|
-| fcis | [POC-04](../poc-04/architecture.yaml) | Three layers with separate allowed and expected dependencies, union restrictions, effect ownership, immutability and unresolved-call handling |
-| gate | [POC-13](../poc-13/architecture.yaml) | Seven mandatory checks with typed database layer and stream directions |
+| fcis | [POC-04](../../fcis/poc-04/architecture.yaml) | Three layers with separate allowed and expected dependencies, union restrictions, effect ownership, immutability and unresolved-call handling |
+| gate | [POC-13](../../fcis/poc-13/architecture.yaml) | Seven mandatory checks with typed database layer and stream directions |
 
 The caller chooses the profile, so a misspelled field cannot select another schema. [Document.cs](Reader/Document.cs) retains YAML source positions, detects duplicate keys before binding and rejects unsupported syntax. [Binding.cs](Reader/Binding.cs) enforces closed key sets, field types, qualified identifiers and relative paths. Only the Reader references YamlDotNet. The locked package version is 18.1.2.
 

@@ -13,13 +13,13 @@ import xml.etree.ElementTree as ET
 import yaml
 
 ROOT = Path(__file__).resolve().parent
-REPO = ROOT.parent
+FCIS = ROOT.parents[1] / "fcis"
 WORK = ROOT / ".work"
 SCAN = WORK / "src"
 
 
 def source(poc, name):
-    return (REPO / ("poc-" + poc) / name).read_text(encoding="utf-8-sig")
+    return (FCIS / ("poc-" + poc) / name).read_text(encoding="utf-8-sig")
 
 
 def records(poc, name, key):
@@ -36,7 +36,7 @@ def put(name, data):
 
 
 def load_run(poc):
-    with chdir(REPO / ("poc-" + poc)):
+    with chdir(FCIS / ("poc-" + poc)):
         sys.path.insert(0, str(Path.cwd()))
         try:
             return runpy.run_path("run.py")
@@ -135,7 +135,7 @@ namespace Shop.Core { public static class Logic { public static int Decide(int n
         )
     put("ts/tsconfig.json", source("08", "tsconfig.json"))
     (SCAN / "ts/node_modules").symlink_to(
-        REPO / "poc-08/node_modules", target_is_directory=True
+        FCIS / "poc-08/node_modules", target_is_directory=True
     )
     put(
         "ts/jsx.d.ts",
@@ -166,7 +166,7 @@ namespace Shop.Core { public static class Logic { public static int Decide(int n
                 ["modules/" + item["source"]],
             )
     subprocess.run(
-        [str(REPO / "poc-08/node_modules/.bin/tsc"), "-p", "ts"], cwd=SCAN, check=True
+        [str(FCIS / "poc-08/node_modules/.bin/tsc"), "-p", "ts"], cwd=SCAN, check=True
     )
     assert len(rows) == 301
     for row in rows.values():

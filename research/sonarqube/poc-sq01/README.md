@@ -19,12 +19,12 @@ Reference decisions come from committed experiments. This run regenerates the so
 
 | Input | Rows | Reference and adaptation |
 |---|---:|---|
-| POC-01 | 76 | [POC-05 .NET 11 source replay](../poc-05/results/replay.csv) of 72 marked examples and four unmarked controls. Preserve .g.cs and compile library support separately. |
-| POC-03 | 47 | [Union decisions](../poc-03/results/evidence.json). Isolate namespaces per trial, compile both layers in one assembly. Intentional policy variants share source shape. |
-| POC-06 | 33 | [Ownership candidate](../poc-06/results/matrix.csv). Omit 15 replays already represented by POC-01. |
-| POC-07 | 32 | [dependency-cruiser](../poc-07/results/decisions.csv) under the normal policy. Count only the importer. Target file findings remain in the snapshot. |
-| POC-08 | 65 | [CH TypeScript candidate](../poc-08/results/decisions.csv) with associated helper files. |
-| POC-DB01 | 48 | [Normal policy](../poc-db01/results/evidence.json). Isolate C# namespaces and use support signatures for cross-layer calls. Use the original TypeScript snippets. |
+| POC-01 | 76 | [POC-05 .NET 11 source replay](../../fcis/poc-05/results/replay.csv) of 72 marked examples and four unmarked controls. Preserve .g.cs and compile library support separately. |
+| POC-03 | 47 | [Union decisions](../../fcis/poc-03/results/evidence.json). Isolate namespaces per trial, compile both layers in one assembly. Intentional policy variants share source shape. |
+| POC-06 | 33 | [Ownership candidate](../../fcis/poc-06/results/matrix.csv). Omit 15 replays already represented by POC-01. |
+| POC-07 | 32 | [dependency-cruiser](../../fcis/poc-07/results/decisions.csv) under the normal policy. Count only the importer. Target file findings remain in the snapshot. |
+| POC-08 | 65 | [CH TypeScript candidate](../../fcis/poc-08/results/decisions.csv) with associated helper files. |
+| POC-DB01 | 48 | [Normal policy](../../database/poc-db01/results/evidence.json). Isolate C# namespaces and use support signatures for cross-layer calls. Use the original TypeScript snippets. |
 
 No CH policy is injected into Sonar. The C# build binds signatures without executing probes. The adapter body is a stub. This setup cannot compare assembly identity, actual DB effects or cross-service behavior. We inventory 112 unpaired scenarios separately from POC-02, 04, 05 and 09. Their units are model changes, build outcomes, cross-project evidence and two-version contracts. They are neither passes nor misses. Code quality issues on common support files, compiler diagnostics, opaque dispatch and policy-only labels remain visible outside the binary score. The analysis excludes security hotspots and quality gate outcomes.
 
@@ -36,8 +36,8 @@ Linux, Python 3.12, Node 24, .NET SDK 11.0.101. Start here in a fresh trusted ch
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
-npm ci --prefix ../poc-07
-npm ci --prefix ../poc-08
+npm ci --prefix ../../fcis/poc-07
+npm ci --prefix ../../fcis/poc-08
 python3 prepare.py
 python3 compare.py
 python3 -m unittest -v

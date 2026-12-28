@@ -24,7 +24,7 @@ In the default run, all **33** decisions matched the fixture expectations. Looki
 Use the full repository on Linux with Python 3.12 and .NET SDK 11.0.101. Only build trusted inputs. MSBuild can execute project targets. The scanner does not invoke the sample methods.
 
 ```bash
-cd poc-05
+cd research/fcis/poc-05
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt

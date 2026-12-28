@@ -42,7 +42,7 @@ purity:
   entities: [Shop.Order]
 ```
 
-The CLI reports eligible writes as FC012M. Review returns exit 3, or exit 1 with `unresolved: block`. A name that matches no eligible class gives SPEC007 at its line. Under this profile an ordinary `dotnet build` reports findings as information, so keep `ch-arch check` in CI as the gate. Check the [POC-14B comparison](../poc-14b/README.md) for scope, examples and limitations.
+The CLI reports eligible writes as FC012M. Review returns exit 3, or exit 1 with `unresolved: block`. A name that matches no eligible class gives SPEC007 at its line. Under this profile an ordinary `dotnet build` reports findings as information, so keep `ch-arch check` in CI as the gate. Check the [POC-14B comparison](../../fcis/poc-14b/README.md) for scope, examples and limitations.
 
 ## Verify enforcement
 
@@ -75,7 +75,7 @@ JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].
 
 ### Large reports
 
-A report lists every finding until it reaches 16 MiB. Beyond that it holds one entry per file and rule with a `count`, and a `summary` with the real totals. The decision and exit code stay the same. See [POC-14C](../poc-14c/README.md).
+A report lists every finding until it reaches 16 MiB. Beyond that it holds one entry per file and rule with a `count`, and a `summary` with the real totals. The decision and exit code stay the same. See [POC-14C](../../fcis/poc-14c/README.md).
 
 ### Generated code
 
@@ -119,7 +119,7 @@ Commit the initialized policy and project. Configure the runner with the SDK and
 
 The CLI uses the [CORE02 YAML reader](../poc-core02/Reader/Document.cs), the [CORE03 decision engine](../poc-core03/Core/Fcis.cs) and the [CORE04 process protocol](../poc-core04/README.md). A built-in adapter runs in a separate process under the consumer directory. The CLI validates the selected project, coverage and decision against the returned findings. A fresh compiler SARIF path per check prevents an old report from satisfying a later invocation. The package requests compiler telemetry only for the selected project during a CLI scan.
 
-The check targets the selected project's Release compilation, including generated code. Use a UTF-8 SDK-style, single-target .csproj. The template declines several target frameworks. [Central package management](../poc-14d/README.md) is supported. MSBuild can run arbitrary targets. Use trusted projects and package feeds. A pass does not prove mathematical purity or verify the full dependency graph, union rules, other projects or the seven-slot POC-13 profile.
+The check targets the selected project's Release compilation, including generated code. Use a UTF-8 SDK-style, single-target .csproj. The template declines several target frameworks. [Central package management](../../fcis/poc-14d/README.md) is supported. MSBuild can run arbitrary targets. Use trusted projects and package feeds. A pass does not prove mathematical purity or verify the full dependency graph, union rules, other projects or the seven-slot POC-13 profile.
 
 ## Reproduce the adoption test
 
@@ -127,6 +127,6 @@ From this directory in the framework checkout run `python3 verify.py` with .NET 
 
 [Recorded evidence](results/evidence.json) includes both measurements, exact commands, the observed diagnostic and regression names. Each trial starts at tool installation and includes the version check, two init calls, clean scan, injected clock read, failing scan, repair and successful rerun. Both must finish within 300 seconds. The warm run reuses package caches with a new checkout and tool directory. CI publishes its own timings with the packages and compares all deterministic results to the snapshot.
 
-To replay the same cases against packages built elsewhere, run `python3 verify.py --feed path/to/packages`. The [product workflow](../.github/workflows/product.yml) uses this for the product packages. It skips only the `build-version` case, which checks how this directory packs.
+To replay the same cases against packages built elsewhere, run `python3 verify.py --feed path/to/packages`. The [product workflow](../../../.github/workflows/product.yml) uses this for the product packages. It skips only the `build-version` case, which checks how this directory packs.
 
 These are scripted timings for a small fixture with a preconfigured local package source. They exclude creating the fixture, producing and downloading the package archive, SDK setup and human reading time. POC-14 will measure adoption in existing applications with a real feed and manual edits.

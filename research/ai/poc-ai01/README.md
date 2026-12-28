@@ -24,8 +24,8 @@ The four policy profiles cover POC-04 Core dependencies, purity, union rules and
 Use a full repository checkout with Git, Python 3.12 and Node 24. The benchmark uses a temporary Git repository and the existing DB01 TypeScript inspector with the dependencies locked by POC-08.
 
 ```sh
-npm ci --ignore-scripts --prefix poc-08
-cd poc-ai01
+npm ci --ignore-scripts --prefix research/fcis/poc-08
+cd research/ai/poc-ai01
 python3 -m pip install -r requirements.txt
 python3 -m unittest -v
 python3 benchmark.py
@@ -39,7 +39,7 @@ After a trusted base includes this experiment, place its files in a separate tru
 
 ```sh
 BASE_SHA=$(git -C "$OBJECT_REPO" merge-base "$PROTECTED_SHA" "$HEAD_SHA")
-python3 -I "$TRUSTED_ROOT/poc-ai01/integrity.py" \
+python3 -I "$TRUSTED_ROOT/research/ai/poc-ai01/integrity.py" \
   --repo "$OBJECT_REPO" --base "$BASE_SHA" --head "$HEAD_SHA"
 ```
 

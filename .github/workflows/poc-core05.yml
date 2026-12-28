@@ -2,14 +2,14 @@ name: POC-CORE05 install and check
 on:
   pull_request:
     paths: &inputs
-      - 'poc-core05/**'
-      - 'poc-core04/Host/**'
-      - 'poc-core03/Core/**'
-      - 'poc-core03/Directory.Build.props'
-      - 'poc-core02/Core/**'
-      - 'poc-core02/Reader/Document.cs'
-      - 'poc-core01/Analyzer/**'
-      - 'poc-core01/Directory.Build.props'
+      - 'research/core/poc-core05/**'
+      - 'research/core/poc-core04/Host/**'
+      - 'research/core/poc-core03/Core/**'
+      - 'research/core/poc-core03/Directory.Build.props'
+      - 'research/core/poc-core02/Core/**'
+      - 'research/core/poc-core02/Reader/Document.cs'
+      - 'research/core/poc-core01/Analyzer/**'
+      - 'research/core/poc-core01/Directory.Build.props'
       - 'src/CH.Purity/**'
       - '.github/workflows/poc-core05.yml'
   push:
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: poc-core05
+        working-directory: research/core/poc-core05
     steps:
       - uses: actions/checkout@v4
         with:

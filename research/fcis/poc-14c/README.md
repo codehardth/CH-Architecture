@@ -29,7 +29,7 @@ Tools that count `diagnostics` must add up `count` when `summary` is present. Un
 
 - The adapter measures its reply and summarizes only when the full one does not fit. No option turns this on.
 - The adapter sends the total number of findings. The CLI adds up the entries, compares the sum with the total and derives the decision again.
-- The limit belongs to this built-in adapter. Other [CORE04](../poc-core04/README.md) plugins keep 1 MiB.
+- The limit belongs to this built-in adapter. Other [CORE04](../../core/poc-core04/README.md) plugins keep 1 MiB.
 
 The harness puts a small program in front of `dotnet` that cuts or edits the adapter's answer. It tests an answer cut in half, half of the entries missing, a wrong count, a missing count, an empty list that claims to pass and extra output past the limit. All six fail the check.
 
@@ -38,7 +38,7 @@ The harness puts a small program in front of `dotnet` that cuts or edits the ada
 Use Linux with .NET SDK 11.0.101, a .NET 10.0.1xx SDK and Python 3.12. The run takes about four minutes.
 
 ```bash
-python3 poc-14c/verify.py
+python3 research/fcis/poc-14c/verify.py
 ```
 
 Add `--record` only when deliberately updating the evidence.

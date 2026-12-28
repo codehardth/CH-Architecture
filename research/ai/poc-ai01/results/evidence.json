@@ -256,14 +256,14 @@
       {
         "decision": "ADR-AI01-001",
         "detail": "trusted control changed",
-        "path": "poc-ai01/architecture.yaml",
+        "path": "research/ai/poc-ai01/architecture.yaml",
         "rule": "AI105",
         "status": "review"
       },
       {
         "decision": "ADR-AI01-001",
         "detail": "drivers enabled: Core",
-        "path": "poc-db01/architecture.yaml",
+        "path": "research/database/poc-db01/architecture.yaml",
         "rule": "AI102",
         "status": "block"
       }

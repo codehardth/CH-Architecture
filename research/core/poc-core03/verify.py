@@ -12,9 +12,9 @@ from tempfile import TemporaryDirectory
 import yaml
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-FCIS = ROOT / "poc-04"
-GATE = ROOT / "poc-13/architecture.yaml"
+ROOT = HERE.parents[2]
+FCIS = ROOT / "research/fcis/poc-04"
+GATE = ROOT / "research/fcis/poc-13/architecture.yaml"
 DLL = HERE / "Shell/bin/Release/net11.0/Shell.dll"
 CODES = {"pass": 0, "block": 1, "check-failed": 2, "review": 3}
 
@@ -78,7 +78,7 @@ def cli(profile, spec, data, status, reason=None):
 
 
 def gate_oracle():
-    baseline = ROOT / "poc-core01"
+    baseline = ROOT / "research/core/poc-core01"
     suite = runpy.run_path(str(baseline / "suite.py"))
     items = list(suite["cases"]())
     payload, expected = suite["batch"](items)

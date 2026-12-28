@@ -1,0 +1,85 @@
+# CH-Architecture Research
+
+เลือกหัวข้อแล้วเปิด README ของแต่ละ POC เพื่อดูสมมติฐาน วิธีรัน และข้อจำกัด ลิงก์ในคอลัมน์ Evidence เปิดผลการทดลองที่เก็บไว้ใน repo
+
+| กลุ่ม | ขอบเขต |
+|---|---|
+| [FCIS](#fcis) | ความบริสุทธิ์ของ Core, dependency, สัญญา API และการตรวจหลายกฎร่วมกัน |
+| [Core](#core) | การพัฒนา framework, policy engine, plugin, CLI และการใช้เครื่องมือตรวจตัวเอง |
+| [AI](#ai) | การแก้กฎสถาปัตยกรรมและความสอดคล้องของข้อมูลข้ามชั้น |
+| [Database](#database) | ขอบเขตการเข้าถึงฐานข้อมูล |
+| [Messaging](#messaging) | สัญญาข้อความ การส่งซ้ำ การกู้คืน และสิทธิ์เผยแพร่ event |
+| [SonarQube](#sonarqube) | การเทียบผล นำเข้า finding และบังคับใช้ Quality Gate |
+
+ดู [แผนงานวิจัย](../README.md#research) สำหรับหัวข้อที่วางแผนไว้ รวมถึง [IAM](../README.md#identity-and-access-management-track) และ [Discovery](../README.md#architecture-discovery-track) หากต้องการนำ CLI ไปใช้กับโปรเจกต์ของทีม ให้เริ่มที่ [คู่มือใช้งาน](../docs/getting-started.th.md)
+
+## วิธีรัน
+
+ใช้ checkout เต็มของ repo เพราะบางชุดใช้ analyzer หรือ fixture ร่วมกัน ตรวจเวอร์ชัน SDK และ directory ที่เริ่มรันจาก README ของชุดนั้น ตัวอย่างเช่น [ลองรัน gate ของ POC-04](../README.md#try-the-gate) เริ่มจาก root ของ repo
+
+เมื่อเพิ่มการทดลอง ให้เก็บโค้ด README และผลทดสอบไว้ด้วยกันใน `research/<group>/poc-<id>/` เพิ่มลิงก์ในหน้านี้ แล้วตรวจ path ที่ใช้ใน workflow และการทดสอบที่อ้างถึง POC อื่น
+
+## FCIS
+
+POC-01 preserves the original analyzer snapshot. All three candidates fell short of its strict benchmark thresholds. [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30) is documented in the original pull request.
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-01 · Purity](fcis/poc-01/README.md) | Which operations do three Roslyn analyzers flag? | 10.0.100 | [72-case comparison](fcis/poc-01/results/matrix.csv) |
+| [POC-02 · Dependencies](fcis/poc-02/README.md) | What changes when the model and implementation disagree? | 10.0.100 | [17 fixtures across four tools](fcis/poc-02/results/outcomes.md) |
+| [POC-03 · C# 15 unions](fcis/poc-03/README.md) | Can the compiler and analyzers prevent missing cases and executable payloads? | 11.0.101 | [47 cases](fcis/poc-03/results/outcomes.md) |
+| [POC-04 · Unified policy](fcis/poc-04/README.md) | Can a single specification catch violations and missing checks? | 11.0.101 | [32 scenarios](fcis/poc-04/results/outcomes.md) |
+| [POC-05 · Interprocedural purity](fcis/poc-05/README.md) | Which Core entry points reach a prohibited operation across assemblies? | 11.0.101 | [33 entry points and 72 replay cases](fcis/poc-05/results/outcomes.md) |
+| [POC-06 · Alias and escape analysis](fcis/poc-06/README.md) | Can the same helper mutate a fresh object and a borrowed one safely? | 11.0.101 | [48 probes](fcis/poc-06/results/outcomes.md) |
+| [POC-07 · Frontend architecture](fcis/poc-07/README.md) | Which TypeScript dependencies do four tools detect under one policy? | Node 24 | [32 importers](fcis/poc-07/results/outcomes.md) |
+| [POC-08 · Frontend purity](fcis/poc-08/README.md) | Can we trace hidden effects through helpers and distinguish database calls from data? | Node 24 | [65 probes](fcis/poc-08/results/outcomes.md) |
+| [POC-09 · REST contracts](fcis/poc-09/README.md) | Which OpenAPI changes break existing clients and examples? | Node 24 | [30 scenarios](fcis/poc-09/results/outcomes.md) |
+| [POC-10 · gRPC contracts](fcis/poc-10/README.md) | Which Protobuf changes break generated clients and streaming modes? | Node 24 | [29 scenarios](fcis/poc-10/results/outcomes.md) |
+| [POC-11 · SSE and WebSocket](fcis/poc-11/README.md) | Do observed messages conform to channel, direction and schema? | Node 24 | [39 scenarios](fcis/poc-11/results/outcomes.md) |
+| [POC-13 · Unified gate](fcis/poc-13/README.md) | Can seven checks share one gate and evidence format? | 11.0.101 + Node 24 | [26 scenarios](fcis/poc-13/results/evidence.json) |
+| [POC-14B · Entity mutation and purity profiles](fcis/poc-14b/README.md) | Which entity mutations move to review under the pragmatic profile? | 11.0.101 + 10.0.1xx | [24 cases](fcis/poc-14b/results/evidence.json) |
+| [POC-14C · Large reports](fcis/poc-14c/README.md) | Can a report retain its verdict and counts when it exceeds the size limit? | 11.0.101 + 10.0.1xx | [13 cases](fcis/poc-14c/results/evidence.json) |
+| [POC-14D · Central package management](fcis/poc-14d/README.md) | Can a .NET 10 consumer install the analyzer with centrally managed versions? | .NET 10 consumer | [20 cases](fcis/poc-14d/results/evidence.json) |
+
+## Core
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-CORE01 · Python and C#](core/poc-core01/README.md) | Do both implementations reach the same gate decisions? | 11.0.101 + Python 3.12 | [16,492 cases](core/poc-core01/results/correctness.json) |
+| [POC-CORE02 · Typed specification](core/poc-core02/README.md) | Can a typed reader preserve YAML diagnostics and source locations? | 11.0.101 + Python 3.12 | [96 checks](core/poc-core02/results/evidence.json) |
+| [POC-CORE03 · Policy engine](core/poc-core03/README.md) | Can a functional policy engine replay both gate and dependency decisions? | 11.0.101 + Python 3.12 | [Gate and graph results](core/poc-core03/results/evidence.json) |
+| [POC-CORE04 · Plugin protocol](core/poc-core04/README.md) | Can a .NET host detect missing or invalid evidence from Python and Node adapters? | 11.0.101 + Node 24 + Python 3.12 | [Protocol and live scans](core/poc-core04/results/evidence.json) |
+| [POC-CORE05 · CLI distribution](core/poc-core05/README.md) | Can another repository install the CLI and analyzer from packages? | .NET 10 and 11 | [Installation results](core/poc-core05/results/evidence.json) |
+| [POC-CORE06 · Self-hosting](core/poc-core06/README.md) | Can the framework detect violations in its own project graph and builds? | 11.0.101 + 10.0.1xx | [12 projects and 23 violations](core/poc-core06/results/evidence.json) |
+
+## AI
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-AI01 · Specification integrity](ai/poc-ai01/README.md) | Can a trusted baseline detect weakened policy and removed checks? | Python 3.12 + Node 24 | [Integrity results](ai/poc-ai01/results/evidence.json) |
+| [POC-AI02 · Cross-layer consistency](ai/poc-ai02/README.md) | Do data units, precision and nullability survive across layers? | Python 3.12 + 11.0.101 + Node 24 | [Consistency results](ai/poc-ai02/results/evidence.json) |
+
+## Database
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-DB01 · Database access](database/poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](database/poc-db01/results/outcomes.md) |
+
+## Messaging
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-MQ01 · Messaging boundaries](messaging/poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](messaging/poc-mq01/results/outcomes.md) |
+| [POC-MQ02 · Message contracts](messaging/poc-mq02/README.md) | Which message changes fail during a rolling deployment even when both same-version pairs pass? | Node 24 | [53 scenarios](messaging/poc-mq02/results/outcomes.md) |
+| [POC-MQ03 · Outbox and inbox](messaging/poc-mq03/README.md) | Which transaction boundaries protect orders and inventory when a worker dies? | Python 3.12 + PostgreSQL 17 + RabbitMQ 4 | [23 scenarios](messaging/poc-mq03/results/outcomes.md) |
+| [POC-MQ04 · Consumer idempotency](messaging/poc-mq04/README.md) | When can a Wolverine consumer repeat a reservation despite deduplication? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [20 scenarios](messaging/poc-mq04/results/outcomes.md) |
+| [POC-MQ05 · Retries and dead letters](messaging/poc-mq05/README.md) | Does a broker ACK mean the reservation was committed, and where does a failed message go? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 Management | [20 scenarios](messaging/poc-mq05/results/outcomes.md) |
+| [POC-MQ06 · Event ownership](messaging/poc-mq06/README.md) | Which publishers, bindings and actual receivers violate the event contract? | .NET 10.0.405 + RabbitMQ 4 Management | [23 scenarios](messaging/poc-mq06/results/outcomes.md) |
+
+## SonarQube
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-SQ01 · Native comparison](sonarqube/poc-sq01/README.md) | Which findings overlap with SonarQube Community Build? | 11.0.101 + Node 24 | [Comparison](sonarqube/poc-sq01/results/outcomes.md) |
+| [POC-SQ02 · External issues](sonarqube/poc-sq02/README.md) | Do imported findings retain their locations and call paths? | 11.0.101 + Python 3.12 | [Three layouts](sonarqube/poc-sq02/results/outcomes.md) |
+| [POC-SQ03 · Quality Gate and CI](sonarqube/poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](sonarqube/poc-sq03/results/main.json) |

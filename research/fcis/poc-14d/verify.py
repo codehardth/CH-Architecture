@@ -326,7 +326,7 @@ def main():
     else:
         import sys
 
-        sys.path.insert(0, str(HERE.parent / "poc-core05"))
+        sys.path.insert(0, str(HERE.parents[1] / "core/poc-core05"))
         import verify as core05
 
         shutil.rmtree(core05.WORK / "feed", ignore_errors=True)

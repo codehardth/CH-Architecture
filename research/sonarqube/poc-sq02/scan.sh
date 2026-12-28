@@ -5,10 +5,10 @@ cd "$(dirname "$0")"
 mkdir -p .work
 stage=$(mktemp -d "$PWD/.work/scan.XXXXXXXX")
 mkdir "$stage/Demo"
-cp ../poc-05/Demo/Directory.Build.props "$stage/Demo/"
+cp ../../fcis/poc-05/Demo/Directory.Build.props "$stage/Demo/"
 for project in Core Pricing Rules Vendor; do
   mkdir "$stage/Demo/$project"
-  cp ../poc-05/Demo/"$project"/*.{cs,csproj} "$stage/Demo/$project/"
+  cp ../../fcis/poc-05/Demo/"$project"/*.{cs,csproj} "$stage/Demo/$project/"
 done
 python3 export.py --root "$stage/Demo" > "$stage/report.json"
 cmp results/report.json "$stage/report.json"

@@ -43,7 +43,7 @@ def run(work):
 
     demo = work / "Demo"
     shutil.copytree(
-        ROOT / "poc-04/Demo", demo, ignore=shutil.ignore_patterns("bin", "obj", ".work")
+        ROOT / "research/fcis/poc-04/Demo", demo, ignore=shutil.ignore_patterns("bin", "obj", ".work")
     )
     cs = demo / "Core/Orders.cs"
     cs.write_text(
@@ -190,7 +190,7 @@ def run(work):
     )
     probe("sse-wrong-way", "sse", "block", action="receive")
     probe("sse-truncated", "sse", "review", capture=write("partial.sse", "data: {"))
-    probe("sse-missing", "sse", "check-failed", capture="poc-13/absent.sse")
+    probe("sse-missing", "sse", "check-failed", capture="research/fcis/poc-13/absent.sse")
     probe("ws-wrong-way", "ws", "block", action="send")
     probe(
         "ws-extra",

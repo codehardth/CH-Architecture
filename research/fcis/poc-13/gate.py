@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib, json, subprocess, sys, tempfile, yaml
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[2]
 CODES = {"pass": 0, "block": 1, "check-failed": 2, "review": 3}
 SLOTS = {
     "backend": {"root", "policy"},
@@ -82,7 +82,7 @@ def decode(result, required):
 
 
 def grpc(paths, policy, work):
-    binary = ROOT / "poc-10/node_modules/.bin/buf"
+    binary = ROOT / "research/fcis/poc-10/node_modules/.bin/buf"
     require(
         policy["version"] == 1
         and set(policy["requiredClients"]) == {"connectGrpcWeb", "grpcWebText"}
@@ -173,7 +173,7 @@ def execute(name, cfg, work):
                     p["policy"],
                     "--json",
                 ],
-                ROOT / "poc-04",
+                ROOT / "research/fcis/poc-04",
                 timeout=240,
             ),
             {"diagnostics", "coverage"},
@@ -204,7 +204,7 @@ def execute(name, cfg, work):
                     "--response",
                     p["response"],
                 ],
-                ROOT / "poc-09",
+                ROOT / "research/fcis/poc-09",
             ),
             {"hash", "wire", "diff", "compiler", "watch"},
         )
@@ -219,7 +219,7 @@ def execute(name, cfg, work):
                     cfg["address"],
                     cfg["action"],
                 ],
-                ROOT / "poc-11",
+                ROOT / "research/fcis/poc-11",
                 p["capture"].read_bytes(),
             ),
             {"reason"},
@@ -248,7 +248,7 @@ def execute(name, cfg, work):
     input_path = work / "input.json"
     output = work / "output.json"
     input_path.write_text(json.dumps(payload))
-    rc, _, err = run(["node", ROOT / "poc-db01/inspect.mjs", input_path, output])
+    rc, _, err = run(["node", ROOT / "research/database/poc-db01/inspect.mjs", input_path, output])
     require(rc == 0, "DB compilation failed " + err[:240])
     hits = json.loads(output.read_text())["target"]
     require(

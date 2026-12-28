@@ -29,7 +29,7 @@ if message["operation"] == "describe":
     sys.exit(1 if mode == "handshake-exit" else 0)
 
 message.pop("inputs")
-baseline = json.loads(Path("../poc-13/results/evidence.json").read_text())["baseline"][
+baseline = json.loads(Path("../../fcis/poc-13/results/evidence.json").read_text())["baseline"][
     "results"
 ]
 evidence = next(r["evidence"] for r in baseline if r["check"] == slot)
@@ -96,7 +96,7 @@ elif mode == "no-core-block":
     exit_code = 1
 elif mode in ("cycle", "orphan", "assembly-mismatch", "unbuilt-purity"):
     # POC-04 stops before the build in the first three. A purity finding needs a build.
-    recorded = json.loads(Path("../poc-04/results/evidence.json").read_text())["cases"]
+    recorded = json.loads(Path("../../fcis/poc-04/results/evidence.json").read_text())["cases"]
     evidence = recorded["cycle" if mode == "unbuilt-purity" else mode]
     if mode == "unbuilt-purity":
         evidence["diagnostics"][0]["id"] = "FC012"

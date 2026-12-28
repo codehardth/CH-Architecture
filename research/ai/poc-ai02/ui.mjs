@@ -2,7 +2,7 @@
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-const ts = createRequire(new URL("../poc-08/package.json", import.meta.url))(
+const ts = createRequire(new URL("../../fcis/poc-08/package.json", import.meta.url))(
   "typescript",
 );
 const file = process.argv[2];

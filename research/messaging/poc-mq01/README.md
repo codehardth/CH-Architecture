@@ -51,7 +51,7 @@ In the paired adapter cases, calling `Outbox.Save(id)` from Shell passes. Return
 Use Linux with .NET SDK 11.0.101, Node 24, npm 11 and Python 3.12.
 
 ```bash
-cd poc-mq01
+cd research/messaging/poc-mq01
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
@@ -63,4 +63,4 @@ The runner restores NuGet in locked mode and compares both reports byte for byte
 
 ## Limits
 
-This is a standalone fixture experiment. It does not change the installed CLI, inspect arbitrary solutions or enforce every package reference. A layer label is supplied by the harness. Coverage is limited to configured assemblies, packages and the syntax exercised here. Unused references, reflection, indirect wrappers, nested generic types such as `Task<IChannel>`, whole adapter modules passed as values, callbacks inside option objects, other standard library base classes such as `Stream`, type erasure, computed imports and dispatch through dependency injection can hide access. Review can include benign callbacks. The test does not assess message compatibility, transactions, delivery, ordering, retries or idempotency. Those questions belong to the [remaining messaging experiments](../README.md#messaging-track).
+This is a standalone fixture experiment. It does not change the installed CLI, inspect arbitrary solutions or enforce every package reference. A layer label is supplied by the harness. Coverage is limited to configured assemblies, packages and the syntax exercised here. Unused references, reflection, indirect wrappers, nested generic types such as `Task<IChannel>`, whole adapter modules passed as values, callbacks inside option objects, other standard library base classes such as `Stream`, type erasure, computed imports and dispatch through dependency injection can hide access. Review can include benign callbacks. The test does not assess message compatibility, transactions, delivery, ordering, retries or idempotency. Those questions belong to the [remaining messaging experiments](../../../README.md#messaging-track).

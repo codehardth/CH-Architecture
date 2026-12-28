@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "poc-13"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "fcis/poc-13"))
 import gate
 
 CAPABILITIES = {

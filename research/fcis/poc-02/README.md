@@ -67,7 +67,7 @@ The [separate Guardian CLI probe](results/guardian-cli-probe.json) failed to con
 Tested on Linux with Python 3.12.16, PyYAML 6.0.3, Node.js 24.24.0, npm 11.21.3 and .NET SDK 10.0.100. Use an isolated checkout with npm and NuGet access. The SDK is pinned in this directory. The recorded run used a local NuGet package feed. Set `POC_FEED` to an absolute feed path to use one, or leave it unset for configured NuGet sources.
 
 ```bash
-cd poc-02
+cd research/fcis/poc-02
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt

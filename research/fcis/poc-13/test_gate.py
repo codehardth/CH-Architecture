@@ -21,7 +21,7 @@ class GateTests(unittest.TestCase):
             parse(self.text.replace("action: receive", "action: typo"))
 
     def test_paths(self):
-        for bad in ("/etc/passwd", "poc-13/../README.md"):
+        for bad in ("/etc/passwd", "research/fcis/poc-13/../poc-13/README.md"):
             with self.assertRaises(ValueError):
                 resolve(bad)
 

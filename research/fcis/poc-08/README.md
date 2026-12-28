@@ -15,7 +15,7 @@ In `helper-local` and `helper-input`, an identical helper calls `a.push(1)`. CH 
 Use a trusted Linux checkout with Node 24 (tested on 24.24.0) and npm 11.21.3. This experiment runs independently of POC-06 and POC-07.
 
 ```bash
-cd poc-08
+cd research/fcis/poc-08
 npm ci --ignore-scripts
 npm test
 ```

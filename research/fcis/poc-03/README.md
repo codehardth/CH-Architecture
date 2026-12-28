@@ -54,7 +54,7 @@ Each paired fixture reuses the exact C# and reference selection of its baseline.
 Use Linux, .NET SDK **11.0.101**, C# 15, Python 3.12 and PyYAML 6.0.3. Roslyn assemblies come from the pinned SDK. No preview language flag or additional NuGet analyzer package is needed.
 
 ```bash
-cd poc-03
+cd research/fcis/poc-03
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt

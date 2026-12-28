@@ -6,11 +6,11 @@ import assert from "node:assert/strict";
 
 // Reuse the exact TypeScript and declaration versions locked by POC-08.
 const require08 = createRequire(
-  new URL("../poc-08/package.json", import.meta.url),
+  new URL("../../fcis/poc-08/package.json", import.meta.url),
 );
 const ts = require08("typescript");
 const modules = fileURLToPath(
-  new URL("../poc-08/node_modules", import.meta.url),
+  new URL("../../fcis/poc-08/node_modules", import.meta.url),
 );
 const [input, output] = process.argv.slice(2);
 const { policy, cases } = JSON.parse(fs.readFileSync(input, "utf8"));

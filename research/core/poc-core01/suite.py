@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-PREVIOUS = HERE.parent / "poc-13"
+PREVIOUS = HERE.parents[1] / "fcis/poc-13"
 PUBLISH = HERE / ".work/publish"
 PROGRAMS = {
     "python": [sys.executable, str(HERE / "gate.py")],

@@ -10,9 +10,9 @@ import sys
 import yaml
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[2]
 DLL = HERE / "Reader/bin/Release/net11.0/Reader.dll"
-PROFILES = {"fcis": "poc-04", "gate": "poc-13"}
+PROFILES = {"fcis": "research/fcis/poc-04", "gate": "research/fcis/poc-13"}
 BASE = {
     k: (ROOT / folder / "architecture.yaml").read_text()
     for k, folder in PROFILES.items()
@@ -101,7 +101,7 @@ def cases():
         )
 
     # Replay the YAML-only deltas. Project and source edits belong to POC-04.
-    historical = yaml.safe_load((ROOT / "poc-04/cases.yaml").read_text())
+    historical = yaml.safe_load((ROOT / "research/fcis/poc-04/cases.yaml").read_text())
 
     def replay(name):
         case = historical[name]

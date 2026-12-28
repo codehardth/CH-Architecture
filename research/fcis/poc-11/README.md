@@ -19,7 +19,7 @@ Nine blocked captures would pass a weak check that accepts data matching **any**
 ## Reproduce with Node 24
 
 ```sh
-cd poc-11
+cd research/fcis/poc-11
 npm ci --ignore-scripts
 npm test
 printf '%s' '{"event":"order.subscribe","data":{"id":"A1"}}' | node check.mjs asyncapi.yaml ws /socket receive

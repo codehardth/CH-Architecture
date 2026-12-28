@@ -4,7 +4,7 @@
 
 รุ่น Preview ใช้ `ch-arch` ตรวจทิศทาง dependency ทั้ง solution หรือตรวจ purity ของ Core ทีละโปรเจกต์ได้ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมแก้โค้ดหรือส่งให้คนรีวิว
 
-[เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [ตั้งค่า IntelliSense](docs/getting-started.th.md#editor) · [สร้างแพ็กเกจและตั้งค่า CI (English)](docs/product.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
+[เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [ตั้งค่า IntelliSense](docs/getting-started.th.md#editor) · [สร้างแพ็กเกจและตั้งค่า CI (English)](docs/product.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [งานวิจัย](research/README.md) · [แผนงาน](#roadmap)
 
 ## ปัญหาที่แก้
 
@@ -24,7 +24,7 @@ public static bool IsFree(int utcDay) => utcDay == 1;
 
 ### เมื่อรับคำสั่งซื้อ ใครตัดสินใจ ใครบันทึกผล
 
-ใน [ตัวอย่างสามเลเยอร์](poc-04/README.md) [Shell](poc-04/Demo/Shell/Program.cs) ส่งคำสั่งซื้อให้ [Core](poc-04/Demo/Core/Orders.cs) ตัดสินจากยอดเงินหน่วยเซนต์ แล้วนำผลที่ได้ไปบันทึกใน [Outbox](poc-04/Demo/Infrastructure/Outbox.cs) ที่เก็บข้อมูลในหน่วยความจำ
+ใน [ตัวอย่างสามเลเยอร์](research/fcis/poc-04/README.md) [Shell](research/fcis/poc-04/Demo/Shell/Program.cs) ส่งคำสั่งซื้อให้ [Core](research/fcis/poc-04/Demo/Core/Orders.cs) ตัดสินจากยอดเงินหน่วยเซนต์ แล้วนำผลที่ได้ไปบันทึกใน [Outbox](research/fcis/poc-04/Demo/Infrastructure/Outbox.cs) ที่เก็บข้อมูลในหน่วยความจำ
 
 ```mermaid
 sequenceDiagram
@@ -52,8 +52,8 @@ sequenceDiagram
 | Core มีการอ่านเวลาหรือเปลี่ยนสถานะที่ไม่ควรเกิดขึ้นหรือไม่ | [คู่มือ CLI พร้อมตัวอย่างที่ลองได้](docs/getting-started.th.md) | แพ็กเกจ preview สำหรับ Core ทีละหนึ่ง `.csproj` ใช้ .NET SDK 10 หรือ 11 |
 | โปรเจกต์ใดอ้างถึงกันได้ มี dependency วนเป็นวงจรหรือไม่ | [ตรวจ solution](docs/getting-started.th.md#solution) | ตรวจ `ProjectReference` โดยตรงของทุก C# project ใน `.sln` หรือ `.slnx` |
 | Core อ้างถึง Infrastructure ผิดทิศทาง หรือ Shell จัดการผลลัพธ์ไม่ครบหรือไม่ | [POC-04](#try-the-gate) | ตรวจตัวอย่างสามเลเยอร์ด้วย Python และ .NET 11 ใน repo นี้ |
-| การเปลี่ยน API ทำให้ client เดิมพังหรือไม่ | [REST](poc-09/README.md) · [gRPC](poc-10/README.md) · [SSE / WebSocket](poc-11/README.md) | ทดลองกับสัญญาและข้อมูลตัวอย่างของแต่ละ POC |
-| ต้องการตรวจหลายส่วนพร้อมกัน | [POC-13](poc-13/README.md) | รวมผลจากตัวตรวจ 7 ด้านบนชุดตัวอย่างที่กำหนด |
+| การเปลี่ยน API ทำให้ client เดิมพังหรือไม่ | [REST](research/fcis/poc-09/README.md) · [gRPC](research/fcis/poc-10/README.md) · [SSE / WebSocket](research/fcis/poc-11/README.md) | ทดลองกับสัญญาและข้อมูลตัวอย่างของแต่ละ POC |
+| ต้องการตรวจหลายส่วนพร้อมกัน | [POC-13](research/fcis/poc-13/README.md) | รวมผลจากตัวตรวจ 7 ด้านบนชุดตัวอย่างที่กำหนด |
 
 หลัง [ติดตั้ง CLI และเพิ่ม NuGet source](docs/getting-started.th.md#install) ให้รันจาก root ของแอปที่เชื่อถือได้ เปลี่ยน path เป็นโปรเจกต์ Core ของทีม
 
@@ -90,48 +90,23 @@ flowchart LR
 
 ## Experiments
 
-| Experiment | Question | SDK | Evidence |
-|---|---|---|---|
-| [POC-01 · Purity](poc-01/README.md) | Which operations do three Roslyn analyzers flag? | 10.0.100 | [72-case comparison](poc-01/results/matrix.csv) |
-| [POC-02 · Dependencies](poc-02/README.md) | What changes when the model and implementation disagree? | 10.0.100 | [17 fixtures across four tools](poc-02/results/outcomes.md) |
-| [POC-03 · C# 15 unions](poc-03/README.md) | Can the compiler and analyzers prevent missing cases and executable payloads? | 11.0.101 | [47 cases](poc-03/results/outcomes.md) |
-| [POC-04 · Unified policy](poc-04/README.md) | Can a single specification catch violations and missing checks? | 11.0.101 | [32 scenarios](poc-04/results/outcomes.md) |
-| [POC-05 · Interprocedural purity](poc-05/README.md) | Which Core entry points reach a prohibited operation across assemblies? | 11.0.101 | [33 entry points and 72 replay cases](poc-05/results/outcomes.md) |
-| [POC-06 · Alias and escape analysis](poc-06/README.md) | Can the same helper mutate a fresh object and a borrowed one safely? | 11.0.101 | [48 probes](poc-06/results/outcomes.md) |
-| [POC-07 · Frontend architecture](poc-07/README.md) | Which TypeScript dependencies do four tools detect under one policy? | Node 24 | [32 importers](poc-07/results/outcomes.md) |
-| [POC-08 · Frontend purity](poc-08/README.md) | Can we trace hidden effects through helpers and distinguish database calls from data? | Node 24 | [65 probes](poc-08/results/outcomes.md) |
-| [POC-09 · REST contracts](poc-09/README.md) | Which OpenAPI changes break existing clients and examples? | Node 24 | [30 scenarios](poc-09/results/outcomes.md) |
-| [POC-10 · gRPC contracts](poc-10/README.md) | Which Protobuf changes break generated clients and streaming modes? | Node 24 | [29 scenarios](poc-10/results/outcomes.md) |
-| [POC-SQ01 · Native comparison](poc-sq01/README.md) | Which findings overlap with SonarQube Community Build? | 11.0.101 + Node 24 | [Comparison](poc-sq01/results/outcomes.md) |
-| [POC-11 · SSE and WebSocket](poc-11/README.md) | Do observed messages conform to channel, direction and schema? | Node 24 | [39 scenarios](poc-11/results/outcomes.md) |
-| [POC-SQ02 · External issues](poc-sq02/README.md) | Do imported findings retain their locations and call paths? | 11.0.101 + Python 3.12 | [Three layouts](poc-sq02/results/outcomes.md) |
-| [POC-13 · Unified gate](poc-13/README.md) | Can seven checks share one gate and evidence format? | 11.0.101 + Node 24 | [26 scenarios](poc-13/results/evidence.json) |
-| [POC-SQ03 · Quality Gate and CI](poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](poc-sq03/results/main.json) |
-| [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
-| [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](poc-mq01/results/outcomes.md) |
-| [POC-MQ02 · Message contracts](poc-mq02/README.md) | Which message changes fail during a rolling deployment even when both same-version pairs pass? | Node 24 | [53 scenarios](poc-mq02/results/outcomes.md) |
-| [POC-MQ03 · Outbox and inbox](poc-mq03/README.md) | Which transaction boundaries protect orders and inventory when a worker dies? | Python 3.12 + PostgreSQL 17 + RabbitMQ 4 | [23 scenarios](poc-mq03/results/outcomes.md) |
-| [POC-MQ04 · Consumer idempotency](poc-mq04/README.md) | When can a Wolverine consumer repeat a reservation despite deduplication? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [20 scenarios](poc-mq04/results/outcomes.md) |
-| [POC-MQ05 · Retries and dead letters](poc-mq05/README.md) | Does a broker ACK mean the reservation was committed, and where does a failed message go? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 Management | [20 scenarios](poc-mq05/results/outcomes.md) |
-| [POC-MQ06 · Event ownership](poc-mq06/README.md) | Which publishers, bindings and actual receivers violate the event contract? | .NET 10.0.405 + RabbitMQ 4 Management | [23 scenarios](poc-mq06/results/outcomes.md) |
-
-Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
+[สารบัญงานวิจัยและผลการทดลอง](research/README.md) แยกตามกลุ่ม [FCIS](research/README.md#fcis), [Core](research/README.md#core), [AI](research/README.md#ai), [Database](research/README.md#database), [Messaging](research/README.md#messaging) และ [SonarQube](research/README.md#sonarqube)
 
 ## Try the gate
 
-ทดลองตรวจระบบรับคำสั่งซื้อสามเลเยอร์จาก root ของ CH-Architecture บน Linux ที่มี Python 3.12 และ .NET SDK 11.0.101 ใช้ repo ฉบับเต็มที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งของโปรเจกต์ได้ ตัวอย่างนี้มี [policy ของตัวเอง](poc-04/architecture.yaml) และรันได้โดยไม่ต้องติดตั้ง CLI
+ทดลองตรวจระบบรับคำสั่งซื้อสามเลเยอร์จาก root ของ CH-Architecture บน Linux ที่มี Python 3.12 และ .NET SDK 11.0.101 ใช้ repo ฉบับเต็มที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งของโปรเจกต์ได้ ตัวอย่างนี้มี [policy ของตัวเอง](research/fcis/poc-04/architecture.yaml) และรันได้โดยไม่ต้องติดตั้ง CLI
 
 ```bash
-cd poc-04
+cd research/fcis/poc-04
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 python3 gate.py --json
 ```
 
-ตัวอย่างเดิมควรได้ `"status": "pass"` และ `diagnostics` เป็นรายการว่าง ลองเทียบ `projectReferences` กับ `observedUses` เพื่อดูความต่างระหว่างสิ่งที่โปรเจกต์อ้างถึงกับสิ่งที่โค้ดใช้จริง ใน [กรณี forbidden-unused](poc-04/results/outcomes.md) Core อ้างถึง Infrastructure โดยไม่ได้เรียกใช้เลย จึง build ผ่าน แต่ตัวตรวจรายงาน AR004 ให้ลบ reference ที่ผิดกฎออก
+ตัวอย่างเดิมควรได้ `"status": "pass"` และ `diagnostics` เป็นรายการว่าง ลองเทียบ `projectReferences` กับ `observedUses` เพื่อดูความต่างระหว่างสิ่งที่โปรเจกต์อ้างถึงกับสิ่งที่โค้ดใช้จริง ใน [กรณี forbidden-unused](research/fcis/poc-04/results/outcomes.md) Core อ้างถึง Infrastructure โดยไม่ได้เรียกใช้เลย จึง build ผ่าน แต่ตัวตรวจรายงาน AR004 ให้ลบ reference ที่ผิดกฎออก
 
-The coordinator distinguishes pass (0), block (1), incomplete check (2) and human review (3). Read the [policy](poc-04/architecture.yaml) and [scope limits](poc-04/README.md#limits) before using the results. A clean scan cannot prove that every path is pure.
+The coordinator distinguishes pass (0), block (1), incomplete check (2) and human review (3). Read the [policy](research/fcis/poc-04/architecture.yaml) and [scope limits](research/fcis/poc-04/README.md#limits) before using the results. A clean scan cannot prove that every path is pure.
 
 ## Roadmap
 
@@ -170,16 +145,16 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) �
 <a id="research"></a>
 ### R&D
 
-**Self-check** · [POC-CORE06](poc-core06/README.md) checks the framework’s project boundaries and runs the packaged CLI against its three Core projects. The [CORE05 preview](poc-core05/README.md) packages the Core purity check for other repositories. [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
+**Self-check** · [POC-CORE06](research/core/poc-core06/README.md) checks the framework’s project boundaries and runs the packaged CLI against its three Core projects. The [CORE05 preview](research/core/poc-core05/README.md) packages the Core purity check for other repositories. [POC-AI01](research/ai/poc-ai01/README.md) and [POC-AI02](research/ai/poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
 |---|---|---|
 | POC-12 | GraphQL contracts · Deferred (low) | Which schema changes invalidate actual queries, mutations or subscriptions? |
 | POC-14 | Real-world validation · High | Measure detection rates, false positives, coverage gaps and [installation effort](#five-minute-installation-goal) in existing applications. |
 | [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30) | Generated code and object initialization · Complete | Summarize generator output, retain counts for accepted generators, distinguish construction from mutation and verify physical source identity under `#line`. |
-| [POC-14B](poc-14b/README.md) | Entity mutation and purity profiles · Fixture verified | [24 cases](poc-14b/results/evidence.json) produced 25 findings in each profile. Pragmatic moved four to review and keeps ordinary builds working. Strict remains the default. |
-| [POC-14C](poc-14c/README.md) | Large reports · Fixture verified | [13 cases](poc-14c/results/evidence.json) keep the decision and counts past the old 1 MiB limit. Reports over 16 MiB become a summary per file and rule. Incomplete results never pass. |
-| [POC-14D](poc-14d/README.md) | Central package management and .NET 10 SDK · Verified | [20 cases](poc-14d/results/evidence.json) cover installation, restore and analyzer version checks on a runner with only .NET 10. |
+| [POC-14B](research/fcis/poc-14b/README.md) | Entity mutation and purity profiles · Fixture verified | [24 cases](research/fcis/poc-14b/results/evidence.json) produced 25 findings in each profile. Pragmatic moved four to review and keeps ordinary builds working. Strict remains the default. |
+| [POC-14C](research/fcis/poc-14c/README.md) | Large reports · Fixture verified | [13 cases](research/fcis/poc-14c/results/evidence.json) keep the decision and counts past the old 1 MiB limit. Reports over 16 MiB become a summary per file and rule. Incomplete results never pass. |
+| [POC-14D](research/fcis/poc-14d/README.md) | Central package management and .NET 10 SDK · Verified | [20 cases](research/fcis/poc-14d/results/evidence.json) cover installation, restore and analyzer version checks on a runner with only .NET 10. |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
 
 [The first domain trial](https://github.com/codehardth/CH-Architecture/pull/30) reported 956 hand-written findings after separating generator output and initialization. The author identified 737 as entity state changes. These counts are a starting point for POC-14B. Establish ground truth before claiming a false-positive rate. The trial used a copy with central package management removed.
@@ -190,17 +165,17 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 
 | Stage | Experiment | Evidence needed |
 |---|---|---|
-| [POC-CORE01](poc-core01/README.md) | Python vs C# .NET 11 | [16,492 cases](poc-core01/results/correctness.json), [benchmarks](poc-core01/results/benchmark.json), deployment, maintainability, CH.Purity self-check and [ADR](poc-core01/ADR-CORE01-001.md) |
-| [POC-CORE02](poc-core02/README.md) | Strongly typed architecture specification | [96 checks](poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
-| [POC-CORE03](poc-core03/README.md) | Functional policy engine | [C# union decisions](poc-core03/results/evidence.json) across 16,492 gate cases, 32 FCIS replays, 512 graphs and 25 additional probes |
-| [POC-CORE04](poc-core04/README.md) | Analyzer plugin protocol | [48 probes and two live scans](poc-core04/results/evidence.json) with a .NET 11 host, Python and Node.js adapters, coverage checks and failure handling |
-| [POC-CORE05](poc-core05/README.md) | CH.Architecture CLI and distribution | [Installation evidence](poc-core05/results/evidence.json) for a .NET tool, NuGet analyzer, repeatable init, text, JSON and SARIF output |
+| [POC-CORE01](research/core/poc-core01/README.md) | Python vs C# .NET 11 | [16,492 cases](research/core/poc-core01/results/correctness.json), [benchmarks](research/core/poc-core01/results/benchmark.json), deployment, maintainability, CH.Purity self-check and [ADR](research/core/poc-core01/ADR-CORE01-001.md) |
+| [POC-CORE02](research/core/poc-core02/README.md) | Strongly typed architecture specification | [96 checks](research/core/poc-core02/results/evidence.json) across the POC-04 and POC-13 YAML profiles, with typed C# models and source diagnostics |
+| [POC-CORE03](research/core/poc-core03/README.md) | Functional policy engine | [C# union decisions](research/core/poc-core03/results/evidence.json) across 16,492 gate cases, 32 FCIS replays, 512 graphs and 25 additional probes |
+| [POC-CORE04](research/core/poc-core04/README.md) | Analyzer plugin protocol | [48 probes and two live scans](research/core/poc-core04/results/evidence.json) with a .NET 11 host, Python and Node.js adapters, coverage checks and failure handling |
+| [POC-CORE05](research/core/poc-core05/README.md) | CH.Architecture CLI and distribution | [Installation evidence](research/core/poc-core05/results/evidence.json) for a .NET tool, NuGet analyzer, repeatable init, text, JSON and SARIF output |
 | CORE05 adoption check | [Install in a different repository in five minutes](#five-minute-installation-goal) | Timed clean checkout, real diagnostic, successful repair and reproducible CI setup |
-| [POC-CORE06](poc-core06/README.md) | Self-hosting | [12 projects and 23 deliberate violations](poc-core06/results/evidence.json) covering boundaries, source and package builds, analyzer removal and suppressed findings |
+| [POC-CORE06](research/core/poc-core06/README.md) | Self-hosting | [12 projects and 23 deliberate violations](research/core/poc-core06/results/evidence.json) covering boundaries, source and package builds, analyzer removal and suppressed findings |
 
 #### Five-minute installation goal
 
-After CORE05, a developer should be able to install CH.Architecture and verify enforcement in an existing, independent repository in **five minutes or less**. The [automated trial](poc-core05/results/evidence.json) exercises a separate fixture repository with a local package feed. Adoption time in an existing application with manual edits remains a POC-14 measurement.
+After CORE05, a developer should be able to install CH.Architecture and verify enforcement in an existing, independent repository in **five minutes or less**. The [automated trial](research/core/poc-core05/results/evidence.json) exercises a separate fixture repository with a local package feed. Adoption time in an existing application with manual edits remains a POC-14 measurement.
 
 1. Begin with a clean checkout of a working application, its supported SDK and access to the package feed. No CH packages are cached or installed. No framework checkout, POC scripts or manual source copying are needed.
 2. Start timing at the first installation command. Install the .NET tool, run `ch-arch init --template fcis` to add the NuGet analyzer and an editable policy, then run `ch-arch check`. Preserve existing project configuration and verify a second init is safe.
@@ -213,15 +188,15 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
-| [POC-AI01](poc-ai01/README.md) | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
-| [POC-AI02](poc-ai02/README.md) | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
+| [POC-AI01](research/ai/poc-ai01/README.md) | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
+| [POC-AI02](research/ai/poc-ai02/README.md) | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
 | POC-AI03 | AI-generated code adversarial testing | High | Which plausible generated changes pass unit tests yet violate architecture? |
 | POC-AI04 | Architecture drift detection | High | Can we trace changes in dependencies and accepted risks over successive revisions? |
 | POC-AI05 | Agent feedback and automated repair | High | Can agents repair findings and verify the result without weakening the policy? |
 
 #### Database track
 
-[POC-08](poc-08/database.md) established the driver-call baseline. A read can depend on mutable state just as a write can change it. Access rules, schema compatibility and operational guarantees need different evidence.
+[POC-08](research/fcis/poc-08/database.md) established the driver-call baseline. A read can depend on mutable state just as a write can change it. Access rules, schema compatibility and operational guarantees need different evidence.
 
 | Stage | Experiment | Research question |
 |---|---|---|
@@ -239,12 +214,12 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
-| [POC-MQ01](poc-mq01/README.md) | Messaging dependencies and FCIS boundaries | Critical | Can C# and TypeScript distinguish direct SDK use, forbidden dependencies and unresolved dispatch from data-only events? |
-| [POC-MQ02](poc-mq02/README.md) | Message contracts and schema compatibility | Critical | [53 scenarios](poc-mq02/results/outcomes.md) extend [POC-11](poc-11/README.md). Cross-version checks caught 24 incompatibilities missed by checking the baseline and target pairs alone. |
-| [POC-MQ03](poc-mq03/README.md) | Transactional outbox and inbox | Critical | [23 scenarios](poc-mq03/results/outcomes.md) exercised local commits, publisher confirms and consumer acknowledgements. All six broken controls were detected. POC-DB06 covers the broader transaction study. |
-| [POC-MQ04](poc-mq04/README.md) | Consumer idempotency and deduplication | Critical | [20 scenarios](poc-mq04/results/outcomes.md) detected six broken controls. A receipt committed with the reservation prevented duplicate effects under concurrent delivery and a retry after commit. Wolverine's own SQL transaction also prevented duplicates but did not detect changed units. |
-| [POC-MQ05](poc-mq05/README.md) | Retries, acknowledgements and dead letters | High | [20 scenarios](poc-mq05/results/outcomes.md) distinguish handler retries from RabbitMQ redelivery. The durable listener acknowledged before the effect with a stored inbox row. The dead-letter setting, not the listener mode, decided where failures went. Seven broken controls were detected. |
-| [POC-MQ06](poc-mq06/README.md) | Event ownership and service topology | High | [23 scenarios](poc-mq06/results/outcomes.md) found an extra receiver even when all bindings were approved. Matching patterns against declared keys found the same leak without traffic. The policy blocked 13 scenarios and flagged unobserved events and cycles for review. |
+| [POC-MQ01](research/messaging/poc-mq01/README.md) | Messaging dependencies and FCIS boundaries | Critical | Can C# and TypeScript distinguish direct SDK use, forbidden dependencies and unresolved dispatch from data-only events? |
+| [POC-MQ02](research/messaging/poc-mq02/README.md) | Message contracts and schema compatibility | Critical | [53 scenarios](research/messaging/poc-mq02/results/outcomes.md) extend [POC-11](research/fcis/poc-11/README.md). Cross-version checks caught 24 incompatibilities missed by checking the baseline and target pairs alone. |
+| [POC-MQ03](research/messaging/poc-mq03/README.md) | Transactional outbox and inbox | Critical | [23 scenarios](research/messaging/poc-mq03/results/outcomes.md) exercised local commits, publisher confirms and consumer acknowledgements. All six broken controls were detected. POC-DB06 covers the broader transaction study. |
+| [POC-MQ04](research/messaging/poc-mq04/README.md) | Consumer idempotency and deduplication | Critical | [20 scenarios](research/messaging/poc-mq04/results/outcomes.md) detected six broken controls. A receipt committed with the reservation prevented duplicate effects under concurrent delivery and a retry after commit. Wolverine's own SQL transaction also prevented duplicates but did not detect changed units. |
+| [POC-MQ05](research/messaging/poc-mq05/README.md) | Retries, acknowledgements and dead letters | High | [20 scenarios](research/messaging/poc-mq05/results/outcomes.md) distinguish handler retries from RabbitMQ redelivery. The durable listener acknowledged before the effect with a stored inbox row. The dead-letter setting, not the listener mode, decided where failures went. Seven broken controls were detected. |
+| [POC-MQ06](research/messaging/poc-mq06/README.md) | Event ownership and service topology | High | [23 scenarios](research/messaging/poc-mq06/results/outcomes.md) found an extra receiver even when all bindings were approved. Matching patterns against declared keys found the same leak without traffic. The policy blocked 13 scenarios and flagged unobserved events and cycles for review. |
 | POC-MQ07 | Ordering and concurrency | High | Which per-key ordering guarantees survive parallel workers, retries and rebalancing? |
 | POC-MQ08 | Sagas and distributed transactions | High | Do timeouts, late replies and compensations preserve business invariants? |
 | POC-MQ09 | Event-driven architecture drift | High | Which changes to code, routing and permissions introduce undeclared message flows? |

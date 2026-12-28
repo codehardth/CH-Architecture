@@ -12,7 +12,7 @@ In the first run the scanner logged an unknown file for Core/Orders.cs even thou
 
 ## Example
 
-The CH trace for `floating` starts in [Core](../../poc-05/Demo/Core/Orders.cs#L18) and continues through [Pricing](../../poc-05/Demo/Pricing/Price.cs#L8) to a clock read in [Rules](../../poc-05/Demo/Rules/Tax.cs#L6). With four projects and absolute paths the issue is visible with its entry message but neither downstream position is available. The single scan project returned both, in the original order. The API exposes separate locations. Keep the CH trace for call graph semantics.
+The CH trace for `floating` starts in [Core](../../../fcis/poc-05/Demo/Core/Orders.cs#L18) and continues through [Pricing](../../../fcis/poc-05/Demo/Pricing/Price.cs#L8) to a clock read in [Rules](../../../fcis/poc-05/Demo/Rules/Tax.cs#L6). With four projects and absolute paths the issue is visible with its entry message but neither downstream position is available. The single scan project returned both, in the original order. The API exposes separate locations. Keep the CH trace for call graph semantics.
 
 ## Reading the snapshots
 

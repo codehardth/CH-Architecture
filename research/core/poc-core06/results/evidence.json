@@ -1,6 +1,6 @@
 {
   "cli": {
-    "poc-core01/Core/Core.csproj": {
+    "research/core/poc-core01/Core/Core.csproj": {
       "covered": [
         "FC012",
         "FC012U"
@@ -11,7 +11,7 @@
       "schema": "ch.architecture/1",
       "status": "pass"
     },
-    "poc-core02/Core/Core.csproj": {
+    "research/core/poc-core02/Core/Core.csproj": {
       "covered": [
         "FC012",
         "FC012U"
@@ -22,7 +22,7 @@
       "schema": "ch.architecture/1",
       "status": "pass"
     },
-    "poc-core03/Core/Core.csproj": {
+    "research/core/poc-core03/Core/Core.csproj": {
       "covered": [
         "FC012",
         "FC012U"
@@ -35,15 +35,15 @@
     }
   },
   "compilerCoverage": {
-    "poc-core01/Core/Core.csproj": [
+    "research/core/poc-core01/Core/Core.csproj": [
       "FC012",
       "FC012U"
     ],
-    "poc-core02/Core/Core.csproj": [
+    "research/core/poc-core02/Core/Core.csproj": [
       "FC012",
       "FC012U"
     ],
-    "poc-core03/Core/Core.csproj": [
+    "research/core/poc-core03/Core/Core.csproj": [
       "FC012",
       "FC012U"
     ]
@@ -143,7 +143,7 @@
     }
   },
   "projects": {
-    "poc-core01/Analyzer/Analyzer.csproj": {
+    "research/core/poc-core01/Analyzer/Analyzer.csproj": {
       "analyzers": [],
       "binaries": [
         "Microsoft.CodeAnalysis",
@@ -164,7 +164,7 @@
         "src/CH.Purity/PureApi.cs"
       ]
     },
-    "poc-core01/Cli/Cli.csproj": {
+    "research/core/poc-core01/Cli/Cli.csproj": {
       "analyzers": [],
       "binaries": [],
       "frameworks": [
@@ -172,16 +172,16 @@
       ],
       "packages": [],
       "references": [
-        "poc-core01/Core/Core.csproj"
+        "research/core/poc-core01/Core/Core.csproj"
       ],
       "role": "shell",
       "sources": [
-        "poc-core01/Cli/Program.cs"
+        "research/core/poc-core01/Cli/Program.cs"
       ]
     },
-    "poc-core01/Core/Core.csproj": {
+    "research/core/poc-core01/Core/Core.csproj": {
       "analyzers": [
-        "poc-core01/Analyzer/Analyzer.csproj"
+        "research/core/poc-core01/Analyzer/Analyzer.csproj"
       ],
       "binaries": [],
       "frameworks": [
@@ -191,12 +191,12 @@
       "references": [],
       "role": "core",
       "sources": [
-        "poc-core01/Core/Gate.cs"
+        "research/core/poc-core01/Core/Gate.cs"
       ]
     },
-    "poc-core02/Core/Core.csproj": {
+    "research/core/poc-core02/Core/Core.csproj": {
       "analyzers": [
-        "poc-core01/Analyzer/Analyzer.csproj"
+        "research/core/poc-core01/Analyzer/Analyzer.csproj"
       ],
       "binaries": [],
       "frameworks": [
@@ -206,11 +206,11 @@
       "references": [],
       "role": "core",
       "sources": [
-        "poc-core02/Core/Consistency.cs",
-        "poc-core02/Core/Specification.cs"
+        "research/core/poc-core02/Core/Consistency.cs",
+        "research/core/poc-core02/Core/Specification.cs"
       ]
     },
-    "poc-core02/Reader/Reader.csproj": {
+    "research/core/poc-core02/Reader/Reader.csproj": {
       "analyzers": [],
       "binaries": [],
       "frameworks": [
@@ -220,18 +220,18 @@
         "YamlDotNet"
       ],
       "references": [
-        "poc-core02/Core/Core.csproj"
+        "research/core/poc-core02/Core/Core.csproj"
       ],
       "role": "shell",
       "sources": [
-        "poc-core02/Reader/Binding.cs",
-        "poc-core02/Reader/Document.cs",
-        "poc-core02/Reader/Program.cs"
+        "research/core/poc-core02/Reader/Binding.cs",
+        "research/core/poc-core02/Reader/Document.cs",
+        "research/core/poc-core02/Reader/Program.cs"
       ]
     },
-    "poc-core03/Core/Core.csproj": {
+    "research/core/poc-core03/Core/Core.csproj": {
       "analyzers": [
-        "poc-core01/Analyzer/Analyzer.csproj"
+        "research/core/poc-core01/Analyzer/Analyzer.csproj"
       ],
       "binaries": [],
       "frameworks": [
@@ -241,14 +241,14 @@
       "references": [],
       "role": "core",
       "sources": [
-        "poc-core02/Core/Consistency.cs",
-        "poc-core02/Core/Specification.cs",
-        "poc-core03/Core/Decision.cs",
-        "poc-core03/Core/Fcis.cs",
-        "poc-core03/Core/Gate.cs"
+        "research/core/poc-core02/Core/Consistency.cs",
+        "research/core/poc-core02/Core/Specification.cs",
+        "research/core/poc-core03/Core/Decision.cs",
+        "research/core/poc-core03/Core/Fcis.cs",
+        "research/core/poc-core03/Core/Gate.cs"
       ]
     },
-    "poc-core03/Shell/Shell.csproj": {
+    "research/core/poc-core03/Shell/Shell.csproj": {
       "analyzers": [],
       "binaries": [],
       "frameworks": [
@@ -258,17 +258,17 @@
         "YamlDotNet"
       ],
       "references": [
-        "poc-core03/Core/Core.csproj"
+        "research/core/poc-core03/Core/Core.csproj"
       ],
       "role": "shell",
       "sources": [
-        "poc-core02/Reader/Binding.cs",
-        "poc-core02/Reader/Document.cs",
-        "poc-core03/Shell/EvidenceReader.cs",
-        "poc-core03/Shell/Program.cs"
+        "research/core/poc-core02/Reader/Binding.cs",
+        "research/core/poc-core02/Reader/Document.cs",
+        "research/core/poc-core03/Shell/EvidenceReader.cs",
+        "research/core/poc-core03/Shell/Program.cs"
       ]
     },
-    "poc-core03/Tests/Tests.csproj": {
+    "research/core/poc-core03/Tests/Tests.csproj": {
       "analyzers": [],
       "binaries": [],
       "frameworks": [
@@ -276,14 +276,14 @@
       ],
       "packages": [],
       "references": [
-        "poc-core03/Core/Core.csproj"
+        "research/core/poc-core03/Core/Core.csproj"
       ],
       "role": "tests",
       "sources": [
-        "poc-core03/Tests/Program.cs"
+        "research/core/poc-core03/Tests/Program.cs"
       ]
     },
-    "poc-core04/Host/Host.csproj": {
+    "research/core/poc-core04/Host/Host.csproj": {
       "analyzers": [],
       "binaries": [],
       "frameworks": [
@@ -293,19 +293,19 @@
         "YamlDotNet"
       ],
       "references": [
-        "poc-core03/Core/Core.csproj"
+        "research/core/poc-core03/Core/Core.csproj"
       ],
       "role": "shell",
       "sources": [
-        "poc-core02/Reader/Binding.cs",
-        "poc-core02/Reader/Document.cs",
-        "poc-core04/Host/Coverage.cs",
-        "poc-core04/Host/Program.cs",
-        "poc-core04/Host/Protocol.cs",
-        "poc-core04/Host/Transport.cs"
+        "research/core/poc-core02/Reader/Binding.cs",
+        "research/core/poc-core02/Reader/Document.cs",
+        "research/core/poc-core04/Host/Coverage.cs",
+        "research/core/poc-core04/Host/Program.cs",
+        "research/core/poc-core04/Host/Protocol.cs",
+        "research/core/poc-core04/Host/Transport.cs"
       ]
     },
-    "poc-core04/Tests/ProtocolTests.csproj": {
+    "research/core/poc-core04/Tests/ProtocolTests.csproj": {
       "analyzers": [],
       "binaries": [],
       "frameworks": [
@@ -313,14 +313,14 @@
       ],
       "packages": [],
       "references": [
-        "poc-core04/Host/Host.csproj"
+        "research/core/poc-core04/Host/Host.csproj"
       ],
       "role": "tests",
       "sources": [
-        "poc-core04/Tests/Program.cs"
+        "research/core/poc-core04/Tests/Program.cs"
       ]
     },
-    "poc-core05/Analyzer/CH.Architecture.Purity.csproj": {
+    "research/core/poc-core05/Analyzer/CH.Architecture.Purity.csproj": {
       "analyzers": [],
       "binaries": [
         "Microsoft.CodeAnalysis",
@@ -341,7 +341,7 @@
         "src/CH.Purity/PureApi.cs"
       ]
     },
-    "poc-core05/Cli/CH.Architecture.csproj": {
+    "research/core/poc-core05/Cli/CH.Architecture.csproj": {
       "analyzers": [],
       "binaries": [],
       "frameworks": [
@@ -353,21 +353,21 @@
       "references": [],
       "role": "shell",
       "sources": [
-        "poc-core02/Core/Consistency.cs",
-        "poc-core02/Core/Specification.cs",
-        "poc-core02/Reader/Document.cs",
-        "poc-core03/Core/Decision.cs",
-        "poc-core03/Core/Fcis.cs",
-        "poc-core03/Core/Gate.cs",
-        "poc-core04/Host/Coverage.cs",
-        "poc-core04/Host/Protocol.cs",
-        "poc-core04/Host/Transport.cs",
-        "poc-core05/Cli/Adapter.cs",
-        "poc-core05/Cli/Compiler.cs",
-        "poc-core05/Cli/Configuration.cs",
-        "poc-core05/Cli/Program.cs",
-        "poc-core05/Cli/Report.cs",
-        "poc-core05/Cli/Union.cs"
+        "research/core/poc-core02/Core/Consistency.cs",
+        "research/core/poc-core02/Core/Specification.cs",
+        "research/core/poc-core02/Reader/Document.cs",
+        "research/core/poc-core03/Core/Decision.cs",
+        "research/core/poc-core03/Core/Fcis.cs",
+        "research/core/poc-core03/Core/Gate.cs",
+        "research/core/poc-core04/Host/Coverage.cs",
+        "research/core/poc-core04/Host/Protocol.cs",
+        "research/core/poc-core04/Host/Transport.cs",
+        "research/core/poc-core05/Cli/Adapter.cs",
+        "research/core/poc-core05/Cli/Compiler.cs",
+        "research/core/poc-core05/Cli/Configuration.cs",
+        "research/core/poc-core05/Cli/Program.cs",
+        "research/core/poc-core05/Cli/Report.cs",
+        "research/core/poc-core05/Cli/Union.cs"
       ]
     }
   },

@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 import yaml
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-GATE = ROOT / "poc-13"
+ROOT = HERE.parents[2]
+GATE = ROOT / "research/fcis/poc-13"
 DLL = HERE / "Host/bin/Release/net11.0/Host.dll"
 EXIT = {"pass": 0, "block": 1, "check-failed": 2, "review": 3}
 SLOTS = ["backend", "frontend", "database", "rest", "grpc", "sse", "ws"]
@@ -69,7 +69,7 @@ def integration(work):
     invalid = scan(manifest, None, "check-failed")
     demo = work / "Demo"
     shutil.copytree(
-        ROOT / "poc-04/Demo", demo, ignore=shutil.ignore_patterns("obj", "bin", ".work")
+        ROOT / "research/fcis/poc-04/Demo", demo, ignore=shutil.ignore_patterns("obj", "bin", ".work")
     )
     project = demo / "Core/Core.csproj"
     drop = """<Target Name="Drop" BeforeTargets="CoreCompile"><ItemGroup>

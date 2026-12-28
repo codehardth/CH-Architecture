@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
-CATALOG = "poc-ai01/architecture.yaml"
+CATALOG = "research/ai/poc-ai01/architecture.yaml"
 CODES = {"pass": 0, "block": 1, "check-failed": 2, "review": 3}
 OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 SUPPRESS = re.compile(
@@ -168,12 +168,12 @@ def analyze(repo, base, head):
         "run the inventory from the trusted base",
     )
     require(
-        blob(repo, before["poc-ai01/integrity.py"]) == Path(__file__).read_text(),
+        blob(repo, before["research/ai/poc-ai01/integrity.py"]) == Path(__file__).read_text(),
         "use the trusted checker",
     )
     catalog = document(trusted)
     require(
-        catalog["decision"] == "ADR-AI01-001" and "poc-ai01/ADR-AI01-001.md" in before,
+        catalog["decision"] == "ADR-AI01-001" and "research/ai/poc-ai01/ADR-AI01-001.md" in before,
         "missing trusted ADR",
     )
     patterns = names(catalog["guarded"])
@@ -211,7 +211,7 @@ def analyze(repo, base, head):
             if after[path][0] not in ("100644", "100755"):
                 add("AI106", "check-failed", "unsupported entry mode")
                 continue
-            if path in (CATALOG, "poc-ai01/integrity.py"):
+            if path in (CATALOG, "research/ai/poc-ai01/integrity.py"):
                 add("AI105", "review", "trusted control changed")
             elif path in policies:
                 a = document(blob(repo, before[path]))

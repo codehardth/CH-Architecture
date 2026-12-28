@@ -34,12 +34,12 @@ Run on a trusted checkout or an isolated Linux CI worker without secrets. The ad
 The PR regression job checks these outcomes, including expected failures. For actual enforcement, invoke the adapter directly with a trusted policy and preserve its exit code. This POC leaves branch protection and existing workflows unchanged. It does not test native PR decoration, a manual override process or protection against policy edits.
 
 ```sh
-cd poc-sq03
-python3 -m pip install -r ../poc-05/requirements.txt
+cd research/sonarqube/poc-sq03
+python3 -m pip install -r ../../fcis/poc-05/requirements.txt
 python3 -m unittest -v
 python3 exercise.py
 # Full deliberately unsafe demo, expected exit 1
-python3 pr_gate.py ../poc-05/architecture.yaml
+python3 pr_gate.py ../../fcis/poc-05/architecture.yaml
 ```
 
 Use Python 3.12 and the pinned SDK above. The unit tests also cover malformed output, partial evidence, crashes, missing executables and timeouts after output. The exercise runs actual scans and a zero-second deadline. Only use `python3 exercise.py --write` to refresh the PR snapshot after reviewing an intentional change.

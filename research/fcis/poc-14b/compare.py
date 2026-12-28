@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "poc-core05"))
+sys.path.insert(0, str(HERE.parents[1] / "core/poc-core05"))
 import verify as cli
 from verify import require
 from totals import totals

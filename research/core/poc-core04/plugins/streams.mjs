@@ -2,10 +2,10 @@ import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compile, check } from "../../poc-11/contract.mjs";
+import { compile, check } from "../../../fcis/poc-11/contract.mjs";
 
-const root = realpathSync(fileURLToPath(new URL("../../", import.meta.url)));
-const { parse } = createRequire(new URL("../../poc-11/package.json", import.meta.url))("yaml");
+const root = realpathSync(fileURLToPath(new URL("../../../../", import.meta.url)));
+const { parse } = createRequire(new URL("../../../fcis/poc-11/package.json", import.meta.url))("yaml");
 function read(path) {
   const full = realpathSync(resolve(root, path));
   if (relative(root, full) !== path || path.startsWith("../")) throw Error("noncanonical input");

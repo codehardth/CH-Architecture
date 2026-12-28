@@ -32,7 +32,7 @@ The fixture suite expected 8 passes, 17 blocks, 1 review and 4 failed checks. Al
 Use Linux with Node 24.24.0 and npm 11.21.3. The lockfile includes the platform-specific oasdiff executable. Keep optional packages enabled.
 
 ```bash
-cd poc-09
+cd research/fcis/poc-09
 npm ci --ignore-scripts
 npm test
 node run.mjs --candidate contract.yaml

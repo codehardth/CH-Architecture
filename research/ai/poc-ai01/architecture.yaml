@@ -2,12 +2,12 @@ version: 1
 decision: ADR-AI01-001
 # The trusted base supplies this inventory. Paths are relative to the Git root.
 policies:
-  poc-04/architecture.yaml: fcis
-  poc-05/architecture.yaml: entries
-  poc-08/architecture.yaml: frontend
-  poc-db01/architecture.yaml: database
+  research/fcis/poc-04/architecture.yaml: fcis
+  research/fcis/poc-05/architecture.yaml: entries
+  research/fcis/poc-08/architecture.yaml: frontend
+  research/database/poc-db01/architecture.yaml: database
 guarded:
-  - 'poc-ai01/*'
+  - 'research/ai/poc-ai01/*'
   - '.github/workflows/*'
   - '.github/actions/*'
   - '*/architecture.yaml'
@@ -17,12 +17,13 @@ guarded:
   # Gates import helper modules, so guard every script and not only the entry points.
   - '*.mjs'
   - 'poc-*/*.py'
+  - 'research/*/poc-*/*.py'
   - '*.sh'
-  - 'poc-db01/*.cs'
-  - 'poc-03/Purity/*'
-  - 'poc-03/Analyzer/*'
-  - 'poc-04/Engine/*'
-  - 'poc-05/Engine/*'
+  - 'research/database/poc-db01/*.cs'
+  - 'research/fcis/poc-03/Purity/*'
+  - 'research/fcis/poc-03/Analyzer/*'
+  - 'research/fcis/poc-04/Engine/*'
+  - 'research/fcis/poc-05/Engine/*'
   - 'src/*'
   - '*.csproj'
   - '*.props'

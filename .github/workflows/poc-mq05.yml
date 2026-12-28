@@ -2,7 +2,7 @@ name: POC-MQ05 Wolverine retries, acknowledgements and dead letters
 on:
   pull_request:
     paths: &inputs
-      - 'poc-mq05/**'
+      - 'research/messaging/poc-mq05/**'
       - '.github/workflows/poc-mq05.yml'
   push:
     branches: [main]
@@ -39,14 +39,14 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
     defaults:
       run:
-        working-directory: poc-mq05
+        working-directory: research/messaging/poc-mq05
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: poc-mq05/global.json
+          global-json-file: research/messaging/poc-mq05/global.json
       - run: dotnet restore --locked-mode
       - run: dotnet build -c Release --no-restore
       - name: Verify broker acknowledgements, retry budgets and dead letters

@@ -2,7 +2,7 @@ name: POC-MQ02 message compatibility
 on:
   pull_request:
     paths: &inputs
-      - 'poc-mq02/**'
+      - 'research/messaging/poc-mq02/**'
       - '.github/workflows/poc-mq02.yml'
   push:
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: poc-mq02
+        working-directory: research/messaging/poc-mq02
     steps:
       - uses: actions/checkout@v4
         with:

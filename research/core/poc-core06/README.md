@@ -2,7 +2,7 @@
 
 ตรวจโครงสร้างของโปรเจกต์ทั้ง 12 ตัวใน CORE01–05 และตรวจ purity เฉพาะ 3 โปรเจกต์ที่เป็น Core ด้วย Analyzer ที่โปรเจกต์อ้างอิงจริง จากนั้นติดตั้งแพ็กเกจที่สร้างจากโค้ดชุดเดียวกันแล้วตรวจซ้ำในสำเนาชั่วคราว ถ้าตัวตรวจหายไป ผลคือ `check-failed` แม้ build ผ่าน
 
-[Project policy](architecture.yaml) · [Recorded results](results/evidence.json) · [Decision and scope](../poc-core01/ADR-CORE01-001.md) · [Workflow](../.github/workflows/poc-core06.yml)
+[Project policy](architecture.yaml) · [Recorded results](results/evidence.json) · [Decision and scope](../poc-core01/ADR-CORE01-001.md) · [Workflow](../../../.github/workflows/poc-core06.yml)
 
 ## Run from the repository root
 
@@ -10,16 +10,16 @@ Use a trusted Linux x64 checkout with Python 3.12, the .NET 11.0.101 and 10.0.1x
 
 ```bash
 python3 -m pip install PyYAML==6.0.3
-python3 poc-core06/verify.py --check
+python3 research/core/poc-core06/verify.py --check
 ```
 
 The command inspects the project graph, rebuilds the three Cores, injects one clock read into a disposable copy and runs the installed tool. The clock read must be reported, so an analyzer that runs without reporting anything fails here too. Omit `--check` for the full CI suite, including every mutation test, clean reruns and a comparison with the committed evidence.
 
 ```bash
-python3 poc-core06/verify.py
+python3 research/core/poc-core06/verify.py
 ```
 
-Read `poc-core06/.work/report.json` for the current result. The exit code is 0 for pass, 1 for a policy block, 2 for incomplete verification and 3 for review. The checked projects promote warnings to errors, so FC012U currently blocks. It indicates unresolved behavior. CI treats every nonzero exit as failure and uploads the current report, including on failure. When only the committed evidence is out of date, `detail` lists the differences and `actual` holds the complete current result.
+Read `research/core/poc-core06/.work/report.json` for the current result. The exit code is 0 for pass, 1 for a policy block, 2 for incomplete verification and 3 for review. The checked projects promote warnings to errors, so FC012U currently blocks. It indicates unresolved behavior. CI treats every nonzero exit as failure and uploads the current report, including on failure. When only the committed evidence is out of date, `detail` lists the differences and `actual` holds the complete current result.
 
 ## What is enforced
 
@@ -52,7 +52,7 @@ The graph covers 12 projects and 29 distinct repository C# files in this snapsho
 
 Each mutation is applied to a temporary copy or an in-memory policy and must be rejected by its expected rule. The suite checks the diagnostic location for the seeded C# operations. All three clean CLI scans must pass again after the mutations. A failed probe fails the suite.
 
-For a deliberate inventory change, review the manifest and the report before running `python3 poc-core06/verify.py --record`. Recording still requires every live check and probe to pass. Review the evidence diff with the source change. CI never records a new baseline.
+For a deliberate inventory change, review the manifest and the report before running `python3 research/core/poc-core06/verify.py --record`. Recording still requires every live check and probe to pass. Review the evidence diff with the source change. CI never records a new baseline.
 
 ## Limits
 

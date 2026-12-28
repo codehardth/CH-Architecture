@@ -2,7 +2,7 @@ using System.Text.Json;
 using Architecture.Plugins;
 using Architecture.Reader;
 
-var spec = Binding.Gate(Node.Parse(File.ReadAllText("../poc-13/architecture.yaml")));
+var spec = Binding.Gate(Node.Parse(File.ReadAllText("../../fcis/poc-13/architecture.yaml")));
 var jobs = Registry.Plan(spec).ToDictionary(j => j.Slot);
 var probes = new SortedDictionary<string, string>(StringComparer.Ordinal);
 

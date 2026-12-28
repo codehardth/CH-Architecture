@@ -9,7 +9,7 @@
 Use Linux, Node 24 (tested with 24.24.0) and npm 11.21.3. No .NET SDK or application server is required.
 
 ```bash
-cd poc-07
+cd research/fcis/poc-07
 npm ci --ignore-scripts
 npm test
 ```

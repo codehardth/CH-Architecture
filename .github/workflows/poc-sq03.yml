@@ -2,9 +2,9 @@ name: POC-SQ03 gate regression
 on:
   pull_request:
     paths:
-      - 'poc-sq03/**'
-      - 'poc-sq02/**'
-      - 'poc-05/**'
+      - 'research/sonarqube/poc-sq03/**'
+      - 'research/sonarqube/poc-sq02/**'
+      - 'research/fcis/poc-05/**'
       - '.github/workflows/poc-sq03.yml'
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: poc-sq03
+        working-directory: research/sonarqube/poc-sq03
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +25,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '11.0.101'
-      - run: python3 -m pip install -r ../poc-05/requirements.txt
+      - run: python3 -m pip install -r ../../fcis/poc-05/requirements.txt
       - run: python3 -m unittest -v
       - run: python3 exercise.py

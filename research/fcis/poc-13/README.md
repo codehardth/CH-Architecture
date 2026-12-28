@@ -30,11 +30,11 @@ The main command runs all seven checks each time. Each row records check name, i
 Use a full trusted Linux x86-64 checkout with .NET SDK 11.0.101, Node 24 and Python 3.12. MSBuild evaluates project targets. Run these commands at the repository root.
 
 ```sh
-python3 -m pip install -r poc-04/requirements.txt
-for dir in poc-08 poc-09 poc-10 poc-11; do
+python3 -m pip install -r research/fcis/poc-04/requirements.txt
+for dir in research/fcis/poc-08 research/fcis/poc-09 research/fcis/poc-10 research/fcis/poc-11; do
   (cd "$dir" && npm ci --ignore-scripts) || exit 1
 done
-cd poc-13
+cd research/fcis/poc-13
 python3 gate.py architecture.yaml
 python3 -m unittest -v
 node --test scope.test.mjs

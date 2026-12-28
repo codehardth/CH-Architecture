@@ -4,8 +4,8 @@ import argparse, json, os, signal, subprocess, sys, yaml
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-sys.path[:0] = [str(ROOT / "poc-sq02"), str(ROOT / "poc-05")]
+ROOT = HERE.parents[2]
+sys.path[:0] = [str(ROOT / "research/sonarqube/poc-sq02"), str(ROOT / "research/fcis/poc-05")]
 from export import translate
 from scan import parse
 
@@ -37,7 +37,7 @@ def invoke(cmd, timeout, policy, source):
     try:
         with subprocess.Popen(
             cmd,
-            cwd=ROOT / "poc-05",
+            cwd=ROOT / "research/fcis/poc-05",
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=True,

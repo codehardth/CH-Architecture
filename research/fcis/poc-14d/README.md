@@ -4,7 +4,7 @@ Can a team install the CORE05 preview in an existing repository that pins versio
 
 ## Result
 
-Yes. Init adds `architecture.yaml` and edits the selected project only when it needs a new reference. Shared files stay as the team wrote them. [20 cases](results/evidence.json) pass with the same package files on a machine without .NET 11. The packages also pass the [CORE05](../poc-core05/README.md) and [CORE06](../poc-core06/README.md) suites on .NET 11.
+Yes. Init adds `architecture.yaml` and edits the selected project only when it needs a new reference. Shared files stay as the team wrote them. [20 cases](results/evidence.json) pass with the same package files on a machine without .NET 11. The packages also pass the [CORE05](../../core/poc-core05/README.md) and [CORE06](../../core/poc-core06/README.md) suites on .NET 11.
 
 | Repository | What `ch-arch init` does |
 | --- | --- |
@@ -25,21 +25,21 @@ On an untouched copy of the backend from the [first domain trial](https://github
 
 ## How both SDKs are served
 
-- **Analyzer.** A compiler loads an analyzer only if it is at least as new as the Roslyn the analyzer was built against. [global.json](../poc-core05/Analyzer/global.json) builds it with the first .NET 10 feature band. The .NET 11 SDK loads the same file.
-- **CLI.** It targets .NET 10 and rolls forward to a newer runtime when that is the only one installed. The C# 15 compiler still builds it. [Union.cs](../poc-core05/Cli/Union.cs) declares the two union types that .NET 10 lacks.
+- **Analyzer.** A compiler loads an analyzer only if it is at least as new as the Roslyn the analyzer was built against. [global.json](../../core/poc-core05/Analyzer/global.json) builds it with the first .NET 10 feature band. The .NET 11 SDK loads the same file.
+- **CLI.** It targets .NET 10 and rolls forward to a newer runtime when that is the only one installed. The C# 15 compiler still builds it. [Union.cs](../../core/poc-core05/Cli/Union.cs) declares the two union types that .NET 10 lacks.
 - **Decision engine.** The CLI compiles the CORE03 sources instead of referencing the .NET 11 assembly. CORE03 keeps its own project, analyzer and tests.
 
 When evaluation fails or the build produces no compiler report, the CLI looks for a diagnostic on both stdout and stderr. It includes one bounded error such as `MSB4019` for a missing import or `NU1101` for a missing package.
 
 ## Reproduce
 
-With both SDKs and Python 3.12 run `python3 poc-14d/verify.py` from the repository root. It packs both packages and runs every case. To test packages built elsewhere on a machine without .NET 11, pass their folder.
+With both SDKs and Python 3.12 run `python3 research/fcis/poc-14d/verify.py` from the repository root. It packs both packages and runs every case. To test packages built elsewhere on a machine without .NET 11, pass their folder.
 
 ```bash
-python3 poc-14d/verify.py --feed path/to/packages
+python3 research/fcis/poc-14d/verify.py --feed path/to/packages
 ```
 
-The [workflow](../.github/workflows/poc-14d.yml) does both. Its second job installs only the .NET 10 SDK and fails if any .NET 11 component is present.
+The [workflow](../../../.github/workflows/poc-14d.yml) does both. Its second job installs only the .NET 10 SDK and fails if any .NET 11 component is present.
 
 ## Limits
 

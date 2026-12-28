@@ -20,7 +20,7 @@ The same source can trigger several rules. One block takes priority over reviews
 ## What was tested
 
 - [Roslyn](Program.cs) compiles 32 isolated C# probes with assembly identities Shop.Core, Shop.Shell and Shop.Infrastructure. Real reference assemblies come from System.Data.Common, EF Core, Npgsql, MongoDB.Driver, MongoDB.Bson and StackExchange.Redis. The driver types are deliberately resolvable even for prohibited layers. The experiment inspects symbol use and mapping metadata in all submitted source, including private helpers. It does not infer that every method will execute.
-- The [TypeScript inspector](inspect.mjs) checks 16 probes against the exact Node declarations from [POC-08](../poc-08/package.json). It uses TypeScript module resolution for type-only imports, re-exports and aliases, and resolved signatures for calls. The sample Infrastructure module is a stand-in for an allowed adapter. The type checks and the no-emit compiler never execute application code.
+- The [TypeScript inspector](inspect.mjs) checks 16 probes against the exact Node declarations from [POC-08](../../fcis/poc-08/package.json). It uses TypeScript module resolution for type-only imports, re-exports and aliases, and resolved signatures for calls. The sample Infrastructure module is a stand-in for an allowed adapter. The type checks and the no-emit compiler never execute application code.
 - The [runner](run.py) withholds expectations from both engines and checks rule IDs and source locations. Four unresolved cases, including an injected repository and an IQueryable, remain review. Across both languages, 28 probes blocked, 4 required review and 16 passed.
 - Five pairs use the same method or TypeScript source in different layers. A second run prohibits driver use in Infrastructure without changing any probe source. Exactly eight adapter cases change from pass to block. All findings for the other 40 remain identical. Source hashes and the two sets of findings are retained. Missing layer inventory, duplicate YAML keys and ambiguous provider mappings fail the checks.
 
@@ -29,11 +29,11 @@ The same source can trigger several rules. One block takes priority over reviews
 Use the full checkout on Linux with .NET SDK 11.0.101, Python 3.12, Node 24 and npm 11. The two dependency lockfiles are committed. No database server or credentials are required.
 
 ```bash
-cd poc-db01
+cd research/database/poc-db01
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
-npm --prefix ../poc-08 ci --ignore-scripts
+npm --prefix ../../fcis/poc-08 ci --ignore-scripts
 python3 run.py --check
 ```
 
@@ -53,4 +53,4 @@ This example returns 3 for review. The other exits are 0 pass, 1 block and 2 che
 
 Single-file probes and synthetic project identities are used here. The CLI does not discover a real application's project graph or police unused package declarations. It cannot prove absence of dynamic access, hidden adapters, reflection, deferred execution or unmapped entities. A policy can flag harmless uses of provider-owned APIs. Provider coverage is limited to the configured assemblies and packages. No SQL, live CRUD, permissions, data migration or transaction behavior was tested.
 
-The [database roadmap](../README.md#database-track) separates relational migration compatibility, document validation, cache ownership, service access rights and transaction consistency into POC-DB02 through POC-DB06.
+The [database roadmap](../../../README.md#database-track) separates relational migration compatibility, document validation, cache ownership, service access rights and transaction consistency into POC-DB02 through POC-DB06.

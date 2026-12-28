@@ -2,17 +2,17 @@ name: POC-AI01 regression
 on:
   pull_request:
     paths:
-      - 'poc-ai01/**'
+      - 'research/ai/poc-ai01/**'
       - '.github/workflows/poc-ai01.yml'
-      - 'poc-08/package*.json'
-      - 'poc-04/architecture.yaml'
-      - 'poc-05/architecture.yaml'
-      - 'poc-08/architecture.yaml'
-      - 'poc-db01/architecture.yaml'
-      - 'poc-db01/inspect.mjs'
-      - 'poc-db01/Program.cs'
-      - 'poc-04/gate.py'
-      - 'poc-11/contract.mjs'
+      - 'research/fcis/poc-08/package*.json'
+      - 'research/fcis/poc-04/architecture.yaml'
+      - 'research/fcis/poc-05/architecture.yaml'
+      - 'research/fcis/poc-08/architecture.yaml'
+      - 'research/database/poc-db01/architecture.yaml'
+      - 'research/database/poc-db01/inspect.mjs'
+      - 'research/database/poc-db01/Program.cs'
+      - 'research/fcis/poc-04/gate.py'
+      - 'research/fcis/poc-11/contract.mjs'
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: poc-ai01
+        working-directory: research/ai/poc-ai01
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +33,6 @@ jobs:
         with:
           node-version: '24'
       - run: python3 -m pip install -r requirements.txt
-      - run: npm ci --ignore-scripts --prefix ../poc-08
+      - run: npm ci --ignore-scripts --prefix ../../fcis/poc-08
       - run: python3 -m unittest -v
       - run: python3 benchmark.py

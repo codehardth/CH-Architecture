@@ -30,8 +30,8 @@ The ten amounts include the 99/100-cent transition, both sides of the review thr
 Use Python 3.12 with SQLite 3.37 or later, .NET SDK 11.0.101 and Node 24. The TypeScript compiler is locked in POC-08. Run on a trusted checkout or an isolated worker without credentials. The experiment compiles and executes the C# and TypeScript fixtures.
 
 ```sh
-npm ci --ignore-scripts --prefix poc-08
-cd poc-ai02
+npm ci --ignore-scripts --prefix research/fcis/poc-08
+cd research/ai/poc-ai02
 python3 -m pip install -r requirements.txt
 python3 gate.py
 python3 -m unittest -v

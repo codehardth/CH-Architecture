@@ -49,7 +49,7 @@ The diagram shows one possible sequence. RabbitMQ can deliver before the relay c
 Use Linux, Python 3.12, Docker Compose and a full checkout. Run from this directory. The [Compose file](compose.yaml) uses disposable credentials and loopback ports 15432 and 15678. Use isolated test resources. The worker deliberately terminates itself at named checkpoints.
 
 ```sh
-cd poc-mq03
+cd research/messaging/poc-mq03
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -62,7 +62,7 @@ python run.py --check
 docker compose down -v
 ```
 
-The runner calls `rabbitmqctl list_queues` inside the specified RabbitMQ container. For a native broker, leave `MQ03_RABBIT_CONTAINER` unset and run with `rabbitmqctl` on PATH and access to the same broker. The [CI job](../.github/workflows/poc-mq03.yml) passes the ID of its disposable RabbitMQ 4 service alongside the PostgreSQL 17 connection.
+The runner calls `rabbitmqctl list_queues` inside the specified RabbitMQ container. For a native broker, leave `MQ03_RABBIT_CONTAINER` unset and run with `rabbitmqctl` on PATH and access to the same broker. The [CI job](../../../.github/workflows/poc-mq03.yml) passes the ID of its disposable RabbitMQ 4 service alongside the PostgreSQL 17 connection.
 
 Use `python run.py --write` to regenerate the reports after an intentional change. A matching replay returns 0, including all expected blocks. A failed check, unreadable or mismatched MQ02 contract, or stale evidence returns 2. Run `python -m unittest -v test_runner` for checks that need no live services.
 
@@ -78,4 +78,4 @@ Use `python run.py --write` to regenerate the reports after an intentional chang
 
 This is a standalone experiment with one order per scenario, one relay and one consumer. It demonstrates local atomicity with repeatable delivery for the tested failures. It makes no exactly-once delivery guarantee. The database and broker stay running. The experiment does not cover a broker or database outage, ambiguous network timeouts, arbitrary external effects, multi-worker races or inbox retention. The relay holds a row lock while awaiting a confirm. Throughput and lock contention need separate measurements.
 
-[MQ04](../README.md#messaging-track) extends this work to concurrent deliveries and deduplication. MQ05 covers retry and dead-letter policy. [DB06](../README.md#database-track) covers the broader transaction study. The installed analyzer and CLI are unchanged.
+[MQ04](../../../README.md#messaging-track) extends this work to concurrent deliveries and deduplication. MQ05 covers retry and dead-letter policy. [DB06](../../../README.md#database-track) covers the broader transaction study. The installed analyzer and CLI are unchanged.

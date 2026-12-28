@@ -2,7 +2,7 @@
 
 **ผลทดลอง** ส่งผลจาก CH ไป SonarQube Community Build ได้ครบเมื่อรวมสี่ไฟล์ไว้ในโปรเจกต์สแกนเดียว การสแกนผ่านหลายโปรเจกต์อาจทำให้หลักฐานหายได้แม้เซิร์ฟเวอร์รายงานว่าสำเร็จ จึงตรวจข้อมูลที่อ่านคืนจาก API เทียบกับรายงานต้นทางทุกครั้ง
 
-[Readback comparison](results/outcomes.md) · [Generic report](results/report.json) · [Original traces](../poc-05/results/traces.json)
+[Readback comparison](results/outcomes.md) · [Generic report](results/report.json) · [Original traces](../../fcis/poc-05/results/traces.json)
 
 ## Policy and scope
 
@@ -22,17 +22,17 @@ The first call site becomes the primary location. Further hops and the terminal 
 Use Python 3.12 and a full checkout. No server or credentials are needed.
 
 ```sh
-cd poc-sq02
+cd research/sonarqube/poc-sq02
 python3 -m unittest -v
 python3 export.py > /tmp/ch-sq02-report.json
 cmp results/report.json /tmp/ch-sq02-report.json
 python3 compare.py
 ```
 
-The exporter accepts `--input` and `--root`. The input can be the committed evidence or a fresh report from the POC-05 scanner. The scan needs the setup in [POC-05](../poc-05/README.md) and exits 1 for the deliberately unsafe demo.
+The exporter accepts `--input` and `--root`. The input can be the committed evidence or a fresh report from the POC-05 scanner. The scan needs the setup in [POC-05](../../fcis/poc-05/README.md) and exits 1 for the deliberately unsafe demo.
 
 ```sh
-(cd ../poc-05 && python3 scan.py --json) > /tmp/scan.json || true
+(cd ../../fcis/poc-05 && python3 scan.py --json) > /tmp/scan.json || true
 python3 export.py --input /tmp/scan.json > /tmp/ch-sq02-report.json
 ```
 

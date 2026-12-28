@@ -1,6 +1,6 @@
 # POC-MQ06 · Event ownership and service topology
 
-[Results](results/outcomes.md) · [Evidence](results/evidence.json) · [Policy](Policy.cs) · [Cases](Cases.cs) · [CI](../.github/workflows/poc-mq06.yml)
+[Results](results/outcomes.md) · [Evidence](results/evidence.json) · [Policy](Policy.cs) · [Cases](Cases.cs) · [CI](../../../.github/workflows/poc-mq06.yml)
 
 **ใครมีสิทธิ์ประกาศ event และใครควรได้รับ?** การทดลองนี้เทียบกติกาที่กำหนดไว้กับข้อความที่ Wolverine ส่งจริง เส้นทางที่ RabbitMQ ผูกไว้ และบริการที่รับข้อความใน handler ครบทั้งสามด้าน
 
@@ -60,7 +60,7 @@ This graph shows possible dependencies. The probes never republish from a handle
 
 ## Reproduce
 
-Use the pinned [SDK](global.json) from `poc-mq06`. To rerun the policy without a broker, build and replay the saved observations.
+Use the pinned [SDK](global.json) from `research/messaging/poc-mq06`. To rerun the policy without a broker, build and replay the saved observations.
 
 ```bash
 dotnet restore --locked-mode
@@ -84,4 +84,4 @@ Both checks should print `Verified 23 scenarios. Pass 7, Block 13, Review 3.` CI
 
 The broker fixture uses disposable loopback credentials and the same vhost and credentials for the management API. The source header is checked against the known sending host in this controlled lab. It does not establish authenticated publisher identity or broker permissions in production. In case 12 the observation binding keeps the message routable while every business route is missing. AMQP returns for entirely unroutable publications are outside this case.
 
-The experiment covers one topic exchange, direct queue bindings and a fixed set of instrumented services. Competing consumers, exchange-to-exchange routing, time-based drift and automatic discovery across repositories remain outside this study. See [Discovery](../README.md#architecture-discovery-track) and the [messaging roadmap](../README.md#messaging-track). The product CLI, schema and analyzer are unchanged.
+The experiment covers one topic exchange, direct queue bindings and a fixed set of instrumented services. Competing consumers, exchange-to-exchange routing, time-based drift and automatic discovery across repositories remain outside this study. See [Discovery](../../../README.md#architecture-discovery-track) and the [messaging roadmap](../../../README.md#messaging-track). The product CLI, schema and analyzer are unchanged.

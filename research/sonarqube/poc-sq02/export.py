@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE.parent / "poc-05"
+SOURCE = HERE.parents[1] / "fcis/poc-05"
 ENGINE = "ch-architecture"
 POLICY = {
     "FC012": ("block", "Prohibited Core effect", "MAJOR", "HIGH"),

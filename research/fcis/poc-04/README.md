@@ -41,10 +41,10 @@ The gate compares the allowed edges with the evaluated Release project reference
 
 ## Running the gate
 
-Use a trusted checkout containing both `poc-03` and `poc-04`. The tested environment is Linux, SDK 11.0.101, Python 3.12 and PyYAML 6.0.3. The analyzers reference Roslyn from the SDK. MSBuild evaluates project files, imports and custom targets, so run this tool only on trusted projects.
+Use a trusted checkout containing both `research/fcis/poc-03` and `research/fcis/poc-04`. The tested environment is Linux, SDK 11.0.101, Python 3.12 and PyYAML 6.0.3. The analyzers reference Roslyn from the SDK. MSBuild evaluates project files, imports and custom targets, so run this tool only on trusted projects.
 
 ```bash
-cd poc-04
+cd research/fcis/poc-04
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt

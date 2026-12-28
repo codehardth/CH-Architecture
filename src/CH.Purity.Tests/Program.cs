@@ -55,9 +55,9 @@ return failures.Count == 0 ? 0 : 1;
 // 76 inputs from POC-01, including four unmarked controls. Support is visible to the scanner.
 async Task<IEnumerable<Row>> Poc01()
 {
-    using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "poc-01/cases.json")));
+    using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "research/fcis/poc-01/cases.json")));
     var cases = json.RootElement.EnumerateObject().ToArray();
-    var support = Compile("Support", [("Support/Lib.cs", File.ReadAllText(Path.Combine(repo, "poc-01/Lib.cs"))),
+    var support = Compile("Support", [("Support/Lib.cs", File.ReadAllText(Path.Combine(repo, "research/fcis/poc-01/Lib.cs"))),
         ("Support/Marker.cs", "namespace Purity.Contracts; public sealed class EnforcedPureAttribute : System.Attribute {}")], [], NullableContextOptions.Disable);
     var main = Compile("Cases", cases.Select(c => ($"Cases/{c.Name}{(c.Name == "Generated" ? ".g" : "")}.cs", c.Value.GetProperty("source").GetString()!)),
         [support], NullableContextOptions.Disable);
@@ -79,13 +79,13 @@ async Task<IEnumerable<Row>> Poc01()
 async Task<IEnumerable<Row>> Poc05()
 {
     CSharpCompilation Project(string name, params CSharpCompilation[] refs) => Compile("Shop." + name,
-        Directory.GetFiles(Path.Combine(repo, "poc-05/Demo", name), "*.cs").Order(StringComparer.Ordinal)
+        Directory.GetFiles(Path.Combine(repo, "research/fcis/poc-05/Demo", name), "*.cs").Order(StringComparer.Ordinal)
             .Select(f => ($"{name}/{Path.GetFileName(f)}", File.ReadAllText(f))).Append(($"{name}/Usings.cs", Usings)), refs);
     var rules = Project("Rules");
     var pricing = Project("Pricing", rules);
     var vendor = Project("Vendor");
     var graph = await Index([rules, pricing, Project("Core", pricing, vendor, rules)], ["Shop.Vendor"]);
-    using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "poc-05/results/traces.json")));
+    using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "research/fcis/poc-05/results/traces.json")));
     return json.RootElement.GetProperty("default").GetProperty("entries").EnumerateObject().Select(e =>
     {
         var truth = e.Name == "vendor-pure" ? "pure" : e.Value.GetProperty("status").GetString() switch

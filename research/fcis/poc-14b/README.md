@@ -17,7 +17,7 @@ On a separate project containing only a direct self-write, Strict blocked (exit 
 
 ## Policy decision
 
-Keep Strict as the default. An application may opt into review by appending this section to the [CORE05 manifest](../poc-core05/README.md). Keep the top-level `profile: fcis-core`.
+Keep Strict as the default. An application may opt into review by appending this section to the [CORE05 manifest](../../core/poc-core05/README.md). Keep the top-level `profile: fcis-core`.
 
 ```yaml
 purity:
@@ -44,7 +44,7 @@ The package looks for the nearest `architecture.yaml` in the project directory o
 
 ## Reproduce
 
-From the repository root with Git, Python 3.12 and .NET SDKs 11.0.101 and 10.0.1xx run `python3 poc-14b/compare.py`. The harness packs both packages, installs them in a temporary consumer and compares actual results with the snapshot. Use `--record` only when deliberately updating evidence, or `--feed path/to/packages` to compare packages built elsewhere.
+From the repository root with Git, Python 3.12 and .NET SDKs 11.0.101 and 10.0.1xx run `python3 research/fcis/poc-14b/compare.py`. The harness packs both packages, installs them in a temporary consumer and compares actual results with the snapshot. Use `--record` only when deliberately updating evidence, or `--feed path/to/packages` to compare packages built elsewhere.
 
 ## Replay on a private repository
 
@@ -53,7 +53,7 @@ The four reclassifications above measure the checked-in fixture only. Evaluate a
 1. Use a clean copy of a trusted application pinned to one commit with the matching CLI and analyzer installed. Record the commit, SDK and package version locally. Keep the same generator list and unresolved setting for both runs.
 2. Start with the default Strict manifest and run `ch-arch check --format json > strict.json`.
 3. Add the Pragmatic section with your exact entity names. Run `ch-arch check --format json > pragmatic.json`. Exit 1 and 3 are completed decisions. Investigate exit 2 before comparing.
-4. Run `python3 /path/to/CH-Architecture/poc-14b/totals.py strict.json pragmatic.json`. This local script checks project, generator summaries and diagnostic locations, then prints counts and statuses only. Keep raw reports private. Confirm the source revision independently.
+4. Run `python3 /path/to/CH-Architecture/research/fcis/poc-14b/totals.py strict.json pragmatic.json`. This local script checks project, generator summaries and diagnostic locations, then prints counts and statuses only. Keep raw reports private. Confirm the source revision independently.
 5. Review the reclassified writes and sample unchanged FC012 errors against domain invariants before estimating precision or recall.
 
 [POC-14C](../poc-14c/README.md) covers reports that exceed the transport limit. The local comparison script rejects summarized reports. [POC-14D](../poc-14d/README.md) covers central package management and the .NET 10 SDK.

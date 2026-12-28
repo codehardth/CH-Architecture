@@ -36,7 +36,7 @@ IO = "public static string Read(string path) => System.IO.File.ReadAllText(path)
 
 
 def install(work):
-    package = ROOT / "poc-core05"
+    package = ROOT / "research/core/poc-core05"
     feed = work / "feed"
     version = run(["dotnet", "msbuild", "-getProperty:Version"], package / "Cli").strip()
     for name in ("Analyzer", "Cli"):
@@ -88,8 +88,11 @@ def copy_sources(work):
         "Directory.Build.targets",
         "Directory.Packages.props",
     ):
-        if (ROOT / name).is_file():
-            shutil.copy2(ROOT / name, root / name)
+        # Include the shared configuration inherited above each POC.
+        for directory in (Path("."), Path("research"), Path("research/core")):
+            path = directory / name
+            if (ROOT / path).is_file():
+                shutil.copy2(ROOT / path, root / path)
     (root / "NuGet.Config").write_text(
         '<configuration><packageSources><clear/><add key="ch" value="../feed"/></packageSources></configuration>'
     )
@@ -232,7 +235,7 @@ def challenge_graph(root, projects, observed, probes):
 
     # Perturb the evaluated graph, including an imported edge and a source-only dependency.
     with edit(
-        root / "poc-core03/Directory.Build.targets",
+        root / "research/core/poc-core03/Directory.Build.targets",
         """<Project><ItemGroup>
         <ProjectReference Include="../Shell/Shell.csproj" Condition="'$(Configuration)' == 'Release'"/>
         </ItemGroup></Project>""",
@@ -263,7 +266,7 @@ def challenge_graph(root, projects, observed, probes):
         ),
     ):
         reject(probes, "analyzer-as-runtime", ("block", "AR004"), graph)
-    shell = "poc-core03/Shell/Shell.csproj"
+    shell = "research/core/poc-core03/Shell/Shell.csproj"
     content = (root / shell).read_text()
     for name, changed in [
         (
@@ -347,13 +350,13 @@ def challenge_graph(root, projects, observed, probes):
             "Undetected mutation: native-clock",
         )
     stale = json.loads(json.dumps(observed))
-    stale[path]["sources"].remove("poc-core03/Core/Gate.cs")
+    stale[path]["sources"].remove("research/core/poc-core03/Core/Gate.cs")
     reject(
         probes,
         "stale-snapshot",
         ("check-failed", "AR006"),
         lambda: compare(dict(projects=stale), dict(projects=observed)),
-        f"projects > {path} > sources added ['poc-core03/Core/Gate.cs']",
+        f"projects > {path} > sources added ['research/core/poc-core03/Core/Gate.cs']",
     )
     weakened = POLICY.read_text().replace("role: core", "role: shell", 1)
     reject(

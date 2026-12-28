@@ -76,7 +76,7 @@ Buffered exposes an ownership gap while the handler is blocked. Its failed reque
 
 ## Run locally
 
-Use the [pinned SDK](global.json) and disposable services. Run from `poc-mq05`. The Compose ports bind to loopback. The management API uses the AMQP host, vhost and credentials over local HTTP. The runner provisions and removes its own queues, exchange and schema.
+Use the [pinned SDK](global.json) and disposable services. Run from `research/messaging/poc-mq05`. The Compose ports bind to loopback. The management API uses the AMQP host, vhost and credentials over local HTTP. The runner provisions and removes its own queues, exchange and schema.
 
 ```bash
 docker compose up -d --wait
@@ -89,7 +89,7 @@ dotnet run -c Release --no-build -- --check
 docker compose down -v
 ```
 
-Injected failures appear in Wolverine logs. A successful run ends with `Verified 20 scenarios, including 7 negative controls and 2 healthy follow-ups.` Use `--write` only to refresh reviewed evidence. Both modes execute the policy checks. The [CI workflow](../.github/workflows/poc-mq05.yml) runs the locked build and comparison.
+Injected failures appear in Wolverine logs. A successful run ends with `Verified 20 scenarios, including 7 negative controls and 2 healthy follow-ups.` Use `--write` only to refresh reviewed evidence. Both modes execute the policy checks. The [CI workflow](../../../.github/workflows/poc-mq05.yml) runs the locked build and comparison.
 
 ## Limits
 

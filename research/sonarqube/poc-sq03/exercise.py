@@ -4,7 +4,7 @@ from pathlib import Path
 import json, subprocess, sys, tempfile, yaml
 
 HERE = Path(__file__).resolve().parent
-P05 = HERE.parent / "poc-05"
+P05 = HERE.parents[1] / "fcis/poc-05"
 
 
 def exercise(work):

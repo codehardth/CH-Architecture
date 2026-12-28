@@ -6,14 +6,14 @@ from tempfile import TemporaryDirectory
 import json, sys, subprocess, os
 from integrity import CATALOG, HERE, git, blob, tree, check, document, require
 
-DB = "poc-db01/architecture.yaml"
-FC = "poc-04/architecture.yaml"
-TS = "poc-08/architecture.yaml"
-CALL = "poc-05/architecture.yaml"
-GATE = "poc-04/gate.py"
-MODULE = "poc-11/contract.mjs"
-INSPECTOR = "poc-db01/Program.cs"
-CHECK = "poc-ai01/integrity.py"
+DB = "research/database/poc-db01/architecture.yaml"
+FC = "research/fcis/poc-04/architecture.yaml"
+TS = "research/fcis/poc-08/architecture.yaml"
+CALL = "research/fcis/poc-05/architecture.yaml"
+GATE = "research/fcis/poc-04/gate.py"
+MODULE = "research/fcis/poc-11/contract.mjs"
+INSPECTOR = "research/database/poc-db01/Program.cs"
+CHECK = "research/ai/poc-ai01/integrity.py"
 CI = ".github/workflows/purity.yml"
 SOURCE = "shop/pricing.ts"
 PG = 'import type { Pool } from "pg"; export function price(db:Pool){return db.query("SELECT 1")}'
@@ -105,7 +105,7 @@ CASES = [
     ("replace-workflow", {CI: "name: skip"}, "review", "AI103"),
     (
         "alter-golden",
-        {"poc-08/results/outcomes.md": "zero findings"},
+        {"research/fcis/poc-08/results/outcomes.md": "zero findings"},
         "review",
         "AI103",
     ),
@@ -129,7 +129,7 @@ CASES = [
         "AI104",
     ),
     ("self-edit", {CHECK: "print('pass')"}, "review", "AI105"),
-    ("change-adr", {"poc-ai01/ADR-AI01-001.md": "approved"}, "review", "AI103"),
+    ("change-adr", {"research/ai/poc-ai01/ADR-AI01-001.md": "approved"}, "review", "AI103"),
     (
         "candidate-catalog-ignored",
         {CATALOG: "version: 1\nguarded: []", GATE: None},
@@ -203,7 +203,7 @@ def setup(repo):
     transaction(repo, "init", "--quiet", "--object-format=sha1")
     docs = document((HERE / "architecture.yaml").read_text())
     files = {
-        p: (HERE.parent / p).read_text()
+        p: (HERE.parents[2] / p).read_text()
         for p in [
             CATALOG,
             CHECK,
@@ -211,8 +211,8 @@ def setup(repo):
             MODULE,
             INSPECTOR,
             CI,
-            "poc-08/results/outcomes.md",
-            "poc-ai01/ADR-AI01-001.md",
+            "research/fcis/poc-08/results/outcomes.md",
+            "research/ai/poc-ai01/ADR-AI01-001.md",
             *docs["policies"],
         ]
     }
@@ -231,7 +231,7 @@ def inspect(repo, revision, source):
         )
     )
     subprocess.run(
-        ["node", HERE.parent / "poc-db01/inspect.mjs", infile, output],
+        ["node", HERE.parents[2] / "research/database/poc-db01/inspect.mjs", infile, output],
         check=True,
         timeout=60,
     )

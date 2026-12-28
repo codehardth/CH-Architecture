@@ -34,7 +34,7 @@ The first cause at the highest priority is returned. The full input evidence rem
 Use SDK 11.0.101, Python 3.12 and NuGet access for the locked YamlDotNet dependency.
 
 ```sh
-cd poc-core03
+cd research/core/poc-core03
 python3 -m pip install PyYAML==6.0.3
 python3 ../poc-core01/selfcheck.py --project-root .
 python3 verify.py
@@ -43,7 +43,7 @@ python3 verify.py
 To run a single decision, pipe a normalized report to the built Shell. This example exits 3 under the checked-in policy.
 
 ```sh
-dotnet Shell/bin/Release/net11.0/Shell.dll fcis ../poc-04/architecture.yaml <<'JSON'
+dotnet Shell/bin/Release/net11.0/Shell.dll fcis ../../fcis/poc-04/architecture.yaml <<'JSON'
 {
   "projectReferences": {"Core":[],"Infrastructure":[],"Shell":["Core","Infrastructure"]},
   "observedUses": {"Core":[],"Infrastructure":[],"Shell":["Core","Infrastructure"]},
@@ -59,7 +59,7 @@ JSON
 For the gate input, each triple contains slot, status and exit code. This example exits 1 because the database violation outranks frontend review.
 
 ```sh
-dotnet Shell/bin/Release/net11.0/Shell.dll gate ../poc-13/architecture.yaml <<'JSON'
+dotnet Shell/bin/Release/net11.0/Shell.dll gate ../../fcis/poc-13/architecture.yaml <<'JSON'
 [["backend","pass",0],["frontend","review",3],["database","block",1],
  ["rest","pass",0],["grpc","pass",0],["sse","pass",0],["ws","pass",0]]
 JSON

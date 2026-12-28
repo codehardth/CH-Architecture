@@ -5,8 +5,8 @@ from pr_gate import HERE, ROOT, CODES, invoke, parse, decide
 
 class PolicyTests(unittest.TestCase):
     def setUp(self):
-        self.policy, self.source, _ = parse(ROOT / "poc-05/architecture.yaml")
-        self.scan = json.loads((ROOT / "poc-05/results/traces.json").read_text())[
+        self.policy, self.source, _ = parse(ROOT / "research/fcis/poc-05/architecture.yaml")
+        self.scan = json.loads((ROOT / "research/fcis/poc-05/results/traces.json").read_text())[
             "default"
         ]
 

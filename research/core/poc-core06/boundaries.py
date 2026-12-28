@@ -9,12 +9,12 @@ from urllib.parse import unquote, urlparse
 import yaml
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-PROJECTS = tuple(f"poc-core{i:02}" for i in range(1, 6))
+ROOT = HERE.parents[2]
+PROJECTS = tuple(f"research/core/poc-core{i:02}" for i in range(1, 6))
 CORES = tuple(f"{p}/Core/Core.csproj" for p in PROJECTS[:3])
-ANALYZER = "poc-core01/Analyzer/Analyzer.csproj"
+ANALYZER = "research/core/poc-core01/Analyzer/Analyzer.csproj"
 RULES = ["FC012", "FC012U"]
-TARGETS = "poc-core05/Analyzer/CH.Architecture.Purity.targets"
+TARGETS = "research/core/poc-core05/Analyzer/CH.Architecture.Purity.targets"
 SKIP = {"bin", "obj", ".work", "__pycache__"}
 
 
@@ -84,7 +84,7 @@ def policy(text):
                 and not spec.get("packages")
                 and not spec.get("frameworks")
                 and all(
-                    p == "poc-core02/Core/*.cs" and path == CORES[2]
+                    p == "research/core/poc-core02/Core/*.cs" and path == CORES[2]
                     for p in spec.get("links", [])
                 ),
                 f"Core cannot allow runtime references or Shell sources: {path}",
@@ -321,7 +321,7 @@ def native(root, path, spec):
         )
         items = json.loads(evaluated.read_text(encoding="utf-8-sig"))["Items"]
         sources(root, path, spec, items)
-        dll = root / "poc-core01/Analyzer/bin/Release/net11.0/Analyzer.dll"
+        dll = root / "research/core/poc-core01/Analyzer/bin/Release/net11.0/Analyzer.dll"
         require(
             sum(Path(i["FullPath"]).resolve() == dll for i in items["Analyzer"]) == 1,
             f"{path} original analyzer absent from build",
