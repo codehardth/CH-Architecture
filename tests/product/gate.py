@@ -125,6 +125,12 @@ def exercise(app, feed, major):
     git("add", "Domain")
     policy.write_text("invalid working tree")
     (domain / "Untracked.cs").write_text("invalid")
+    # baseline create builds in the checkout. The subsequent gate must leave those files intact.
+    def build_outputs():
+        return {f: (f.stat().st_mtime_ns, f.stat().st_size)
+                for name in ("bin", "obj") for f in (domain / name).rglob("*")}
+
+    outputs = build_outputs()
     state = git("status", "--porcelain")
     report = gate(base, code=1, counts=(1, 1, 0))
     issue, = report["diagnostics"]
@@ -132,7 +138,7 @@ def exercise(app, feed, major):
     assert "anchor" not in issue
     assert git("status", "--porcelain") == state and git("rev-parse", "HEAD") == duplicate
     assert policy.read_text() == "invalid working tree" and source.read_text() == "public class Clean {}"
-    assert not (app / "obj").exists() and not (domain / "bin").exists()
+    assert build_outputs() == outputs and not (app / "obj").exists()
     print("Line shifts, forged allowance, repeated findings and dirty checkout passed", flush=True)
 
     policy.write_bytes(trusted)
@@ -146,6 +152,7 @@ def exercise(app, feed, major):
     sarif = json.loads(run(tool, "gate", "--base", shifted, "--head", duplicate, "--format", "sarif", code=1))["runs"][0]
     assert sarif["properties"]["gate"]["head"] == duplicate and sarif["properties"]["operation"] == "gate"
     assert [d["ruleId"] for d in sarif["results"]] == ["FC012"]
+    assert sarif["results"][0]["locations"][0]["physicalLocation"]["region"]["startLine"] == 1
     assert sarif["invocations"][0]["exitCode"] == 1
     source.write_text("public class Broken {")
     commit("Compilation failure")
