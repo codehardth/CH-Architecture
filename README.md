@@ -20,7 +20,30 @@ public static bool IsFree() => System.DateTime.UtcNow.Day == 1;
 public static bool IsFree(int utcDay) => utcDay == 1;
 ```
 
-**Shell** อ่านเวลาแล้วเรียก `Shipping.IsFree(System.DateTime.UtcNow.Day)` ส่วน **Core** ตัดสินจากค่าที่รับมา ใน [ตัวอย่างรับคำสั่งซื้อ](poc-04/Demo/Core/Orders.cs) Core คืนผลว่าจะบันทึก ปฏิเสธ หรือส่งให้ตรวจสอบ จากนั้น [Shell](poc-04/Demo/Shell/Program.cs) เรียก [Infrastructure](poc-04/Demo/Infrastructure/Outbox.cs) เพื่อบันทึกผล
+**Shell** อ่านเวลาแล้วเรียก `Shipping.IsFree(System.DateTime.UtcNow.Day)` ส่วน **Core** ตัดสินจากค่าที่รับมา
+
+### เมื่อรับคำสั่งซื้อ ใครตัดสินใจ ใครบันทึกผล
+
+ใน [ตัวอย่างสามเลเยอร์](poc-04/README.md) [Shell](poc-04/Demo/Shell/Program.cs) ส่งคำสั่งซื้อให้ [Core](poc-04/Demo/Core/Orders.cs) ตัดสินจากยอดเงินหน่วยเซนต์ แล้วนำผลที่ได้ไปบันทึกใน [Outbox](poc-04/Demo/Infrastructure/Outbox.cs) ที่เก็บข้อมูลในหน่วยความจำ
+
+```mermaid
+sequenceDiagram
+    participant S as Shell
+    participant C as Core
+    participant I as Infrastructure
+    S->>C: Orders.Decide(order)
+    alt ยอดไม่เกิน 0
+        C-->>S: RejectOrder
+    else ยอด 1–100,000
+        C-->>S: SaveOrder
+    else ยอดเกิน 100,000
+        C-->>S: RequestReview
+    end
+    S->>I: Outbox.Send(id, message)
+    I-->>S: คืนข้อความที่บันทึกไว้
+```
+
+เช่น ยอด 100,001 เซนต์ทำให้ Core คืน `RequestReview` จากนั้น Shell ส่งข้อความ `review` ไปยัง Outbox ทีมจึงทดสอบเกณฑ์ยอดเงินได้โดยไม่ต้องสร้าง Outbox
 
 ## เลือกวิธีใช้
 
@@ -39,6 +62,20 @@ ch-arch check
 ```
 
 `init` สร้าง `architecture.yaml` และเพิ่มหรือใช้ analyzer ที่เข้ากันได้ ส่วน `check` ตรวจ Release build ของโปรเจกต์ที่เลือก ใช้ exit code เพื่อตัดสินผลใน CI
+
+### จากโค้ดใน Core สู่ผลตรวจใน CI
+
+```mermaid
+flowchart LR
+    Core["โค้ด C# ใน Core"] --> Build["Release build"]
+    Policy["architecture.yaml"] -->|เลือกโปรเจกต์| Build
+    Build -->|ผลจาก Roslyn| Gate["ch-arch check"]
+    Policy -->|กำหนดนโยบาย| Gate
+    Gate --> Report["รายงานผลและตำแหน่ง"]
+    Gate --> Exit["Exit code สำหรับ CI"]
+```
+
+ตัวอย่างเช่น หาก Core อ่าน `UtcNow` ตัวตรวจจะชี้ตำแหน่งด้วยรหัส `FC012` และคืน exit code 1 แต่ถ้าโหลด analyzer ไม่สำเร็จ จะได้ exit code 2 เพราะยังตรวจไม่ครบ [ดูวิธีแยกผลทั้งสี่แบบ](docs/getting-started.th.md#results)
 
 | Exit | ผล | ขั้นต่อไป |
 |---:|---|---|

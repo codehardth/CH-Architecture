@@ -126,6 +126,19 @@ unresolved: review
 <a id="results"></a>
 ## 4. อ่านผลแล้วตัดสินใจ
 
+เริ่มจากดูว่าตรวจได้ครบหรือไม่ แล้วจึงดูว่าพบอะไร หากพบทั้งข้อที่ต้องแก้และข้อที่ต้องรีวิวในรอบเดียวกัน ผลรวมจะเป็น `block` รายงานยังเก็บรายละเอียดของทั้งสองข้อไว้
+
+```mermaid
+flowchart TD
+    Check["ch-arch check"] -->|ตรวจไม่ครบ| Failed["2 · check-failed"]
+    Check -->|ตรวจครบ| Result{"พบอะไรบ้าง"}
+    Result -->|ไม่พบปัญหา| Pass["0 · pass"]
+    Result -->|มีข้อผิดพลาด| Block["1 · block"]
+    Result -->|มีเฉพาะคำเตือน| Mode{"ค่า unresolved"}
+    Mode -->|block| Block
+    Mode -->|review| Review["3 · review"]
+```
+
 | Exit | ผลรวม | สิ่งที่ควรทำ |
 |---:|---|---|
 | 0 | `pass` | ตรวจว่าเลือกโปรเจกต์ถูกตัว แล้วรัน unit test และ integration test ต่อ |
