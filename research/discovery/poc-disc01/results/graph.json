@@ -1,0 +1,934 @@
+{
+  "schema": "ch.discovery/1",
+  "dataset": "orders-mq06-01",
+  "sources": [
+    {
+      "provider": "AspNetCore",
+      "coverage": "Complete"
+    },
+    {
+      "provider": "Keycloak",
+      "coverage": "Complete"
+    },
+    {
+      "provider": "RabbitMq",
+      "coverage": "Complete"
+    },
+    {
+      "provider": "Wolverine",
+      "coverage": "Complete"
+    }
+  ],
+  "facts": [
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "shop",
+        "name": "orders-api"
+      },
+      "relation": "Defines",
+      "target": {
+        "kind": "Role",
+        "scope": "shop/orders-api",
+        "name": "order.read"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/roles/client/orders-api/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "shop",
+        "name": "orders-api"
+      },
+      "relation": "Defines",
+      "target": {
+        "kind": "Role",
+        "scope": "shop/orders-api",
+        "name": "order.write"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/roles/client/orders-api/1/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "shop",
+        "name": "orders-api"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/clients/0/clientId",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "shop",
+        "name": "reports-api"
+      },
+      "relation": "Defines",
+      "target": {
+        "kind": "Role",
+        "scope": "shop/reports-api",
+        "name": "order.read"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/roles/client/reports-api/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "shop",
+        "name": "reports-api"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/clients/1/clientId",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "1",
+        "name": "stock"
+      },
+      "relation": "AtQueue",
+      "target": {
+        "kind": "Queue",
+        "scope": "mq06",
+        "name": "stock"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "1",
+        "name": "stock"
+      },
+      "relation": "ConsumedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "inventory"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "1",
+        "name": "stock"
+      },
+      "relation": "DeliveryOf",
+      "target": {
+        "kind": "Publication",
+        "scope": "mq06",
+        "name": "1"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Delivery",
+        "scope": "1",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "orders",
+        "name": "WebSample.ReadOrders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders"
+      },
+      "relation": "Targets",
+      "target": {
+        "kind": "Resource",
+        "scope": "orders",
+        "name": "orders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "order.read"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "signed-in"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "Anonymous",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "orders",
+        "name": "WebSample.Status"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "Targets",
+      "target": {
+        "kind": "Resource",
+        "scope": "orders",
+        "name": "orders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "signed-in"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "POST /api/orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "POST /api/orders"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "orders",
+        "name": "WebSample.CreateOrder"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "POST /api/orders"
+      },
+      "relation": "Targets",
+      "target": {
+        "kind": "Resource",
+        "scope": "orders",
+        "name": "orders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "POST /api/orders"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "order.write"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "POST /api/orders"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "signed-in"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "orders",
+        "name": "WebSample.CreateOrder"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "orders",
+        "name": "WebSample.ReadOrders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "orders",
+        "name": "WebSample.Status"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Message",
+        "scope": "mq06",
+        "name": "OrderCreated"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Publications/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "order.read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "order.write"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "orders",
+        "name": "signed-in"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Principal",
+        "scope": "shop",
+        "name": "fixture-reader"
+      },
+      "relation": "Assigned",
+      "target": {
+        "kind": "Role",
+        "scope": "shop/orders-api",
+        "name": "order.read"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/users/0/clientRoles/orders-api/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Principal",
+        "scope": "shop",
+        "name": "fixture-reader"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/users/0/username",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "mq06",
+        "name": "1"
+      },
+      "relation": "Carries",
+      "target": {
+        "kind": "Message",
+        "scope": "mq06",
+        "name": "OrderCreated"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Publications/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "mq06",
+        "name": "1"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Publications/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "mq06",
+        "name": "1"
+      },
+      "relation": "PublishedBy",
+      "target": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Publications/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Publication",
+        "scope": "mq06",
+        "name": "1"
+      },
+      "relation": "RoutedAs",
+      "target": {
+        "kind": "RoutingKey",
+        "scope": "mq06",
+        "name": "order.created"
+      },
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Publications/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "mq06",
+        "name": "stock"
+      },
+      "relation": "BoundTo",
+      "target": {
+        "kind": "TopicFilter",
+        "scope": "mq06",
+        "name": "order.created"
+      },
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Bindings/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "mq06",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Bindings/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "mq06",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Resource",
+        "scope": "orders",
+        "name": "orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "shop/orders-api",
+        "name": "order.read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/roles/client/orders-api/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "shop/orders-api",
+        "name": "order.write"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/roles/client/orders-api/1/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "shop/reports-api",
+        "name": "order.read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc01/fixtures/realm.json",
+        "locator": "/roles/client/reports-api/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "RoutingKey",
+        "scope": "mq06",
+        "name": "order.created"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Publications/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "inventory"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Receipts/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Wolverine",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Publications/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "GET /api/orders/status"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "orders"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "orders",
+        "name": "POST /api/orders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc01/WebSample.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "TopicFilter",
+        "scope": "mq06",
+        "name": "order.created"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/messaging/poc-mq06/results/evidence.json",
+        "locator": "/0/Observation/Bindings/0",
+        "confidence": "Observed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,516 @@
+{
+  "replays": [
+    {
+      "case": "one owner",
+      "publications": 1,
+      "bindings": 1,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 24,
+        "relations": 26,
+        "observations": 54,
+        "issues": []
+      },
+      "mq06Verdict": "Pass"
+    },
+    {
+      "case": "approved fan-out",
+      "publications": 1,
+      "bindings": 2,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 27,
+        "relations": 30,
+        "observations": 63,
+        "issues": []
+      },
+      "mq06Verdict": "Pass"
+    },
+    {
+      "case": "repeat publisher",
+      "publications": 2,
+      "bindings": 1,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 26,
+        "relations": 32,
+        "observations": 67,
+        "issues": []
+      },
+      "mq06Verdict": "Pass"
+    },
+    {
+      "case": "acyclic chain",
+      "publications": 2,
+      "bindings": 2,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 31,
+        "relations": 33,
+        "observations": 70,
+        "issues": []
+      },
+      "mq06Verdict": "Pass"
+    },
+    {
+      "case": "hash matches zero or many words",
+      "publications": 2,
+      "bindings": 1,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 28,
+        "relations": 32,
+        "observations": 67,
+        "issues": []
+      },
+      "mq06Verdict": "Pass"
+    },
+    {
+      "case": "overlapping bindings, one queue",
+      "publications": 1,
+      "bindings": 2,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 25,
+        "relations": 27,
+        "observations": 57,
+        "issues": []
+      },
+      "mq06Verdict": "Pass"
+    },
+    {
+      "case": "star stops at one word",
+      "publications": 2,
+      "bindings": 2,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 31,
+        "relations": 33,
+        "observations": 70,
+        "issues": []
+      },
+      "mq06Verdict": "Pass"
+    },
+    {
+      "case": "wrong owner",
+      "publications": 1,
+      "bindings": 1,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 25,
+        "relations": 26,
+        "observations": 54,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "two publishers",
+      "publications": 2,
+      "bindings": 1,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 27,
+        "relations": 32,
+        "observations": 67,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "undeclared event",
+      "publications": 2,
+      "bindings": 1,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 28,
+        "relations": 32,
+        "observations": 67,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "wrong key still delivered",
+      "publications": 1,
+      "bindings": 1,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 24,
+        "relations": 26,
+        "observations": 54,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "missing business route",
+      "publications": 1,
+      "bindings": 0,
+      "receipts": 0,
+      "graph": {
+        "quality": "Review",
+        "entities": 20,
+        "relations": 22,
+        "observations": 45,
+        "issues": [
+          {
+            "level": "Review",
+            "code": "EmptySource",
+            "subject": null,
+            "relation": null,
+            "provider": "RabbitMq"
+          }
+        ]
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "unapproved fan-out",
+      "publications": 1,
+      "bindings": 2,
+      "receipts": 2,
+      "graph": {
+        "quality": "Complete",
+        "entities": 28,
+        "relations": 30,
+        "observations": 63,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "approved patterns leak a second event",
+      "publications": 2,
+      "bindings": 2,
+      "receipts": 3,
+      "graph": {
+        "quality": "Complete",
+        "entities": 32,
+        "relations": 36,
+        "observations": 76,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "unused extra binding",
+      "publications": 1,
+      "bindings": 2,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 26,
+        "relations": 27,
+        "observations": 57,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "broader pattern, same receipt",
+      "publications": 1,
+      "bindings": 1,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 24,
+        "relations": 26,
+        "observations": 54,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "queue without a consumer",
+      "publications": 1,
+      "bindings": 1,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 23,
+        "relations": 26,
+        "observations": 53,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "wrong service on the approved queue",
+      "publications": 1,
+      "bindings": 1,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 24,
+        "relations": 26,
+        "observations": 54,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "owner not exercised",
+      "publications": 1,
+      "bindings": 2,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 26,
+        "relations": 27,
+        "observations": 57,
+        "issues": []
+      },
+      "mq06Verdict": "Review"
+    },
+    {
+      "case": "self subscription",
+      "publications": 1,
+      "bindings": 1,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 23,
+        "relations": 26,
+        "observations": 54,
+        "issues": []
+      },
+      "mq06Verdict": "Review"
+    },
+    {
+      "case": "three-service cycle with downstream reader",
+      "publications": 3,
+      "bindings": 4,
+      "receipts": 4,
+      "graph": {
+        "quality": "Complete",
+        "entities": 40,
+        "relations": 44,
+        "observations": 95,
+        "issues": []
+      },
+      "mq06Verdict": "Review"
+    },
+    {
+      "case": "unapproved return route closes a cycle",
+      "publications": 2,
+      "bindings": 3,
+      "receipts": 3,
+      "graph": {
+        "quality": "Complete",
+        "entities": 34,
+        "relations": 37,
+        "observations": 79,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    },
+    {
+      "case": "approved pattern leaks an unsent event",
+      "publications": 1,
+      "bindings": 2,
+      "receipts": 1,
+      "graph": {
+        "quality": "Complete",
+        "entities": 26,
+        "relations": 27,
+        "observations": 57,
+        "issues": []
+      },
+      "mq06Verdict": "Block"
+    }
+  ],
+  "probes": [
+    {
+      "name": "HTTP method in identity",
+      "quality": "Complete",
+      "outcome": "GET and POST retain distinct handlers"
+    },
+    {
+      "name": "Group and endpoint metadata",
+      "quality": "Complete",
+      "outcome": "Both named policies and shared resource preserved"
+    },
+    {
+      "name": "Anonymous override",
+      "quality": "Complete",
+      "outcome": "Both observations retained"
+    },
+    {
+      "name": "Client role scope",
+      "quality": "Complete",
+      "outcome": "Only the orders client role is assigned"
+    },
+    {
+      "name": "Policy and role with the same name",
+      "quality": "Complete",
+      "outcome": "No inferred grant"
+    },
+    {
+      "name": "Shared service",
+      "quality": "Complete",
+      "outcome": "Both service origins preserved"
+    },
+    {
+      "name": "One graph with two owner rules",
+      "quality": "Complete",
+      "outcome": "Changing only the contract changed Pass to Block"
+    },
+    {
+      "name": "Structural identity with delimiters",
+      "quality": "Complete",
+      "outcome": "Scope and name remain separate"
+    },
+    {
+      "name": "Only inferred handler",
+      "quality": "Review",
+      "outcome": "InferredOnly"
+    },
+    {
+      "name": "Observed handler corroborates inference",
+      "quality": "Complete",
+      "outcome": "No issues"
+    },
+    {
+      "name": "Two handlers for one endpoint",
+      "quality": "Review",
+      "outcome": "AmbiguousTarget"
+    },
+    {
+      "name": "Missing handler mapping",
+      "quality": "Review",
+      "outcome": "MissingRelation"
+    },
+    {
+      "name": "Dangling role assignment",
+      "quality": "Review",
+      "outcome": "UnknownTarget"
+    },
+    {
+      "name": "Dangling principal",
+      "quality": "Review",
+      "outcome": "UnknownSubject"
+    },
+    {
+      "name": "Missing receiver status",
+      "quality": "Review",
+      "outcome": "UnknownDelivery"
+    },
+    {
+      "name": "Contradictory receipt",
+      "quality": "Review",
+      "outcome": "ConflictingDelivery"
+    },
+    {
+      "name": "Partial application inventory",
+      "quality": "Review",
+      "outcome": "Partial"
+    },
+    {
+      "name": "Empty realm inventory",
+      "quality": "Review",
+      "outcome": "EmptySource"
+    },
+    {
+      "name": "Unavailable realm",
+      "quality": "Review",
+      "outcome": "Unavailable"
+    },
+    {
+      "name": "Missing provider",
+      "quality": "Review",
+      "outcome": "MissingSource"
+    },
+    {
+      "name": "Unattributed provider",
+      "quality": "CheckFailed",
+      "outcome": "MissingSource"
+    },
+    {
+      "name": "Unavailable provider emits facts",
+      "quality": "CheckFailed",
+      "outcome": "UnavailableWithFacts"
+    },
+    {
+      "name": "Duplicate source report",
+      "quality": "CheckFailed",
+      "outcome": "DuplicateSource"
+    },
+    {
+      "name": "Endpoint assigned a role directly",
+      "quality": "CheckFailed",
+      "outcome": "InvalidShape"
+    },
+    {
+      "name": "Malformed input with incomplete coverage",
+      "quality": "CheckFailed",
+      "outcome": "InvalidShape, Partial"
+    },
+    {
+      "name": "Preserve both confidence levels",
+      "quality": "Complete",
+      "outcome": "Two observations of one relation"
+    },
+    {
+      "name": "Unknown schema version",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Empty scope",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Missing locator",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Unsafe source path",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Malformed JSON pointer",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Unexpected policy payload",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Duplicate JSON property",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Unknown relation",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Numeric confidence",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Unexpected client secret",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    }
+  ]
+}

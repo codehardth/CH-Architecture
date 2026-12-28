@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "ch.discovery/1"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "enum": [
+              "AspNetCore",
+              "Keycloak",
+              "RabbitMq",
+              "Wolverine"
+            ]
+          },
+          "coverage": {
+            "enum": [
+              "Complete",
+              "Partial",
+              "Unavailable"
+            ]
+          }
+        },
+        "required": [
+          "provider",
+          "coverage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "Service",
+                  "Endpoint",
+                  "Handler",
+                  "Resource",
+                  "Policy",
+                  "Client",
+                  "Role",
+                  "Principal",
+                  "Publication",
+                  "Message",
+                  "RoutingKey",
+                  "Queue",
+                  "TopicFilter",
+                  "Delivery"
+                ]
+              },
+              "scope": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "scope",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "relation": {
+            "enum": [
+              "Exists",
+              "Exposes",
+              "HandledBy",
+              "Targets",
+              "UsesPolicy",
+              "Anonymous",
+              "Defines",
+              "Assigned",
+              "PublishedBy",
+              "Carries",
+              "RoutedAs",
+              "BoundTo",
+              "DeliveryOf",
+              "AtQueue",
+              "ConsumedBy",
+              "Retained"
+            ]
+          },
+          "target": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "Service",
+                  "Endpoint",
+                  "Handler",
+                  "Resource",
+                  "Policy",
+                  "Client",
+                  "Role",
+                  "Principal",
+                  "Publication",
+                  "Message",
+                  "RoutingKey",
+                  "Queue",
+                  "TopicFilter",
+                  "Delivery"
+                ]
+              },
+              "scope": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "scope",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "enum": [
+                  "AspNetCore",
+                  "Keycloak",
+                  "RabbitMq",
+                  "Wolverine"
+                ]
+              },
+              "file": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "confidence": {
+                "enum": [
+                  "Observed",
+                  "Inferred"
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "file",
+              "locator",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "subject",
+          "relation",
+          "target",
+          "origin"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "dataset",
+    "sources",
+    "facts"
+  ],
+  "additionalProperties": false
+}

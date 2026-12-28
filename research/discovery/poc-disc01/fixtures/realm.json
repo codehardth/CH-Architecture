@@ -1,0 +1,24 @@
+{
+  "realm": "shop",
+  "clients": [
+    { "clientId": "orders-api" },
+    { "clientId": "reports-api" }
+  ],
+  "roles": {
+    "client": {
+      "orders-api": [
+        { "name": "order.read" },
+        { "name": "order.write" }
+      ],
+      "reports-api": [
+        { "name": "order.read" }
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "fixture-reader",
+      "clientRoles": { "orders-api": ["order.read"] }
+    }
+  ]
+}
