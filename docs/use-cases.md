@@ -1,6 +1,6 @@
 # ตัวอย่างการใช้งาน CH-Architecture
 
-[เริ่มติดตั้ง](getting-started.th.md#install) · [เลือก policy](policy-reference.md) · [วิธีอ่านผล](diagnostics.md)
+[เริ่มติดตั้ง](getting-started.th.md#install) · [เลือก policy](policy-reference.th.md) · [วิธีอ่านผล](diagnostics.th.md)
 
 ## 1. ทดสอบกฎส่งฟรีได้ทุกวัน
 
@@ -18,7 +18,7 @@ public static bool IsFree(int utcDay) => utcDay == 1;
 
 **Shell** อ่านเวลาแล้วเรียก `Shipping.IsFree(System.DateTime.UtcNow.Day)` ส่วน **Core** ตัดสินจากค่าที่รับมา
 
-[ทดลองแก้โค้ดแล้วตรวจซ้ำ](getting-started.th.md#demo) ถ้ามีปัญหาแบบนี้อยู่หลายจุด ให้ [เก็บ Baseline](baseline.md) หลังตรวจรายงานเต็ม
+[ทดลองแก้โค้ดแล้วตรวจซ้ำ](getting-started.th.md#demo) ถ้ามีปัญหาแบบนี้อยู่หลายจุด ให้ [เก็บ Baseline](baseline.th.md) หลังตรวจรายงานเต็ม
 
 <a id="solution"></a>
 ## 2. ตรวจทิศทางการอ้างอิงใน Solution
@@ -70,7 +70,7 @@ ch-arch check --policy solution.yaml
 
 ## 3. เริ่มตรวจระบบเก่าโดยยังแก้ปัญหาได้ไม่ครบ
 
-สมมติ `check` รายงานการอ่านเวลาที่ทีมรับทราบอยู่แล้วหนึ่งจุด เก็บผลด้วย `baseline create` แล้วใช้ `baseline diff` หลังแก้โค้ด การเลื่อนบรรทัดอย่างเดียวจะยังเป็นรายการเดิม การเพิ่มจุดอ่านในเมธอดเดียวกันจะนับเพิ่มอีกหนึ่งจุด ดู [ตัวอย่างก่อนและหลังแก้พร้อม exit code](baseline.md)
+สมมติ `check` รายงานการอ่านเวลาที่ทีมรับทราบอยู่แล้วหนึ่งจุด เก็บผลด้วย `baseline create` แล้วใช้ `baseline diff` หลังแก้โค้ด การเลื่อนบรรทัดอย่างเดียวจะยังเป็นรายการเดิม การเพิ่มจุดอ่านในเมธอดเดียวกันจะนับเพิ่มอีกหนึ่งจุด ดู [ตัวอย่างก่อนและหลังแก้พร้อม exit code](baseline.th.md)
 
 ## 4. เมื่อรับคำสั่งซื้อ ใครตัดสินใจ ใครบันทึกผล
 
@@ -111,4 +111,4 @@ python3 gate.py --json
 
 ตัวอย่างเดิมควรได้ `"status": "pass"` และ `diagnostics` เป็นรายการว่าง ลองเทียบ `projectReferences` กับ `observedUses` เพื่อดูความต่างระหว่างสิ่งที่โปรเจกต์อ้างถึงกับสิ่งที่โค้ดใช้จริง ใน [กรณี forbidden-unused](../research/fcis/poc-04/results/outcomes.md) Core อ้างถึง Infrastructure โดยไม่ได้เรียกใช้เลย จึง build ผ่าน แต่ตัวตรวจรายงาน AR004 ให้ลบ reference ที่ผิดกฎออก
 
-The coordinator distinguishes pass (0), block (1), incomplete check (2) and human review (3). Read the [policy](../research/fcis/poc-04/architecture.yaml) and [scope limits](../research/fcis/poc-04/README.md#limits) before using the results. A clean scan cannot prove that every path is pure.
+ตัวตรวจแยกผลเป็นผ่าน (0) บล็อก (1) ตรวจไม่ครบ (2) และต้องให้คนรีวิว (3) อ่าน [policy](../research/fcis/poc-04/architecture.yaml) และ [ข้อจำกัดของขอบเขต](../research/fcis/poc-04/README.md#limits) ก่อนนำผลไปใช้ การตรวจที่ไม่พบปัญหายังพิสูจน์ไม่ได้ว่าทุกเส้นทางเป็น pure

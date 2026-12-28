@@ -4,7 +4,7 @@
 
 ตัวอย่างเช่น ทีมกำหนดให้ Core ตัดสินกฎธุรกิจจากข้อมูลที่รับมา และห้ามอ้างถึงโปรเจกต์ฐานข้อมูล เมื่อมีคนเพิ่ม `DateTime.UtcNow` ใน Core หรือเพิ่ม `ProjectReference` ผิดทิศทาง เครื่องมือจะรายงานจุดที่ควรแก้ ทีมที่มีปัญหาเดิมสะสมไว้สามารถใช้ Baseline ติดตามรายการใหม่ระหว่างทยอยปรับโค้ดได้
 
-[เริ่มใช้ในโปรเจกต์ C#](docs/getting-started.th.md) · [ลองกับตัวอย่าง](docs/use-cases.md) · [คำสั่ง CLI](docs/cli-reference.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[เริ่มใช้ในโปรเจกต์ C#](docs/getting-started.th.md) · [ลองกับตัวอย่าง](docs/use-cases.md) · [คำสั่ง CLI](docs/cli-reference.th.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 <a id="capabilities"></a>
 ## เลือกสิ่งที่ต้องการตรวจ
@@ -14,8 +14,8 @@
 | เทสต์ผ่านบางวัน เพราะกฎธุรกิจอ่านนาฬิกาเอง | [ตรวจ Core หนึ่งโปรเจกต์](docs/getting-started.th.md#demo) | `FC012` ชี้จุดอ่านเวลา ส่วน callback ที่วิเคราะห์ไม่ได้จะได้ `FC012U` |
 | Core อ้างถึงโปรเจกต์ที่ไม่ได้รับอนุญาต | [เพิ่ม dependencies.allowProjects](docs/getting-started.th.md#dependencies) | `AR004` ระบุ reference ที่ผิดกฎ แม้ยังไม่มีโค้ดเรียกใช้ |
 | ต้องการให้ทุกโปรเจกต์มีทิศทางการอ้างอิงที่ชัดเจน | [ตรวจ Solution](docs/use-cases.md#solution) | `AR004` ระบุเส้นที่ผิดกฎ และ `AR002` แสดงเส้นทางที่วนกลับมา |
-| ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
-| อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
+| ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.th.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
+| อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.th.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
 | อยากตรวจ YAML ก่อนรอ build | [ตั้งค่า IntelliSense และ validate](docs/getting-started.th.md#editor) | ตรวจรูปแบบไฟล์และ path ได้โดยไม่ต้อง build |
 
 ```mermaid
@@ -50,14 +50,14 @@ ch-arch check
 | 2 · check-failed | ได้ข้อมูลไม่ครบ | ตรวจ policy, restore, build และ analyzer |
 | 3 · review | ต้องให้คนตรวจเพิ่ม | ตามดู callback, entity หรือ generator ที่รายงาน |
 
-รายงานมีทั้ง text, JSON และ SARIF ดู [วิธีอ่านผล](docs/diagnostics.md) และ [ใช้ผลตรวจใน CI](docs/ci-cd.md) คำสั่ง `baseline diff` มี [เกณฑ์คืน exit แยกจาก check](docs/baseline.md#finding-baselines)
+รายงานมีทั้ง text, JSON และ SARIF ดู [วิธีอ่านผล](docs/diagnostics.th.md) และ [ใช้ผลตรวจใน CI](docs/ci-cd.th.md) คำสั่ง `baseline diff` มี [เกณฑ์คืน exit แยกจาก check](docs/baseline.th.md)
 
 ## สถานะและเอกสาร
 
 | สำหรับ | เอกสาร |
 |---|---|
-| ทีมแอปพลิเคชัน | [เริ่มใช้งาน](docs/getting-started.th.md) · [ตัวอย่างการใช้งาน](docs/use-cases.md) · [Policy v1](docs/policy-reference.md) · [CLI](docs/cli-reference.md) |
-| ทีมรีวิวและดูแลระบบ | [รหัสผลตรวจ](docs/diagnostics.md) · [Baseline](docs/baseline.md) · [GitHub Actions และ Azure Pipelines](docs/ci-cd.md) |
+| ทีมแอปพลิเคชัน | [เริ่มใช้งาน](docs/getting-started.th.md) · [ตัวอย่างการใช้งาน](docs/use-cases.md) · [Policy v1](docs/policy-reference.th.md) · [CLI](docs/cli-reference.th.md) |
+| ทีมรีวิวและดูแลระบบ | [รหัสผลตรวจ](docs/diagnostics.th.md) · [Baseline](docs/baseline.th.md) · [GitHub Actions และ Azure Pipelines](docs/ci-cd.th.md) |
 | ผู้พัฒนาเครื่องมือ | [สถาปัตยกรรมภายใน](docs/architecture.md) · [Analyzer](src/README.md) · [Build, test และ release](docs/product.md) |
 | ทีมวิจัย | [สารบัญและหลักฐานการทดลอง](research/README.md) · [แผน R&D](ROADMAP.md#research) |
 
@@ -66,9 +66,21 @@ ch-arch check
 
 **Product Preview** รองรับการตรวจ Core, กราฟ Solution, Baseline และ PR gate ดู [สถานะตามรุ่นเป้าหมาย](CHANGELOG.md) และ [งานที่กำลังพัฒนา](ROADMAP.md#product-development) แพ็กเกจจาก CI มีเวอร์ชันอยู่ใน `manifest.json` ใช้ CLI และ analyzer จากชุดเดียวกัน
 
+<a id="rd"></a>
+<a id="research"></a>
+<a id="research-sequence"></a>
+<a id="research-status"></a>
+<a id="framework-implementation"></a>
+<a id="five-minute-installation-goal"></a>
+<a id="ai-coding-and-architecture-governance"></a>
+<a id="database-track"></a>
+<a id="messaging-track"></a>
+<a id="identity-and-access-management-track"></a>
+<a id="architecture-discovery-track"></a>
+<a id="sonarqube-community-build-track"></a>
 <a id="experiments"></a>
 <a id="try-the-gate"></a>
 
-**งานวิจัย** เช่น [การใช้ type ข้ามเลเยอร์](docs/use-cases.md#try-the-gate), [REST และ gRPC](research/README.md#fcis) และ [Wolverine กับ RabbitMQ](research/README.md#messaging) มีชุดทดลองเฉพาะ ผลเหล่านี้ยังอยู่นอกขอบเขตของ `ch-arch check`
+**งานวิจัย** เช่น [การใช้ type ข้ามเลเยอร์](docs/use-cases.md#try-the-gate), [REST และ gRPC](research/README.md#fcis) และ [Wolverine กับ RabbitMQ](research/README.md#messaging) มีชุดทดลองเฉพาะ ผลเหล่านี้ยังอยู่นอกขอบเขตของ `ch-arch check` ดูแผนแต่ละสายใน [Roadmap](ROADMAP.md#research) เช่น [Framework](ROADMAP.md#framework-implementation) · [AI](ROADMAP.md#ai-coding-and-architecture-governance) · [Database](ROADMAP.md#database-track) · [Messaging](ROADMAP.md#messaging-track) · [IAM](ROADMAP.md#identity-and-access-management-track) · [Discovery](ROADMAP.md#architecture-discovery-track) · [SonarQube](ROADMAP.md#sonarqube-community-build-track)
 
 [MIT License](LICENSE)

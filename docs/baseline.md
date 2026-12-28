@@ -1,34 +1,34 @@
-# ใช้ Baseline กับระบบที่มี Technical Debt
+# Track existing findings with a baseline
 
-[คู่มือเริ่มต้น](getting-started.th.md) · [คำสั่ง CLI](cli-reference.md) · [ใช้งานใน CI](ci-cd.md)
+[Getting started in Thai](getting-started.th.md#baseline) · [CLI](cli-reference.md) · [CI/CD](ci-cd.md) · [ภาษาไทย](baseline.th.md)
 
-ทีมรับทราบปัญหาเดิมได้โดยไม่ซ่อนปัญหาเหล่านั้นจากรายงานเต็ม `check` ตอบว่าทั้งระบบที่เลือกผ่านกฎหรือยัง ส่วน `baseline diff` ตอบว่ามีรายการเพิ่มจากไฟล์ที่ทีมเคยตรวจแล้วหรือไม่
+A baseline lets a team acknowledge existing findings without hiding them from the full report. `check` tells you whether the selected scope meets the rules. `baseline diff` tells you whether anything was added since the snapshot the team reviewed.
 
 ```mermaid
 flowchart TD
-    Inspect["ตรวจรายงานเต็มและทบทวนกฎ"] --> Create["baseline create ครั้งแรก"]
-    Create --> Diff["แก้โค้ดแล้วรัน baseline diff"]
-    Diff -->|ตรวจไม่ครบ| Repair["แก้ policy หรือสภาพแวดล้อม"]
+    Inspect["Review the full report and the rules"] --> Create["Run baseline create once"]
+    Create --> Diff["Change code, then run baseline diff"]
+    Diff -->|Incomplete scan| Repair["Fix the policy or environment"]
     Repair --> Diff
-    Diff -->|มีรายการเพิ่ม| Fix["ตรวจรายการใหม่และแก้โค้ด"]
+    Diff -->|Additions| Fix["Review the additions and fix the code"]
     Fix --> Diff
-    Diff -->|ไม่มีรายการเพิ่ม| Clean{"แก้รายการเดิมแล้วหรือยัง"}
-    Clean -->|แก้แล้ว| Update["baseline update แล้วรีวิว diff"]
-    Clean -->|ยัง| Keep["ใช้ไฟล์เดิมต่อ"]
+    Diff -->|No additions| Clean{"Any old findings fixed?"}
+    Clean -->|Yes| Update["Run baseline update and review its diff"]
+    Clean -->|No| Keep["Keep the current file"]
 ```
 
-### ลองกับตัวอย่างส่งฟรี
+### Try it on the free shipping example
 
-ใช้ [ตัวอย่าง Shipping](getting-started.th.md#demo) ในโฟลเดอร์ทดลองที่ยังไม่มี baseline หยุดหลังเพิ่มการอ่าน `UtcNow` ครั้งแรก แล้วรันทีละขั้น ตัวอย่างนี้ใช้ `unresolved: review` และมีปัญหาเฉพาะ `FC012`
+Use the [Shipping example](getting-started.th.md#demo) in a trial folder without a baseline. Stop after adding the first `UtcNow` read, then follow the steps. The example uses `unresolved: review` and contains only `FC012` findings.
 
-| ขั้นตอน | ผล `check` | existing / added / resolved จาก `baseline diff` | exit ของ diff |
+| Step | `check` | existing / added / resolved from `baseline diff` | Exit of diff |
 |---|---|---|---|
-| ทบทวน `FC012` แล้วรัน `ch-arch baseline create` จากนั้นเทียบกับไฟล์ที่เพิ่งสร้าง | block | 1 / 0 / 0 | 0 |
-| เพิ่มการอ่าน `UtcNow.Day` แบบเดิมอีกจุดในเมธอดเดียวกัน | block | 1 / 1 / 0 | 1 |
-| ย้ายการอ่านเวลาทั้งสองจุดไป Shell แล้วส่งวันเข้ามา | pass | 0 / 0 / 1 | 0 |
-| รัน `ch-arch baseline update` แล้วเทียบอีกครั้ง | pass | 0 / 0 / 0 | 0 |
+| Review `FC012`, run `ch-arch baseline create`, then compare with the new file | block | 1 / 0 / 0 | 0 |
+| Add a second identical `UtcNow.Day` read in the same method | block | 1 / 1 / 0 | 1 |
+| Move both clock reads to the Shell and pass the day in | pass | 0 / 0 / 1 | 0 |
+| Run `ch-arch baseline update`, then compare again | pass | 0 / 0 / 0 | 0 |
 
-การเปรียบเทียบทุกแถวใช้ไฟล์เดิมจนถึงขั้น update จึงมีเพียง 1 รายการเดิมที่นับว่าแก้แล้ว ตรวจ `git diff -- architecture.baseline.json` ก่อน commit อย่าใส่ `--accept-new` ในขั้นตอนอัตโนมัติ เพราะจะบันทึกปัญหาที่เพิ่งเพิ่มด้วย
+Every row before the update compares with the same file, so only one old finding counts as resolved. Review `git diff -- architecture.baseline.json` before committing. Leave `--accept-new` out of automated steps, because it also records findings that were just added.
 
 ## Finding baselines
 

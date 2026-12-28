@@ -1,8 +1,8 @@
-# ตรวจสถาปัตยกรรมใน CI/CD
+# Check architecture in CI/CD
 
-[เริ่มติดตั้ง](getting-started.th.md#install) · [CLI](cli-reference.md) · [Baseline](baseline.md) · [ขั้นตอนออกแพ็กเกจ](product.md)
+[Install in Thai](getting-started.th.md#install) · [CLI](cli-reference.md) · [Baselines](baseline.md) · [Build and release the packages](product.md) · [ภาษาไทย](ci-cd.th.md)
 
-ตัวอย่างสำหรับ repo แอปที่ทีมเชื่อถือได้ ใช้ Linux, Bash และ .NET SDK ที่ตรงกับแอป ให้ review การเปลี่ยน policy และ tool manifest พร้อมโค้ดเสมอ MSBuild รันโค้ดจากโปรเจกต์ได้ เลือก runner แยกสำหรับโค้ดที่ยังไม่ได้รับความไว้วางใจและอย่าส่ง credentials เข้า build นั้น
+These examples are for application repositories that the team trusts. They use Linux, Bash and a .NET SDK that matches the application. Review policy and tool manifest changes together with the code. MSBuild can run project code, so build untrusted contributions on a separate runner and keep credentials out of that build.
 
 ## Consumer CI
 
@@ -54,11 +54,15 @@ dotnet tool run ch-arch check --format sarif > architecture.sarif
 
 ### GitHub Actions
 
-This workflow checks the default Core policy on a manually selected trusted revision. It collects both reports and keeps the exit code when a check blocks. It assumes the GitHub Packages source above. In another repository, `GITHUB_TOKEN` works only after a package administrator adds that repository under **Manage Actions access** for both packages. Otherwise store a `read:packages` token as a secret and use it instead.
+This workflow checks the default Core policy on every pull request and every push to `main`. It collects both reports and keeps the exit code when a check blocks. `check` reports all findings, so a project that still has old ones should run the [gate](#pull-request-gate) on pull requests instead. It assumes the GitHub Packages source above. In another repository, `GITHUB_TOKEN` works only after a package administrator adds that repository under **Manage Actions access** for both packages. Otherwise store a `read:packages` token as a secret and use it instead. Code in a pull request runs in the same job as this token, so keep the `pull_request` trigger only where the team trusts everyone who can open one.
 
 ```yaml
 name: Check Core
-on: workflow_dispatch
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 jobs:
   architecture:
     runs-on: ubuntu-latest
@@ -97,7 +101,7 @@ Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for revi
 
 ### Azure Pipelines
 
-ตัวอย่างสำหรับ Azure DevOps Services ใช้ Linux agent ที่เข้าถึง feed ได้และมี local tool manifest อยู่ใน repo หากใช้ artifact ให้เตรียมโฟลเดอร์แพ็กเกจที่แตกไฟล์แล้วและตั้ง NuGet source ให้ agent ก่อนขั้น restore หากใช้ private feed ให้ตั้งการยืนยันตัวตนผ่านระบบของทีม แทนที่ `Shop.slnx` ด้วยชื่อจริง ตัวอย่างนี้ตรวจทั้งสอง policy และเก็บ JSON แยกไฟล์แม้มีการบล็อก
+This example uses Azure DevOps Services with a Linux agent that can reach the feed and a local tool manifest in the repository. For a workflow artifact, make the extracted package folder available and configure it as a NuGet source on the agent before restoring. For a private feed, set up authentication through your team's usual method. Replace `Shop.slnx` with the real name. The job checks both policies and keeps a separate JSON report for each, even when a check blocks.
 
 ```yaml
 pool:
@@ -138,51 +142,51 @@ steps:
       artifact: architecture-reports
 ```
 
-จัดลำดับผลเมื่อมีหลาย policy โดยให้การตรวจที่ไม่สมบูรณ์มาก่อน block และ review เช่น Core ได้ 3 แต่ Solution ได้ 1 ให้หยุดด้วย 1 หาก restore ล้มเหลวจะยังไม่มีรายงานจาก CLI ดู [การติดตั้ง SDK](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/use-dotnet-v2) และ [การเก็บ Pipeline Artifact](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/publish-pipeline-artifact-v1)
+With several policies, let an incomplete check take precedence over a block, and a block over a review. For example, if Core returns 3 and the solution returns 1, stop with 1. If the restore fails, there is no CLI report yet. See [installing the SDK](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/use-dotnet-v2) and [publishing a pipeline artifact](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/publish-pipeline-artifact-v1).
 
-## กำหนดเกณฑ์ของทีม
+Both examples are YAML to adapt in an application repository. They are separate from this project's [package workflow](../.github/workflows/product.yml).
+
+## Choose the team's criteria
 
 ```mermaid
 flowchart TD
-    Start["Restore tool และ dependencies"] --> C["ตรวจ Core"]
-    Start --> S["ตรวจ Solution"]
-    C --> Reports["เก็บผลและรหัสของทั้งสองรอบ"]
+    Start["Restore the tool and dependencies"] --> C["Check Core"]
+    Start --> S["Check the solution"]
+    C --> Reports["Keep the report and exit code of both"]
     S --> Reports
-    Reports -->|มี exit 2| Stop["ตรวจ policy และสภาพแวดล้อม"]
-    Reports -->|ตรวจครบ| Choice{"ผลที่ต้องจัดการก่อน"}
-    Choice -->|1| Fix["แก้โค้ดที่ผิดกฎ"]
-    Choice -->|3| Review["ให้คนตรวจ"]
-    Choice -->|0 ทั้งสองรอบ| Next["รันเทสต์ขั้นต่อไป"]
+    Reports -->|Any exit 2| Stop["Inspect the policy and environment"]
+    Reports -->|Both complete| Choice{"Most urgent result"}
+    Choice -->|1| Fix["Fix the violation"]
+    Choice -->|3| Review["Ask a person to review"]
+    Choice -->|0 for both| Next["Run the next tests"]
 ```
 
-- ระบบใหม่ใช้ `check` เป็นเกณฑ์ผ่าน ตัวอย่างด้านบนถือทุก nonzero เป็นขั้นตอนที่ไม่ผ่าน แม้จะเป็น `review`
-- หากทีมทยอยแก้ระบบเดิม ให้เก็บรายงานเต็มและใช้ [baseline diff](baseline.md) เป็นขั้นแยกเมื่อทีมต้องการติดตามปัญหาที่เพิ่มจาก snapshot อย่าใช้ `baseline update --accept-new` อัตโนมัติใน CI
-- ผลจาก baseline ขึ้นกับไฟล์ที่อยู่ใน checkout ต้องรีวิวการเปลี่ยน policy และ snapshot ด้วย หากต้องการตรวจสิ่งที่ PR เพิ่มโดยตรง ให้ใช้ [gate](#pull-request-gate)
-
-ตัวอย่างทั้งสองเป็น YAML สำหรับนำไปปรับใน repo แอป แยกจาก [workflow สำหรับสร้างแพ็กเกจของโครงการ](../.github/workflows/product.yml)
+- For a new system, require `check` to pass. The examples above fail the step on every nonzero code, including `review`.
+- When fixing an existing system gradually, keep the full report and run [baseline diff](baseline.md) as a separate step to track additions since the snapshot. Never run `baseline update --accept-new` automatically in CI.
+- A baseline result depends on the file in the checkout, so review changes to the policy and the snapshot. To check only what a pull request adds, use the [gate](#pull-request-gate).
 
 ## Pull request gate
 
-สมมติว่า PR แยกจาก `main` ที่ A ต่อมามีคนเพิ่มงานที่ B บน `main` และผู้เขียน PR ส่ง commit C ให้ระบุ B เป็น `--base` และ C เป็น `--head` เครื่องมือจะหา A แล้วเทียบ A กับ C เพื่อแยกผลของ PR ออกจากงานที่เข้า `main` ภายหลัง
+Suppose a pull request branched from `main` at A. Someone then added B to `main`, and the author pushed C to the pull request. Pass B as `--base` and C as `--head`. The tool finds A and compares A with C, which separates the pull request from later work on `main`.
 
 ```mermaid
 flowchart TD
-    A["A · จุดแยกสาขา"] --> B["B · ปลาย main"]
-    A --> C["C · ปลาย PR"]
-    B -->|base| Find["หา merge base"]
+    A["A · branch point"] --> B["B · tip of main"]
+    A --> C["C · tip of the pull request"]
+    B -->|base| Find["Find the merge base"]
     C -->|head| Find
-    Find --> Old["สแกน A ด้วย policy ของ A"]
-    C --> New["สแกน C ด้วย policy ของ C"]
-    Old --> Diff["เทียบรายการและ policy"]
+    Find --> Old["Scan A with A's policy"]
+    C --> New["Scan C with C's policy"]
+    Old --> Diff["Compare findings and policies"]
     New --> Diff
-    Diff --> Result["ผลของ PR และ exit code"]
+    Diff --> Result["Pull request result and exit code"]
 ```
 
-| ต้องการตรวจอะไร | คำสั่ง | ข้อมูลที่ใช้ |
+| What to check | Command | Evidence |
 |---|---|---|
-| ทุกปัญหาในโค้ดขณะนี้ | `check` | ไฟล์บนเครื่อง รวมการแก้ที่ยังไม่ commit |
-| สิ่งที่เพิ่มจากรายการเดิมที่ทีมบันทึก | `baseline diff` | ไฟล์บนเครื่องกับ snapshot ที่เลือก |
-| สิ่งที่เพิ่มใน PR | `gate` | สแกนสอง commit ใหม่โดยไม่อ่านจำนวนที่ยอมรับไว้ใน baseline |
+| Every finding in the current code | `check` | Local files, including uncommitted changes |
+| Additions since the snapshot the team recorded | `baseline diff` | Local files and the selected snapshot |
+| Additions in a pull request | `gate` | Fresh scans of two commits, ignoring allowances in a baseline |
 
 Run the installed tool from a Git repository root. `--base` is a commit on the target branch, normally its tip. `gate` scans the merge base of that commit and the head, so later work on the target branch is never attributed to the pull request.
 

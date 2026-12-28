@@ -1,6 +1,6 @@
 # สถาปัตยกรรมภายใน CH-Architecture
 
-[ภาพรวม](../README.md) · [รูปแบบ policy](policy-reference.md) · [Build และทดสอบ](product.md)
+[ภาพรวม](../README.md) · [รูปแบบ policy](policy-reference.th.md) · [Build และทดสอบ](product.md)
 
 แผนภาพนี้แสดงส่วนประกอบของเครื่องมือเอง ส่วน [ตัวอย่างร้านค้า](use-cases.md) แสดงโค้ดของแอปที่ถูกตรวจ
 
@@ -43,9 +43,9 @@ flowchart TD
 
 ## การตัดสินและการเก็บผล
 
-[Report](../src/product/Cli/Report.cs) แปลงผลเดียวกันเป็น text, JSON หรือ SARIF ส่วน [Baseline](../src/product/Cli/Baseline.cs) สแกนใหม่เพื่อเก็บตัวระบุและจำนวนที่เปรียบเทียบได้ แม้ตำแหน่งบรรทัดเปลี่ยนไป ผลการสแกนเต็มกับผลเปรียบเทียบจึงอาจต่างกัน [ดูตัวอย่าง](baseline.md)
+[Report](../src/product/Cli/Report.cs) แปลงผลเดียวกันเป็น text, JSON หรือ SARIF ส่วน [Baseline](../src/product/Cli/Baseline.cs) สแกนใหม่เพื่อเก็บตัวระบุและจำนวนที่เปรียบเทียบได้ แม้ตำแหน่งบรรทัดเปลี่ยนไป ผลการสแกนเต็มกับผลเปรียบเทียบจึงอาจต่างกัน [ดูตัวอย่าง](baseline.th.md)
 
-[Gate](../src/product/Cli/Gate.cs) ใช้ [GitSnapshot](../src/product/Cli/GitSnapshot.cs) อ่านไฟล์จาก merge base และ head ลงในโฟลเดอร์ชั่วคราวคนละชุด แล้วสแกนทั้งสองด้วย CLI ตัวเดียวกัน ผลตัดสินของ [PR](ci-cd.md#pull-request-gate) ขึ้นกับปัญหาที่เพิ่มและการเปลี่ยน policy
+[Gate](../src/product/Cli/Gate.cs) ใช้ [GitSnapshot](../src/product/Cli/GitSnapshot.cs) อ่านไฟล์จาก merge base และ head ลงในโฟลเดอร์ชั่วคราวคนละชุด แล้วสแกนทั้งสองด้วย CLI ตัวเดียวกัน ผลตัดสินของ [PR](ci-cd.th.md#pull-request-gate) ขึ้นกับปัญหาที่เพิ่มและการเปลี่ยน policy
 
 | เปลี่ยนอะไร | การทดสอบที่เกี่ยวข้อง |
 |---|---|

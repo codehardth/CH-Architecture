@@ -1,19 +1,19 @@
 # Policy reference · architecture.yaml v1
 
-[เริ่มต้น](getting-started.th.md) · [CLI](cli-reference.md) · [รหัสผลตรวจ](diagnostics.md) · [Schema ต้นฉบับ](../src/product/schemas/architecture.v1.schema.json)
+[Getting started in Thai](getting-started.th.md) · [CLI](cli-reference.md) · [Diagnostics](diagnostics.md) · [Schema source](../src/product/schemas/architecture.v1.schema.json) · [ภาษาไทย](policy-reference.th.md)
 
-ใช้ policy หนึ่งไฟล์ต่อการตรวจหนึ่งขอบเขต รันจาก root ของ repo เสมอ ตัวอย่างด้านล่างใช้ `ch-arch` สำหรับ global tool หรือแทนด้วย `dotnet tool run ch-arch` เมื่อติดตั้งแบบ local
+Use one policy file for each scope and always run from the repository root. The examples use `ch-arch` for a global tool. With a local tool, use `dotnet tool run ch-arch` instead.
 
-| คีย์ | `fcis-core` | `solution` |
+| Key | `fcis-core` | `solution` |
 |---|---|---|
-| `version`, `profile` | `1` และ `fcis-core` | `1` และ `solution` |
-| `project`, `unresolved` | ต้องระบุ path ของ Core และ `review` หรือ `block` | ห้ามใส่ |
-| `dependencies.allowProjects` | ไม่ใส่ทั้งส่วนเพื่อปิด AR004 หรือใส่ `[]` เพื่อห้ามทุก direct reference | ใช้กฎใน `projects` แทน |
-| `purity`, `acceptedGenerators` | เลือกได้ ดูตัวอย่างด้านล่าง | ห้ามใส่ |
-| `solution`, `projects` | ห้ามใส่ | ต้องระบุไฟล์ solution และสมาชิกทุกตัว |
-| `projects[].project`, `projects[].allowProjects` | ห้ามใส่ | ต้องระบุทั้งสองคีย์ต่อสมาชิกหนึ่งตัว |
+| `version`, `profile` | `1` and `fcis-core` | `1` and `solution` |
+| `project`, `unresolved` | Required. The path of the Core, and `review` or `block` | Not allowed |
+| `dependencies.allowProjects` | Omit the whole section to turn AR004 off, or use `[]` to forbid every direct reference | Use the rules in `projects` instead |
+| `purity`, `acceptedGenerators` | Optional. See the example below | Not allowed |
+| `solution`, `projects` | Not allowed | Required. The solution file and every member |
+| `projects[].project`, `projects[].allowProjects` | Not allowed | Both keys are required for each member |
 
-### ตัวอย่าง policy สำหรับ Domain ที่มี entity
+### Example policy for a Domain with entities
 
 ```yaml
 version: 1
@@ -27,11 +27,11 @@ purity:
   entities: [Shop.Domain.Order]
 ```
 
-หากไม่ใส่ `purity` จะใช้ Strict ซึ่งบล็อกการแก้สถานะที่ผิดกฎ หากใส่ `profile: strict` ภายใน `purity` ห้ามใส่ `entities` ส่วน Pragmatic ต้องระบุชื่อเต็มของคลาสที่มีอยู่จริงอย่างน้อยหนึ่งชื่อ ตรงตัวพิมพ์และไม่มี wildcard เฉพาะการแก้สถานะโดยตรงที่เข้าเกณฑ์จะเปลี่ยนเป็น `FC012M` การอ่านนาฬิกายังเป็น `FC012` และชื่อที่ไม่ตรงกับคลาสที่รองรับจะได้ `SPEC007` ดู [ตัวอย่างขอบเขตการแก้ state](../research/fcis/poc-14b/README.md#policy-decision)
+Without `purity`, the Strict profile applies and blocks prohibited state changes. With `profile: strict` inside `purity`, `entities` is not allowed. Pragmatic needs the full name of at least one existing class, with exact case and no wildcards. Only direct state changes that qualify become `FC012M`. Clock reads stay `FC012`, and a name that matches no supported class gives `SPEC007`. See [where the mutation boundary lies](../research/fcis/poc-14b/README.md#policy-decision).
 
-`unresolved: block` ยกระดับผลรวมที่ต้องรีวิวเป็น block รวมถึง `FC012M` และ generator ที่ยังไม่ได้รับการยอมรับ [acceptedGenerators](diagnostics.md#generated-code) ใช้ชื่อ assembly ตรงตัวหลังตรวจโค้ดที่สร้างแล้ว
+`unresolved: block` turns a result that needs review into a block, including `FC012M` and generators that are not accepted yet. [acceptedGenerators](diagnostics.md#generated-code) takes exact assembly names, after someone has reviewed the generated code.
 
-**ข้อควรระวังในการ build** ในโหมด Pragmatic การ build ปกติจะแสดงปัญหา purity เป็นข้อมูล ให้ใช้ `check` ตัดสินผลใน CI ตัว [MSBuild targets](../src/product/Purity/CH.Architecture.Purity.targets) ของการ build ปกติอ่าน `architecture.yaml` ที่ใกล้ที่สุดจากโฟลเดอร์โปรเจกต์ขึ้นไป การเลือก `--policy ci/core.yaml` มีผลเฉพาะคำสั่ง CLI ที่ระบุไฟล์นั้น
+**Ordinary builds.** In the Pragmatic profile, an ordinary build shows purity findings as information, so use `check` for the decision in CI. The [MSBuild targets](../src/product/Purity/CH.Architecture.Purity.targets) of an ordinary build read the nearest `architecture.yaml` from the project folder upwards. Selecting `--policy ci/core.yaml` affects only that CLI command.
 
 ## Editor and validation
 
