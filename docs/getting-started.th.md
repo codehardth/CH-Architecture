@@ -222,6 +222,7 @@ ch-arch check --policy solution.yaml --format json
 
 - ใส่ทุกโปรเจกต์ใน solution ให้ครบและไม่ซ้ำ ใช้ path จาก root ของ repo ถ้าเพิ่มโปรเจกต์ใหม่ให้เพิ่มกฎของโปรเจกต์นั้นด้วย `init` จะไม่เขียนทับไฟล์เดิม
 - `validate` ตรวจรายชื่อโดยไม่เรียก MSBuild ส่วน `check` อ่านรายการ `ProjectReference` ที่ MSBuild ประเมินใน Release รวมเงื่อนไขกับไฟล์ import ที่มีอยู่หลัง restore
+- ทุกโปรเจกต์ใน solution ต้องเป็น `.csproj` ถ้ามีชนิดอื่น เช่น `docker-compose.dcproj` คำสั่งจะหยุดด้วย `SPEC004` ให้แยกไฟล์ solution ที่มีเฉพาะโปรเจกต์ C# มาใช้ตรวจ
 - รองรับ C# แบบ target เดียว ตรวจเฉพาะ reference โดยตรงที่มีอยู่ตอนประเมินโปรเจกต์ การเพิ่ม reference ระหว่างรัน target, การใช้ type จริง, DLL และ NuGet อยู่นอกขอบเขตนี้
 - หากต้องการตรวจ purity ด้วย ให้เก็บคำสั่ง `ch-arch check` สำหรับ `fcis-core` ไว้อีกขั้นใน CI ใช้ [คู่มือภาษาอังกฤษ](product.md#solution-dependencies) สำหรับตัวอย่างและขอบเขตรายงาน
 

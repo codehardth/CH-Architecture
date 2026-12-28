@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Text;
-using System.Text.Json;
 using Architecture.Reader;
 using Microsoft.VisualStudio.SolutionPersistence.Model;
 using Microsoft.VisualStudio.SolutionPersistence.Serializer;
@@ -35,7 +34,7 @@ internal sealed record SolutionPolicy(string FileName, ProjectRule[] Projects)
             var reference = project.FilePath.Replace('\\', '/');
             if (Path.IsPathRooted(reference) || reference.Contains(':') ||
                 !reference.EndsWith(".csproj", StringComparison.Ordinal))
-                throw new Problem("SPEC004", $"Unsupported solution project {reference}. Expected a relative .csproj.");
+                throw new Problem("SPEC004", $"Unsupported solution project {reference}. Every member must be a relative .csproj.");
             var path = Path.GetRelativePath(".", Path.GetFullPath(reference, directory)).Replace(Path.DirectorySeparatorChar, '/');
             Configuration.Project(path);
             if (!paths.Add(path)) throw new Problem("SPEC006", "Duplicate solution project " + path);
@@ -81,16 +80,16 @@ internal sealed record SolutionPolicy(string FileName, ProjectRule[] Projects)
         if (File.Exists(output))
         {
             var (root, _) = Configuration.Document(output);
-            if (!root.Has("profile") || root["profile"].Text() != "solution" || (await Read(root)).FileName != file)
+            if (!Configuration.IsSolution(root) || (await Read(root)).FileName != file)
                 throw new Problem("CLI003", "Existing policy has a different scope. Select a new --policy file.");
             return;
         }
 
         var members = await Members(file);
         var yaml = new StringBuilder("version: 1\nprofile: solution\nsolution: ")
-            .Append(JsonSerializer.Serialize(file)).Append("\nprojects:\n");
+            .Append(Configuration.Quote(file)).Append("\nprojects:\n");
         foreach (var path in members)
-            yaml.Append("  - project: ").Append(JsonSerializer.Serialize(path)).Append("\n    allowProjects: []\n");
+            yaml.Append("  - project: ").Append(Configuration.Quote(path)).Append("\n    allowProjects: []\n");
         var bytes = Encoding.UTF8.GetBytes(yaml.ToString());
         if (bytes.Length > 65536) throw new Problem("SPEC000", "Generated policy exceeds the 64 KiB limit.");
         using var stream = new FileStream(output, FileMode.CreateNew, FileAccess.Write);

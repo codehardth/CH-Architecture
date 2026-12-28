@@ -97,6 +97,37 @@ def exercise(app, feed, major):
                                       dict(project=shell, references=[infra])], passed
         print(fmt, "init, validation, direct Release references and repair passed", flush=True)
 
+    def fails(message, *args):
+        output = run(tool, *args, code=2)
+        assert message in output, output
+        return output
+
+    create = ("init", "--template", "solution", "--solution")
+    # An error in the selected policy must not point at the default file.
+    set_rules(rules[1:])
+    stale = fails(f"Missing policy for {shell}", *create, solution, "--policy", selected)
+    assert f"{selected}(" in stale and "architecture.yaml" not in stale, stale
+    set_rules(rules)
+    policy.write_text(policy.read_text().replace('"profile": "solution"', '"profile": "solutions"'))
+    typo = report("check-failed", "SPEC004", command="validate")["diagnostics"][0]
+    assert "profile" in typo["message"] and "fcis-core, solution" in typo["message"], typo
+    fails("Missing folder new.", *create, solution, "--policy", "new/solution.yaml")
+    default.unlink()
+    run(tool, *create, solution)
+    fails("holds a solution policy", "init", "--template", "fcis", "--project", core)
+    default.write_bytes(before)
+    # People edit the generated file, so paths stay readable.
+    thai = "โดเมน/R&D/แกน.csproj"
+    (app / thai).parent.mkdir(parents=True)
+    (app / thai).write_text(original)
+    (app / "Thai.slnx").write_text(f'<Solution><Project Path="{thai.replace("&", "&amp;")}" /></Solution>')
+    run(tool, *create, "Thai.slnx", "--policy", "thai.yaml")
+    assert f'project: "{thai}"' in (app / "thai.yaml").read_text()
+    run(tool, "check", "--policy", "thai.yaml")
+    (app / "Mixed.slnx").write_text(f'<Solution><Project Path="{core}" /><Project Path="docker-compose.dcproj" /></Solution>')
+    fails("docker-compose.dcproj. Every member must be a relative .csproj", *create, "Mixed.slnx", "--policy", "mixed.yaml")
+    assert not (app / "mixed.yaml").exists()
+
     # A cycle still blocks when every individual edge is allowed.
     reference(core, shell)
     set_rules([rules[0], dict(project=core, allowProjects=[shell]), rules[2]])

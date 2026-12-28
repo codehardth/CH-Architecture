@@ -36,4 +36,4 @@ dotnet tool run ch-arch validate --policy solution.yaml
 dotnet tool run ch-arch check --policy solution.yaml
 ```
 
-Use `.sln` or `.slnx` with single-target C# projects. The solution profile checks evaluated direct project references (AR004) and cycles (AR002). Keep the Core check for purity.
+Use a `.sln` or `.slnx` that contains only single-target C# projects. The solution profile checks evaluated direct project references (AR004) and cycles (AR002). Keep the Core check for purity.

@@ -38,7 +38,9 @@ try
     if (args is ["init", "--template", "solution", "--solution", _] or
         ["init", "--template", "solution", "--solution", _, "--policy", _])
     {
-        var output = args.Length == 7 ? args[6] : Configuration.FileName;
+        // Errors must name the policy that init reads, not the default one.
+        if (args.Length == 7) selectedPolicy = args[6];
+        var output = selectedPolicy ?? Configuration.FileName;
         await SolutionPolicy.Init(args[4], output);
         Console.WriteLine($"Configured {args[4]} with {output}. Review allowProjects before checking.");
         return 0;
@@ -63,7 +65,7 @@ try
     }
     var fileName = selectedPolicy ?? Configuration.FileName;
     var (root, bytes) = Configuration.Document(fileName);
-    if (root.Has("profile") && root["profile"].Text() == "solution")
+    if (Configuration.IsSolution(root))
     {
         var solution = await SolutionPolicy.Read(root);
         report = validating ? new Report("pass", 0, null, [], [], Solution: solution.FileName)

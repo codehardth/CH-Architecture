@@ -127,6 +127,7 @@ internal static class Configuration
                     throw new Problem("CLI002", "Symlinks are unsupported in policy paths.");
             }
             else if (creating && i == parts.Length - 1) return;
+            else if (creating) throw new Problem("SPEC000", $"Missing folder {string.Join('/', parts[..(i + 1)])}. Create it first.");
             else throw new Problem("SPEC000", $"Missing {path}.{hint}");
         }
         var file = new FileInfo(path);
@@ -146,6 +147,13 @@ internal static class Configuration
         var (root, bytes) = Document(path);
         return (Core(root, path), bytes);
     }
+
+    // Choose the reader by profile first. Otherwise a misspelled profile is reported as an unknown key.
+    internal static bool IsSolution(Node root) => root.Has("profile")
+        ? root["profile"].Choice(("fcis-core", false), ("solution", true)) : root.Has("solution");
+
+    // Accepted paths contain no quotes, backslashes or control characters, so they need no escapes.
+    internal static string Quote(string path) => $"\"{path}\"";
 
     internal static Policy Core(Node root, string path)
     {
@@ -327,7 +335,15 @@ internal static class Configuration
 
     public static async Task<string> Init(string? selected)
     {
-        var existing = File.Exists(FileName) ? Read().Policy : null;
+        Policy? existing = null;
+        if (File.Exists(FileName))
+        {
+            var root = Document(FileName).Root;
+            if (IsSolution(root))
+                throw new Problem("CLI003", $"{FileName} holds a solution policy. Rename it, for example to solution.yaml, " +
+                    "and select it with --policy. Then rerun ch-arch init --template fcis.");
+            existing = Core(root, FileName);
+        }
         var project = Project(selected ?? existing?.Project ?? Select());
         if (existing != null && existing.Project != project)
             throw new Problem("CLI003", "Existing policy selects a different project.");
@@ -345,7 +361,7 @@ internal static class Configuration
             {
                 using var file = new FileStream(FileName, FileMode.CreateNew, FileAccess.Write);
                 created = true;
-                file.Write(Utf8.GetBytes($"version: 1\nprofile: fcis-core\nproject: {JsonSerializer.Serialize(project)}\nunresolved: review\n"));
+                file.Write(Utf8.GetBytes($"version: 1\nprofile: fcis-core\nproject: {Quote(project)}\nunresolved: review\n"));
             }
             if (before != after) File.Move(staged, project, overwrite: true);
             return project;

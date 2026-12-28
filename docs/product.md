@@ -114,7 +114,7 @@ ch-arch validate --policy solution.yaml
 ch-arch check --policy solution.yaml --format sarif > dependencies.sarif
 ```
 
-`init` lists all C# members of a `.sln` or `.slnx` with empty allowlists. Existing references earn no automatic permission. It preserves an existing policy for that solution and refuses a different scope. Omit `--policy` to use `architecture.yaml`. No analyzer installation or project edits are required for this profile.
+Every member of the `.sln` or `.slnx` must be a C# project. One member of another type, such as `docker-compose.dcproj` or an `.fsproj`, stops `init`, `validate` and `check` with SPEC004, because skipping it would leave a gap in the graph. Use a separate solution file with only the C# projects in that case. `init` lists every member with an empty allowlist and needs the policy's folder to exist. Existing references earn no automatic permission. It preserves an existing policy for that solution and refuses a different scope. Omit `--policy` to use `architecture.yaml`. No analyzer installation or project edits are required for this profile.
 
 ```yaml
 version: 1
