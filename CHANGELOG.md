@@ -14,6 +14,7 @@
 | v0.1.0 | เลือก policy สำหรับ Core เพิ่มกฎ `AR004` ในการตรวจ purity และส่งออก Schema v1 พร้อม `validate` | [DEV-03](https://github.com/codehardth/CH-Architecture/pull/41) · [DEV-04](https://github.com/codehardth/CH-Architecture/pull/43) |
 | v0.2.0 | ตรวจ direct references และวงจรใน Solution ที่ประกอบด้วยโปรเจกต์ C# | [DEV-05](https://github.com/codehardth/CH-Architecture/pull/45) |
 | v0.3.0 บางส่วน | สร้าง เปรียบเทียบ และปรับ baseline โดยเก็บจำนวนแยกตามตัวระบุ | [DEV-06](https://github.com/codehardth/CH-Architecture/pull/47) |
+| v0.3.0 บางส่วน | เทียบผลจาก merge base กับ head ของ PR ด้วย `gate` ตรวจรายการเพิ่มและแจ้งเมื่อ policy เปลี่ยน | [DEV-07](https://github.com/codehardth/CH-Architecture/pull/49) |
 
 **การย้ายจาก CORE05** ใช้ artifact `CH-Architecture-product` สำหรับแอปจริง หากเคยติดตั้งรุ่นทดลองอยู่ ให้เลือก feed ของ Product ตรวจ CLI และ reference ของ `CH.Architecture.Purity` ให้ตรงกัน แล้วรัน `validate` และ `check` อีกครั้ง [ดูวิธีอัปเกรด](docs/getting-started.th.md#upgrade)
 

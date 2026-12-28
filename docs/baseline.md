@@ -67,4 +67,4 @@ The versioned `ch.architecture.baseline/1` file stores sorted keys and positive 
 
 Dependency findings use the source and target project paths. For cycles, a baseline records every reference between two projects of the same group, instead of the one example path in `check`. A new cycle therefore always adds a finding, even beside or inside an existing one, and removing a reference never does. Unmatched entity names include the reason. Each unaccepted generator is one review item with a digest of its operations. Accepted generators stay outside the finding set.
 
-Review policy edits alongside changes to the baseline. Changing the rules in place can change which findings appear. Local comparison uses the file in the working tree. Comparing against a trusted pull request base belongs to DEV-07.
+Review policy edits alongside changes to the baseline. Changing the rules in place can change which findings appear. Local comparison uses the file in the working tree. To compare committed changes independently of the baseline file, use the [pull request gate](ci-cd.md#pull-request-gate).

@@ -20,7 +20,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 | DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | [Schema v1](src/product/schemas/architecture.v1.schema.json), [VS Code and CLI validation](docs/policy-reference.md#editor-and-validation) |
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | [Direct references and cycles](docs/policy-reference.md#solution-dependencies) in .sln and .slnx |
 | DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | [Create, diff and update](docs/baseline.md#finding-baselines) for Core and solution checks |
-| DEV-07 | High | Compare PR findings against the base revision and gate new violations. | [Implementation PR #49](https://github.com/codehardth/CH-Architecture/pull/49) |
+| DEV-07 | High | Compare PR findings against the base revision and gate new violations. | [PR gate](docs/ci-cd.md#pull-request-gate) for Core and solution commits |
 | DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | Planned |
 | DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | Planned |
 | DEV-10 | High | Require a reason and expiry for policy exceptions and flag expired entries. | Planned |

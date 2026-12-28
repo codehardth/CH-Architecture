@@ -45,10 +45,13 @@ flowchart TD
 
 [Report](../src/product/Cli/Report.cs) แปลงผลเดียวกันเป็น text, JSON หรือ SARIF ส่วน [Baseline](../src/product/Cli/Baseline.cs) สแกนใหม่เพื่อเก็บตัวระบุและจำนวนที่เปรียบเทียบได้ แม้ตำแหน่งบรรทัดเปลี่ยนไป ผลการสแกนเต็มกับผลเปรียบเทียบจึงอาจต่างกัน [ดูตัวอย่าง](baseline.md)
 
+[Gate](../src/product/Cli/Gate.cs) ใช้ [GitSnapshot](../src/product/Cli/GitSnapshot.cs) อ่านไฟล์จาก merge base และ head ลงในโฟลเดอร์ชั่วคราวคนละชุด แล้วสแกนทั้งสองด้วย CLI ตัวเดียวกัน ผลตัดสินของ [PR](ci-cd.md#pull-request-gate) ขึ้นกับปัญหาที่เพิ่มและการเปลี่ยน policy
+
 | เปลี่ยนอะไร | การทดสอบที่เกี่ยวข้อง |
 |---|---|
 | การติดตั้ง การอ่าน policy และรหัสผล | [consumer.py](../tests/product/consumer.py) และ [editor checks](../tests/product/policy/verify.mjs) |
 | ทิศทาง reference และวงจร | [solution.py](../tests/product/solution.py) |
 | การจับคู่ปัญหาเดิมกับปัญหาใหม่ | [baseline.py](../tests/product/baseline.py) |
+| การเปรียบเทียบ commit และการเปลี่ยน policy | [gate.py](../tests/product/gate.py) |
 
 ตัวทดลองใน [research](../research/README.md) มี implementation และชุดข้อมูลของตัวเอง การเพิ่มกฎใน POC จะไม่เพิ่มคำสั่งในแพ็กเกจโดยอัตโนมัติ

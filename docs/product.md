@@ -31,12 +31,14 @@ Run each consumer test with its indicated SDK available in isolation. CI uses se
 python3 tests/product/consumer.py ../ch-feed 11
 python3 tests/product/solution.py ../ch-feed 11
 python3 tests/product/baseline.py ../ch-feed 11
+python3 tests/product/gate.py ../ch-feed 11
 python3 research/core/poc-core05/verify.py --feed ../ch-feed
 python3 research/fcis/poc-14b/compare.py --feed ../ch-feed
 # SDK 10 only
 python3 tests/product/consumer.py ../ch-feed 10
 python3 tests/product/solution.py ../ch-feed 10
 python3 tests/product/baseline.py ../ch-feed 10
+python3 tests/product/gate.py ../ch-feed 10
 python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 ```
 
@@ -68,6 +70,7 @@ These links also support readers of earlier package guides.
 - <a id="policy-selection"></a>[Policy selection](policy-reference.md#policy-selection)
 - <a id="solution-dependencies"></a>[Solution dependencies](policy-reference.md#solution-dependencies)
 - <a id="finding-baselines"></a>[Finding baselines](baseline.md#finding-baselines)
+- <a id="pull-request-gate"></a>[Pull request gate](ci-cd.md#pull-request-gate)
 - <a id="consumer-ci"></a>[Consumer CI and NuGet sources](ci-cd.md#consumer-ci)
 - <a id="github-actions"></a>[GitHub Actions](ci-cd.md#github-actions)
 - <a id="generated-code"></a>[Generated code](diagnostics.md#generated-code)

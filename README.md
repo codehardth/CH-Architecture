@@ -15,6 +15,7 @@
 | Core อ้างถึงโปรเจกต์ที่ไม่ได้รับอนุญาต | [เพิ่ม dependencies.allowProjects](docs/getting-started.th.md#dependencies) | `AR004` ระบุ reference ที่ผิดกฎ แม้ยังไม่มีโค้ดเรียกใช้ |
 | ต้องการให้ทุกโปรเจกต์มีทิศทางการอ้างอิงที่ชัดเจน | [ตรวจ Solution](docs/use-cases.md#solution) | `AR004` ระบุเส้นที่ผิดกฎ และ `AR002` แสดงเส้นทางที่วนกลับมา |
 | ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
+| อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
 | อยากตรวจ YAML ก่อนรอ build | [ตั้งค่า IntelliSense และ validate](docs/getting-started.th.md#editor) | ตรวจรูปแบบไฟล์และ path ได้โดยไม่ต้อง build |
 
 ```mermaid
@@ -63,7 +64,7 @@ ch-arch check
 <a id="roadmap"></a>
 <a id="product-development"></a>
 
-**Product Preview** รองรับการตรวจ Core, กราฟ Solution และ Baseline ดู [สถานะตามรุ่นเป้าหมาย](CHANGELOG.md) และ [งานที่กำลังพัฒนา](ROADMAP.md#product-development) แพ็กเกจจาก CI มีเวอร์ชันอยู่ใน `manifest.json` ใช้ CLI และ analyzer จากชุดเดียวกัน
+**Product Preview** รองรับการตรวจ Core, กราฟ Solution, Baseline และ PR gate ดู [สถานะตามรุ่นเป้าหมาย](CHANGELOG.md) และ [งานที่กำลังพัฒนา](ROADMAP.md#product-development) แพ็กเกจจาก CI มีเวอร์ชันอยู่ใน `manifest.json` ใช้ CLI และ analyzer จากชุดเดียวกัน
 
 <a id="experiments"></a>
 <a id="try-the-gate"></a>

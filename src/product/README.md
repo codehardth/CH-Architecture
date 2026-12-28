@@ -44,3 +44,10 @@ Use a `.sln` or `.slnx` that contains only single-target C# projects. The soluti
 Review the full check, then run `dotnet tool run ch-arch baseline create` once and commit `architecture.baseline.json`.
 Use `baseline diff` to inspect changes and `baseline update` to remove resolved findings. Additions require explicit `update --accept-new`.
 The regular check continues to report every finding. Use a separate `--baseline` file for each `--policy`.
+
+## Compare two commits
+
+Run `dotnet tool run ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA"` at the Git root with the full history available locally.
+The tool rescans the head and its merge base with `--base`, and reports added occurrences only. Omitting `--head` uses committed HEAD.
+The usual check exit codes apply to the additions. A changed policy triggers review (3) unless new violations block (1) or the scan fails (2).
+See [PR gate setup and limitations](https://github.com/codehardth/CH-Architecture/blob/main/docs/ci-cd.md#pull-request-gate).

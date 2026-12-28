@@ -16,6 +16,7 @@ ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/s
 ch-arch schema
 ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
 ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
+ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif]
 ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
 ```
 
@@ -26,6 +27,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `schema` | ส่ง JSON Schema ที่มากับ CLI ออกทาง stdout | ใช้ `> architecture.schema.json` เพื่อบันทึก |
 | `validate` | อ่าน policy และตรวจ path รวมถึงสมาชิก solution | ไม่เรียก MSBuild หรือ restore |
 | `check` | ตรวจโค้ด Core หรือกราฟโปรเจกต์ตาม profile | อาจสร้างไฟล์ build ในโหมด Core ไม่ปรับ policy หรือ baseline |
+| `gate` | เทียบปัญหาใน [merge base กับ head](ci-cd.md#pull-request-gate) | ใช้ไฟล์จาก Git ในโฟลเดอร์ชั่วคราว ไม่ใช้ baseline หรือการแก้ไขที่ยังไม่ได้ commit |
 | `baseline create` | สแกนแล้วบันทึกปัญหาปัจจุบัน รวมคำเตือน | สร้างไฟล์ใหม่ ไม่ทับไฟล์เดิม |
 | `baseline diff` | สแกนแล้วเทียบกับรายการที่บันทึก | ไม่เขียน snapshot |
 | `baseline update` | สแกนแล้วตัดรายการที่แก้ไขออก ถ้ามีรายการเพิ่มจะปฏิเสธทั้งรอบ | เขียนเมื่ออนุญาตให้ปรับเท่านั้น |
@@ -36,8 +38,10 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 |---|---|
 | `--project` | ใช้กับ `init --template fcis` เพื่อเลือกโปรเจกต์ให้ชัดเจน โดยเฉพาะ repo ที่มี Core หลายตัว |
 | `--solution` | ต้องระบุหลัง `init --template solution` |
-| `--policy` | เลือก YAML หนึ่งฉบับแทน `architecture.yaml` ไม่มีการ merge ใช้กับ solution init, validate, check และ baseline |
-| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว เฉพาะ validate และ check รองรับ SARIF |
+| `--policy` | เลือก YAML หนึ่งฉบับแทน `architecture.yaml` ไม่มีการ merge ใช้กับ solution init, validate, check, gate และ baseline |
+| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว เฉพาะ validate, check และ gate รองรับ SARIF |
+| `--base` | ต้องระบุ SHA เต็มของ commit ฝั่งปลายทางสำหรับ gate เครื่องมือจะหา merge base ให้ |
+| `--head` | SHA เต็มของ commit ที่ต้องการตรวจสำหรับ gate ค่าเริ่มต้นคือ HEAD |
 | `--baseline` | ค่าเริ่มต้น `architecture.baseline.json` ใช้ไฟล์ `.json` คนละไฟล์สำหรับคนละขอบเขต |
 | `--accept-new` | ใช้เฉพาะ `baseline update` หลังทบทวนรายการใหม่แล้ว จะบันทึกทุกปัญหาที่พบปัจจุบัน |
 
@@ -49,6 +53,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 |---|---|---|---|---|
 | `validate` | ไฟล์ถูกต้อง | — | ตรวจไม่ได้หรือไฟล์ผิด | — |
 | `check` | pass | block | check-failed | review |
+| `gate` | ไม่มีปัญหาเพิ่มและ policy เดิม | มีปัญหาใหม่ที่บล็อก | เทียบไม่ได้ | มีคำเตือนใหม่ที่ต้องรีวิวหรือ policy เปลี่ยนโดยไม่มีผลบล็อก |
 | `baseline create` | สร้างสำเร็จ | — | สร้างไม่ได้ | — |
 | `baseline diff` | ไม่มีรายการเพิ่ม | มีรายการเพิ่ม | เทียบไม่ได้ | — |
 | `baseline update` | อัปเดตสำเร็จ | มีรายการเพิ่มที่ยังไม่ได้ยอมรับ | อัปเดตไม่ได้ | — |
