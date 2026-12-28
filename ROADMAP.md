@@ -96,7 +96,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 
 A second trial on a private C# Domain project found two different reasons for a noisy report. Policy determines which entity writes need review. The analyzer also requests review for operations as simple as reading a named tuple field. Measure the two effects separately.
 
-Start by freezing the POC-14H benchmark. Run 14I and 14J first against that snapshot. Entity discovery informs the inheritance tests, and time handling can proceed independently. Repeat the benchmark after each change.
+POC-14H froze both samples. Replays after 14I and 14J preserved all 682 original errors or entity reviews. Unresolved findings fell from 182 to 107 per profile and 31 collection writes gained a block. Entity discovery informs the inheritance tests, and time handling can proceed independently. Repeat the benchmark after each change.
 
 ```mermaid
 flowchart TD
@@ -112,11 +112,11 @@ flowchart TD
     R --> P["Packaged consumer tests"]
 ```
 
-| Planned experiment | Priority | Evidence needed |
+| Experiment | Priority | Evidence |
 |---|---|---|
-| POC-14H · Real-world benchmark and regression | High | Pin source, SDK, package and policy revisions. Keep customer code and raw reports private. Publish synthetic cases with reviewed expected outcomes and controls for each rule. |
-| POC-14I · Tuple and pure BCL API recognition | High | Compare named tuple reads with direct values, writes and effectful receivers. Verify deterministic overloads such as parameterless `Guid.ToString()` individually. Preserve checks on arguments, culture-sensitive formatting and `Guid.NewGuid()`. |
-| POC-14J · Collection ownership and escape analysis | High | Prove a fresh local collection stays local before allowing mutation. Compare aliases, captures, returned references and read-only views. Block proven writes through parameters or shared static state. Review uncertain ownership. Test entity-owned writes under both profiles. |
+| [POC-14H · Real-world benchmark and regression](research/fcis/poc-14h/README.md) | High | Domain replay verified across three policies. The 17-project sample is pinned. Its original solution build failed, so cross-layer coverage remains open. |
+| [POC-14I · Tuple and pure BCL API recognition](research/fcis/poc-14i/README.md) | High | 14 fixture cases passed under both policies. The private replay removed 18 tuple reviews and two Guid formatting reviews while retaining 116 restricted calls. |
+| [POC-14J · Collection ownership and escape analysis](research/fcis/poc-14j/README.md) | High | 26 fixture cases passed under both policies. Direct external writes block, while captures, live views and uncertain aliases need review. |
 | POC-14E · Entity discovery and classification | High | Rank candidates using base types, interfaces, identity, state changes, aggregate structure and available ORM mappings. Compare with reviewed entities and value objects. Measure missed candidates and incorrect suggestions. Require explicit approval for policy changes. |
 | POC-14F · Inheritance and aggregate mutation | High | Trace storage from the receiver to the declaring type. Contrast inherited fields and auto-properties with virtual setters, nested references and writes to other instances. Only proven, approved entity writes may move to review under Pragmatic. Keep Strict as the default. |
 | POC-14G · Temporal dependencies and time zones | Medium | Replay a fixed UTC interval under UTC and Asia/Bangkok. Compare ambient local time with an explicit instant before, at and after both boundaries. Distinguish UTC instants from business calendar dates and verify the caller's contract before recommending a conversion. |
@@ -158,9 +158,9 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 
 #### Strategic design
 
-| Planned experiment | Priority | Acceptance criteria |
+| Experiment | Priority | Acceptance criteria and evidence |
 |---|---|---|
-| POC-DDD01 · Bounded Context Discovery | Critical | Infer candidate contexts from domain terms, module dependencies, data ownership and messages. Compare with an owner-reviewed map. Include two contexts sharing one assembly and one context spanning multiple projects. |
+| [POC-DDD01 · Bounded Context Discovery](research/ddd/poc-ddd01/README.md) | Critical | 13 synthetic assignments verified, including shared and split assemblies. Domain-owner confirmation remains open. |
 | POC-DDD02 · Bounded Context Dependency | Critical | Check allowed directions against the reviewed map. Detect a direct model import, an indirect call and a data access path that bypass the declared contract. Reuse [POC-DB05](#database-track) for storage ownership. |
 | POC-DDD03 · Context Mapping | High | Draw upstream and downstream relationships with their contracts and source evidence. Change a producer or consumer and show the affected edges. Leave relationship types unknown when the code cannot establish them. |
 | POC-DDD04 · Ubiquitous Language Consistency | Medium | Compare commands, events and types with a per-context glossary. Flag conflicting meanings within a context and preserve intentional differences between contexts. Have a domain owner label the suggestions. |
@@ -168,9 +168,9 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 
 #### Tactical design and benchmark
 
-| Planned experiment | Priority | Acceptance criteria |
+| Experiment | Priority | Acceptance criteria and evidence |
 |---|---|---|
-| POC-DDD06 · Aggregate Root Discovery | Critical | Build on POC-14E and POC-14F. Compare candidates with reviewed lifecycle and consistency boundaries. Include a root without a base class and a child with its own ID. |
+| [POC-DDD06 · Aggregate Root Discovery](research/ddd/poc-ddd06/README.md) | Critical | Four synthetic lifecycle labels verified, including an inherited ID, a root without a base class and an identified child. Revisit with 14E, 14F and owner review. |
 | POC-DDD07 · Aggregate Boundary Enforcement | Critical | Compare a child update through its root with direct mutation through a leaked reference or collection. Reuse POC-14J. Apply cross-aggregate reference restrictions only where the approved model requires them. |
 | POC-DDD08 · Entity Identity & Lifecycle | High | Follow identity through creation, persistence, reload and state transitions. Detect an illegal identity change and a forbidden transition. Include a permitted rehydration path. |
 | POC-DDD09 · Value Object Semantics | High | Check construction guards, equality, hashing and mutation through nested collections. Compare handwritten and generated typed IDs. Keep generator findings separate from use-site findings. |

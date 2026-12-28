@@ -186,6 +186,28 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
     }
 
+    // Only the storage read is transparent. The receiver is visited independently.
+    static bool TupleRead(IOperation op)
+    {
+        if (op is not IFieldReferenceOperation { Field: { IsStatic:false, CorrespondingTupleField:not null,
+                ContainingType.IsTupleType:true } }) return false;
+        // Roslyn represents "return ref" as a return of the field itself.
+        // Inspect the immediate syntax (including parentheses) before treating it as data.
+        var expression = op.Syntax;
+        while (expression.Parent is Microsoft.CodeAnalysis.CSharp.Syntax.ParenthesizedExpressionSyntax parens)
+            expression = parens;
+        if (expression.Parent is Microsoft.CodeAnalysis.CSharp.Syntax.RefExpressionSyntax) return false;
+        while (op.Parent is ITupleOperation or IParenthesizedOperation) op = op.Parent;
+        return op.Parent switch
+        {
+            IAssignmentOperation a => a.Target != op && a is not ISimpleAssignmentOperation { IsRef:true },
+            IIncrementOrDecrementOperation or IAddressOfOperation => false,
+            IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out } => false,
+            IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol.RefKind:not RefKind.None } } => false,
+            _ => true
+        };
+    }
+
     static void Check(OperationAnalysisContext c)
     {
         var op = c.Operation;
@@ -236,7 +258,12 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
 
         void Classify(ISymbol member)
         {
-            if (member is IFieldSymbol { IsConst:true }) return;
+            if (member is IFieldSymbol { IsConst:true } || TupleRead(op)) return;
+            if (op is IInvocationOperation { TargetMethod: { Name:"ToString", IsStatic:false,
+                    Arity:0, Parameters.Length:0, ReturnType.SpecialType:SpecialType.System_String } } &&
+                SymbolEqualityComparer.Default.Equals(member.ContainingType, c.Compilation.GetTypeByMetadataName("System.Guid")) &&
+                SymbolEqualityComparer.Default.Equals(member.ContainingAssembly,
+                    c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly)) return;
             var owner = member.ContainingType;
             var ns = owner.ContainingNamespace.ToDisplayString();
             var type = owner.OriginalDefinition.ToDisplayString();
@@ -252,6 +279,19 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
                 member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
             { Flag(Review,"Runtime dispatch",display); return; }
+            if (member is IMethodSymbol list && ListOwnership.IsList(list, c.Compilation))
+            {
+                if (ListOwnership.Fresh(list) && op is IObjectCreationOperation or ICollectionExpressionOperation { Elements.Length:0 }) return;
+                if (op is IInvocationOperation call && ListOwnership.Mutates(list))
+                {
+                    var origin = ListOwnership.Of(call, c.Compilation);
+                    if (origin == ListOwnership.Origin.External) Flag(Block,"External collection mutation",display);
+                    if (origin == ListOwnership.Origin.Unknown || !ListOwnership.Simple(call))
+                        Flag(Review,"Unverified collection ownership or callback",display);
+                    return;
+                }
+                if (op is IInvocationOperation read && ListOwnership.Simple(read)) return;
+            }
             if (PureApi.Known(member))
             { if (PureApi.Doubt(op,member) is { } doubt) Flag(Review,doubt,display); return; }
             if (owner.Name == "DefaultInterpolatedStringHandler" && PureApi.IsPinned(op)) return;

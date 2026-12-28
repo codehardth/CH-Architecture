@@ -1,0 +1,33 @@
+name: DDD discovery experiments
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/ddd/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-ddd.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/ddd/poc-ddd01
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.1xx
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet build -c Release
+      - run: python3 verify.py

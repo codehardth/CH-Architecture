@@ -25,7 +25,7 @@ poc01,Add,pure,pass
 poc01,HelperPure,pure,pass
 poc01,HelperDeep,pure,pass
 poc01,LocalArray,pure,block
-poc01,LocalList,pure,review
+poc01,LocalList,pure,pass
 poc01,Memory,pure,block
 poc01,Abs,pure,pass
 poc01,EmptyGuid,pure,pass
@@ -46,8 +46,8 @@ poc01,PropertyPure,pure,pass
 poc01,MutableReturn,pure,pass
 poc01,LocalSeed,pure,block
 poc01,GlobalRead,effect,block
-poc01,SharedList,effect,review
-poc01,MutateList,effect,review
+poc01,SharedList,effect,block
+poc01,MutateList,effect,block
 poc01,EnvironmentVar,effect,block
 poc01,Culture,effect,review
 poc01,LocalZone,effect,block
@@ -63,7 +63,7 @@ poc01,InputSetter,effect,block
 poc01,AliasWrite,effect,block
 poc01,HiddenCtor,effect,block
 poc01,CurrentCulture,effect,block
-poc01,IndirectList,effect,review
+poc01,IndirectList,effect,block
 poc01,Operator,effect,block
 poc01,StaticClock,effect,block
 poc01,Virtual,opaque,review

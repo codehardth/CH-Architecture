@@ -1,0 +1,10 @@
+{
+  "mode": "review-only",
+  "fixture": "synthetic",
+  "aggregates": [
+    {"type": "Modules/Shop.Billing.Domain.Invoice", "status": "root-candidate", "owners": [], "evidence": ["identity Modules/Shop.Billing.Domain.Entity @ Modules/Billing.cs:7", "term Invoice @ Modules/Billing.cs:7", "guard Pay @ Modules/Billing.cs:12", "transition Pay @ Modules/Billing.cs:13", "store Modules/Shop.Billing.Domain.Invoice @ Modules/Billing.cs:18", "persist Modules/Shop.Billing.Domain.Invoice @ Modules/Billing.cs:23", "store Modules/Shop.Billing.Domain.Invoice @ Worker/Conflict.cs:9"]},
+    {"type": "Modules/Shop.Billing.Domain.Order", "status": "uncertain", "owners": [], "evidence": ["identity Modules/Shop.Billing.Domain.Order @ Modules/Billing.cs:17", "term Order @ Modules/Billing.cs:17"]},
+    {"type": "Modules/Shop.Sales.Domain.Order", "status": "root-candidate", "owners": [], "evidence": ["identity Modules/Shop.Sales.Domain.Order @ Modules/Sales.cs:6", "term Order @ Modules/Sales.cs:6", "guard AddLine @ Modules/Sales.cs:12", "owns Modules/Shop.Sales.Domain.Line @ Modules/Sales.cs:13", "transition AddLine @ Modules/Sales.cs:13", "store Modules/Shop.Sales.Domain.Order @ Modules/Sales.cs:19", "uses Modules/Shop.Sales.Domain.Order @ Worker/Checkout.cs:7", "persist Modules/Shop.Sales.Domain.Order @ Worker/Checkout.cs:9"]},
+    {"type": "Modules/Shop.Sales.Domain.Line", "status": "child", "owners": ["Modules/Shop.Sales.Domain.Order"], "evidence": ["owns Modules/Shop.Sales.Domain.Line @ Modules/Sales.cs:13", "identity Modules/Shop.Sales.Domain.Line @ Modules/Sales.cs:17", "term Line @ Modules/Sales.cs:17"]}
+  ]
+}

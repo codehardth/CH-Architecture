@@ -1,0 +1,9 @@
+{
+  "review": "synthetic-only",
+  "aggregates": {
+    "Modules/Shop.Sales.Domain.Order": ["root-candidate", []],
+    "Modules/Shop.Sales.Domain.Line": ["child", ["Modules/Shop.Sales.Domain.Order"]],
+    "Modules/Shop.Billing.Domain.Invoice": ["root-candidate", []],
+    "Modules/Shop.Billing.Domain.Order": ["uncertain", []]
+  }
+}
