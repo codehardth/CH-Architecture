@@ -1,0 +1,722 @@
+{
+  "counts": {
+    "pass": 17,
+    "block": 6
+  },
+  "rows": [
+    {
+      "stage": "producer",
+      "point": "no-broker-config",
+      "stop": "completed",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "producer",
+      "point": "order-inserted",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 0,
+        "outbox": 0,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "producer",
+      "point": "outbox-inserted",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 0,
+        "outbox": 0,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "producer",
+      "point": "order-committed",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "producer",
+      "point": "reject-order",
+      "stop": "constraint-rejected",
+      "afterStop": {
+        "orders": 0,
+        "outbox": 0,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 0,
+        "outbox": 0,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "deliveries": [],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "relay",
+      "point": "relay-locked",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "relay",
+      "point": "unroutable",
+      "stop": "unroutable",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "relay",
+      "point": "broker-confirmed",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 0,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        },
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": false
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "relay",
+      "point": "outbox-marked",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 0,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        },
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": false
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "relay",
+      "point": "relay-committed",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "consumer",
+      "point": "message-received",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": true,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "consumer",
+      "point": "inbox-inserted",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": true,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "consumer",
+      "point": "reservation-inserted",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": true,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "consumer",
+      "point": "reject-reservation",
+      "stop": "constraint-rejected",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": true,
+          "applied": true
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "consumer",
+      "point": "inventory-committed",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": true,
+          "applied": false
+        }
+      ],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "consumer",
+      "point": "acknowledged",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "consumer",
+      "point": "normal",
+      "stop": "completed",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [],
+      "stopViolations": [],
+      "recoveryViolations": [],
+      "status": "pass"
+    },
+    {
+      "stage": "producer",
+      "point": "order-only",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 0,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 0,
+        "sent": 0,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "deliveries": [],
+      "stopViolations": [
+        "order-without-event"
+      ],
+      "recoveryViolations": [
+        "order-without-event"
+      ],
+      "status": "block"
+    },
+    {
+      "stage": "producer",
+      "point": "publish-before-commit",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 0,
+        "outbox": 0,
+        "sent": 0,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 1
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": true
+        },
+        {
+          "messageId": "order-event-001",
+          "redelivered": false,
+          "applied": false
+        }
+      ],
+      "stopViolations": [
+        "orphan-publication"
+      ],
+      "recoveryViolations": [],
+      "status": "block"
+    },
+    {
+      "stage": "relay",
+      "point": "mark-before-publish",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "deliveries": [],
+      "stopViolations": [
+        "missing-delivery"
+      ],
+      "recoveryViolations": [
+        "missing-delivery"
+      ],
+      "status": "block"
+    },
+    {
+      "stage": "consumer",
+      "point": "ack-before-commit",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 0,
+        "reservations": 0
+      },
+      "deliveries": [],
+      "stopViolations": [
+        "missing-delivery"
+      ],
+      "recoveryViolations": [
+        "missing-delivery"
+      ],
+      "status": "block"
+    },
+    {
+      "stage": "consumer",
+      "point": "receipt-only",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 1,
+        "reservations": 0
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 0
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": true,
+          "applied": false
+        }
+      ],
+      "stopViolations": [
+        "receipt-without-effect"
+      ],
+      "recoveryViolations": [
+        "receipt-without-effect"
+      ],
+      "status": "block"
+    },
+    {
+      "stage": "consumer",
+      "point": "effect-only",
+      "stop": "SIGKILL",
+      "afterStop": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 1,
+        "inbox": 0,
+        "reservations": 1
+      },
+      "afterRecovery": {
+        "orders": 1,
+        "outbox": 1,
+        "sent": 1,
+        "ready": 0,
+        "inbox": 1,
+        "reservations": 2
+      },
+      "deliveries": [
+        {
+          "messageId": "order-event-001",
+          "redelivered": true,
+          "applied": true
+        }
+      ],
+      "stopViolations": [
+        "effect-without-receipt"
+      ],
+      "recoveryViolations": [
+        "duplicate-effect"
+      ],
+      "status": "block"
+    }
+  ]
+}
