@@ -154,6 +154,8 @@ ch-arch schema > architecture.schema.json
 | `purity.entities` | `[Shop.Domain.Order]` | ต้องระบุอย่างน้อยหนึ่งชื่อเมื่อใช้ `pragmatic` และห้ามระบุเมื่อใช้ `strict` |
 | `dependencies.allowProjects` | `[]` | เปิด AR004 และห้ามอ้างถึงโปรเจกต์อื่นโดยตรง ถ้าต้องการอนุญาต ให้ใส่ path ในรายการ |
 
+ถ้า path หรือชื่อ generator ขึ้นต้นด้วยตัวเลข ให้ใส่เครื่องหมายคำพูด เช่น `project: "3rdParty.Core/3rdParty.Core.csproj"` เพราะ editor จะไม่เตือน แต่ CLI จะแจ้ง SPEC004
+
 ```bash
 ch-arch validate
 ch-arch validate --format json

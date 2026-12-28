@@ -70,7 +70,7 @@ Commit the exported file with the association and regenerate it on CLI upgrades.
 | `validate` | Uses the same policy reader as `check`, including YAML syntax, required keys, duplicate entries, project existence, self-references and symlinks. No restore, MSBuild evaluation or compilation. | 0 valid, 2 invalid or unreadable |
 | `check` | Reads the selected policy, builds the project and evaluates rules. | 0 pass, 1 block, 2 incomplete, 3 review |
 
-The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif`. Validation reports use `operation: validate` and an empty `covered` list.
+The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. Quote a path or generator name that starts with a digit, for example `project: "3rdParty.Core/3rdParty.Core.csproj"`. The editor accepts it without quotes, but the CLI reports SPEC004. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif`. Validation reports use `operation: validate` and an empty `covered` list.
 
 ### Reproduce the editor checks
 

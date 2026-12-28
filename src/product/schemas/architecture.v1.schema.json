@@ -19,7 +19,7 @@
       "examples": ["fcis-core"]
     },
     "project": {
-      "description": "Core project relative to the repository root, even for a policy under ci/. Use forward slashes.",
+      "description": "Core project relative to the repository root, even for a policy under ci/. Use forward slashes. Quote a path that starts with a digit.",
       "allOf": [{ "$ref": "#/definitions/projectPath" }],
       "examples": ["src/Shop.Core/Shop.Core.csproj"]
     },
@@ -30,10 +30,11 @@
       "examples": ["review"]
     },
     "acceptedGenerators": {
-      "description": "Exact assembly names of reviewed source generators. Omit to require review of all generator findings.",
+      "description": "Exact assembly names of reviewed source generators. Omit to require review of all generator findings. Quote a name that starts with a digit.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$",
+        "patternErrorMessage": "Use a generator assembly name with letters, digits, dots, underscores or hyphens." },
       "examples": [["MyTeam.Contracts.Generator"]]
     },
     "purity": {
@@ -53,7 +54,8 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" },
+          "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$",
+            "patternErrorMessage": "Use an exact C# type name such as Shop.Domain.Order, without wildcards." },
           "examples": [["Shop.Domain.Order"]]
         }
       },
@@ -69,7 +71,7 @@
       "required": ["allowProjects"],
       "properties": {
         "allowProjects": {
-          "description": "Exact repository-relative projects that Core may reference directly. An empty list forbids all project references.",
+          "description": "Exact repository-relative projects that Core may reference directly. An empty list forbids all project references. Quote a path that starts with a digit.",
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/definitions/projectPath" },
@@ -82,7 +84,8 @@
   "definitions": {
     "projectPath": {
       "type": "string",
-      "pattern": "^(?![-/])(?!.*//)(?!\\.{1,2}/)(?!.*\\/\\.{1,2}/)[^\\u0000-\\u001f\\u007f-\\u009f\\\\:;,=%$*?\"]*\\.csproj$"
+      "pattern": "^(?![-/])(?!.*//)(?!\\.{1,2}/)(?!.*\\/\\.{1,2}/)[^\\u0000-\\u001f\\u007f-\\u009f\\\\:;,=%$*?\"]*\\.csproj$",
+      "patternErrorMessage": "Use a repository-relative .csproj path with forward slashes, without . or .. segments."
     }
   },
   "examples": [

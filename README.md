@@ -157,8 +157,8 @@ The first preview checks one C# Core project. [Product sources](src/product/) ·
 
 | Target | Scope |
 |---|---|
-| v0.1.0 | Product layout, NuGet packages and a single-project FCIS CLI |
-| v0.2.0 | Solution checks, dependency rules and configuration schema |
+| v0.1.0 | Product layout, NuGet packages, a single-project FCIS CLI with direct reference checks and the policy schema |
+| v0.2.0 | Solution checks and dependency rules across projects |
 | v0.3.0 | Baselines, PR gate and consumer CI templates |
 | v0.4.0 | HTML reports and time-limited exceptions |
 | v0.5.0 | Plugin SDK and agent integration after research validation |

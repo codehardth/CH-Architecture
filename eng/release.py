@@ -55,6 +55,7 @@ def inspect(feed, release):
             if name == ANALYZER:
                 require(not any(p.startswith("lib/") for p in paths), "Analyzer leaked a runtime dependency")
             else:
+                require([p for p in paths if p.endswith(".schema.json")] == [TOOL + SCHEMA], "Extra policy schema")
                 require(package.read(TOOL + SCHEMA) == (PRODUCT / SCHEMA).read_bytes(), "Policy schema mismatch")
                 settings = ET.fromstring(package.read(TOOL + "DotnetToolSettings.xml"))
                 command = settings.find(".//Command")

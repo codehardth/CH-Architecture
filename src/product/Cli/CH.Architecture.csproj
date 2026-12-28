@@ -8,8 +8,9 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The tool reads its published copy. Packing the item itself would add two unused ones. -->
     <Content Include="../schemas/architecture.v1.schema.json" Link="schemas/architecture.v1.schema.json"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
     <ProjectReference Include="../Core/CH.Architecture.Core.csproj" />
     <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
   </ItemGroup>

@@ -52,7 +52,7 @@ async function verify() {
   assert.equal(raw, readFileSync(new URL('../../../src/product/schemas/architecture.v1.schema.json', import.meta.url), 'utf8'))
   writeFileSync(schemaFile, raw)
   const schema = JSON.parse(raw)
-  const matches = new Ajv({ allErrors: true }).compile(schema)
+  const matches = new Ajv({ allErrors: true, keywords: ['patternErrorMessage'] }).compile(schema)
   const service = getLanguageService({
     workspaceContext: { resolveRelativePath: (path, base) => new URL(path, base).href },
     schemaRequestService: async uri => {
@@ -116,6 +116,15 @@ async function verify() {
     'a\\b.csproj', '-p:x.csproj', 'a;z.csproj', 'x.sln']) await compare({ ...base, project }, false)
   console.log(cases, 'policy cases agree across JSON Schema, YAML Language Server and CLI')
 
+  // The editor shows these messages in place of the patterns.
+  for (const [entry, message] of [[{ project: '../b.csproj' }, /repository-relative/],
+    [{ dependencies: { allowProjects: ['../b.csproj'] } }, /repository-relative/],
+    [{ acceptedGenerators: ['Bad Name'] }, /assembly name/],
+    [{ purity: { ...pragmatic, entities: ['Shop.*'] } }, /exact C# type name/]]) {
+    const errors = await service.doValidation(document(stringify({ ...base, ...entry })))
+    assert.ok(errors.length === 1 && message.test(errors[0].message), JSON.stringify(errors))
+  }
+
   // Filesystem identity and YAML source syntax need more information than the JSON instance contains.
   symlinkSync(base.project, join(root, 'Link.csproj'))
   for (const instance of [{ ...base, project: 'Link.csproj' }, { ...base, project: 'Missing.csproj' },
@@ -124,7 +133,13 @@ async function verify() {
     const issue = validate(stringify(instance), false)
     assert.ok(issue.line > 0 && issue.column > 0)
   }
+  // Plain scalars that start with a digit are ambiguous in YAML, so the CLI asks for quotes.
+  mkdirSync(join(root, '3rdParty.Core'))
+  writeFileSync(join(root, '3rdParty.Core/App.csproj'), 'Not an MSBuild document')
   const yaml = stringify(base)
+  const digit = quote => yaml.replace(base.project, `${quote}3rdParty.Core/App.csproj${quote}`)
+  validate(digit('"'), true)
+  assert.match(validate(digit(''), false).message, /quote ambiguous scalars/)
   for (const invalid of [yaml + 'version: 1\n', yaml + '---\n' + yaml, yaml.replace('review', '&mode review'),
     yaml + '#'.repeat(65536), yaml + 'purity: [']) validate(invalid, false)
   console.log('YAML syntax, file limits, project paths, completion and hover passed')
