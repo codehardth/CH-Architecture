@@ -42,6 +42,23 @@ python3 tests/product/gate.py ../ch-feed 10
 python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 ```
 
+## Product self-hosting
+
+For Product changes, CI checks our own code with the installed packages. The [solution policy](../tests/product/ci/solution.yaml) allows only CLI → Core across the three Product projects. The [Core policy](../tests/product/ci/core.yaml) blocks restricted effects and unresolved calls. CLI and analyzer implementation code are outside the purity scope.
+
+Run from a clean checkout with the feed built above. The runner verifies the manifest against HEAD and scans committed files in a disposable clone. It imports [SelfCheck.targets](../eng/SelfCheck.targets) only in that environment to replace Core's build-time analyzer DLL with the exact packaged analyzer. It leaves the original project and lock files untouched.
+
+```bash
+python3 eng/self_check.py --feed ../ch-feed --reports ../ch-reports
+python3 tests/product/test_self_check.py ../ch-reports
+```
+
+- **self-check** runs on the candidate build, including the proposed merge on PRs. It checks the evaluated graph, Core source inclusion, rule coverage and both zero-finding baselines. It then injects a clock read and an unresolved call in a temporary commit, followed by a forbidden reference that creates a cycle. Missing FC012, FC012U, AR004 or AR002 fails the job. The positive scans must pass and the negative probes must block.
+- **self-gate** builds an independent CLI and analyzer from the target SHA for PRs and merge groups. It runs the target branch runner against the merge base and proposed head. Policy drift, a changed baseline, new findings, review outcomes and incomplete comparisons fail CI. For the introduction from `b21837e` only, the target lacks this runner and the Core policy. That comparison uses the proposed runner with target packages, a full Core check and baseline diff, and the existing solution gate.
+- Download **product-self-check** and **product-self-gate** in Actions. Each real scan has JSON and SARIF. Baseline diffs and negative probes use JSON. See `comparison.json` for the build commit, scanned commit and, for comparisons, merge base and changed inputs. A setup failure can prevent report creation.
+
+To replay a PR locally, pack a separate feed in a checkout of the target SHA. From the proposed checkout with full history, run the target checkout's `eng/self_check.py` with that feed, a fresh reports directory and `--base <target-sha> --head <proposal-sha>` using full commit IDs. Review changes to the workflow, runner, policies, baselines and build files. MSBuild can execute proposed code. These jobs provide evidence for review and run with read-only repository permissions. Merge requirements are configured separately in repository rules.
+
 ## Reproduce the editor checks
 
 With Node.js 24 and the feed built above, run the same comparison as CI. The tests install the YAML language service and JSON Schema validator locally. The CLI itself needs neither Node.js nor a network connection for validation.

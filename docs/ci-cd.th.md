@@ -8,6 +8,12 @@
 
 [เทมเพลตของ GitHub Actions และ Azure DevOps Services](ci-cd.md#reusable-consumer-templates) ติดตั้ง CLI กับ analyzer คู่ที่ตรวจ checksum แล้ว ใช้ `gate` กับ PR และ merge queue ของ GitHub ส่วนการ build ปกติใช้ `check` หรือเทียบกับ baseline ที่กำหนด ทำตาม [ขั้นตอนตั้งค่าและวิธีแก้เมื่องานไม่ผ่าน](getting-started.th.md#ci)
 
+## Product ตรวจโค้ดของตัวเองอย่างไร
+
+เมื่อแก้ Product งาน `self-check` ใช้ CLI และ analyzer ที่สร้างจากโค้ดชุดนั้นตรวจ dependency ของทั้งสามโปรเจกต์และตรวจ purity เฉพาะ Core เทียบกับ baseline ที่มี 0 findings ทั้งสองชุด จากนั้นใส่ข้อผิดพลาดในสำเนาชั่วคราวเพื่อยืนยันว่าตัวตรวจยังจับปัญหาได้
+
+สำหรับ PR และ merge queue งาน `self-gate` สร้างแพ็กเกจอีกชุดจากสาขาปลายทางเพื่อตรวจสิ่งที่เพิ่มเข้ามา เปิด artifact `product-self-check` และ `product-self-gate` เพื่อดู JSON และ SARIF ได้แม้ผลตรวจไม่ผ่าน ดู[วิธีรันซ้ำและเงื่อนไขเมื่อเริ่มใช้ครั้งแรก](product.md#product-self-hosting)
+
 ## เขียน job เอง
 
 | ระบบ CI | ตัวอย่าง | สิ่งที่ตรวจ |

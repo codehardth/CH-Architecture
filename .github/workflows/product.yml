@@ -4,7 +4,14 @@ on:
     paths: &inputs
       - 'src/product/**'
       - 'src/CH.Purity/**'
-      - 'eng/release.py'
+      - 'eng/**'
+      - 'src/*'
+      - 'Directory.Build.*'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - '[Nn]u[Gg]et.[Cc]onfig'
+      - '.editorconfig'
+      - '.globalconfig'
       - 'tests/product/**'
       - 'research/core/poc-core05/verify.py'
       - 'research/core/poc-core05/global.json'
@@ -15,6 +22,7 @@ on:
       - '.github/workflows/product.yml'
       - '.github/workflows/ch-architecture.yml'
       - 'ci/azure-pipelines.yml'
+  merge_group:
   push:
     branches: [main]
     paths: *inputs
@@ -70,6 +78,87 @@ jobs:
         with:
           name: CH-Architecture-product
           path: dist/
+          if-no-files-found: error
+
+  self-check:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.1xx
+            11.0.101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CH-Architecture-product
+          path: dist
+      - name: Check Product with its own packages and exercise all four diagnostics
+        run: |
+          python3 -u eng/self_check.py --feed dist --reports "$RUNNER_TEMP/product-check"
+          python3 tests/product/test_self_check.py "$RUNNER_TEMP/product-check"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-self-check
+          path: ${{ runner.temp }}/product-check
+          if-no-files-found: error
+
+  # Independent of candidate pack. Never give a PR build write access or credentials.
+  self-gate:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: trusted
+          ref: ${{ env.BASE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.1xx
+            11.0.101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pack the target branch CLI and analyzer before checking out the proposal
+        working-directory: trusted
+        run: |
+          test -n "$BASE_SHA" && test -n "$HEAD_SHA"
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          python3 eng/release.py pack "$RUNNER_TEMP/reference-feed" --build "$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
+      - uses: actions/checkout@v4
+        with:
+          path: proposed
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare committed snapshots with the target branch toolchain
+        working-directory: proposed
+        run: |
+          runner="$GITHUB_WORKSPACE/trusted/eng/self_check.py"
+          # Only the revision introducing this job lacks a target-branch runner.
+          if [[ ! -f "$runner" && "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" == "b21837ecef1d528732d465af4581ef4b9afe821e" ]]; then
+            runner="$GITHUB_WORKSPACE/proposed/eng/self_check.py"
+          fi
+          python3 -u "$runner" --feed "$RUNNER_TEMP/reference-feed" --reports "$RUNNER_TEMP/product-gate"             --base "$BASE_SHA" --head "$HEAD_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-self-gate
+          path: ${{ runner.temp }}/product-gate
           if-no-files-found: error
 
   # Exercise workflow_call and real artifact handoff without issuing a package credential.
@@ -183,7 +272,7 @@ jobs:
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_type == 'tag'
-    needs: [pack, consumer, editor, template-smoke, template-tests]
+    needs: [pack, consumer, editor, template-smoke, template-tests, self-check]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: product-${{ github.ref }}
