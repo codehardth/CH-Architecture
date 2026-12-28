@@ -86,22 +86,23 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         if (Option(options, "ChArchBaseline", out var mode) && mode == "true")
             properties = properties.Add("chMember", owner.GetDocumentationCommentId() ?? owner.ToDisplayString())
                 .Add("chReason", why).Add("chDetail", detail);
-        if (location == null || !FromGenerator(options, location.SourceTree))
+        var generated = location != null && FromGenerator(options, location.SourceTree);
+        // SARIF display locations honor #line. Use the actual tree for generator provenance
+        // and baseline matching, even if the display path is relative or points elsewhere.
+        if ((generated || !properties.IsEmpty) && location != null)
         {
-            if (!properties.IsEmpty) properties = properties.Add("chTree", location?.SourceTree?.FilePath);
+            var span = location.GetLineSpan();
+            properties = properties.Add("chTree", span.Path)
+                .Add("chLine", (span.StartLinePosition.Line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
+                .Add("chColumn", (span.StartLinePosition.Character + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (!generated)
+        {
             if (selfType != null) properties = properties.Add("chSelfType", selfType);
             return Diagnostic.Create(d, location, Option(options, "ChArchAdvisory", out _) ? DiagnosticSeverity.Info : d.DefaultSeverity,
                 null, properties.IsEmpty ? null : properties, why, detail);
         }
-
-        // SARIF locations honor #line. Keep the original tree identity and coordinates
-        // separately so that a display mapping cannot select an accepted generator.
-        var span = location.GetLineSpan();
-        var origin = properties
-            .Add("chTree", span.Path)
-            .Add("chLine", (span.StartLinePosition.Line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
-            .Add("chColumn", (span.StartLinePosition.Character + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
-        return Diagnostic.Create(Generated, location, origin, d.Id, why + ": " + detail);
+        return Diagnostic.Create(Generated, location, properties, d.Id, why + ": " + detail);
     }
 
     static bool Under(string ns, string root) => ns == root || ns.StartsWith(root + ".", StringComparison.Ordinal);

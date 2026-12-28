@@ -110,13 +110,20 @@ internal sealed class Baseline
             previous.Solution != report.Solution || !previous.Covered.SequenceEqual(covered)))
             throw Invalid("Baseline policy, target or rule coverage differs. Use a separate baseline.");
         var before = previous?.Findings.ToDictionary(e => e.Key, e => e.Count) ?? [];
-        var after = report.Diagnostics.CountBy(d => Identify(d, covered)).ToDictionary();
+        var groups = report.Diagnostics.ToLookup(d => Identify(d, covered));
+        var after = groups.ToDictionary(g => g.Key, g => g.Count());
         var keys = before.Keys.Union(after.Keys).OrderBy(k => k.File, StringComparer.Ordinal)
             .ThenBy(k => k.Rule, StringComparer.Ordinal).ThenBy(k => k.Subject, StringComparer.Ordinal)
             .ThenBy(k => k.Severity, StringComparer.Ordinal).ThenBy(k => k.Detail, StringComparer.Ordinal).ToArray();
         var counts = keys.Select(k => new Occurrences(before.GetValueOrDefault(k), after.GetValueOrDefault(k))).ToArray();
         var comparison = Engine.CompareBaseline([.. counts], acceptNew || action == "create");
-        var changes = keys.Select((key, i) => new { key, delta = Engine.Compare(counts[i]) }).ToArray();
+        var changes = keys.Select((key, i) =>
+        {
+            var delta = Engine.Compare(counts[i]);
+            // Help the reviewer locate additions without persisting messages or positions in the snapshot.
+            var sample = delta.Added == 0 ? null : groups[key].First();
+            return new { key, delta, example = sample?.Message, line = sample?.Line };
+        }).ToArray();
         var written = false;
         if (action != "diff" && comparison.MayUpdate)
         {
@@ -134,7 +141,11 @@ internal sealed class Baseline
         else
         {
             foreach (var c in changes.Where(c => c.delta.Added + c.delta.Resolved > 0))
-                Console.WriteLine($"{c.key.File} · {c.key.Rule} {c.key.Subject} · +{c.delta.Added} -{c.delta.Resolved}");
+            {
+                var location = c.line is > 0 ? $"{c.key.File}({c.line})" : c.key.File;
+                Console.WriteLine($"{location} · {c.key.Rule} {c.key.Subject} · +{c.delta.Added} -{c.delta.Resolved}");
+                if (c.example != null) Console.WriteLine($"  {c.example}");
+            }
             Console.WriteLine($"{action} · {path} · scan {report.Status} · {total.Existing} existing · {total.Added} added · {total.Resolved} resolved · {(written ? "written" : "unchanged")}");
             if (action == "update" && exit == 1) Console.WriteLine("Review additions before using update --accept-new.");
         }
@@ -147,13 +158,10 @@ internal sealed class Baseline
         if (bytes.Length > MaxBytes) throw Invalid("Baseline exceeds 32 MiB.");
         var temp = Path.Combine(Path.GetDirectoryName(path)!, Path.GetRandomFileName());
         CheckPath(path, original == null);
-        using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
-        {
-            try { stream.Write(bytes); }
-            catch { stream.Dispose(); File.Delete(temp); throw; }
-        }
+        var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write);
         try
         {
+            using (stream) stream.Write(bytes);
             CheckPath(path, original == null);
             if (original != null && !original.SequenceEqual(File.ReadAllBytes(path)))
                 throw Invalid("Baseline changed during scan.");

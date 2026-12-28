@@ -131,10 +131,10 @@ internal static class Compiler
     private static Diagnostic Locate(JsonElement row, string id, string severity)
     {
         var loc = row.GetProperty("locations")[0].GetProperty("physicalLocation");
-        var uri = new Uri(loc.GetProperty("artifactLocation").GetProperty("uri").GetString()!);
+        var uri = new Uri(loc.GetProperty("artifactLocation").GetProperty("uri").GetString()!, UriKind.RelativeOrAbsolute);
         var region = loc.GetProperty("region");
         return new(id, severity, row.GetProperty("message").GetProperty("text").GetString()!,
-            Path.GetRelativePath(".", uri.LocalPath).Replace('\\', '/'),
+            Path.GetRelativePath(".", uri.IsAbsoluteUri ? uri.LocalPath : Uri.UnescapeDataString(uri.OriginalString)).Replace('\\', '/'),
             region.GetProperty("startLine").GetInt32(), region.GetProperty("startColumn").GetInt32());
     }
 
@@ -177,14 +177,7 @@ internal static class Compiler
                 throw new Problem("AR006", $"Changed severity of {InGenerated}. Use unresolved and acceptedGenerators in the selected policy.");
             // The displayed SARIF path can point to an unrelated file after #line.
             var origin = row.GetProperty("properties").GetProperty("customProperties");
-            var physical = origin.GetProperty("chTree").GetString();
-            if (string.IsNullOrWhiteSpace(physical) || !Path.IsPathFullyQualified(physical) ||
-                !int.TryParse(origin.GetProperty("chLine").GetString(), out var line) || line < 1 ||
-                !int.TryParse(origin.GetProperty("chColumn").GetString(), out var column) || column < 1)
-                throw new Problem("AR006", "Missing physical generator origin.");
-            var file = Path.GetFullPath(physical);
-            var finding = new Diagnostic(InGenerated, "warning", row.GetProperty("message").GetProperty("text").GetString()!,
-                Path.GetRelativePath(".", file).Replace('\\', '/'), line, column);
+            var finding = Physical(row, InGenerated, "warning", origin, out var file);
             var parts = Path.GetRelativePath(root, file).Replace('\\', '/').Split('/');
             if (written.Contains(file) || parts.Length < 3 || parts[0] == "..")
                 throw new Problem("AR006", "Source file inside the generated output directory.",
@@ -205,6 +198,18 @@ internal static class Compiler
             }
             return new Generator(g.Key, g.Count(), forbidden.Length, first);
         })];
+    }
+
+    private static Diagnostic Physical(JsonElement row, string id, string severity, JsonElement origin, out string file)
+    {
+        var physical = origin.GetProperty("chTree").GetString();
+        if (string.IsNullOrWhiteSpace(physical) || !Path.IsPathFullyQualified(physical) ||
+            !int.TryParse(origin.GetProperty("chLine").GetString(), out var line) || line < 1 ||
+            !int.TryParse(origin.GetProperty("chColumn").GetString(), out var column) || column < 1)
+            throw new Problem("AR006", "Missing physical source origin.");
+        file = Path.GetFullPath(physical);
+        return new(id, severity, row.GetProperty("message").GetProperty("text").GetString()!,
+            Path.GetRelativePath(".", file).Replace('\\', '/'), line, column);
     }
 
     private static Anchor Origin(JsonElement metadata, string file)
@@ -275,22 +280,20 @@ internal static class Compiler
             }
             if (severity != "error" && !(id == "FC012U" && severity == "warning"))
                 throw new Problem("AR006", "Downgraded " + id);
-            var diagnostic = Locate(row, id, severity);
+            Diagnostic diagnostic;
+            if (baseline)
+            {
+                var metadata = row.GetProperty("properties").GetProperty("customProperties");
+                diagnostic = Physical(row, id, severity, metadata, out _);
+                diagnostic = diagnostic with { Anchor = Origin(metadata, diagnostic.File!) };
+            }
+            else diagnostic = Locate(row, id, severity);
             if (id == "FC012" && entities.Length != 0 &&
                 row.TryGetProperty("properties", out var props) &&
                 props.TryGetProperty("customProperties", out var custom) &&
                 custom.TryGetProperty("chSelfType", out var type) &&
                 type.GetString() is string name && entities.Contains(name))
                 diagnostic = diagnostic with { SelfType = name };
-            if (baseline)
-            {
-                var metadata = row.GetProperty("properties").GetProperty("customProperties");
-                var physical = metadata.GetProperty("chTree").GetString();
-                if (string.IsNullOrWhiteSpace(physical) || !Path.IsPathFullyQualified(physical))
-                    throw new Problem("AR006", "Missing physical source path.");
-                var file = Path.GetRelativePath(".", physical).Replace('\\', '/');
-                diagnostic = diagnostic with { File = file, Anchor = Origin(metadata, file) };
-            }
             findings.Add(diagnostic);
         }
         if ((exit != 0) != findings.Any(d => d.Severity == "error"))

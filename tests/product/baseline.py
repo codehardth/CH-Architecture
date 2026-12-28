@@ -32,7 +32,6 @@ def exercise(app, feed, major):
     template = f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net{major}.0</TargetFramework></PropertyGroup></Project>'
     project.write_text(template)
     source = project.parent / "Time.cs"
-    policy = app / "architecture.yaml"
     snapshot = app / "architecture.baseline.json"
     clock = "System.DateTime.UtcNow.Day"
     original = "public static class Time { public static int Read() => " + clock + "; }"
@@ -59,6 +58,7 @@ def exercise(app, feed, major):
 
     first = baseline("create", counts=(0, 1, 0))
     assert first["scanStatus"] == "block" and first["written"]
+    assert first["changes"][0]["line"] == 1 and "UtcNow" in first["changes"][0]["example"]
     saved = snapshot.read_bytes()
     doc = json.loads(saved)
     assert doc["schema"] == "ch.architecture.baseline/1" and str(app) not in saved.decode()
@@ -72,6 +72,8 @@ def exercise(app, feed, major):
     assert plain["status"] == "block" and "anchor" not in plain["diagnostics"][0]
     source.write_text('\n\n#line 300 "Other.cs"\n' + original)
     assert not baseline("update", counts=(1, 0, 0))["written"]
+    mapped = json.loads(run(tool, "check", "--format", "json", code=1))
+    assert mapped["diagnostics"][0]["file"].endswith("Other.cs") and mapped["diagnostics"][0]["line"] == 300
     assert snapshot.read_bytes() == saved
     print("Physical file, stable member, no-op and path checks passed", flush=True)
 
