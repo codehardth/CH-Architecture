@@ -1,0 +1,52 @@
+name: POC-IAM02 endpoint authorization coverage
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/iam/poc-iam02/**'
+      - 'research/iam/poc-iam01/Adapter/**'
+      - 'research/iam/poc-iam01/Core/**'
+      - 'research/iam/poc-iam01/Directory.Build.props'
+      - 'research/iam/poc-iam01/verify_keycloak.py'
+      - 'research/discovery/poc-disc02/Core/**'
+      - 'research/discovery/poc-disc02/Directory.Build.props'
+      - 'research/discovery/poc-disc02/EndpointReader.cs'
+      - 'research/discovery/poc-disc03/fixtures/realm.json'
+      - 'src/product/Cli/Document.cs'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-iam02.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: research/iam/poc-iam02
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/iam/poc-iam02/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: dotnet restore Iam02.csproj
+      - run: dotnet build Iam02.csproj -c Release --no-restore
+      - name: Verify HTTP outcomes, conventions and exceptions
+        run: dotnet run -c Release --no-build -- --check
+      - name: Inspect a separate app without YAML
+        run: python3 verify_zero.py
+      - name: Compare read and write access using a disposable Keycloak realm
+        run: python3 keycloak_access.py

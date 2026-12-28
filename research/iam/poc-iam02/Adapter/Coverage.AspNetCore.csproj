@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../../../../src/product/Cli/Document.cs" Link="Policy/Document.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Core/Coverage.Core.csproj" />
+    <ProjectReference Include="../../poc-iam01/Adapter/Boundary.AspNetCore.csproj" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+</Project>
