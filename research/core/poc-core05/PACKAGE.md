@@ -12,4 +12,4 @@ ch-arch check --format sarif
 
 Check one single-target SDK-style project from the repository root. FC012 reports forbidden operations. FC012U requests human review. FC012G summarizes generated code until its generator is accepted. Exit codes are 0 for pass, 1 for block, 2 for incomplete checks and 3 for review. Treat every nonzero result as requiring attention.
 
-[Setup and limitations](https://github.com/codehardth/CH-Architecture/tree/main/poc-core05)
+[Setup and limitations](https://github.com/codehardth/CH-Architecture/tree/main/research/core/poc-core05)

@@ -13,13 +13,18 @@ import xml.etree.ElementTree as ET
 import yaml
 
 ROOT = Path(__file__).resolve().parent
-FCIS = ROOT.parents[1] / "fcis"
+RESEARCH = ROOT.parents[1]
 WORK = ROOT / ".work"
 SCAN = WORK / "src"
 
 
+def poc_root(poc):
+    track = "database" if poc == "db01" else "fcis"
+    return RESEARCH / track / f"poc-{poc}"
+
+
 def source(poc, name):
-    return (FCIS / ("poc-" + poc) / name).read_text(encoding="utf-8-sig")
+    return (poc_root(poc) / name).read_text(encoding="utf-8-sig")
 
 
 def records(poc, name, key):
@@ -36,7 +41,7 @@ def put(name, data):
 
 
 def load_run(poc):
-    with chdir(FCIS / ("poc-" + poc)):
+    with chdir(poc_root(poc)):
         sys.path.insert(0, str(Path.cwd()))
         try:
             return runpy.run_path("run.py")
@@ -135,7 +140,7 @@ namespace Shop.Core { public static class Logic { public static int Decide(int n
         )
     put("ts/tsconfig.json", source("08", "tsconfig.json"))
     (SCAN / "ts/node_modules").symlink_to(
-        FCIS / "poc-08/node_modules", target_is_directory=True
+        poc_root("08") / "node_modules", target_is_directory=True
     )
     put(
         "ts/jsx.d.ts",
@@ -166,7 +171,7 @@ namespace Shop.Core { public static class Logic { public static int Decide(int n
                 ["modules/" + item["source"]],
             )
     subprocess.run(
-        [str(FCIS / "poc-08/node_modules/.bin/tsc"), "-p", "ts"], cwd=SCAN, check=True
+        [str(poc_root("08") / "node_modules/.bin/tsc"), "-p", "ts"], cwd=SCAN, check=True
     )
     assert len(rows) == 301
     for row in rows.values():
