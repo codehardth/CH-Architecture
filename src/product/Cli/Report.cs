@@ -65,7 +65,8 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
         if (Gate is { } gate)
         {
             Console.WriteLine($"base {gate.Base} ({gate.BaseStatus}) · head {gate.Head} ({gate.HeadStatus})");
-            Console.WriteLine($"{gate.Total.Existing} existing · {gate.Total.Added} added · {gate.Total.Resolved} resolved");
+            if (gate.Base != gate.RequestedBase) Console.WriteLine($"base is the merge base of head and {gate.RequestedBase}");
+            Console.WriteLine($"{gate.Total.Existing} existing · {gate.Total.Added} added · {gate.Total.Resolved} resolved · {gate.Moved} moved");
         }
         if (Operation == "validate") Console.WriteLine("validate · configuration only · no build or rule checks");
         if (Policy != null) Console.WriteLine($"policy · {Policy}");

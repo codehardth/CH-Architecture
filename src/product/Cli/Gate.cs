@@ -2,15 +2,20 @@ using Architecture.Policy;
 
 namespace ChArch;
 
-internal sealed record GateResult(string Base, string Head, string BaseStatus, string HeadStatus, Difference Total);
+// Base is the commit that was scanned. RequestedBase is the --base argument, which can be ahead of it.
+internal sealed record GateResult(string Base, string RequestedBase, string Head, string BaseStatus, string HeadStatus,
+    Difference Total, int Moved, bool PolicyChanged);
 
 internal static class Gate
 {
     private static Problem Invalid(string reason) => new("GATE002", reason);
 
+    private static Problem Unrestored(string reason) =>
+        new("AR006", $"Package restore failed, so references added by packages are unknown. {reason}");
+
     // Only the CLI changes directory, sequentially and for the duration of one scan.
     // All existing policy, adapter and MSBuild paths stay relative to the snapshot.
-    private static async Task<(Report Report, Unresolved Mode)> Scan(string folder, string policy, byte[] expected)
+    private static async Task<(Report Report, Unresolved Mode, string? Unrestored)> Scan(string folder, string policy, byte[] expected)
     {
         var root = Environment.CurrentDirectory;
         try
@@ -19,9 +24,20 @@ internal static class Gate
             var (node, bytes) = Configuration.Document(policy);
             if (!expected.SequenceEqual(bytes)) throw Invalid("Policy changed before the scan.");
             var mode = Unresolved.Block;
+            string? unrestored = null;
             Report report;
             if (Configuration.IsSolution(node))
-                report = await SolutionCheck.Run(await SolutionPolicy.Read(node), baseline: true);
+            {
+                var solution = await SolutionPolicy.Read(node);
+                var failure = await SolutionCheck.Restore(solution.FileName);
+                report = await SolutionCheck.Run(solution, baseline: true);
+                // NuGet cannot restore a cycle. The caller decides whether such partial evidence is enough.
+                if (failure != null && report.Exit != 2)
+                {
+                    if (report.Diagnostics.All(d => d.Id != "AR002")) throw Unrestored(failure);
+                    unrestored = failure;
+                }
+            }
             else
             {
                 var core = Configuration.Core(node, policy);
@@ -29,7 +45,7 @@ internal static class Gate
                 report = await Adapter.Check(core, bytes, baseline: true);
             }
             if (!expected.SequenceEqual(File.ReadAllBytes(policy))) throw Invalid("Policy changed during the scan.");
-            return (report, mode);
+            return (report, mode, unrestored);
         }
         finally { Environment.CurrentDirectory = root; }
     }
@@ -40,7 +56,13 @@ internal static class Gate
         try
         {
             Environment.CurrentDirectory = folder;
-            Configuration.PolicyPath(policy);
+            // Validates the path first, so an invalid one is never described as missing.
+            try { Configuration.PolicyPath(policy); }
+            catch (Problem e) when (e.Code == "SPEC000" && !Path.Exists(policy))
+            {
+                throw Invalid($"Missing {policy}. Gate needs the policy on both commits. If the base branch has it, update this branch. " +
+                    "To introduce a policy, use ch-arch check in that pull request.");
+            }
             return File.ReadAllBytes(policy);
         }
         finally { Environment.CurrentDirectory = root; }
@@ -57,26 +79,37 @@ internal static class Gate
             var after = Path.Combine(temp.FullName, "head");
             stage = $"base {ids.Base}";
             await GitSnapshot.Extract(ids.Base, before);
-            var bytes = PolicyBytes(before, policy);
+            var trusted = PolicyBytes(before, policy);
             stage = $"head {ids.Head}";
             await GitSnapshot.Extract(ids.Head, after);
-            if (!bytes.SequenceEqual(PolicyBytes(after, policy)))
-                throw Invalid($"Selected policy {policy} differs between commits. Review policy changes separately.");
+            var proposed = PolicyBytes(after, policy);
+            var changed = !trusted.SequenceEqual(proposed);
 
             stage = $"base {ids.Base}";
-            var (previous, _) = await Scan(before, policy, bytes);
+            // Without its restored packages the base can only show fewer old findings, never hide a new one.
+            var (previous, _, _) = await Scan(before, policy, trusted);
             if (previous.Exit == 2) return Failed(previous, stage);
             stage = $"head {ids.Head}";
-            var (current, mode) = await Scan(after, policy, bytes);
+            var (current, mode, unrestored) = await Scan(after, policy, proposed);
             if (current.Exit == 2) return Failed(current, stage);
-            if (previous.Project != current.Project || previous.Solution != current.Solution ||
-                !previous.Covered.SequenceEqual(current.Covered))
+            if ((previous.Solution == null) != (current.Solution == null))
+                throw Invalid("Gate requires the same profile on both commits.");
+            if (!changed && (previous.Project != current.Project || previous.Solution != current.Solution ||
+                !previous.Covered.SequenceEqual(current.Covered)))
                 throw Invalid("Gate requires the same target and rule coverage on both commits.");
 
-            var (total, additions) = Baseline.Additions(previous, current);
+            var (total, moved, additions) = Baseline.Additions(previous, current);
             var (status, exit) = Adapter.Decide(mode, additions);
+            if (unrestored != null && exit != 1) throw Unrestored(unrestored);
+            if (changed)
+            {
+                // A looser policy can hide additions, so a person has to look even when nothing else was found.
+                if (exit == 0) (status, exit) = ("review", 3);
+                additions = [new("GATE003", "warning", "The policy changed. Each commit was scanned with its own policy. " +
+                    "Review this change, because it can add or hide findings.", policy), .. additions];
+            }
             return new(status, exit, current.Project, current.Covered, additions, Solution: current.Solution,
-                Gate: new(ids.Base, ids.Head, previous.Status, current.Status, total));
+                Gate: new(ids.Base, ids.Requested, ids.Head, previous.Status, current.Status, total, moved, changed));
         }
         catch (Problem e) { throw new Problem(e.Code, $"{stage} · {e.Message}"); }
         catch (System.ComponentModel.Win32Exception) { throw new Problem("GATE001", "Cannot run Git. Check your installation."); }

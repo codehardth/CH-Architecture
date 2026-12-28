@@ -182,32 +182,38 @@ Review policy edits alongside changes to the baseline. Changing the rules in pla
 
 ## Pull request gate
 
-Run the installed tool from a Git repository root. Choose the exact commits to compare. For a local feature branch, the merge base with an up-to-date main branch isolates the branch's changes.
+Run the installed tool from a Git repository root. `--base` is a commit on the target branch, normally its tip. `gate` scans the merge base of that commit and the head, so later work on the target branch is never attributed to the pull request.
 
 ```bash
-BASE_SHA=$(git merge-base origin/main HEAD)
+BASE_SHA=$(git rev-parse origin/main)
 ch-arch gate --base "$BASE_SHA"
 ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 ```
 
-For CI, supply full commit IDs from the trusted event. Fetch both commits and their objects before running the gate. A merge result and the contributor's head can differ, so pass the intended head explicitly.
+For CI, supply full commit IDs from the trusted event. Fetch the full history first, for example with `fetch-depth: 0` in `actions/checkout`, because a shallow clone has no merge base. A merge result and the contributor's head can differ, so pass the intended head explicitly.
 
 ```bash
 ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --format sarif > gate.sarif
 ```
 
-The CLI compares those two trees directly. It resolves the default head to the current commit once. It reads Git blobs into fresh directories and runs the same installed checker on each. Local edits, the staging area, untracked files, export filters and allowances in a PR's baseline do not supply the comparison evidence. No baseline file is required or updated. The selected YAML file must have identical bytes in both commits, including comments and line endings. Review policy changes separately before using the revised base.
+The CLI compares the trees of the merge base and the head. It resolves the default head to the current commit once. It reads Git blobs into fresh directories and runs the same installed checker on each. Local edits, the staging area, untracked files, export filters and allowances in a PR's baseline do not supply the comparison evidence. No baseline file is required or updated.
+
+The solution profile restores packages in each snapshot before evaluating it, because packages can add project references. A failed restore returns 2. The exception is a project cycle, which NuGet cannot restore: a new cycle still returns 1.
+
+Each commit is scanned with its own copy of the selected policy. If the bytes differ, including comments and line endings, the result contains a `GATE003` warning and is at least `review`. This lets one commit add a project together with its policy entry. A looser policy can hide additions and a stricter one can report existing code as added, so review the policy diff. A policy missing from either commit returns 2. Use `check` in the pull request that introduces it.
+
+A finding counts as moved, and not as added, when the same rule and operation disappears elsewhere and either the file or the containing member is unchanged. This covers renaming a file, or changing the name or signature of a method. Changing both at once gives an addition. Replacing a violation with an identical one in the same file also counts as moved. `baseline diff` does not pair moved findings.
 
 | Exit | Status | Meaning |
 |---|---|---|
-| 0 | `pass` | No added occurrences, even if old findings remain. |
+| 0 | `pass` | No added occurrences and the same policy, even if old findings remain. |
 | 1 | `block` | Added errors or new warnings covered by `unresolved: block`. |
-| 2 | `check-failed` | Invalid Git input, changed policy, incompatible coverage or incomplete scan. |
-| 3 | `review` | Only new warnings requiring review. |
+| 2 | `check-failed` | Invalid Git input, missing policy, different profile, failed restore or incomplete scan. |
+| 3 | `review` | Only new warnings requiring review, or a changed policy without new errors. |
 
-Text, JSON and SARIF show only additions after a complete comparison. JSON uses `operation: gate` and a `gate` object with `base`, `head`, `baseStatus`, `headStatus` and `total` (existing, added, resolved). SARIF stores that object under `runs[0].properties.gate`. For example, an old error and one new review warning give a head scan of `block` and a gate verdict of `review`. An incomplete comparison returns diagnostics and empty coverage. Use `check` for a full report. The [baseline identity rules](#how-matching-works) apply, including duplicate counts and individual edges in cycles. Locations for identical occurrences are examples, since their exact correspondence is unknowable.
+Text, JSON and SARIF show only additions, and `GATE003` if it applies, after a complete comparison. JSON uses `operation: gate` and a `gate` object with `base` (the scanned merge base), `requestedBase`, `head`, `baseStatus`, `headStatus`, `total` (existing, added, resolved), `moved` and `policyChanged`. Moved findings are outside the totals. SARIF stores that object under `runs[0].properties.gate`. For example, an old error and one new review warning give a head scan of `block` and a gate verdict of `review`. An incomplete comparison returns diagnostics and empty coverage. Use `check` for a full report. The [baseline identity rules](#how-matching-works) apply, including duplicate counts and individual edges in cycles. Locations for identical occurrences are examples, since their exact correspondence is unknowable.
 
-Use a trusted tool installation and a disposable build environment without credentials for executing project code. MSBuild runs for both revisions. Temporary directories separate inputs but provide no process isolation. Allow space for both trees and build outputs. Both commits must work with the installed tool and matching analyzer version. Gate requires ordinary tracked files with UTF-8 paths. Symlinks, submodules, paths with control characters, backslashes or colons, and builds that depend on Git metadata or checkout filters are unsupported. Make package feeds and SDKs available from the temporary builds. `GATE001` identifies a Git input problem. `GATE002` identifies a policy or scope mismatch.
+Use a trusted tool installation and a disposable build environment without credentials for executing project code. MSBuild runs for both revisions. Temporary directories separate inputs but provide no process isolation. Allow space for both trees and build outputs. Both commits must work with the installed tool and matching analyzer version. Gate requires ordinary tracked files with UTF-8 paths. Symlinks, submodules, paths with control characters, backslashes or colons, and builds that depend on Git metadata or checkout filters are unsupported. Make package feeds and SDKs available from the temporary builds. `GATE001` identifies a Git input problem and includes Git's own error. `GATE002` identifies a missing policy or a scope mismatch. `GATE003` reports a changed policy.
 
 ## Consumer CI
 

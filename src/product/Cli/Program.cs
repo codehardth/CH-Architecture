@@ -9,7 +9,8 @@ const string help = """
     ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
     ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
     ch-arch gate --base <commit-sha> [--head <commit-sha>] [--policy path/to/policy.yaml] [--format text|json|sarif]
-    gate scans both commits using the same policy. The default head is the committed HEAD.
+    gate compares the committed HEAD, or --head, with its merge base with --base and reports added findings only.
+    gate returns at least 3 when the policy differs between the two commits.
     ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
     baseline defaults to architecture.baseline.json. Only update accepts --accept-new.
     baseline exits 1 for additions on diff or an update refused because of additions, 2 for failures.

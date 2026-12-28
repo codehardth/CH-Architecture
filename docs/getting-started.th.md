@@ -299,10 +299,10 @@ baseline นับ `AR002` เป็นรายเส้น คือทุก 
 
 ### ตรวจเฉพาะปัญหาที่ PR เพิ่มเข้ามา
 
-รันจาก root ของ Git repo หลัง commit งานแล้ว ตัวอย่างนี้ใช้จุดร่วมล่าสุดของ branch กับ `origin/main` เป็นฐาน ควรอัปเดต `origin/main` ให้ตรงกับ remote ก่อน
+รันจาก root ของ Git repo หลัง commit งานแล้ว ให้ส่ง commit ล่าสุดของ `origin/main` แล้ว `gate` จะหาจุดที่ branch แยกออกมาเอง งานที่เพิ่มใน main ภายหลังจึงไม่ถูกนับเป็นของ PR ควรอัปเดต `origin/main` ให้ตรงกับ remote ก่อน
 
 ```bash
-BASE_SHA=$(git merge-base origin/main HEAD)
+BASE_SHA=$(git rev-parse origin/main)
 ch-arch gate --base "$BASE_SHA"
 ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 ```
@@ -311,9 +311,13 @@ ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 
 เช่น ถ้าใน Core มีปัญหาเดิม 5 รายการและแก้ไป 2 รายการ จะได้ `3 existing`, `0 added`, `2 resolved` และ exit 0 ถ้าเพิ่มการอ่านนาฬิกาอีกครั้งจะได้ exit 1 แม้จำนวนปัญหารวมจะลดลงก็ตาม ถ้ามีเฉพาะคำเตือนใหม่ที่ต้องรีวิวจะได้ exit 3
 
-ใน CI ให้ส่ง SHA เต็มทั้งสองค่าจาก event ที่เชื่อถือได้ เช่น `ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --format sarif` ถ้าไม่ระบุ `--head` จะใช้ commit ปัจจุบัน ตรวจว่ามีข้อมูล Git ของทั้งคู่ และใช้ runner แยกที่ไม่มีข้อมูลลับเพราะ MSBuild รันโค้ดของโปรเจกต์ได้
+ใน CI ให้ส่ง SHA เต็มทั้งสองค่าจาก event ที่เชื่อถือได้ เช่น `ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --format sarif` ถ้าไม่ระบุ `--head` จะใช้ commit ปัจจุบัน ต้องดึงประวัติ Git มาครบก่อน เช่น ตั้ง `fetch-depth: 0` ใน `actions/checkout` และใช้ runner แยกที่ไม่มีข้อมูลลับเพราะ MSBuild รันโค้ดของโปรเจกต์ได้
 
-ถ้าไฟล์ policy ที่เลือกต่างกันแม้แต่คอมเมนต์ ตรวจข้อมูลไม่ครบ หรือ build ล้มเหลว จะได้ exit 2 ให้ตรวจสาเหตุและรีวิวการแก้ policy แยกก่อน ดู [ข้อจำกัดของ Git และผลลัพธ์ใน CI](product.md#pull-request-gate)
+การเปลี่ยนชื่อไฟล์ หรือเปลี่ยนชื่อหรือพารามิเตอร์ของเมธอดที่มีปัญหาเดิมอยู่ จะนับเป็น `moved` และไม่ทำให้ PR ติด แต่ถ้าเปลี่ยนทั้งไฟล์และเมธอดพร้อมกันจะนับเป็นรายการใหม่
+
+ถ้า PR แก้ policy ด้วย แม้แต่คอมเมนต์ `gate` จะสแกนแต่ละ commit ด้วย policy ของตัวเองและคืนอย่างน้อย exit 3 พร้อม `GATE003` เพื่อให้คนรีวิวการแก้นั้น ถ้ามี error ใหม่จะยังได้ exit 1 จึงเพิ่มโปรเจกต์พร้อม policy ใน commit เดียวกันได้
+
+ถ้าไม่มีไฟล์ policy ใน commit ใด commit หนึ่ง ตรวจข้อมูลไม่ครบ restore ไม่ผ่าน หรือ build ล้มเหลว จะได้ exit 2 PR ที่เพิ่ม policy ครั้งแรกให้ใช้ `ch-arch check` แทน ดู [ข้อจำกัดของ Git และผลลัพธ์ใน CI](product.md#pull-request-gate)
 
 <a id="ci"></a>
 ## 5. เก็บรายงานใน CI

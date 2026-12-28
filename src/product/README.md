@@ -46,7 +46,7 @@ The regular check continues to report every finding. Use a separate `--baseline`
 
 ## Compare two commits
 
-Run `dotnet tool run ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA"` at the Git root with both full commit IDs available locally.
-The tool rescans both commits with the same policy and reports added occurrences only. Omitting `--head` uses committed HEAD.
-The usual check exit codes apply to the additions. A changed policy or incomplete scan returns 2.
+Run `dotnet tool run ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA"` at the Git root with the full history available locally.
+The tool rescans the head and its merge base with `--base`, and reports added occurrences only. Omitting `--head` uses committed HEAD.
+The usual check exit codes apply to the additions. A changed policy returns at least 3 and an incomplete scan returns 2.
 See [PR gate setup and limitations](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md#pull-request-gate).

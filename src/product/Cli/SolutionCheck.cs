@@ -46,6 +46,28 @@ internal static class SolutionCheck
         finally { temp.Delete(recursive: true); }
     }
 
+    // A fresh snapshot has no obj folder. Without it MSBuild silently skips the props and targets of packages,
+    // which can add references. Returns the first error, because a project cycle also stops NuGet.
+    public static async Task<string?> Restore(string solution)
+    {
+        var info = new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
+            ArgumentList = { "restore", solution, "-p:Configuration=Release", "-nodeReuse:false", "--verbosity", "quiet" }
+        };
+        using var child = Process.Start(info) ?? throw new Problem("AR006", "Cannot start dotnet restore.");
+        var output = Compiler.ReadError(child.StandardOutput);
+        var error = Compiler.ReadError(child.StandardError);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(270));
+        try { await Task.WhenAll(output, error, child.WaitForExitAsync()).WaitAsync(deadline.Token); }
+        catch (OperationCanceledException)
+        {
+            if (!child.HasExited) child.Kill(entireProcessTree: true);
+            return "Timed out after 270 seconds.";
+        }
+        return child.ExitCode == 0 ? null : await output ?? await error ?? "Check the package feeds.";
+    }
+
     public static async Task<Report> Run(SolutionPolicy policy, bool baseline)
     {
         var projects = policy.Projects;

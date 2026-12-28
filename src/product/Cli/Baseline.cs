@@ -98,8 +98,9 @@ internal sealed class Baseline
 
     private static Identity Identify(Diagnostic d, string[] covered)
     {
-        if (d is not { File: { } file, Anchor: { } anchor, Count: null })
+        if (d is not { File: { } shown, Anchor: { } anchor, Count: null })
             throw Invalid("Missing individual finding evidence.");
+        var file = anchor.File ?? shown;
         if (Path.IsPathRooted(file) || file.Split('/').Contains(".."))
             throw Invalid($"Cannot baseline {d.Id} in {file}. The file is outside the repository root, so its path is not stable. " +
                 "Run from a root that contains it, or move the file into the repository.");
@@ -125,13 +126,29 @@ internal sealed class Baseline
     }
 
     // Use exactly the same keys and multiplicities as a baseline diff, with fresh evidence on both sides.
-    internal static (Difference Total, Diagnostic[] Added) Additions(Report previous, Report current)
+    // Then pair what is left when a refactor changed only the file or only the member around the same operation.
+    internal static (Difference Total, int Moved, Diagnostic[] Added) Additions(Report previous, Report current)
     {
-        var before = Group(previous).ToDictionary(g => g.Key, g => g.Count());
-        var groups = Group(current);
-        var after = groups.ToDictionary(g => g.Key, g => g.Count());
-        var (keys, _, comparison) = Compare(before, after, false);
-        return (comparison.Total, [.. keys.SelectMany(k => groups[k].Skip(before.GetValueOrDefault(k)))]);
+        var (before, after) = (Group(previous), Group(current));
+        var (keys, _, comparison) = Compare(before.ToDictionary(g => g.Key, g => g.Count()),
+            after.ToDictionary(g => g.Key, g => g.Count()), false);
+        Diagnostic[] added = [.. keys.SelectMany(k => after[k].Skip(before[k].Count()))];
+        Diagnostic[] resolved = [.. keys.SelectMany(k => before[k].Skip(after[k].Count()))];
+        var moved = 0;
+        void Pair(Func<Diagnostic, string> place)
+        {
+            (string, string, string, string) Key(Diagnostic d) => (d.Id, d.Severity, d.Anchor!.Operation!, place(d));
+            var old = resolved.Where(d => d.Anchor!.Operation != null).ToLookup(Key);
+            var now = added.Where(d => d.Anchor!.Operation != null).ToLookup(Key);
+            var gone = old.SelectMany(g => g.Take(now[g.Key].Count())).ToHashSet(ReferenceEqualityComparer.Instance);
+            var kept = now.SelectMany(g => g.Take(old[g.Key].Count())).ToHashSet(ReferenceEqualityComparer.Instance);
+            moved += kept.Count;
+            resolved = [.. resolved.Where(d => !gone.Contains(d))];
+            added = [.. added.Where(d => !kept.Contains(d))];
+        }
+        Pair(d => d.Anchor!.Subject);
+        Pair(d => d.File!);
+        return (new(comparison.Total.Existing, added.Length, resolved.Length), moved, added);
     }
 
     public int Finish(Report report, string policy, bool acceptNew, string format)
@@ -159,7 +176,7 @@ internal sealed class Baseline
             var delta = Engine.Compare(counts[i]);
             // Help the reviewer locate additions without persisting messages or positions in the snapshot.
             var sample = delta.Added == 0 ? null : groups[key].First();
-            return new { key, delta, example = sample?.Message, line = sample?.Line };
+            return new { key, delta, example = sample?.Message, file = sample?.File, line = sample?.Line };
         }).ToArray();
         var written = false;
         if (action != "diff" && comparison.MayUpdate)
@@ -179,7 +196,7 @@ internal sealed class Baseline
         {
             foreach (var c in changes.Where(c => c.delta.Added + c.delta.Resolved > 0))
             {
-                var location = c.line is > 0 ? $"{c.key.File}({c.line})" : c.key.File;
+                var location = c.line is > 0 ? $"{c.file}({c.line})" : c.key.File;
                 Console.WriteLine($"{location} · {c.key.Rule} {c.key.Subject} · +{c.delta.Added} -{c.delta.Resolved}");
                 if (c.example != null) Console.WriteLine($"  {c.example}");
             }

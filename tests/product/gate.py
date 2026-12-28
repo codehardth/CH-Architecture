@@ -6,6 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 
 def exercise(app, feed, major):
@@ -13,8 +14,8 @@ def exercise(app, feed, major):
     env = dict(os.environ, HOME=str(app / "home"), DOTNET_CLI_HOME=str(app / "home"),
                NUGET_PACKAGES=str(app / "cache"), DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1")
 
-    def run(*args, code=0):
-        result = subprocess.run(args, cwd=app, env=env, capture_output=True, text=True, timeout=360)
+    def run(*args, code=0, cwd=app, **extra):
+        result = subprocess.run(args, cwd=cwd, env=dict(env, **extra), capture_output=True, text=True, timeout=360)
         if result.returncode != code:
             raise AssertionError((args, result.returncode, result.stdout[-1500:], result.stderr[-600:]))
         return result.stdout
@@ -24,6 +25,14 @@ def exercise(app, feed, major):
     packages = ET.SubElement(sources, "packageSources")
     ET.SubElement(packages, "clear")
     ET.SubElement(packages, "add", key="product", value=str(feed))
+    ET.SubElement(packages, "add", key="extra", value=str(app / "extra"))
+    (app / "extra").mkdir()
+    # Its props file adds a project reference that is visible only after a restore.
+    with ZipFile(app / "extra/Inject.1.0.0.nupkg", "w") as package:
+        package.writestr("Inject.nuspec", '<package><metadata><id>Inject</id><version>1.0.0</version>'
+                         '<authors>test</authors><description>test</description></metadata></package>')
+        package.writestr("build/Inject.props", '<Project><ItemGroup><ProjectReference '
+                         'Include="$(MSBuildProjectDirectory)/Domain/Core.csproj" /></ItemGroup></Project>')
     ET.ElementTree(sources).write(app / "NuGet.Config")
     run("dotnet", "tool", "install", "CH.Architecture", "--tool-path", "tools", "--version", version)
     tool = app / "tools/ch-arch"
@@ -34,14 +43,14 @@ def exercise(app, feed, major):
     git("config", "user.name", "Gate test")
     git("config", "user.email", "gate@example.invalid")
     git("config", "core.autocrlf", "false")
-    (app / ".gitignore").write_text("/tools/\n/cache/\n/home/\n**/obj/\n**/bin/\n")
+    (app / ".gitignore").write_text("/tools/\n/cache/\n/home/\n/extra/\n/shallow/\n**/obj/\n**/bin/\n")
 
     def commit(message):
         git("add", "-A")
         git("commit", "-qm", message)
         return git("rev-parse", "HEAD")
 
-    def gate(base, *args, code=0, counts=None, head=None):
+    def gate(base, *args, code=0, counts=None, head=None, start=None, moved=0, drift=False):
         selected = ["--head", head] if head else []
         data = json.loads(run(tool, "gate", "--base", base, *selected, *args, "--format", "json", code=code))
         assert data["operation"] == "gate" and data["exit"] == code, data
@@ -51,9 +60,11 @@ def exercise(app, feed, major):
             assert "gate" not in data
         else:
             result = data["gate"]
-            assert result["base"] == base and result["head"] == (head or git("rev-parse", "HEAD")), result
+            assert result["base"] == (start or base) and result["requestedBase"] == base and result["head"] == (head or git("rev-parse", "HEAD")), result
             assert result["total"] == dict(zip(("existing", "added", "resolved"), counts)), data
-            assert len(data["diagnostics"]) == counts[1]
+            assert result["moved"] == moved and result["policyChanged"] == drift, data
+            assert len(data["diagnostics"]) == counts[1] + drift
+            assert not drift or data["diagnostics"][0]["id"] == "GATE003"
         return data
 
     template = f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net{major}.0</TargetFramework></PropertyGroup></Project>'
@@ -91,13 +102,42 @@ def exercise(app, feed, major):
     assert "3 resolved" in run(tool, "gate", "--base", loop, *options)
     store.write_text("<Project>")
     broken = commit("Broken project file")
-    for bad, good, stage in [(broken, fixed, "base"), (fixed, broken, "head")]:
-        failed = gate(bad, *options, head=good, code=2)
+    store.write_text(template)
+    repaired = commit("Repair project file")
+    for start, end, stage in [(broken, repaired, "base"), (fixed, broken, "head")]:
+        failed = gate(start, *options, head=end, code=2)
         failure, = failed["diagnostics"]
         assert failure["id"] == "AR006" and stage in failure["message"], failed
-    print("Git inputs, graph additions, cycle repair and incomplete scans passed", flush=True)
 
+    def package(name):
+        return template.replace("</Project>", f'<ItemGroup><PackageReference Include="{name}" Version="1.0.0" /></ItemGroup></Project>')
+
+    # The package closes a cycle that is invisible without a restore. NuGet still restores it, since the
+    # reference appears only afterwards. A package that cannot be restored leaves the graph unknown.
+    store.write_text(package("Inject"))
+    commit("Reference from a package")
+    assert "AR004" in [d["id"] for d in gate(repaired, *options, code=1, counts=(1, 3, 0))["diagnostics"]]
+    store.write_text(package("Missing.Package"))
+    commit("Unavailable package")
+    failure, = gate(repaired, *options, code=2)["diagnostics"]
+    assert "Package restore failed" in failure["message"] and "Missing.Package" in failure["message"], failure
     store.write_text(template)
+    commit("Drop the package")
+
+    # A new project and its policy entry must share one commit.
+    (app / "New.csproj").write_text(template)
+    shop = app / "Shop.slnx"
+    shop.write_text(shop.read_text().replace("</Solution>", '<Project Path="New.csproj"/></Solution>'))
+    rules = app / options[1]
+    rules.write_text(rules.read_text() + '  - project: "New.csproj"\n    allowProjects: []\n')
+    grown = commit("Add a project")
+    gate(repaired, *options, code=3, counts=(1, 0, 0), drift=True)
+    (app / "New.csproj").write_text(reference("Store.csproj"))
+    commit("Forbidden edge from the new project")
+    gate(repaired, *options, code=1, counts=(1, 1, 0), drift=True)
+    gate(grown, *options, code=1, counts=(1, 1, 0))
+    print("Git inputs, graph additions, restore, new project, cycle repair and incomplete scans passed", flush=True)
+
     core.write_text(template)
     source = domain / "เวลา.cs"
     clock = "System.DateTime.UtcNow.Day"
@@ -110,8 +150,11 @@ def exercise(app, feed, major):
     (app / "strict.yaml").write_bytes(trusted.replace(b"review", b"block"))
     base = commit("Existing clock read")
     policy.write_bytes(trusted.replace(b"review", b"block"))
+    gone = first
     commit("Policy drift")
-    assert gate(base, code=2)["diagnostics"][0]["id"] == "GATE002"
+    gate(base, code=3, counts=(1, 0, 0), drift=True)
+    missing = gate(gone, code=2)["diagnostics"][0]
+    assert missing["id"] == "GATE002" and "Missing architecture.yaml" in missing["message"], missing
     policy.write_bytes(trusted)
     source.write_text("\n\n" + original)
     shifted = commit("Only move the finding")
@@ -154,6 +197,56 @@ def exercise(app, feed, major):
     assert [d["ruleId"] for d in sarif["results"]] == ["FC012"]
     assert sarif["results"][0]["locations"][0]["physicalLocation"]["region"]["startLine"] == 1
     assert sarif["invocations"][0]["exitCode"] == 1
+
+    # A refactor that changes only the file or only the member moves a finding. Another operation is new.
+    origin = git("symbolic-ref", "--short", "HEAD")
+    source.write_text(original)
+    before = commit("Before refactoring")
+    git("mv", "Domain/เวลา.cs", "Domain/Clock.cs")
+    commit("Rename the file")
+    gate(before, counts=(0, 0, 0), moved=1)
+    renamed = domain / "Clock.cs"
+    renamed.write_text(original.replace("Day()", "Day(int offset)"))
+    commit("Change the file and the signature")
+    gate(before, code=1, counts=(0, 1, 1))
+    git("mv", "Domain/Clock.cs", "Domain/เวลา.cs")
+    commit("Change only the signature")
+    gate(before, counts=(0, 0, 0), moved=1)
+    source.write_text(original.replace("Day()", "Day(int offset)").replace(clock, clock + " + " + clock))
+    commit("Move one and add one")
+    gate(before, code=1, counts=(0, 1, 0), moved=1)
+    source.write_text(original.replace("UtcNow", "Now"))
+    commit("Swap the operation")
+    gate(before, code=1, counts=(0, 1, 1))
+
+    # The base branch fixed the finding and changed the policy after this branch started.
+    git("checkout", "-q", "-b", "stale", before)
+    (domain / "Pure.cs").write_text("public class Pure {}")
+    stale = commit("Unrelated work")
+    git("checkout", "-q", "-b", "ahead", before)
+    source.write_text("public class Clean {}")
+    policy.write_bytes(trusted + b"# note\n")
+    ahead = commit("Fix on the base branch")
+    gate(ahead, head=stale, start=before, counts=(1, 0, 0))
+    assert "merge base" in run(tool, "gate", "--base", ahead, "--head", stale)
+    orphan = git("commit-tree", "-m", "unrelated", git("rev-parse", stale + "^{tree}"))
+    assert "No common commit" in gate(orphan, head=stale, code=2)["diagnostics"][0]["message"]
+    run("git", "clone", "-q", "--depth", "1", "--branch", "stale", app.as_uri(), "shallow")
+    message = run(tool, "gate", "--base", ahead, code=2, cwd=app / "shallow")
+    assert "GATE001" in message and "fetch-depth: 0" in message, message
+    # Git's own test switch for a repository that belongs to another user.
+    message = run(tool, "gate", "--base", ahead, "--head", stale, code=2, GIT_TEST_ASSUME_DIFFERENT_OWNER="1")
+    assert "dubious ownership" in message, message
+    git("checkout", "-q", "stale")
+    (domain / "Words.cs").write_text("public partial class Words { [System.Text.RegularExpressions.GeneratedRegex(\"a+b\")] "
+        "public static partial System.Text.RegularExpressions.Regex Find(); }")
+    commit("Generated code")
+    generated, = gate(stale, code=3, counts=(1, 1, 0))["diagnostics"]
+    assert generated["id"] == "FC012G" and generated["file"].startswith("Domain/obj/"), generated
+    assert generated["file"].endswith("RegexGenerator.g.cs")
+    print("Refactors, stale branches, Git errors and generated paths passed", flush=True)
+
+    git("checkout", "-q", origin)
     source.write_text("public class Broken {")
     commit("Compilation failure")
     assert gate(review, code=2)["diagnostics"][0]["id"] == "AR006"
