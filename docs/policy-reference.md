@@ -36,7 +36,7 @@ Without `purity`, the Strict profile applies and blocks prohibited state changes
 
 ## Time-limited exceptions
 
-Use a top-level `exceptions` list for a temporary migration. Every entry needs a nonblank, single-line `reason` and an `expires` date in `YYYY-MM-DD` form. The date is the **last valid UTC day**, inclusive. The CLI reads the clock once per invocation. Omitting the list keeps existing policies unchanged.
+Use a top-level `exceptions` list for a temporary migration. Every entry needs a nonblank, single-line `reason` and an `expires` date in `YYYY-MM-DD` form with a Gregorian (CE) year. The date is the **last valid UTC day**, inclusive. The CLI reads the clock once per invocation. Omitting the list keeps existing policies unchanged.
 
 ```yaml
 version: 1
@@ -68,7 +68,7 @@ exceptions:
     expires: "2027-03-31"
 ```
 
-- Only warnings for FC012U, FC012M (Pragmatic entity writes) and FC012G (one generator's reviewed set of operations) qualify. Matching uses the physical source identity from the [baseline](baseline.md), including the enclosing member and operation digest. For FC012G the generator name fills both `file` and `subject`. Changes to the operation set require fresh review. One entry covers one occurrence. Duplicate keys are rejected even when reasons differ.
+- Only warnings for FC012U, FC012M (Pragmatic entity writes) and FC012G (one generator's reviewed set of operations) qualify. Matching uses the physical source identity from the [baseline](baseline.md), including the enclosing member and operation digest. For FC012G the generator name fills both `file` and `subject`. Changes to the operation set require fresh review. Moving the file or renaming the member also changes the identity, so copy the new key in the same pull request. One entry covers one occurrence. Duplicate keys are rejected even when reasons differ, so a member that repeats the same operation keeps a finding. An FC012U that the project raises to an error, for example with `TreatWarningsAsErrors`, does not qualify.
 - `validate` checks structure and dates without building. It reports entries as `configured`. A scan reports `applied` with the original finding or `unused` when there is no match. Find them under `exceptions` in JSON, `runs[0].properties.exceptions` in SARIF and Evidence in HTML. Remove unused entries. The compiler and ordinary builds still enforce their own rules. Direct FC012 violations, AR002, configuration errors and incomplete checks cannot be waived.
 - Starting the next UTC day, even an unused exception fails with SPEC008 and exit 2. The CLI checks dates before a baseline can be written, including with `--accept-new`. Baselines count remaining findings. A gate enforces expiry on the proposed policy and reconstructs the old allowance on the base so a repair PR can run. Removing an exception while keeping the violation exposes it as an addition. Changing the policy still triggers GATE003 review.
 - Run checks regularly to catch expiry even when the code is unchanged. Existing `allowProjects`, `acceptedGenerators` and `purity.entities` remain independent configuration. If an entry should be temporary, remove any standing permission for it first. The editor checks the shape. The CLI checks calendar validity, expiry and duplicate identities.

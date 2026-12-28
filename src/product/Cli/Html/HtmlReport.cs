@@ -43,7 +43,9 @@ internal static class HtmlReport
         var explanation = report.Exit == 2 ? "The operation could not finish. Coverage may be incomplete."
             : operation == "validate" ? "Configuration only. No build or architecture checks ran."
             : operation == "gate" ? "Only additions and policy changes appear in the diagnostics below."
-            : report.Exceptions?.Any(e => e.Status == "applied") == true ? "Temporary exceptions applied. Review the evidence below."
+            : report.Exceptions?.Any(e => e.Status == "applied") == true
+                ? issues.Length == 0 ? "Temporary exceptions applied. Review the evidence below."
+                    : "Review the diagnostics below. The evidence lists the temporary exceptions applied."
             : issues.Length == 0 ? "No diagnostics from the rules checked." : "Review the diagnostics below.";
         output.Write($"""
             <!doctype html>

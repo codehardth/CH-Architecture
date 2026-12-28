@@ -39,10 +39,11 @@ For a Core, if the data from the child process exceeds 16 MiB, the checker tries
 | Number in a group | `count` if present | `occurrenceCount` if present |
 | Compiler summary | `summary.findings`, `summary.entries` | `runs[0].properties.summary` |
 | Graph of a complete solution scan | `projects` | `runs[0].properties.projects` |
+| Temporary exceptions | `exceptions` if the policy has any | `runs[0].properties.exceptions` |
 
 For example, if `summary.findings` is 12,000 and `summary.entries` is 30, those 30 groups stand for 12,000 compiler findings. Read findings from other rules, such as `AR004`, and the `generated` section separately, because the CLI adds them afterwards. Never use the array length as the total. [See how the report is built](../src/product/Cli/Adapter.cs).
 
-A baseline scan has a 64 MiB limit and needs every finding individually. If only a summary is available, the CLI refuses to compare or write and returns exit 2. Fix the largest groups first, then try again.
+A baseline scan has a 64 MiB limit and needs every finding individually. So does a `check` whose policy has an exception for a Core warning. If only a summary is available, the CLI refuses to compare or write and returns exit 2. Fix the largest groups first, then try again.
 
 ## Generated code
 

@@ -145,7 +145,7 @@
         "project": { "$ref": "#/definitions/projectPath" },
         "target": { "$ref": "#/definitions/projectPath" },
         "file": { "type": "string", "pattern": "^(?!/)(?!.*//)(?!\\.{1,2}(?:/|$))(?!.*\\/\\.{1,2}(?:/|$))[^\\\\:*?]+$", "description": "Copy the exact file or generator name from the baseline key." },
-        "subject": { "type": "string", "pattern": "^[^*?]+$", "description": "Copy the exact subject from the baseline key." },
+        "subject": { "type": "string", "pattern": "^[^*?(]+(?:\\([^?]*)?$", "description": "Copy the exact subject from the baseline key." },
         "detail": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Copy the quoted detail digest from the baseline key." },
         "reason": { "type": "string", "pattern": "^(?!.*[\\u0000-\\u001f\\u007f-\\u009f])(?=.*\\S).+$", "description": "Why the team temporarily accepts this finding." },
         "expires": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Last valid day in UTC, YYYY-MM-DD. The CLI checks the calendar and expiry." }

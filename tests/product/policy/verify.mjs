@@ -110,6 +110,8 @@ async function verify() {
     detail: 'a'.repeat(64), reason: 'Review callback', expires: permission.expires
   }
   await compare({ ...base, exceptions: [warning] }, true)
+  await compare({ ...base, exceptions: [{ ...warning, subject: 'M:Rate.Get(System.Int32*)' }] }, true)
+  await compare({ ...base, exceptions: [{ ...warning, subject: 'M:Rate.*' }] }, false)
   await compare({ ...graph, exceptions: [warning] }, false)
   for (const invalid of [{ rule: 'AR002' }, { rule: 'FC012' }, { reason: ' ' }, { reason: true },
     { expires: '2028-13-01' }, { expires: 'tomorrow' }, { extra: 'unknown' }, { target: '*.csproj' }]) {

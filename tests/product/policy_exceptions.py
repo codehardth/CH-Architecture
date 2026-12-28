@@ -138,11 +138,26 @@ public class Quote { public int Read(System.Func<int> f) => f() + f() + System.D
     blocked = cli("check", code=1)
     assert sorted(d["id"] for d in blocked["diagnostics"]) == ["FC012", "FC012U"]
     assert blocked["exceptions"][1]["finding"]["file"] == "Domain/Quote.cs"
+    page = Page(run(tool, "check", "--format", "html", code=1))
+    assert "Review the diagnostics below." in page.visible
+    # An ordinary build reads the policy as text. A reason must not turn its errors into information.
+    configure(core, edge, dict(warning, reason="Until we use profile: pragmatic"))
+    assert "error FC012:" in run("dotnet", "build", project, "-c", "Release", "-nodeReuse:false", code=1)
     configure(core, dict(warning, rule="FC012"))
     assert cli("validate", code=2)["diagnostics"][0]["id"] == "SPEC004"
     configure(core, edge, dict(warning, subject="M:Other.Read"))
     source.write_text("public class Quote { public int Read(System.Func<int> f) => f(); }")
     assert cli("check", code=1)["exceptions"][1]["status"] == "unused"
+    # A documentation ID uses an asterisk for a pointer. A wildcard is still refused.
+    path = app / project
+    managed = path.read_text()
+    path.write_text(managed.replace("<TargetFramework>", "<AllowUnsafeBlocks>true</AllowUnsafeBlocks><TargetFramework>"))
+    source.write_text("public class Quote { public unsafe int Read(System.Func<int> f, int* p) => f(); }")
+    configure(core, edge, dict(warning, subject="M:Quote.Read(System.Func{System.Int32},System.Int32*)"))
+    assert [e["status"] for e in cli("check")["exceptions"]] == ["applied", "applied"]
+    configure(core, edge, dict(warning, subject="M:Quote.*"))
+    assert cli("validate", code=2)["diagnostics"][0]["id"] == "SPEC004"
+    path.write_text(managed)
     print("Core scope, multiplicity, physical identity and non-waivable effects passed", flush=True)
 
     # Build a real generator against the SDK compiler. Neither it nor its generated findings

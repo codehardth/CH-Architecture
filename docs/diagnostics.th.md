@@ -39,10 +39,11 @@
 | จำนวนในกลุ่ม | `count` ถ้ามี | `occurrenceCount` ถ้ามี |
 | สรุปจาก compiler | `summary.findings`, `summary.entries` | `runs[0].properties.summary` |
 | กราฟ Solution ที่ตรวจครบ | `projects` | `runs[0].properties.projects` |
+| ข้อยกเว้นชั่วคราว | `exceptions` ถ้า policy มีรายการ | `runs[0].properties.exceptions` |
 
 เช่น หาก `summary.findings` เป็น 12,000 และ `summary.entries` เป็น 30 แปลว่า 30 กลุ่มนั้นแทนปัญหาจาก compiler 12,000 จุด ดูรายการจากกฎอื่น เช่น `AR004` และส่วน `generated` แยกด้วย เพราะ CLI ประกอบผลเหล่านี้เพิ่มภายหลัง ไม่ควรใช้ขนาด array แทนจำนวนปัญหาทั้งหมด [ดูวิธีสร้างรายงาน](../src/product/Cli/Adapter.cs)
 
-การสแกนเพื่อทำ baseline ใช้เพดาน 64 MiB และต้องได้ข้อมูลรายจุด หากเหลือเฉพาะผลสรุป CLI จะปฏิเสธการเทียบหรือเขียนไฟล์ด้วย exit 2 ให้ทยอยแก้กลุ่มใหญ่แล้วลองใหม่
+การสแกนเพื่อทำ baseline ใช้เพดาน 64 MiB และต้องได้ข้อมูลรายจุด คำสั่ง `check` ที่ policy มีข้อยกเว้นสำหรับคำเตือนใน Core ก็เช่นกัน หากเหลือเฉพาะผลสรุป CLI จะปฏิเสธการเทียบหรือเขียนไฟล์ด้วย exit 2 ให้ทยอยแก้กลุ่มใหญ่แล้วลองใหม่
 
 ## Generated code
 

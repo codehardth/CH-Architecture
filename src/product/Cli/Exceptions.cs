@@ -70,7 +70,8 @@ internal static class Exceptions
                     file.Split('/').Any(p => p is "" or "." or ".."))
                     throw item["file"].Error("SPEC004", "Expected an exact repository path or generator name");
                 var subject = item["subject"].Text();
-                if (subject.Contains('*') || subject.Contains('?'))
+                // A pointer parameter has an asterisk of its own, as in M:Quote.Read(System.Int32*).
+                if (subject.Split('(')[0].Contains('*') || subject.Contains('?'))
                     throw item["subject"].Error("SPEC004", "Expected an exact baseline subject");
                 var detail = item["detail"].Literal();
                 if (detail.Length != 64 || !detail.All(char.IsAsciiHexDigitLower))
