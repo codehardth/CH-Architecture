@@ -4,7 +4,7 @@
 
 รุ่น Preview ใช้ `ch-arch` ตรวจโปรเจกต์ C# ที่เป็น Core ได้ทีละโปรเจกต์ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมแก้โค้ดหรือส่งให้คนรีวิว
 
-[เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [ติดตั้งและตั้งค่า CI (English)](poc-core05/README.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
+[เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [สร้างแพ็กเกจและตั้งค่า CI (English)](docs/product.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
 
 ## ปัญหาที่แก้
 
@@ -131,6 +131,41 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 ## Roadmap
 
+[Product Development](#product-development) · [R&D](#research)
+
+Product Development turns verified checks into supported tooling. R&D continues in parallel. Each capability moves into the product with a documented scope, regression cases and a test against the packaged consumer experience. An experiment's results describe its fixtures, not release readiness.
+
+### Product Development
+
+The first preview checks one C# Core project. [Product sources](src/product/) · [Build, test and release](docs/product.md) · [User guide](docs/getting-started.th.md)
+
+| ID | Priority | Deliverable | Status |
+|---|---|---|---|
+| DEV-01 | Critical | Separate the pure policy Core, CLI shell and analyzer packaging. Build without POC sources. | Implemented for FCIS |
+| DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | Pipeline implemented, first publication pending |
+| DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | Planned |
+| DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | Planned |
+| DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | Planned |
+| DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | Planned |
+| DEV-07 | High | Compare PR findings against the base revision and gate new violations. | Planned |
+| DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | Planned |
+| DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | Planned |
+| DEV-10 | High | Require a reason and expiry for policy exceptions and flag expired entries. | Planned |
+| DEV-11 | Medium | Surface diagnostics and configuration help in IDEs, starting with VS Code. | Planned |
+| DEV-12 | Medium | Aggregate versioned results across repositories in a team dashboard. | Planned |
+
+| Target | Scope |
+|---|---|
+| v0.1.0 | Product layout, NuGet packages and a single-project FCIS CLI |
+| v0.2.0 | Solution checks, dependency rules and configuration schema |
+| v0.3.0 | Baselines, PR gate and consumer CI templates |
+| v0.4.0 | HTML reports and time-limited exceptions |
+| v0.5.0 | Plugin SDK and agent integration after research validation |
+| v1.0.0 | Stable API, policy compatibility and production support criteria |
+
+<a id="research"></a>
+### R&D
+
 **Self-check** · [POC-CORE06](poc-core06/README.md) checks the framework’s project boundaries and runs the packaged CLI against its three Core projects. The [CORE05 preview](poc-core05/README.md) packages the Core purity check for other repositories. [POC-AI01](poc-ai01/README.md) and [POC-AI02](poc-ai02/README.md) are complete. POC-12 remains deferred. The existing POC-04 gate remains available independently.
 
 | Stage | Experiment | Research question |
@@ -145,7 +180,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 
 [The first domain trial](https://github.com/codehardth/CH-Architecture/pull/30) reported 956 hand-written findings after separating generator output and initialization. The author identified 737 as entity state changes. These counts are a starting point for POC-14B. Establish ground truth before claiming a false-positive rate. The trial used a copy with central package management removed.
 
-### Framework implementation
+#### Framework implementation
 
 CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. CORE06 checks the Release project graph and both the source and packaged analyzers.
 
@@ -159,7 +194,7 @@ CORE01 selected C# .NET 11 for CORE02–03 and retained Python for experiments. 
 | CORE05 adoption check | [Install in a different repository in five minutes](#five-minute-installation-goal) | Timed clean checkout, real diagnostic, successful repair and reproducible CI setup |
 | [POC-CORE06](poc-core06/README.md) | Self-hosting | [12 projects and 23 deliberate violations](poc-core06/results/evidence.json) covering boundaries, source and package builds, analyzer removal and suppressed findings |
 
-### Five-minute installation goal
+#### Five-minute installation goal
 
 After CORE05, a developer should be able to install CH.Architecture and verify enforcement in an existing, independent repository in **five minutes or less**. The [automated trial](poc-core05/results/evidence.json) exercises a separate fixture repository with a local package feed. Adoption time in an existing application with manual edits remains a POC-14 measurement.
 
@@ -170,7 +205,7 @@ After CORE05, a developer should be able to install CH.Architecture and verify e
 
 Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will test changed-file feedback and guidance for Claude Code and Codex while preserving the full CI gate.
 
-### AI coding and architecture governance
+#### AI coding and architecture governance
 
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
@@ -180,7 +215,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 | POC-AI04 | Architecture drift detection | High | Can we trace changes in dependencies and accepted risks over successive revisions? |
 | POC-AI05 | Agent feedback and automated repair | High | Can agents repair findings and verify the result without weakening the policy? |
 
-### Database track
+#### Database track
 
 [POC-08](poc-08/database.md) established the driver-call baseline. A read can depend on mutable state just as a write can change it. Access rules, schema compatibility and operational guarantees need different evidence.
 
@@ -192,7 +227,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 | POC-DB05 | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
 | POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
 
-### Messaging track
+#### Messaging track
 
 Use Wolverine as the primary .NET messaging framework from MQ04 onward. Keep delivery and business invariants independent of the transport and compare the observed configuration with [Discovery](#architecture-discovery-track).
 
@@ -211,7 +246,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | POC-MQ09 | Event-driven architecture drift | High | Which changes to code, routing and permissions introduce undeclared message flows? |
 | POC-MQ10 | Failure injection and recovery | High | What happens to pending, duplicated and in-flight messages during crashes, outages and replay? |
 
-### Identity and access management track
+#### Identity and access management track
 
 Use Keycloak as the first identity provider. Express required access as conventions and reviewed exceptions. Compare those requirements with [discovered evidence](#architecture-discovery-track) from the application and the provider. Keep provider-specific extraction in adapters. Use runtime tests where static evidence cannot establish enforcement.
 
@@ -230,7 +265,7 @@ Use Keycloak as the first identity provider. Express required access as conventi
 | POC-IAM11 | Fine-grained authorization and ABAC | High | Do subject, resource and environment attributes enforce the expected decisions, including missing attributes? |
 | POC-IAM12 | Identity provider abstraction | Medium | Can a second provider supply equivalent evidence while keeping unsupported capabilities visible? |
 
-### Architecture discovery track
+#### Architecture discovery track
 
 Collect observed facts separately from the rules that define expected behavior. Start with ASP.NET Core, Keycloak, RabbitMQ and Wolverine. Derive defaults from conventions so teams maintain exceptions without listing every endpoint in YAML. Record provenance and surface unresolved or missing evidence for review.
 
@@ -246,7 +281,7 @@ Collect observed facts separately from the rules that define expected behavior. 
 | POC-DISC08 | Architecture snapshot and drift detection | High | Can CI distinguish material changes from unstable identifiers and incomplete snapshots? |
 | POC-DISC09 | OPA vs CH policy engine benchmark | Medium | How do identical facts and policies compare on correctness, explainability, execution cost and maintenance? |
 
-### SonarQube Community Build track
+#### SonarQube Community Build track
 
 Keep CH verdicts available locally and on pull requests. Compare native detection first. Importing CH findings into the baseline would hide gaps and double-count detections. Use a separate project for the combined run.
 

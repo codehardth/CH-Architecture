@@ -1,0 +1,134 @@
+name: CH-Architecture product
+on:
+  pull_request:
+    paths: &inputs
+      - 'src/product/**'
+      - 'src/CH.Purity/**'
+      - 'eng/release.py'
+      - 'tests/product/**'
+      - 'poc-core05/verify.py'
+      - 'poc-core05/global.json'
+      - 'poc-core05/results/evidence.json'
+      - 'poc-14b/**'
+      - 'poc-14d/verify.py'
+      - 'poc-14d/results/evidence.json'
+      - '.github/workflows/product.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish both tested packages to GitHub Packages from a version tag
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.1xx
+            11.0.101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pack from clean sources and check the product Core
+        shell: bash
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            git merge-base --is-ancestor HEAD origin/main
+            python3 eng/release.py pack dist --tag "$GITHUB_REF_NAME"
+          else
+            [[ "$PUBLISH" != true ]] || { echo "Select a version tag to publish"; exit 1; }
+            python3 eng/release.py pack dist --build "$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
+          fi
+      - run: python3 tests/product/test_release.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CH-Architecture-product
+          path: dist/
+          if-no-files-found: error
+
+  consumer:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - major: 10
+            sdk: '10.0.1xx'
+          - major: 11
+            sdk: '11.0.101'
+    env:
+      DOTNET_INSTALL_DIR: ${{ github.workspace }}/../consumer-sdk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CH-Architecture-product
+          path: dist
+      - run: python3 eng/release.py verify dist
+      - name: Verify isolated installation, all four outcomes and repair
+        run: python3 tests/product/consumer.py dist ${{ matrix.major }}
+      - name: Replay suppression, generated code and policy regressions
+        if: matrix.major == 11
+        run: python3 -u poc-core05/verify.py --feed dist
+      - name: Replay entity mutation profiles
+        if: matrix.major == 11
+        run: python3 -u poc-14b/compare.py --feed dist
+      - name: Replay central package management regressions
+        if: matrix.major == 10
+        run: python3 poc-14d/verify.py --feed dist
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_type == 'tag'
+    needs: [pack, consumer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: product-${{ github.ref }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CH-Architecture-product
+          path: dist
+      - name: Verify tag, commit and hashes before publishing
+        run: python3 eng/release.py verify dist --tag "$GITHUB_REF_NAME"
+      - name: Publish analyzer before CLI
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          source="https://nuget.pkg.github.com/${GITHUB_REPOSITORY_OWNER}/index.json"
+          for package in CH.Architecture.Purity CH.Architecture; do
+            dotnet nuget push "dist/$package.${GITHUB_REF_NAME#v}.nupkg" --source "$source" --api-key "$TOKEN"
+          done
