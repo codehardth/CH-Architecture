@@ -62,8 +62,9 @@ def policy(text):
     projects = data["projects"]
     for path, spec in projects.items():
         require(
-            set(spec) <= {"role", "references", "links", "packages", "frameworks"}
-            and spec["role"] in {"core", "shell", "tests", "analyzer"},
+            set(spec) <= {"role", "references", "links", "packages", "frameworks", "target"}
+            and spec["role"] in {"core", "shell", "tests", "analyzer"}
+            and spec.get("target", "net11.0") in {"net10.0", "net11.0"},
             path,
             "SPEC003",
         )
@@ -156,9 +157,9 @@ def evaluate(root, path, spec):
     data = json.loads(run(command, project.parent))
     props, items = data["Properties"], data["Items"]
     require(
-        props["TargetFramework"] == "net11.0"
+        props["TargetFramework"] == spec.get("target", "net11.0")
         and props["TreatWarningsAsErrors"] == "true",
-        f"{path} expected net11.0 and warnings as errors",
+        f"{path} expected {spec.get('target', 'net11.0')} and warnings as errors",
     )
     references, analyzers = [], []
     for item in items["ProjectReference"]:

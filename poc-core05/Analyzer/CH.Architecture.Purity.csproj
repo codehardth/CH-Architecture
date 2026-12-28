@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>CH.Architecture FC012 and FC012U Roslyn diagnostics for C# Core projects built with the .NET 11 SDK.</Description>
+    <Description>CH.Architecture FC012 and FC012U Roslyn diagnostics for C# Core projects built with the .NET 10 SDK or later.</Description>
+    <!-- An analyzer loads into any compiler at least as new as the one it was built against, so
+         global.json here selects the .NET 10 SDK and its Roslyn. -->
+    <TargetFramework>net10.0</TargetFramework>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
   </PropertyGroup>

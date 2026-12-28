@@ -1,12 +1,12 @@
 # POC-CORE06 · Checking CH.Architecture with its own CLI
 
-ตรวจโครงสร้างของโปรเจกต์ .NET 11 ทั้ง 12 ตัวใน CORE01–05 และตรวจ purity เฉพาะ 3 โปรเจกต์ที่เป็น Core ด้วย Analyzer ที่โปรเจกต์อ้างอิงจริง จากนั้นติดตั้งแพ็กเกจที่สร้างจากโค้ดชุดเดียวกันแล้วตรวจซ้ำในสำเนาชั่วคราว ถ้าตัวตรวจหายไป ผลคือ `check-failed` แม้ build ผ่าน
+ตรวจโครงสร้างของโปรเจกต์ทั้ง 12 ตัวใน CORE01–05 และตรวจ purity เฉพาะ 3 โปรเจกต์ที่เป็น Core ด้วย Analyzer ที่โปรเจกต์อ้างอิงจริง จากนั้นติดตั้งแพ็กเกจที่สร้างจากโค้ดชุดเดียวกันแล้วตรวจซ้ำในสำเนาชั่วคราว ถ้าตัวตรวจหายไป ผลคือ `check-failed` แม้ build ผ่าน
 
 [Project policy](architecture.yaml) · [Recorded results](results/evidence.json) · [Decision and scope](../poc-core01/ADR-CORE01-001.md) · [Workflow](../.github/workflows/poc-core06.yml)
 
 ## Run from the repository root
 
-Use a trusted Linux x64 checkout with Python 3.12, the .NET 11.0.101 SDK and NuGet access for the initial locked restore.
+Use a trusted Linux x64 checkout with Python 3.12, the .NET 11.0.101 and 10.0.1xx SDKs and NuGet access for the initial locked restore.
 
 ```bash
 python3 -m pip install PyYAML==6.0.3
@@ -56,4 +56,4 @@ For a deliberate inventory change, review the manifest and the report before run
 
 ## Limits
 
-This is a Release check for the .NET 11 framework experiments. External consumers, historical POCs, Python and Node adapters, Debug builds and the separate .NET 10 project are outside the project inventory. The two .NET 11 analyzer builds include the shared CH.Purity sources. Only Core is subject to purity checks. The other projects receive structural checks. Reflection, dynamic loading and arbitrary MSBuild code can evade static evidence. An actor able to change the verifier, workflow and expected results together still requires independent review. A passing run is evidence for the checked scope and fixtures.
+This is a Release check for the .NET 11 framework experiments. External consumers, historical POCs, Python and Node adapters, Debug builds and the separate .NET 10 project are outside the project inventory. The two analyzer builds include the shared CH.Purity sources. The packaged analyzer and CLI target .NET 10, declared with `target` in the manifest. Only Core is subject to purity checks. The other projects receive structural checks. Reflection, dynamic loading and arbitrary MSBuild code can evade static evidence. An actor able to change the verifier, workflow and expected results together still requires independent review. A passing run is evidence for the checked scope and fixtures.

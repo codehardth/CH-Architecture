@@ -38,12 +38,12 @@ IO = "public static string Read(string path) => System.IO.File.ReadAllText(path)
 def install(work):
     package = ROOT / "poc-core05"
     feed = work / "feed"
-    version = run(["dotnet", "msbuild", "Cli", "-getProperty:Version"], package).strip()
+    version = run(["dotnet", "msbuild", "-getProperty:Version"], package / "Cli").strip()
     for name in ("Analyzer", "Cli"):
-        run(["dotnet", "restore", name, "--locked-mode"], package)
+        run(["dotnet", "restore", "--locked-mode"], package / name)
         run(
-            ["dotnet", "pack", name, "-c", "Release", "--no-restore", "-o", str(feed)],
-            package,
+            ["dotnet", "pack", "-c", "Release", "--no-restore", "-o", str(feed)],
+            package / name,
         )
     print("Testing both packages", version, flush=True)
     # Neither a global tool nor a same-version package cached by an earlier run can satisfy this test.

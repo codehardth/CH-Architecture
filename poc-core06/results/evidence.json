@@ -350,12 +350,15 @@
       "packages": [
         "YamlDotNet"
       ],
-      "references": [
-        "poc-core03/Core/Core.csproj"
-      ],
+      "references": [],
       "role": "shell",
       "sources": [
+        "poc-core02/Core/Consistency.cs",
+        "poc-core02/Core/Specification.cs",
         "poc-core02/Reader/Document.cs",
+        "poc-core03/Core/Decision.cs",
+        "poc-core03/Core/Fcis.cs",
+        "poc-core03/Core/Gate.cs",
         "poc-core04/Host/Coverage.cs",
         "poc-core04/Host/Protocol.cs",
         "poc-core04/Host/Transport.cs",
@@ -363,7 +366,8 @@
         "poc-core05/Cli/Compiler.cs",
         "poc-core05/Cli/Configuration.cs",
         "poc-core05/Cli/Program.cs",
-        "poc-core05/Cli/Report.cs"
+        "poc-core05/Cli/Report.cs",
+        "poc-core05/Cli/Union.cs"
       ]
     }
   },

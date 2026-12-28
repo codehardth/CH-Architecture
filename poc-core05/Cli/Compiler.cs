@@ -19,7 +19,7 @@ internal static class Compiler
 
     public static async Task<Receipt> Build(string project, Entity[] entities)
     {
-        Configuration.RequireReference(project);
+        await Configuration.RequireReference(project);
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
         try
         {
@@ -32,19 +32,57 @@ internal static class Compiler
                     "--nologo", "--verbosity", "quiet", "-m:1", "-p:UseSharedCompilation=false",
                     "-p:ChArchProject=" + Path.GetFullPath(project), "-p:ChArchReport=" + report,
                     "-p:ChArchEntities=" + string.Join('|', entities.Select(e => e.Name)),
-                    "-getProperty:ChArchGeneratedPath", "-getItem:Compile", "-getResultOutputFile:" + evaluated }
+                    "-getProperty:ChArchGeneratedPath", "-getItem:Compile,Analyzer", "-getResultOutputFile:" + evaluated }
             };
             using var child = Process.Start(info) ?? throw new Problem("AR006", "Could not start dotnet build.");
-            // Build output may contain arbitrary text and must never enter the JSON channel.
-            await Task.WhenAll(child.StandardOutput.BaseStream.CopyToAsync(Stream.Null),
-                child.StandardError.BaseStream.CopyToAsync(Stream.Null), child.WaitForExitAsync());
+            // Build output may contain arbitrary text and must never enter the JSON channel as is.
+            var output = ReadError(child.StandardOutput);
+            var error = ReadError(child.StandardError);
+            await Task.WhenAll(output, error, child.WaitForExitAsync());
             if (!File.Exists(report))
-                throw new Problem("AR006", "No compiler report. Check package restore, the selected target and dotnet build -c Release.");
+                throw new Problem("AR006", "No compiler report. " + (await output ?? await error ??
+                    "Check package restore, the selected target and dotnet build -c Release."));
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
-            return Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)]) with { Generators = Generators(run, evaluated) };
+            var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)]);
+            if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time analyzer inventory.");
+            using var inventory = JsonDocument.Parse(File.ReadAllText(evaluated));
+            RequireAnalyzer(inventory.RootElement.GetProperty("Items").GetProperty("Analyzer"));
+            return receipt with { Generators = Generators(run, inventory.RootElement) };
         }
         finally { temp.Delete(recursive: true); }
+    }
+
+    // A later import or target can override the version seen during project evaluation.
+    private static void RequireAnalyzer(JsonElement analyzers)
+    {
+        var matches = analyzers.EnumerateArray().Where(item =>
+            Configuration.Package.Equals(Configuration.Metadata(item, "NuGetPackageId"), StringComparison.OrdinalIgnoreCase) ||
+            (Configuration.Package + ".dll").Equals(Path.GetFileName(Configuration.Metadata(item, "Identity")),
+                StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (matches is not [var analyzer] ||
+            !Configuration.Package.Equals(Configuration.Metadata(analyzer, "NuGetPackageId"), StringComparison.OrdinalIgnoreCase))
+            throw new Problem("AR006", $"Expected one resolved analyzer from {Configuration.Package} {Configuration.Version}.");
+        var version = Configuration.Metadata(analyzer, "NuGetPackageVersion");
+        if (version != Configuration.Version)
+            throw new Problem("AR006", $"Expected {Configuration.Package} {Configuration.Version}, resolved {version ?? "unknown"}.");
+    }
+
+    // Drain both streams concurrently, retaining only a bounded diagnostic.
+    public static async Task<string?> ReadError(StreamReader reader)
+    {
+        string? first = null;
+        while (await reader.ReadLineAsync() is { } line)
+            first ??= FirstError(line);
+        return first;
+    }
+
+    public static string? FirstError(string output)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(output, @"\berror ([A-Z]+[0-9]+: [^\r\n]+)");
+        if (!match.Success) return null;
+        var text = System.Text.RegularExpressions.Regex.Replace(match.Groups[1].Value, @"\s*\[[^\]]*proj\]\s*$", "");
+        return text.Length > 400 ? text[..400] + "…" : text;
     }
 
     private static Diagnostic Locate(JsonElement row, string id, string severity)
@@ -80,16 +118,14 @@ internal static class Compiler
 
     // The compiler lays generator output out as <assembly>/<type>/<file>. A file that is also a Compile
     // item was put there by hand and gets no credit for its location.
-    private static Generator[] Generators(JsonElement run, string evaluated)
+    private static Generator[] Generators(JsonElement run, JsonElement inventory)
     {
         var rows = run.GetProperty("results").EnumerateArray()
             .Where(r => r.GetProperty("ruleId").GetString() == InGenerated).ToArray();
         if (rows.Length == 0) return [];
         // Re-evaluating without building can omit sources added by a late target.
-        if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time Compile inventory.");
-        using var doc = JsonDocument.Parse(File.ReadAllText(evaluated));
-        var root = doc.RootElement.GetProperty("Properties").GetProperty("ChArchGeneratedPath").GetString()!;
-        var written = doc.RootElement.GetProperty("Items").GetProperty("Compile").EnumerateArray()
+        var root = inventory.GetProperty("Properties").GetProperty("ChArchGeneratedPath").GetString()!;
+        var written = inventory.GetProperty("Items").GetProperty("Compile").EnumerateArray()
             .Select(i => Path.GetFullPath(i.GetProperty("FullPath").GetString()!)).ToHashSet(StringComparer.Ordinal);
         var found = new List<(string Name, Diagnostic Finding)>();
         foreach (var row in rows)
