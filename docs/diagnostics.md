@@ -1,0 +1,56 @@
+# Read results and fix findings
+
+[CLI](cli-reference.md) · [Policy](policy-reference.md) · [Baselines](baseline.md) · [Try an example in Thai](getting-started.th.md#demo) · [ภาษาไทย](diagnostics.th.md)
+
+Start with `status` and `exit` from `check`, then read `covered` and `diagnostics`. When a report has several levels, `check-failed` takes precedence over `block`, then `review`, then `pass`. The exit number only identifies the status.
+
+| Code or symptom | What to check |
+|---|---|
+| `FC012` | Look at the API or write it points to. Pass the value in, or return a result for the Shell to act on |
+| `FC012U` | For example `f()`, where the caller supplies a `Func<int>`. Find out what the callback does, and pass its result in if you can. `unresolved: block` turns findings that need review into a block |
+| `FC012M` | In Pragmatic, check whether changing the entity affects other users of it or breaks its rules |
+| `FC012G` | Check the name and number of findings of the [source generator](#generated-code) before accepting it |
+| `CLI002` or `SPEC000` | Check the current folder, the location of the YAML file and the project path. With several projects, pass `--project` to init |
+| `AR002` | Follow the reported cycle and remove the reference that leads back to the first project |
+| `AR004` | Read the target project in the message. Check `ProjectReference` items and imported files, then remove the reference or review `allowProjects` with the team |
+| `AR006` | For a solution, check that MSBuild can evaluate every project and that each has a single target framework. If `gate` says `Package restore failed`, check that the temporary build can reach the package feeds and their credentials, and try `dotnet restore` on the same solution. For a Core, run a Release build of the selected project, compare the package version with `ch-arch --version`, and check that nothing disables the analyzer or suppresses its findings with a pragma |
+| Restore cannot find the package | Run `dotnet nuget list source` in the application root. Check that the files still exist and that a `NuGet.Config` with `<clear />` has not removed the source. If it has, add the source to the config that the application uses |
+| `SPEC001` / `SPEC002` | Use a single YAML document without tags, anchors, aliases or merge keys, and remove duplicate keys |
+| `SPEC003` / `SPEC004` | Check for missing or extra keys, value formats, paths and the solution's members. Write `version: 1` without quotes |
+| `SPEC006` | Remove duplicate entities, generators, projects or allowed targets |
+| `SPEC007` | Check the full name and case of the entity in Pragmatic. A name that matches no supported type needs review |
+| `CLI001` | Check option names and order with `ch-arch --help`. For example, baseline supports only text and JSON |
+| `CLI003` | Read the MSBuild message, and check file access, the target framework and version conflicts during init |
+| `CLI004` | Check that the baseline exists for diff or update, use a new file name for create, and check that the policy, project and rules match those it was created with |
+| `GATE001` | Check that Git works, the full history is available and both commits are given as full SHAs |
+| `GATE002` | Check that both commits have a policy at the same path with the same profile. When introducing a policy, use `check` in the first pull request |
+| `GATE003` | Review the policy diff, including comments and line endings. A changed rule can hide findings or report old ones as added. See [how to read a gate result](ci-cd.md#pull-request-gate) |
+
+<a id="large-reports"></a>
+## Reports with thousands of findings
+
+For a Core, if the data from the child process exceeds 16 MiB, the checker tries to summarize it. It groups findings by file, code, severity and related owner type, and keeps the first location of each group. If it cannot deliver complete evidence, the result is `check-failed`.
+
+| Data | JSON from `check` | SARIF |
+|---|---|---|
+| Status | `status`, `exit` | `runs[0].properties.status`, `runs[0].invocations[0].exitCode` |
+| Findings | `diagnostics[]` | `runs[0].results[]` |
+| Number in a group | `count` if present | `occurrenceCount` if present |
+| Compiler summary | `summary.findings`, `summary.entries` | `runs[0].properties.summary` |
+| Graph of a complete solution scan | `projects` | `runs[0].properties.projects` |
+
+For example, if `summary.findings` is 12,000 and `summary.entries` is 30, those 30 groups stand for 12,000 compiler findings. Read findings from other rules, such as `AR004`, and the `generated` section separately, because the CLI adds them afterwards. Never use the array length as the total. [See how the report is built](../src/product/Cli/Adapter.cs).
+
+A baseline scan has a 64 MiB limit and needs every finding individually. If only a summary is available, the CLI refuses to compare or write and returns exit 2. Fix the largest groups first, then try again.
+
+## Generated code
+
+The CLI combines findings in the output of a source generator into one `FC012G` per generator, with its name, the number of findings and a sample location. Under `unresolved: review` the result is review, unless something more severe is found. Review a generator before accepting it by assembly name in the policy.
+
+```yaml
+acceptedGenerators: [System.Text.RegularExpressions.Generator]
+```
+
+An accepted generator no longer affects the result, but its counts stay in every report format. Other generators still need review, or are blocked under `unresolved: block`.
+
+Only output that the compiler places in the generator directory qualifies. An `<auto-generated>` header has no effect. Placing a compiled file in that directory by hand or turning `FC012G` off returns `check-failed` with `AR006`.

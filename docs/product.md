@@ -1,8 +1,8 @@
 # Building and releasing CH.Architecture
 
-[Roadmap](../README.md#product-development) · [Install and try the CLI in Thai](getting-started.th.md) · [Product workflow](../.github/workflows/product.yml)
+[Roadmap](../ROADMAP.md#product-development) · [Install and try the CLI in Thai](getting-started.th.md) · [Product workflow](../.github/workflows/product.yml)
 
-Choose a C# solution dependency check or a single Core purity check. MSBuild can execute project code. Run checks only in an appropriate build environment.
+This guide is for maintainers building the package pair. For applications, see [policy selection](policy-reference.md), [finding baselines](baseline.md) and [consumer CI](ci-cd.md). MSBuild can execute project code. Run checks only in an appropriate build environment.
 
 | Source | Responsibility |
 |---|---|
@@ -42,43 +42,7 @@ python3 tests/product/gate.py ../ch-feed 10
 python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 ```
 
-## Editor and validation
-
-Use the [v1 JSON Schema](../src/product/schemas/architecture.v1.schema.json) bundled with your installed CLI. With a local tool manifest run these commands from the consumer root.
-
-```bash
-dotnet tool run ch-arch schema > architecture.schema.json
-dotnet tool run ch-arch validate
-dotnet tool run ch-arch validate --policy ci/core.yaml --format json
-```
-
-The last command assumes you have a second policy. In VS Code install **YAML by Red Hat** (`redhat.vscode-yaml`). Add this comment at the top of `architecture.yaml` for offline completion, descriptions and diagnostics.
-
-```yaml
-# yaml-language-server: $schema=./architecture.schema.json
-```
-
-The comment resolves relative to the YAML file. For `ci/core.yaml` use `../architecture.schema.json`. Project paths always resolve from the repository root. As an alternative, merge the following association into your workspace's `.vscode/settings.json`. Target just your product policies, since unrelated YAML files may use other formats.
-
-```json
-{
-  "yaml.schemas": {
-    "./architecture.schema.json": ["architecture.yaml", "ci/core.yaml"]
-  }
-}
-```
-
-Commit the exported file with the association and regenerate it on CLI upgrades. Neither `init` nor `validate` edits editor settings.
-
-| Command | What it verifies | Exit codes |
-|---|---|---|
-| `schema` | Exports the installed Draft 7 schema to stdout. No policy is required. | 0 on success |
-| `validate` | Uses the same policy reader as `check`, including YAML syntax, required keys, duplicate entries, project existence, self-references and symlinks. No restore, MSBuild evaluation or compilation. | 0 valid, 2 invalid or unreadable |
-| `check` | Evaluates the solution graph or builds the selected Core and evaluates rules. | 0 pass, 1 block, 2 incomplete, 3 review |
-
-The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. Quote a path or generator name that starts with a digit, for example `project: "3rdParty.Core/3rdParty.Core.csproj"`. The editor accepts it without quotes, but the CLI reports SPEC004. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif`. Validation reports use `operation: validate` and an empty `covered` list.
-
-### Reproduce the editor checks
+## Reproduce the editor checks
 
 With Node.js 24 and the feed built above, run the same comparison as CI. The tests install the YAML language service and JSON Schema validator locally. The CLI itself needs neither Node.js nor a network connection for validation.
 
@@ -87,224 +51,6 @@ npm ci --prefix tests/product/policy --ignore-scripts --no-audit --no-fund
 dotnet tool install CH.Architecture --tool-path ../policy-tools --version 0.1.0-ci.123.1 --source ../ch-feed
 node tests/product/policy/verify.mjs ../policy-tools/ch-arch
 ```
-
-## Policy selection
-
-Run `ch-arch check` in the repository root to use `architecture.yaml`. To select a complete policy for CI, run `ch-arch check --policy ci/core.yaml --format json`. Options can appear in either order. Paths in both policies start at the repository root. A selected file replaces the default for that invocation. The CLI does not merge policies or write changes during a check. Choose the policy explicitly in trusted CI configuration.
-
-```yaml
-version: 1
-profile: fcis-core
-project: src/Shop.Core/Shop.Core.csproj
-unresolved: review
-dependencies:
-  allowProjects:
-    - src/Contracts/Contracts.csproj
-```
-
-- Omit `dependencies` for the original purity coverage. Set `allowProjects: []` to forbid all project references. A nonempty list permits existing projects by exact, case-sensitive path. Entries are optional dependencies, so an unused permission creates no finding.
-- The CLI reads evaluated `ProjectReference` items from the same Release build as purity. An unlisted target produces AR004 even when unused. The location is the selected project because a reference may originate in an import. Only direct references count. If Core references Contracts and Contracts references Shared, Shared does not need an entry, even though the SDK makes its types available to Core. Direct assembly references (`<Reference>` with a `HintPath`), package dependencies, observed type usage and solution traversal are outside its scope, so a DLL reference to an unlisted project passes.
-- Text, JSON and SARIF share the same diagnostics and exit code. JSON and SARIF identify an explicitly selected policy and include AR004 in `covered` when checked. A forbidden reference and FC012U yield both findings and exit 1. Incomplete evidence yields exit 2 with no claimed coverage.
-- Use repository-relative `.yaml` or `.yml` files and forward slashes. Parent traversal and symlinks are rejected. A missing or invalid selection fails the check. FCIS `init` and ordinary builds still use `architecture.yaml`. Both `check` and `validate` accept an alternate policy. If it selects a different project, add the analyzer reference to that project by hand. AR006 prints the exact element.
-
-## Solution dependencies
-
-Run in a trusted checkout with .NET SDK 10 or 11. Restore your dependencies first so MSBuild can see generated imports. Use a separate policy if you already have a Core check.
-
-```bash
-ch-arch init --template solution --solution Shop.slnx --policy solution.yaml
-# Edit the permitted direct targets, then run both commands.
-ch-arch validate --policy solution.yaml
-ch-arch check --policy solution.yaml --format sarif > dependencies.sarif
-```
-
-Every member of the `.sln` or `.slnx` must be a C# project. One member of another type, such as `docker-compose.dcproj` or an `.fsproj`, stops `init`, `validate` and `check` with SPEC004, because skipping it would leave a gap in the graph. Use a separate solution file with only the C# projects in that case. `init` lists every member with an empty allowlist and needs the policy's folder to exist. Existing references earn no automatic permission. It preserves an existing policy for that solution and refuses a different scope. Omit `--policy` to use `architecture.yaml`. No analyzer installation or project edits are required for this profile.
-
-```yaml
-version: 1
-profile: solution
-solution: Shop.slnx
-projects:
-  - project: Domain/Core.csproj
-    allowProjects: []
-  - project: IO/Store.csproj
-    allowProjects: [Domain/Core.csproj]
-  - project: Web/Api.csproj
-    allowProjects: [IO/Store.csproj]
-```
-
-Use exact case-sensitive paths relative to the repository root, including when the solution is in a subdirectory. List every member once. Allowed targets must belong to the solution. Adding or removing a project requires updating the policy. Validation reads membership with Microsoft.VisualStudio.SolutionPersistence and runs no MSBuild processes.
-
-`check` evaluates each single-target C# project with `Configuration=Release` and `SolutionDir`. It reads direct `ProjectReference` items from MSBuild evaluation, including imported and unused references. It runs no restore, build or compiler targets. References added by running targets, solution build-order entries, per-project solution configuration mappings, package/DLL references and type usage are outside this check. Keep `fcis-core` as a separate check for purity.
-
-- AR004 blocks a direct edge outside the source project's allowlist, including edges leaving the solution. An indirect dependency needs no entry.
-- AR002 blocks a cycle even when every edge is permitted. Projects that can reach each other form one group. The report shows one example path per group. Breaking that path can reveal another one in the same group.
-- A complete scan includes the observed adjacency list in JSON `projects` and SARIF `runs[0].properties.projects`. A violation returns 1. Unsupported members, missing policies and incomplete evaluation return 2 with empty coverage. Multi-target projects require per-framework evaluation and currently fail the scan.
-
-## Finding baselines
-
-Use a baseline to track existing findings while fixing them incrementally. Review the full report before committing a snapshot. Run from a trusted repository root. Each command scans the selected policy again.
-
-```bash
-ch-arch check
-ch-arch baseline create
-ch-arch baseline diff --format json
-# After fixing findings
-ch-arch baseline update
-# Only after reviewing any additions
-ch-arch baseline update --accept-new
-
-# Keep a separate file for the solution policy
-ch-arch baseline create --policy solution.yaml --baseline solution.baseline.json
-ch-arch baseline diff --policy solution.yaml --baseline solution.baseline.json
-```
-
-| Command | Effect | Exit on a complete scan |
-|---|---|---|
-| `create` | Write all current findings, including warnings, to a new file. | 0 |
-| `diff` | Compare without writing. | 1 for additions, otherwise 0 |
-| `update` | Remove resolved occurrences. Any addition prevents the entire update. | 1 if refused, otherwise 0 |
-| `update --accept-new` | Replace the snapshot with the complete current set. | 0 |
-
-The default is `architecture.baseline.json`. A custom path must be a repository-relative `.json` file with existing parents and no symlinks. Write operations use a temporary file in the same directory. The file uses LF and unescaped Unicode on every operating system. An invalid baseline, mismatched policy path, project, solution or rule coverage, incomplete scan or summarized report returns 2 and leaves the snapshot alone. Use separate files for different scopes. If the scope of one policy changes, for example after adding `dependencies.allowProjects`, review the full check, delete its baseline and run `create` again.
-
-A baseline needs every finding listed individually. Its scan and file may each use 64 MiB, compared with 16 MiB for `check`, because each finding also carries its member and digest. A finding in a linked source file outside the repository root returns 2, since its path depends on the checkout.
-
-Use `--format text` (default) or `--format json`. A completed comparison returns `ch.architecture.baseline.result/1` with `scanStatus`, command `exit`, `written`, totals and per-key counts for existing, added and resolved occurrences. Creation compares against an empty set. Errors use the usual `ch.architecture/1` check-failed report. A successful write can record a blocking scan. **The baseline never changes the exit code or diagnostics of `ch-arch check`.**
-
-### How matching works
-
-The versioned `ch.architecture.baseline/1` file stores sorted keys and positive counts. A source key includes the rule, severity, physical repository-relative file, containing member and a SHA-256 digest of the file, analyzer reason and detail. Line numbers, columns, compiler display mappings and timestamps do not enter the key. Nor do whitespace, line endings and comments inside the target of a write. Moving a finding to another member or file, changing its operation detail or renaming its owner can produce a removal and addition. Identical operations inside one member share a count. For example, adding a second clock read leaves one existing and one added. Replacing one identical occurrence with another inside that member is indistinguishable.
-
-Dependency findings use the source and target project paths. For cycles, a baseline records every reference between two projects of the same group, instead of the one example path in `check`. A new cycle therefore always adds a finding, even beside or inside an existing one, and removing a reference never does. Unmatched entity names include the reason. Each unaccepted generator is one review item with a digest of its operations. Accepted generators stay outside the finding set.
-
-Review policy edits alongside changes to the baseline. Changing the rules in place can change which findings appear. Local comparison uses the file in the working tree. For pull request checks, use the committed comparison below.
-
-## Pull request gate
-
-Run the installed tool from a Git repository root. `--base` is a commit on the target branch, normally its tip. `gate` scans the merge base of that commit and the head, so later work on the target branch is never attributed to the pull request.
-
-```bash
-BASE_SHA=$(git rev-parse origin/main)
-ch-arch gate --base "$BASE_SHA"
-ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
-```
-
-For CI, supply full commit IDs from the trusted event. Fetch the full history first, for example with `fetch-depth: 0` in `actions/checkout`, because a shallow clone has no merge base. A merge result and the contributor's head can differ, so pass the intended head explicitly.
-
-```bash
-ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --format sarif > gate.sarif
-```
-
-The CLI compares the trees of the merge base and the head. It resolves the default head to the current commit once. It reads Git blobs into fresh directories and runs the same installed checker on each. Local edits, the staging area, untracked files, export filters and allowances in a PR's baseline do not supply the comparison evidence. No baseline file is required or updated.
-
-The solution profile restores packages in each snapshot before evaluating it, because packages can add project references. A failed restore returns 2. The exception is a project cycle, which NuGet cannot restore: a new cycle still returns 1.
-
-Each commit is scanned with its own copy of the selected policy. If the bytes differ, including comments and line endings, the result contains a `GATE003` warning and is at least `review`. This lets one commit add a project together with its policy entry. A looser policy can hide additions and a stricter one can report existing code as added, so review the policy diff. A policy missing from either commit returns 2. Use `check` in the pull request that introduces it.
-
-A finding counts as moved, and not as added, when the same rule and operation disappears elsewhere and either the file or the containing member is unchanged. This covers renaming a file, or changing the name or signature of a method. Changing both at once gives an addition. Replacing a violation with an identical one in the same file also counts as moved. `baseline diff` does not pair moved findings.
-
-| Exit | Status | Meaning |
-|---|---|---|
-| 0 | `pass` | No added occurrences and the same policy, even if old findings remain. |
-| 1 | `block` | Added errors or new warnings covered by `unresolved: block`. |
-| 2 | `check-failed` | Invalid Git input, missing policy, different profile, failed restore or incomplete scan. |
-| 3 | `review` | Only new warnings requiring review, or a changed policy without new errors. |
-
-Text, JSON and SARIF show only additions, and `GATE003` if it applies, after a complete comparison. JSON uses `operation: gate` and a `gate` object with `base` (the scanned merge base), `requestedBase`, `head`, `baseStatus`, `headStatus`, `total` (existing, added, resolved), `moved` and `policyChanged`. Moved findings are outside the totals. SARIF stores that object under `runs[0].properties.gate`. For example, an old error and one new review warning give a head scan of `block` and a gate verdict of `review`. An incomplete comparison returns diagnostics and empty coverage. Use `check` for a full report. The [baseline identity rules](#how-matching-works) apply, including duplicate counts and individual edges in cycles. Locations for identical occurrences are examples, since their exact correspondence is unknowable.
-
-Use a trusted tool installation and a disposable build environment without credentials for executing project code. MSBuild runs for both revisions. Temporary directories separate inputs but provide no process isolation. Allow space for both trees and build outputs. Both commits must work with the installed tool and matching analyzer version. Gate requires ordinary tracked files with UTF-8 paths. Symlinks, submodules, paths with control characters, backslashes or colons, and builds that depend on Git metadata or checkout filters are unsupported. Make package feeds and SDKs available from the temporary builds. `GATE001` identifies a Git input problem and includes Git's own error. `GATE002` identifies a missing policy or a scope mismatch. `GATE003` reports a changed policy.
-
-## Consumer CI
-
-Use a successful main build or approved release. Configure the same trusted NuGet feed for tool installation and project restore.
-
-| Feed | Source | `version` |
-|---|---|---|
-| Workflow artifact | Its extracted folder, available on every machine and runner | `version` in `manifest.json` |
-| GitHub Packages, after the first release | `https://nuget.pkg.github.com/codehardth/index.json` with a token | The version listed on the package page, the same for both packages |
-
-### GitHub Packages access
-
-GitHub Packages [requires a token to install NuGet packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-nuget-registry), including public ones. On a developer machine, use a personal access token (classic) with only the `read:packages` scope. The account also needs read access to both packages while they are private.
-
-Add the source to the `packageSources` section of the consumer's `NuGet.Config` and commit it without credentials.
-
-```xml
-<add key="ch_arch" value="https://nuget.pkg.github.com/codehardth/index.json" />
-```
-
-Supply the token through the [environment variable that NuGet reads for this source](https://learn.microsoft.com/en-us/nuget/consume-packages/consuming-packages-authenticated-feeds). The suffix must match the source key exactly. NuGet ignores a misspelled name or malformed value without a message, and restore then fails with 401.
-
-```bash
-read -rsp "Token: " token
-export NuGetPackageSourceCredentials_ch_arch="Username=YOUR_GITHUB_LOGIN;Password=$token"
-```
-
-### Install and initialize
-
-```bash
-# Once in the consumer repository, create a tool manifest if missing.
-dotnet new tool-manifest
-dotnet tool install --local CH.Architecture --version "$version"
-dotnet tool run ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
-```
-
-Commit the tool manifest, analyzer reference, policy and any updated lock files. On each build run the following from the consumer root and retain the report even on failure.
-
-```bash
-dotnet tool restore
-dotnet tool run ch-arch check --format sarif > architecture.sarif
-```
-
-### GitHub Actions
-
-This job collects both reports and keeps the exit code when a check blocks. It assumes the GitHub Packages source above. In another repository, `GITHUB_TOKEN` works only after a package administrator adds that repository under **Manage Actions access** for both packages. Otherwise store a `read:packages` token as a secret and use it instead.
-
-```yaml
-jobs:
-  architecture:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read
-    env:
-      NuGetPackageSourceCredentials_ch_arch: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - run: dotnet tool restore
-      - name: Check Core
-        shell: bash
-        run: |
-          json=0
-          sarif=0
-          dotnet tool run ch-arch check --format json > architecture.json || json=$?
-          dotnet tool run ch-arch check --format sarif > architecture.sarif || sarif=$?
-          if [ "$json" -ne "$sarif" ]; then exit 2; fi
-          exit "$json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: architecture-reports
-          path: |
-            architecture.json
-            architecture.sarif
-```
-
-Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for review. A version mismatch requires repairing the tool and analyzer pair before relying on the result.
-
-## Generated code
-
-Source generators write code that nobody in the application can fix. Their findings use FC012G, appear once per generator and leave a native build alone. The first check returns `review` with the generator name, the number of findings and the first location. After reviewing a generator, accept it by assembly name in `architecture.yaml`.
-
-```yaml
-acceptedGenerators: [System.Text.RegularExpressions.Generator]
-```
-
-An accepted generator no longer affects the result, but its counts stay in every report format. Other generators still need review, or are blocked under `unresolved: block`. Only output that the compiler places in the generator directory qualifies. An `<auto-generated>` header changes nothing. Placing a compiled file in that directory by hand or turning FC012G off returns `check-failed` with AR006.
 
 ## Release procedure
 
@@ -315,3 +61,19 @@ An accepted generator no longer affects the result, but its counts stay in every
 5. Confirm both versions are available and retain the manifest. After the first publication, check the visibility and access of each package, because [GitHub makes new packages private by default](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility). If only one upload succeeds, stop distribution, investigate and issue a fresh matching pair under a new version. Never silently skip duplicates or mix versions.
 
 No public NuGet.org publishing is configured.
+
+## Consumer documentation
+
+These links also support readers of earlier package guides.
+
+- <a id="editor-and-validation"></a>[Editor and validation](policy-reference.md#editor-and-validation)
+- <a id="policy-selection"></a>[Policy selection](policy-reference.md#policy-selection)
+- <a id="solution-dependencies"></a>[Solution dependencies](policy-reference.md#solution-dependencies)
+- <a id="finding-baselines"></a>[Finding baselines](baseline.md#finding-baselines)
+- <a id="how-matching-works"></a>[How matching works](baseline.md#how-matching-works)
+- <a id="pull-request-gate"></a>[Pull request gate](ci-cd.md#pull-request-gate)
+- <a id="consumer-ci"></a>[Consumer CI and NuGet sources](ci-cd.md#consumer-ci)
+- <a id="github-packages-access"></a>[GitHub Packages access](ci-cd.md#github-packages-access)
+- <a id="install-and-initialize"></a>[Install and initialize](ci-cd.md#install-and-initialize)
+- <a id="github-actions"></a>[GitHub Actions](ci-cd.md#github-actions)
+- <a id="generated-code"></a>[Generated code](diagnostics.md#generated-code)

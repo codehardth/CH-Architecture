@@ -78,4 +78,4 @@ Use `python run.py --write` to regenerate the reports after an intentional chang
 
 This is a standalone experiment with one order per scenario, one relay and one consumer. It demonstrates local atomicity with repeatable delivery for the tested failures. It makes no exactly-once delivery guarantee. The database and broker stay running. The experiment does not cover a broker or database outage, ambiguous network timeouts, arbitrary external effects, multi-worker races or inbox retention. The relay holds a row lock while awaiting a confirm. Throughput and lock contention need separate measurements.
 
-[MQ04](../../../README.md#messaging-track) extends this work to concurrent deliveries and deduplication. MQ05 covers retry and dead-letter policy. [DB06](../../../README.md#database-track) covers the broader transaction study. The installed analyzer and CLI are unchanged.
+[MQ04](../../../ROADMAP.md#messaging-track) extends this work to concurrent deliveries and deduplication. MQ05 covers retry and dead-letter policy. [DB06](../../../ROADMAP.md#database-track) covers the broader transaction study. The installed analyzer and CLI are unchanged.

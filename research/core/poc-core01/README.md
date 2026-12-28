@@ -2,7 +2,7 @@
 
 **ผลสรุป** ทั้งสองภาษาตัดสินตรงกันครบ 16,492 กรณี เลือก C# สำหรับ Core ใน CORE02–03 เพราะใช้ CH.Purity ตรวจตัวเองได้ตั้งแต่ build ส่วน Python เปิดโปรเซสได้เร็วกว่าและใช้หน่วยความจำน้อยกว่า จึงเก็บไว้เป็นเครื่องมือทดสอบและอ้างอิง
 
-[Decision record](ADR-CORE01-001.md) · [Correctness](results/correctness.json) · [Raw measurements](results/benchmark.json) · [Roadmap](../../../README.md#framework-implementation)
+[Decision record](ADR-CORE01-001.md) · [Correctness](results/correctness.json) · [Raw measurements](results/benchmark.json) · [Roadmap](../../../ROADMAP.md#framework-implementation)
 
 ## What is compared
 
