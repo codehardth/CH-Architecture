@@ -25,6 +25,7 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-SQ03 · Quality Gate and CI](poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](poc-sq03/results/main.json) |
 | [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
 | [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](poc-mq01/results/outcomes.md) |
+| [POC-MQ02 · Message contracts](poc-mq02/README.md) | Which message changes fail during a rolling deployment even when both same-version pairs pass? | Node 24 | [53 scenarios](poc-mq02/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
@@ -112,7 +113,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
 | [POC-MQ01](poc-mq01/README.md) | Messaging dependencies and FCIS boundaries | Critical | Can C# and TypeScript distinguish direct SDK use, forbidden dependencies and unresolved dispatch from data-only events? |
-| POC-MQ02 | Message contracts and schema compatibility | Critical | Can old and new consumers read the events they subscribe to across a rolling deployment? Extend [POC-11](poc-11/README.md). |
+| [POC-MQ02](poc-mq02/README.md) | Message contracts and schema compatibility | Critical | [53 scenarios](poc-mq02/results/outcomes.md) extend [POC-11](poc-11/README.md). Cross-version checks caught 24 incompatibilities missed by checking the baseline and target pairs alone. |
 | POC-MQ03 | Transactional outbox and inbox | Critical | Do state, pending events and consumer receipts commit or roll back together at the appropriate boundary? Coordinate with POC-DB06. |
 | POC-MQ04 | Consumer idempotency and deduplication | Critical | Can duplicate or concurrent deliveries repeat a business effect? |
 | POC-MQ05 | Retries, acknowledgements and dead letters | High | When do consumers acknowledge, retry or isolate a message that repeatedly fails? |

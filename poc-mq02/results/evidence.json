@@ -1,0 +1,1741 @@
+{
+  "counts": {
+    "pass": 7,
+    "block": 31,
+    "review": 5,
+    "check-failed": 10
+  },
+  "hidden": 24,
+  "generated": 19,
+  "rows": [
+    {
+      "id": "unchanged",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "optional-closed",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "",
+          "schemaPath": "#/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "currency"
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0,
+              "currency": "THB"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "optional-tolerant",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "open-writer-new-constraint",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/currency",
+          "schemaPath": "#/properties/currency/type",
+          "keyword": "type",
+          "params": {
+            "type": "string"
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0,
+              "currency": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-required",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "",
+          "schemaPath": "#/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "currency"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0,
+              "currency": "THB"
+            }
+          }
+        },
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "",
+          "schemaPath": "#/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "currency"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "removed-required",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "",
+          "schemaPath": "#/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "total"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01"
+            }
+          }
+        },
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "",
+          "schemaPath": "#/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "total"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "required-to-optional",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "",
+          "schemaPath": "#/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "total"
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "integer-to-number",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/type",
+          "keyword": "type",
+          "params": {
+            "type": "integer"
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "integer-to-string",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/type",
+          "keyword": "type",
+          "params": {
+            "type": "integer"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": "0"
+            }
+          }
+        },
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/type",
+          "keyword": "type",
+          "params": {
+            "type": "string"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lower-minimum",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/minimum",
+          "keyword": "minimum",
+          "params": {
+            "comparison": ">=",
+            "limit": 0
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-maximum",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/maximum",
+          "keyword": "maximum",
+          "params": {
+            "comparison": "<=",
+            "limit": 100
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 101
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "shorter-id",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/id",
+          "schemaPath": "#/properties/id/minLength",
+          "keyword": "minLength",
+          "params": {
+            "limit": 1
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "longer-id-required",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/id",
+          "schemaPath": "#/properties/id/minLength",
+          "keyword": "minLength",
+          "params": {
+            "limit": 3
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "x",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "id-max-length",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/id",
+          "schemaPath": "#/properties/id/maxLength",
+          "keyword": "maxLength",
+          "params": {
+            "limit": 10
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "xxxxxxxxxxx",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "writer-narrows",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "reader-widens",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "enum-widens",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/enum",
+          "keyword": "enum",
+          "params": {
+            "allowedValues": [
+              0,
+              1
+            ]
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "enum-narrows",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/enum",
+          "keyword": "enum",
+          "params": {
+            "allowedValues": [
+              0,
+              1
+            ]
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested-required",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/shipping",
+          "schemaPath": "#/properties/shipping/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "zone"
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0,
+              "shipping": {}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "array-items",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/items/0",
+          "schemaPath": "#/properties/items/items/minLength",
+          "keyword": "minLength",
+          "params": {
+            "limit": 1
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0,
+              "items": [
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "array-length",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/items",
+          "schemaPath": "#/properties/items/maxItems",
+          "keyword": "maxItems",
+          "params": {
+            "limit": 2
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0,
+              "items": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-added",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "headers",
+          "instancePath": "",
+          "schemaPath": "#/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "correlationId"
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01",
+              "correlationId": "x"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-optional",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "headers",
+          "instancePath": "",
+          "schemaPath": "#/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "traceId"
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {},
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reader-requires-header",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "block"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "headers",
+          "instancePath": "",
+          "schemaPath": "#/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "requestId"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "headers",
+          "instancePath": "",
+          "schemaPath": "#/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "requestId"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-header-contract",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "headers",
+          "instancePath": "",
+          "schemaPath": "#/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "traceId"
+          },
+          "source": "example",
+          "witness": {
+            "headers": {},
+            "payload": {
+              "id": "ก01",
+              "total": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reader-undocumented-headers",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "producer-omits-headers",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "changed-address",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [
+        {
+          "transport": "amqp",
+          "address": "shop.orders",
+          "event": "order.created"
+        }
+      ],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders.v2",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        }
+      ]
+    },
+    {
+      "id": "changed-event",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [
+        {
+          "transport": "amqp",
+          "address": "shop.orders",
+          "event": "order.created"
+        }
+      ],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "orders.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        }
+      ]
+    },
+    {
+      "id": "changed-transport",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [
+        {
+          "transport": "amqp",
+          "address": "shop.orders",
+          "event": "order.created"
+        }
+      ],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "kafka",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        }
+      ]
+    },
+    {
+      "id": "missing-publication",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "block"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        }
+      ]
+    },
+    {
+      "id": "unsubscribed-publication",
+      "status": "pass",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": []
+    },
+    {
+      "id": "new-subscription",
+      "status": "review",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "review",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "review",
+          "reason": "awaiting-producer"
+        }
+      ]
+    },
+    {
+      "id": "late-publication",
+      "status": "block",
+      "phases": {
+        "baseline": "block",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "baseline",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        }
+      ]
+    },
+    {
+      "id": "unpublished-subscription",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "block"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "missing-route"
+        }
+      ]
+    },
+    {
+      "id": "removed-subscription",
+      "status": "review",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [
+        {
+          "transport": "amqp",
+          "address": "shop.orders",
+          "event": "order.cancelled"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "id": "second-event-incompatible",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "block"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/maximum",
+          "keyword": "maximum",
+          "params": {
+            "comparison": "<=",
+            "limit": 5
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 6
+            }
+          }
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.cancelled"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/maximum",
+          "keyword": "maximum",
+          "params": {
+            "comparison": "<=",
+            "limit": 5
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "baseline-broken",
+      "status": "block",
+      "phases": {
+        "baseline": "block",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "baseline",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/maximum",
+          "keyword": "maximum",
+          "params": {
+            "comparison": "<=",
+            "limit": 0
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 1
+            }
+          }
+        },
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/maximum",
+          "keyword": "maximum",
+          "params": {
+            "comparison": "<=",
+            "limit": 0
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sample-breaks",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "block",
+        "consumer-first": "pass",
+        "target": "pass"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "producer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/minimum",
+          "keyword": "minimum",
+          "params": {
+            "comparison": ">=",
+            "limit": 0
+          },
+          "source": "example",
+          "witness": {
+            "headers": {
+              "traceId": "t"
+            },
+            "payload": {
+              "id": "2",
+              "total": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pattern-unproven",
+      "status": "review",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "review",
+        "target": "review"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "large-bound-unproven",
+      "status": "review",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "review",
+        "target": "review"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typed-extra-fields",
+      "status": "review",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "review",
+        "target": "review"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "review",
+          "reason": "unproven",
+          "sections": [
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "block-over-review",
+      "status": "block",
+      "phases": {
+        "baseline": "pass",
+        "producer-first": "pass",
+        "consumer-first": "block",
+        "target": "block"
+      },
+      "removed": [],
+      "findings": [
+        {
+          "phase": "consumer-first",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/maximum",
+          "keyword": "maximum",
+          "params": {
+            "comparison": "<=",
+            "limit": 5
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 6
+            }
+          }
+        },
+        {
+          "phase": "target",
+          "route": {
+            "transport": "amqp",
+            "address": "shop.orders",
+            "event": "order.created"
+          },
+          "status": "block",
+          "reason": "schema",
+          "section": "payload",
+          "instancePath": "/total",
+          "schemaPath": "#/properties/total/maximum",
+          "keyword": "maximum",
+          "params": {
+            "comparison": "<=",
+            "limit": 5
+          },
+          "source": "generated",
+          "witness": {
+            "headers": {
+              "traceId": "trace-01"
+            },
+            "payload": {
+              "id": "ก01",
+              "total": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-producer-example",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "invalid-example"
+    },
+    {
+      "id": "no-producer-example",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "missing-example"
+    },
+    {
+      "id": "wrong-direction",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "wrong-direction"
+    },
+    {
+      "id": "missing-binding",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "missing-binding"
+    },
+    {
+      "id": "ambiguous-route",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "duplicate-route"
+    },
+    {
+      "id": "external-ref",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "unsupported-ref"
+    },
+    {
+      "id": "schema-ref",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "unsupported-ref"
+    },
+    {
+      "id": "broken-ref",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "invalid-asyncapi"
+    },
+    {
+      "id": "unbound-message",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "unused-message"
+    },
+    {
+      "id": "unknown-schema-keyword",
+      "status": "check-failed",
+      "document": "producerV2",
+      "reason": "invalid-schema"
+    }
+  ]
+}

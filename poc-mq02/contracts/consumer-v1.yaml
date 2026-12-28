@@ -1,0 +1,31 @@
+asyncapi: 3.0.0
+info:
+  title: Inventory
+  version: 1.0.0
+defaultContentType: application/json
+channels:
+  orders:
+    address: shop.orders
+    x-transport: amqp
+    messages:
+      created:
+        name: order.created
+        headers:
+          type: object
+          required: [traceId]
+          properties:
+            traceId: { type: string, minLength: 1 }
+          additionalProperties: false
+        payload:
+          type: object
+          required: [id, total]
+          properties:
+            id: { type: string, minLength: 1 }
+            total: { type: integer, minimum: 0 }
+          additionalProperties: false
+operations:
+  receiveCreated:
+    action: receive
+    channel: { $ref: '#/channels/orders' }
+    messages:
+      - { $ref: '#/channels/orders/messages/created' }
