@@ -98,11 +98,15 @@ test('clock guidance follows its finding and older reports keep the original mes
     evidence: 'Static read', possibleImpact: 'Zone drift', suggestedFix: 'Move to Shell',
     example: 'Read(DateTime now)', suggestedTest: 'Test the cutoff'
   }
-  const old = { ...issue, id: 'FC012', file: undefined, message: 'Restricted API' }
+  const old = { ...issue, id: 'FC012', file: undefined,
+    message: 'Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell' }
   const report = { ...pass, status: 'block', exit: 1, diagnostics: [{ ...old, guidance }, old] }
   const parsed = parse(JSON.stringify(report), 1, 'check', policy)
   for (const invalid of [
     { ...old, guidance, id: 'FC012U' }, { ...old, clock: {} },
+    { ...old, guidance, severity: 'warning' },
+    { ...old, guidance, message: old.message.replace(guidance.operation, 'System.Guid.NewGuid()') },
+    { ...old, guidance: { ...guidance, operation: 'System.DateTime.UtcNow' } },
     ...[{ member: ' ' }, { category: 'other' }, { operation: 'System.DateTimeOffset.Today' }]
       .map(change => ({ ...old, guidance: { ...guidance, ...change } }))
   ]) {

@@ -58,7 +58,7 @@ For a nested function, `member` includes the containing member and the local fun
 
 The guidance uses resolved symbols. Generated code, unresolved dispatch, `nameof` and lambdas quoted into expression trees receive no clock advice. A query provider may translate the expression without invoking the CLR getter. The original policy can still report FC012. Baseline identities and allowed exceptions are unchanged.
 
-The dashboard and VS Code accept older reports without guidance and reject incomplete clock advice or advice attached to a different rule. If optional clock data exceeds the adapter budget or raises the JSON report above the dashboard’s 16 MiB limit, the CLI omits that guidance across formats to preserve findings. The usual [large report limits](#large-reports) still apply.
+The dashboard and VS Code accept older reports without guidance and accept clock advice only for an FC012 error whose message names the same clock property. Incomplete or mismatched advice fails report import. If optional clock data exceeds the adapter budget or raises the JSON report above the dashboard’s 16 MiB limit, the CLI omits that guidance across formats to preserve findings. The usual [large report limits](#large-reports) still apply.
 
 <a id="large-reports"></a>
 ## Reports with thousands of findings

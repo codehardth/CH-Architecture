@@ -1,0 +1,49 @@
+name: POC-DISC06 Convention and exception resolution
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/discovery/poc-disc06/**'
+      - 'research/discovery/poc-disc01/Core/**'
+      - 'research/discovery/poc-disc01/Wire.cs'
+      - 'research/discovery/poc-disc01/Directory.Build.props'
+      - 'research/discovery/poc-disc05/Core/**'
+      - 'research/discovery/poc-disc05/Directory.Build.props'
+      - 'research/discovery/poc-disc05/results/evidence.json'
+      - 'research/iam/poc-iam01/Core/**'
+      - 'research/iam/poc-iam01/Directory.Build.props'
+      - 'research/iam/poc-iam02/Core/**'
+      - 'research/iam/poc-iam02/Directory.Build.props'
+      - 'research/iam/poc-iam02/results/evidence.json'
+      - 'src/product/Cli/Document.cs'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-disc06.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/discovery/poc-disc06
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/discovery/poc-disc06/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Replay IAM02 and DISC05 observations at both expiry boundaries
+        run: dotnet run -c Release --no-build -- --check
+      - name: Verify rule order, exact scope, incomplete evidence and malformed inputs
+        run: python3 verify_cli.py

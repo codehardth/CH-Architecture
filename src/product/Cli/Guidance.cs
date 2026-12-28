@@ -8,9 +8,13 @@ internal sealed record Guidance(string Category, string Member, string Operation
 {
     // Reports may predate this optional extension. If present it must be
     // complete and correspond to a supported clock operation on FC012.
-    public bool ValidFor(string rule) => rule == "FC012" && Category == "clock-read" &&
+    public bool ValidFor(Diagnostic finding) =>
+        finding is { Id: "FC012", Severity: "error" } && Category == "clock-read" &&
         Operation is "System.DateTime.Now" or "System.DateTime.UtcNow" or "System.DateTime.Today"
             or "System.DateTimeOffset.Now" or "System.DateTimeOffset.UtcNow" &&
+        // FC012 also covers unrelated effects. Match the existing operation prefix
+        // without depending on the remediation text that follows it.
+        finding.Message.StartsWith($"Restricted API: {Operation}. ", StringComparison.Ordinal) &&
         !string.IsNullOrWhiteSpace(Member) && !string.IsNullOrWhiteSpace(Evidence) &&
         !string.IsNullOrWhiteSpace(PossibleImpact) && !string.IsNullOrWhiteSpace(SuggestedFix) &&
         !string.IsNullOrWhiteSpace(Example) && !string.IsNullOrWhiteSpace(SuggestedTest);
@@ -30,7 +34,7 @@ internal sealed record Guidance(string Category, string Member, string Operation
             "System.DateTime.UtcNow" or "System.DateTimeOffset.UtcNow" =>
                 new("clock-read", site.Member, site.Operation, evidence,
                     "Identical inputs may produce different results when the UTC instant changes.",
-                    "Read UTC once in the Shell and pass that instant into Core. Preserve the caller's time type.",
+                    "Read UTC in the Shell when each decision runs. Pass that instant into Core using the caller's time type.",
                     ExampleFor(site, "nowUtc"), TestFor(site)),
             "System.DateTime.Now" or "System.DateTimeOffset.Now" =>
                 new("clock-read", site.Member, site.Operation, evidence,

@@ -161,6 +161,7 @@
         "src/CH.Purity/CoreAnalyzer.cs",
         "src/CH.Purity/Formatting.cs",
         "src/CH.Purity/ImplicitCalls.cs",
+        "src/CH.Purity/ListOwnership.cs",
         "src/CH.Purity/PureApi.cs"
       ]
     },
@@ -338,6 +339,7 @@
         "src/CH.Purity/CoreAnalyzer.cs",
         "src/CH.Purity/Formatting.cs",
         "src/CH.Purity/ImplicitCalls.cs",
+        "src/CH.Purity/ListOwnership.cs",
         "src/CH.Purity/PureApi.cs"
       ]
     },

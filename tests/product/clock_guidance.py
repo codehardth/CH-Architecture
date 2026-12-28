@@ -24,6 +24,8 @@ public static class Order<T>
         static DateTime ReadClock() => DateTime.Now;
         return ReadClock();
     }
+    public static bool FromTuple((DateTime Cutoff, int Id) order) => Clock.UtcNow >= order.Cutoff;
+    public static void Log(System.Collections.Generic.List<DateTime> timestamps) => timestamps?.Add(Clock.UtcNow);
 }
 """)
     blocked = json.loads(cli("check", "--format", "json", code=1))
@@ -38,7 +40,8 @@ public static class Order<T>
     assert {line: g["operation"] for line, g in guides.items()} == {
         6: "System.DateTime.UtcNow", 7: "System.DateTime.Today", 8: "System.DateTimeOffset.Now",
         9: "System.DateTimeOffset.UtcNow", 10: "System.DateTime.Now",
-        16: "System.DateTime.UtcNow", 18: "System.DateTime.Now"
+        16: "System.DateTime.UtcNow", 18: "System.DateTime.Now",
+        21: "System.DateTime.UtcNow", 22: "System.DateTime.UtcNow"
     }, guides
     assert guides[6]["member"] == "Shop.Order<T>.IsDue(System.DateTime)"
     assert "business" in guides[7]["suggestedFix"] and "midnight" in guides[7]["suggestedTest"]
@@ -46,7 +49,14 @@ public static class Order<T>
         assert "zone" in guides[line]["possibleImpact"] and "zone" in guides[line]["suggestedFix"]
     assert "offset" in guides[9]["suggestedTest"]
     assert guides[16]["member"] == "Shop.Order<T>.Deferred() / anonymous function"
+    assert "when each decision runs" in guides[16]["suggestedFix"]
     assert guides[18]["member"] == "Shop.Order<T>.Nested() / ReadClock()"
+    # Tuple reads stay transparent. On the next line the external mutation and
+    # its argument are distinct FC012 findings at different source locations.
+    assert len([d for d in issues if d["line"] == 21]) == 1
+    mutation, read = sorted((d for d in issues if d["line"] == 22), key=lambda d: d["column"])
+    assert mutation["id"] == read["id"] == "FC012" and "guidance" not in mutation
+    assert mutation["message"].startswith("External collection mutation:") and read["guidance"] == guides[22]
     assert all(g["category"] == "clock-read" and "Roslyn" in g["evidence"] for g in guides.values())
 
     # Recompile the exact examples and check them with the same policy. Keep test execution

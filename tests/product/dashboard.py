@@ -110,7 +110,11 @@ def exercise(folder, tool, reports):
     guide = clock.pop("guidance")
     save(block["file"], probe)
     assert run([block], 1)["added"] == 2
+    assert guide["operation"] == "System.DateTime.UtcNow"
     for extra in [dict(clock={}), dict(guidance={}), dict(guidance=guide, id="FC012U"),
+                  dict(guidance=guide, severity="warning"),
+                  dict(guidance=guide, message=clock["message"].replace(guide["operation"], "System.Guid.NewGuid()")),
+                  dict(guidance=dict(guide, operation="System.DateTime.Now")),
                   dict(guidance=dict(guide, member=" ")), dict(guidance=dict(guide, category="other")),
                   dict(guidance=dict(guide, operation="System.DateTimeOffset.Today"))]:
         bad = dict(probe, diagnostics=[dict(d, **extra) if d is clock else d for d in probe["diagnostics"]])

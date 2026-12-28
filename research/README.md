@@ -25,6 +25,8 @@
 | ผู้รับข้อความยังเหมือนเดิม แต่สิทธิ์บน broker เปลี่ยนไป | [MQ09](messaging/poc-mq09/README.md) | ผู้ส่งและผู้รับจริง เทียบกับสิทธิ์ส่งและอ่านที่ RabbitMQ อนุญาต |
 | หลัง restart ไม่รู้ว่างานไหนหายหรือทำซ้ำ | [MQ10](messaging/poc-mq10/README.md) | งานค้างใน RabbitMQ, inbox และ outbox เทียบกับยอดจองก่อนและหลัง replay |
 | ข้อความที่ถูก reject ไปผิดคิวทั้งที่ binding เหมือนเดิม | [DISC04](discovery/poc-disc04/README.md) | ค่า dead-letter จาก queue และ policy เทียบกับปลายทางที่รับข้อความจริง |
+| คิวเป็น durable แล้วรู้ได้ไหมว่าแอปบันทึก inbox ด้วย | [DISC05](discovery/poc-disc05/README.md) | เทียบ handler และโหมดประมวลผลกับ RabbitMQ และแถวใน PostgreSQL |
+| กฎทับกันหรือข้อยกเว้นติดไปกับ handler ตัวใหม่ | [DISC06](discovery/poc-disc06/README.md) | ดูขอบเขตกฎที่ตรงกัน ผลก่อนยกเว้น และวันหมดอายุของแต่ละรายการ |
 | แก้ policy แล้วผลตรวจที่เคยพบหายไป | [AI01](ai/poc-ai01/README.md) | ข้อกำหนดเดิมกับการเปลี่ยนแปลงที่ต้องรีวิว |
 
 ผลที่บันทึกไว้ครอบคลุมชุดทดลองของแต่ละ POC เท่านั้น ดู [สิ่งที่ติดตั้งใช้ได้ใน Product](../README.md#capabilities) และ [งานถัดไป](../ROADMAP.md#research-sequence) แยกกัน
@@ -56,6 +58,16 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-14B · Entity mutation and purity profiles](fcis/poc-14b/README.md) | Which entity mutations move to review under the pragmatic profile? | 11.0.101 + 10.0.1xx | [24 cases](fcis/poc-14b/results/evidence.json) |
 | [POC-14C · Large reports](fcis/poc-14c/README.md) | Can a report retain its verdict and counts when it exceeds the size limit? | 11.0.101 + 10.0.1xx | [13 cases](fcis/poc-14c/results/evidence.json) |
 | [POC-14D · Central package management](fcis/poc-14d/README.md) | Can a .NET 10 consumer install the analyzer with centrally managed versions? | .NET 10 consumer | [20 cases](fcis/poc-14d/results/evidence.json) |
+| [POC-14H · Real-world benchmark](fcis/poc-14h/README.md) | Does a packaged scan retain known effects under both profiles? | 11.0.101 + 10.0.1xx | [40 controls](fcis/poc-14h/results/controls.json) |
+| [POC-14I · Tuple and BCL](fcis/poc-14i/README.md) | Which reads and formatters can pass? | Same replay | [14 cases](fcis/poc-14i/Cases.cs) |
+| [POC-14J · Collection ownership](fcis/poc-14j/README.md) | Which concrete list mutations stay local? | Same replay | [26 cases](fcis/poc-14j/Cases.cs) |
+
+## Domain-driven design
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-DDD01 · Bounded contexts](ddd/poc-ddd01/README.md) | Can a context span projects or share an assembly? | 10.0.1xx + Python 3.12 | [13 synthetic assignments](ddd/poc-ddd01/results/evidence.json) |
+| [POC-DDD06 · Aggregate roots](ddd/poc-ddd06/README.md) | What distinguishes a root from an identified child? | Same discovery run | [4 lifecycle cases](ddd/poc-ddd06/results/evidence.json) |
 
 ## Core
 
@@ -104,6 +116,8 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DISC02 · ASP.NET Core endpoints](discovery/poc-disc02/README.md) | How do route declarations, inherited policies and anonymous overrides compare with observed requests when fallback changes? | .NET 10.0.405 | [DISC01 graph](discovery/poc-disc02/results/graph.json) · [442 requests and 23 controls](discovery/poc-disc02/results/outcomes.md) |
 | [POC-DISC03 · Keycloak configuration](discovery/poc-disc03/README.md) | Can a realm export preserve role namespaces, scope mappings and mapper settings while keeping sensitive fields out of reports? | .NET 10.0.405 + Keycloak 26.8.4 + Java 21 + Python 3.12 | [Round trip](discovery/poc-disc03/results/keycloak.json) · [53 controls](discovery/poc-disc03/results/outcomes.md) · [DISC01 graph](discovery/poc-disc03/results/graph.json) |
 | [POC-DISC04 · RabbitMQ topology](discovery/poc-disc04/README.md) | Can exported definitions predict the queues reached before and after rejection? | .NET 10.0.405 + RabbitMQ 4 Management + Python 3.12 | [18 deployments and 53 controls](discovery/poc-disc04/results/outcomes.md) · [Inventory](discovery/poc-disc04/results/inventory.json) · [DISC01 graph](discovery/poc-disc04/results/graph.json) |
+| [POC-DISC05 · Wolverine and MassTransit](discovery/poc-disc05/README.md) | Can both adapters recover runtime routes and handlers, and distinguish durable queues from persistent inboxes? | .NET 10.0.405 + Wolverine 7.4.3 + MassTransit 8.5.7 + RabbitMQ 4 + PostgreSQL 17 | [17 deployments](discovery/poc-disc05/results/outcomes.md) · [Observations](discovery/poc-disc05/results/evidence.json) · [Wolverine graph](discovery/poc-disc05/results/graph.json) |
+| [POC-DISC06 · Conventions and exceptions](discovery/poc-disc06/README.md) | Can defaults and scoped approvals resolve HTTP and messaging requirements without relying on file order? | .NET 10.0.405 + YamlDotNet 18.1.2 + Python 3.12 | [20 snapshots](discovery/poc-disc06/results/outcomes.md) · [Decision traces](discovery/poc-disc06/results/evidence.json) |
 
 ## IAM
 

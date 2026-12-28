@@ -17,6 +17,9 @@ on:
       - 'research/core/poc-core05/global.json'
       - 'research/core/poc-core05/results/evidence.json'
       - 'research/fcis/poc-14b/**'
+      - 'research/fcis/poc-14h/**'
+      - 'research/fcis/poc-14i/**'
+      - 'research/fcis/poc-14j/**'
       - 'research/fcis/poc-14d/verify.py'
       - 'research/fcis/poc-14d/results/evidence.json'
       - '.github/workflows/product.yml'
@@ -250,6 +253,11 @@ jobs:
       - name: Replay entity mutation profiles
         if: matrix.major == 11
         run: python3 -u research/fcis/poc-14b/compare.py --feed dist
+      - name: Replay tuple, BCL and collection ownership controls
+        if: matrix.major == 11
+        run: |
+          python3 -m unittest discover -s research/fcis/poc-14h
+          python3 research/fcis/poc-14h/check.py --feed dist
       - name: Replay central package management regressions
         if: matrix.major == 10
         run: python3 research/fcis/poc-14d/verify.py --feed dist

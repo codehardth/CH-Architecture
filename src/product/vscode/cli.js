@@ -44,9 +44,10 @@ function command(tool, action, policy) {
 function validGuidance(d) {
   if (d.clock != null) return false // Internal adapter metadata is never a public finding.
   const g = d.guidance
-  return g == null || (d.id === 'FC012' && g.category === 'clock-read' &&
+  return g == null || (d.id === 'FC012' && d.severity === 'error' && g.category === 'clock-read' &&
     ['System.DateTime.Now', 'System.DateTime.UtcNow', 'System.DateTime.Today',
       'System.DateTimeOffset.Now', 'System.DateTimeOffset.UtcNow'].includes(g.operation) &&
+    typeof d.message === 'string' && d.message.startsWith(`Restricted API: ${g.operation}. `) &&
     ['member', 'evidence', 'possibleImpact', 'suggestedFix', 'example', 'suggestedTest']
       .every(key => typeof g[key] === 'string' && g[key].trim()))
 }
