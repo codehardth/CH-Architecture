@@ -48,6 +48,12 @@ run("omitted internal flag", partial, 3, issues=["UnknownInternal"])
 run("inspection with missing exchange evidence", partial, 3, issues=["UnknownInternal"], compare=False)
 partial["exchanges"][0]["durable"] = False
 run("known exchange change plus missing flag", partial, 1, ["ExchangeChanged"], ["UnknownInternal"])
+incomplete = change(["queues", 0, "arguments"], {})
+run("inherit default type", incomplete, 0)
+del incomplete["default_queue_type"]
+run("missing type and default", incomplete, 3, issues=["QueueType"])
+incomplete["queues"][0]["durable"] = False
+run("known queue change plus missing type", incomplete, 1, ["QueueChanged"], ["QueueType"])
 run("policy redirect", change(["policies", 0, "definition", "dead-letter-routing-key"], "hold"),
     1, ["DeadLetterChanged"])
 run("unroutable key", change(["policies", 0, "definition", "dead-letter-routing-key"], secret),

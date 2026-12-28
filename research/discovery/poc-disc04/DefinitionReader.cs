@@ -42,7 +42,7 @@ public static class DefinitionReader
             var explicitType = Optional(q, "type");
             if (type != null && explicitType != null && type != explicitType) throw new InvalidDataException("QueueType");
             if (q.TryGetProperty("exclusive", out _) && Flag(q, "exclusive")) gaps.Add("ExclusiveQueue");
-            return new Queue(Value(q, "name"), type ?? explicitType ?? fallback ?? "unknown",
+            return new Queue(Value(q, "name"), type ?? explicitType ?? fallback,
                 Flag(q, "durable"), Flag(q, "auto_delete"), Optional(a, "x-dead-letter-exchange"),
                 Optional(a, "x-dead-letter-routing-key"));
         }).ToArray();

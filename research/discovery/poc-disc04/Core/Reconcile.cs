@@ -79,7 +79,8 @@ public static class Reconcile
             declared.Queues.Any(q => !actual.Queues.Any(x => x.Name == q.Name)) ? "MissingQueue" : null,
             actual.Queues.Any(q => !declared.Queues.Any(x => x.Name == q.Name)) ? "ExtraQueue" : null,
             declared.Queues.Any(q => actual.Queues.Any(x => x.Name == q.Name &&
-                (x.Type != q.Type || x.Durable != q.Durable || x.AutoDelete != q.AutoDelete))) ? "QueueChanged" : null,
+                (x.Durable != q.Durable || x.AutoDelete != q.AutoDelete ||
+                 x.Type != null && q.Type != null && x.Type != q.Type))) ? "QueueChanged" : null,
             declared.Bindings.Any(b => !actual.Bindings.Any(x => x == b)) ? "MissingBinding" : null,
             actual.Bindings.Any(b => !declared.Bindings.Any(x => x == b)) ? "ExtraBinding" : null,
             declared.Queues.Any(q => actual.Queues.Any(x => x.Name == q.Name &&

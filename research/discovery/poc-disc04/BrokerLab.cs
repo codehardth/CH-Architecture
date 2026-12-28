@@ -88,8 +88,6 @@ public static class BrokerLab
                         throw new InvalidDataException("Message ID changed");
                     if (!item.Body.Span.SequenceEqual(id.ToByteArray()))
                         throw new InvalidDataException("Message body changed");
-                    if (item.Redelivered)
-                        throw new InvalidDataException("Delivery marked as redelivered");
                     copies.Add((queue.Name, item));
                 }
                 if (copies.Count < count) await Task.Delay(15, token);
@@ -103,13 +101,17 @@ public static class BrokerLab
         var stock = normal.Single(x => x.Queue == "stock").Item;
         foreach (var (queue, item) in normal)
         {
-            if (item.BasicProperties.Headers?.ContainsKey("x-death") == true || item.RoutingKey != Cases.Key)
+            if (item.Redelivered || item.Exchange != "orders" || item.RoutingKey != Cases.Key ||
+                item.BasicProperties.Headers?.ContainsKey("x-death") == true)
                 throw new InvalidDataException("Unexpected initial delivery");
             if (queue != "stock") await channel.BasicAckAsync(item.DeliveryTag, false, token);
         }
 
         await channel.BasicRejectAsync(stock.DeliveryTag, false, token);
         var rejected = await Collect(rejections);
+        // A first receipt at the DLQ can carry the prior delivery's flag. Track it
+        // separately from queue multiplicity and the broker's rejection history.
+        Console.WriteLine($"Dead letters marked redelivered: {rejected.Count(x => x.Item.Redelivered)}/{rejected.Count}");
         var first = rejected.First().Item;
         foreach (var (_, item) in rejected)
         {
@@ -117,6 +119,8 @@ public static class BrokerLab
                 deaths[0] is not IDictionary<string, object?> death ||
                 Text(death, "queue") != "stock" || Text(death, "reason") != "rejected" ||
                 Text(death, "exchange") != "orders" || Convert.ToInt64(death["count"]) != 1 ||
+                death["routing-keys"] is not IList<object?> { Count: 1 } keys ||
+                keys[0] is not byte[] originalKey || Encoding.UTF8.GetString(originalKey) != Cases.Key ||
                 item.Exchange != first.Exchange || item.RoutingKey != first.RoutingKey)
                 throw new InvalidDataException("Unexpected rejection route");
             await channel.BasicAckAsync(item.DeliveryTag, false, token);
