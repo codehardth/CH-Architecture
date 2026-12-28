@@ -17,6 +17,8 @@ For VS Code with YAML by Red Hat, run `dotnet tool run ch-arch schema > architec
 and put `# yaml-language-server: $schema=./architecture.schema.json` at the top of `architecture.yaml`.
 Refresh the local schema when upgrading the tool. `validate` checks the policy and referenced paths without a build.
 Run `check` to enforce architecture rules.
+Save a searchable offline report with `dotnet tool run ch-arch check --format html > architecture.html`.
+Open it in a browser and select **Download JSON** to get the same results without a second scan.
 
 The default strict policy blocks forbidden operations (FC012) and requests review for unresolved calls (FC012U).
 Use `ch-arch check --policy ci/core.yaml` to select another complete policy from the repository root.

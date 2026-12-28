@@ -105,6 +105,10 @@ jobs:
         run: |
           python3 -u eng/self_check.py --feed dist --reports "$RUNNER_TEMP/product-check"
           python3 tests/product/test_self_check.py "$RUNNER_TEMP/product-check"
+      - name: Exercise the offline report in Chrome
+        run: |
+          python3 -m pip install playwright==1.55.0
+          python3 tests/product/report_browser.py "$RUNNER_TEMP/product-check"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

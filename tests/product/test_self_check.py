@@ -9,6 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+from html_report import Page
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "eng"))
 from self_check import CORE, GRAPH, INFRASTRUCTURE, changed, members, show, validate, validate_baseline
@@ -26,6 +28,11 @@ class ReportTests(unittest.TestCase):
             doc, sarif = self.pair(scope)
             self.assertFalse(validate(scope, "check", (0, doc), (0, sarif)))
             validate_baseline(scope, (0, self.read(f"{scope}-baseline.json")))
+
+    def test_offline_reports(self):
+        for scope in ("core", "solution"):
+            page = Page((reports / f"{scope}-check.html").read_text())
+            self.assertEqual(page.doc, self.read(f"{scope}-check.json"))
 
     def test_disagreement(self):
         doc, sarif = self.pair("core")

@@ -7,6 +7,8 @@ import sys
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
+from html_report import Page
+
 
 def exercise(app, feed, major):
     version = json.loads((feed / "manifest.json").read_text())["version"]
@@ -137,6 +139,9 @@ def exercise(app, feed, major):
     sarif = json.loads(run(tool, "check", "--format", "sarif", "--policy", selected, code=1))["runs"][0]
     assert [r["ruleId"] for r in sarif["results"]] == ["AR004", "AR002"]
     assert sarif["properties"]["projects"] == cycle["projects"] and sarif["invocations"][0]["exitCode"] == 1
+    page = Page(run(tool, "check", "--format", "html", "--policy", selected, code=1))
+    assert page.doc["projects"] == cycle["projects"] and any(link.startswith("project-") for link in page.links)
+    assert [issue["id"] for issue in page.doc["diagnostics"]] == ["AR004", "AR002"]
     reference(core, outside)
     text = run(tool, "check", "--policy", selected, code=1)
     assert "AR004" in text and outside in text and "3 projects" in text, text
