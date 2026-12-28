@@ -1,6 +1,7 @@
 {
   "realm": "ch-disc03",
   "enabled": true,
+  "defaultRole": {"name": "default-roles-ch-disc03", "composite": true, "clientRole": false},
   "clients": [
     {
       "clientId": "ch-web",
@@ -18,7 +19,8 @@
           "config": {
             "included.client.audience": "ch-orders",
             "access.token.claim": "true",
-            "id.token.claim": "false"
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
           }
         }
       ]
@@ -53,6 +55,11 @@
           "realm": ["staff"],
           "client": {"ch-orders": ["editor"]}
         }
+      },
+      {
+        "name": "default-roles-ch-disc03",
+        "composite": true,
+        "composites": {"realm": ["staff"]}
       }
     ],
     "client": {
@@ -83,6 +90,7 @@
             "multivalued": "true",
             "access.token.claim": "true",
             "id.token.claim": "false",
+            "userinfo.token.claim": "false",
             "jsonType.label": "String"
           }
         }
@@ -101,6 +109,7 @@
             "multivalued": "true",
             "access.token.claim": "true",
             "id.token.claim": "false",
+            "userinfo.token.claim": "false",
             "jsonType.label": "String"
           }
         }

@@ -36,11 +36,14 @@ noisy = copy.deepcopy(fixture)
 noisy["users"] = [{"username": canary, "credentials": [{"value": canary}]}]
 noisy["clients"][0]["secret"] = canary
 noisy["clients"][0]["attributes"] = {"private.key": canary}
-noisy["clientScopes"][0]["protocolMappers"][0]["config"]["unused"] = canary
 noisy["smtpServer"] = {"password": canary}
 noisy["identityProviders"] = [{"config": {"clientSecret": canary}}]
 if check("sensitive extras", noisy, 0) != clean:
     raise AssertionError("Unrelated fields changed the inventory")
+unread = copy.deepcopy(noisy)
+unread["clientScopes"][0]["protocolMappers"][0]["config"][canary] = canary
+if check("unknown mapper setting", unread, 3)["issues"] != [{"code": "UnknownMapperSetting", "count": 1}]:
+    raise AssertionError("Unknown mapper setting was not counted")
 noisy["realm"] = canary
 check("no identifier disclosure", noisy, 0)
 noisy["clients"][0]["optionalClientScopes"] = [canary]
@@ -68,4 +71,18 @@ check("changed claim name", drift, 2, "--verify-export")
 drift = copy.deepcopy(fixture)
 drift["clientScopeMappings"]["ch-orders"][0]["roles"][0] = "editor"
 check("changed role with unchanged count", drift, 2, "--verify-export")
+drift = copy.deepcopy(fixture)
+drift["clientScopes"][0]["protocolMappers"][0]["config"]["usermodel.clientRoleMapping.rolePrefix"] = canary
+check("role prefix drift", drift, 2, "--verify-export")
+drift = copy.deepcopy(fixture)
+drift["defaultRole"]["name"] = "supervisor"
+check("default role drift", drift, 2, "--verify-export")
+outside = copy.deepcopy(fixture)
+outside["roles"]["realm"].append({"name": "outside"})
+check("unrelated realm role", outside, 0, "--verify-export")
+outside["roles"]["realm"][-1].update({"composite": True, "composites": {"realm": ["staff"]}})
+check("outside role that includes an application role", outside, 2, "--verify-export")
+broken = copy.deepcopy(fixture)
+broken["roles"]["realm"] += [{"name": "outside"}, {"name": "outside"}]
+check("conflict outside the application", broken, 2, "--verify-export")
 print(f"Verified {len(checks)} stdin checks.")

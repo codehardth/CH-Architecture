@@ -136,6 +136,21 @@
       "subject": {
         "kind": "Role",
         "scope": "ch-disc03",
+        "name": "default-roles-ch-disc03"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/realm/3/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03",
         "name": "order.read"
       },
       "relation": "Exists",

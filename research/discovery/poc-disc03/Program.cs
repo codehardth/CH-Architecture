@@ -23,7 +23,7 @@ if (args is ["--inspect"] or ["--verify-export"])
         KeyNotFoundException or IOException or ArgumentException)
     {
         // No values, keys, paths, rejected JSON or exception messages on the stdin interfaces.
-        Console.WriteLine("""{"quality":"CheckFailed","issues":["InvalidInputOrMismatch"]}""");
+        Console.WriteLine("""{"quality":"CheckFailed","issues":[{"code":"InvalidInputOrMismatch","count":1}]}""");
         return 2;
     }
 }
@@ -47,6 +47,6 @@ static object Summary(Inventory data)
         clientScopes = data.Items.Count(i => i.Key.Kind == TypeOfItem.ClientScope),
         links = data.Links.Length,
         mappers = data.Mappers.Length,
-        issues = issues.Select(i => i.Code).ToArray()
+        issues = issues.Select(i => new { i.Code, i.Count }).ToArray()
     };
 }

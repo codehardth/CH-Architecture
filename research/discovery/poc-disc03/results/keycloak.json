@@ -3,10 +3,10 @@
   "application": {
     "quality": "Complete",
     "clients": 3,
-    "realmRoles": 3,
+    "realmRoles": 4,
     "clientRoles": 4,
     "clientScopes": 2,
-    "links": 12,
+    "links": 13,
     "mappers": 3,
     "issues": []
   },
@@ -16,10 +16,13 @@
     "realmRoles": 6,
     "clientRoles": 35,
     "clientScopes": 4,
-    "links": 48,
+    "links": 49,
     "mappers": 6,
     "issues": [
-      "UnsupportedMapper"
+      {
+        "code": "UnsupportedMapper",
+        "count": 3
+      }
     ]
   }
 }

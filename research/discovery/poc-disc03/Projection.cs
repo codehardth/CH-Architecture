@@ -43,9 +43,10 @@ public static class Projection
     {
         static bool Owned(Key k) => k.Kind == RealmRole ? k.Name is "order.read" or "staff" or "supervisor"
             : (k.Client ?? k.Name).StartsWith("ch-", StringComparison.Ordinal);
+        // Keycloak adds its own members to the default role. Keep the role and only its links into the application.
         return data with
         {
-            Items = data.Items.Where(i => Owned(i.Key)).ToArray(),
+            Items = data.Items.Where(i => Owned(i.Key) || i.Key == data.DefaultRole).ToArray(),
             Links = data.Links.Where(l => Owned(l.From) || Owned(l.To)).ToArray(),
             Mappers = data.Mappers.Where(m => Owned(m.Owner) ||
                 m.Client?.StartsWith("ch-", StringComparison.Ordinal) == true).ToArray()
@@ -59,7 +60,7 @@ public static class Projection
             rows.Select(Wire.Write).Order(StringComparer.Ordinal).ToArray();
         return Wire.Write(new
         {
-            data.Realm, data.Enabled, data.Gaps,
+            data.Realm, data.Enabled, data.DefaultRole, data.Gaps,
             Items = Ordered(data.Items.Select(i => i with { Pointer = "" })),
             Links = Ordered(data.Links.Select(l => l with { Pointer = "" })),
             Mappers = Ordered(data.Mappers.Select(m => m with { Pointer = "" }))

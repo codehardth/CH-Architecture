@@ -1,6 +1,11 @@
 {
   "realm": "ch-disc03",
   "enabled": true,
+  "defaultRole": {
+    "kind": "RealmRole",
+    "name": "default-roles-ch-disc03",
+    "client": null
+  },
   "items": [
     {
       "key": {
@@ -93,6 +98,18 @@
         "client": null
       },
       "pointer": "/roles/realm/2/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "RealmRole",
+        "name": "default-roles-ch-disc03",
+        "client": null
+      },
+      "pointer": "/roles/realm/3/name",
       "protocol": null,
       "enabled": null,
       "publicClient": null,
@@ -220,6 +237,20 @@
     },
     {
       "from": {
+        "kind": "RealmRole",
+        "name": "default-roles-ch-disc03",
+        "client": null
+      },
+      "relation": "CompositeMember",
+      "to": {
+        "kind": "RealmRole",
+        "name": "staff",
+        "client": null
+      },
+      "pointer": "/roles/realm/3/composites/realm/0"
+    },
+    {
+      "from": {
         "kind": "ClientRole",
         "name": "editor",
         "client": "ch-orders"
@@ -325,12 +356,19 @@
         "client": null
       },
       "name": "orders-audience",
+      "protocol": "openid-connect",
       "type": "oidc-audience-mapper",
       "client": "ch-orders",
       "claim": null,
+      "rolePrefix": null,
+      "jsonType": null,
       "accessToken": true,
       "idToken": false,
+      "userInfo": false,
+      "introspection": null,
+      "lightweight": null,
       "multivalued": null,
+      "unreadSettings": 0,
       "pointer": "/clients/0/protocolMappers/0/name"
     },
     {
@@ -340,12 +378,19 @@
         "client": null
       },
       "name": "order-roles",
+      "protocol": "openid-connect",
       "type": "oidc-usermodel-client-role-mapper",
       "client": "ch-orders",
       "claim": "orders_access.roles",
+      "rolePrefix": null,
+      "jsonType": "String",
       "accessToken": true,
       "idToken": false,
+      "userInfo": false,
+      "introspection": null,
+      "lightweight": null,
       "multivalued": true,
+      "unreadSettings": 0,
       "pointer": "/clientScopes/0/protocolMappers/0/name"
     },
     {
@@ -355,12 +400,19 @@
         "client": null
       },
       "name": "realm-roles",
+      "protocol": "openid-connect",
       "type": "oidc-usermodel-realm-role-mapper",
       "client": null,
       "claim": "realm_access.roles",
+      "rolePrefix": null,
+      "jsonType": "String",
       "accessToken": true,
       "idToken": false,
+      "userInfo": false,
+      "introspection": null,
+      "lightweight": null,
       "multivalued": true,
+      "unreadSettings": 0,
       "pointer": "/clientScopes/1/protocolMappers/0/name"
     }
   ],

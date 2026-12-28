@@ -3,14 +3,26 @@ using System.Text.Json;
 using static Realms.TypeOfItem;
 
 // Only materialize fields used by the inventory. Never copy user records, credentials,
-// arbitrary attributes, mapper config dictionaries, component config or generated IDs.
+// arbitrary attributes, mapper config values outside Settings, component config or generated IDs.
 public sealed class RealmReader
 {
     private readonly List<Item> items = [];
     private readonly List<Link> links = [];
     private readonly List<Mapper> mappers = [];
-    private readonly HashSet<string> gaps = [];
+    private readonly List<string> gaps = [];
     private RealmReader() { }
+
+    private static readonly string[] Settings = ["access.token.claim", "id.token.claim", "userinfo.token.claim",
+        "introspection.token.claim", "lightweight.claim"];
+    private static readonly string[] RoleSettings = ["claim.name", "multivalued", "jsonType.label"];
+    private static string[] Known(string type) => type switch
+    {
+        "oidc-audience-mapper" => [.. Settings, "included.client.audience"],
+        "oidc-usermodel-client-role-mapper" => [.. Settings, .. RoleSettings, "usermodel.clientRoleMapping.clientId",
+            "usermodel.clientRoleMapping.rolePrefix"],
+        "oidc-usermodel-realm-role-mapper" => [.. Settings, .. RoleSettings, "usermodel.realmRoleMapping.rolePrefix"],
+        _ => Settings
+    };
 
     private static string Escape(string token) => token.Replace("~", "~0").Replace("/", "~1");
     private static string Valid(string? s) => !string.IsNullOrWhiteSpace(s) && s == s.Trim()
@@ -76,7 +88,11 @@ public sealed class RealmReader
             foreach (var entry in mappings.EnumerateObject())
                 Mappings(Valid(entry.Name), entry.Value.EnumerateArray().ToArray(), "/clientScopeMappings/" + Escape(entry.Name));
         else gaps.Add("clientScopeMappings");
-        return new(realm, Flag(root, "enabled"), items.ToArray(), links.ToArray(), mappers.ToArray(),
+        // Every new user receives this role and its members.
+        Key? defaultRole = null;
+        if (root.TryGetProperty("defaultRole", out var assigned)) defaultRole = Role(null, Name(assigned, "name"));
+        else gaps.Add("defaultRole");
+        return new(realm, Flag(root, "enabled"), defaultRole, items.ToArray(), links.ToArray(), mappers.ToArray(),
             gaps.Order(StringComparer.Ordinal).ToArray());
     }
 
@@ -127,18 +143,26 @@ public sealed class RealmReader
         foreach (var (n, row) in Array(obj, "protocolMappers").Index())
         {
             var type = Name(row, "protocolMapper");
-            if (Optional(row, "protocol") != "openid-connect") gaps.Add("mapper.protocol");
+            var protocol = Optional(row, "protocol");
+            if (protocol == null) gaps.Add("mapper.protocol");
             var hasConfig = row.TryGetProperty("config", out var config);
+            string? Text(string field) => hasConfig ? Optional(config, field) : null;
+            bool? Setting(string field) => hasConfig ? Switch(config, field) : null;
             var role = type is "oidc-usermodel-client-role-mapper" or "oidc-usermodel-realm-role-mapper";
-            string? client = !hasConfig ? null : type switch
+            var (client, prefix) = type switch
             {
-                "oidc-audience-mapper" => Optional(config, "included.client.audience"),
-                "oidc-usermodel-client-role-mapper" => Optional(config, "usermodel.clientRoleMapping.clientId"),
-                _ => null
+                "oidc-audience-mapper" => (Text("included.client.audience"), null),
+                "oidc-usermodel-client-role-mapper" => (Text("usermodel.clientRoleMapping.clientId"),
+                    Text("usermodel.clientRoleMapping.rolePrefix")),
+                "oidc-usermodel-realm-role-mapper" => (null, Text("usermodel.realmRoleMapping.rolePrefix")),
+                _ => ((string?)null, (string?)null)
             };
-            mappers.Add(new(owner, Name(row, "name"), type, client, hasConfig && role ? Optional(config, "claim.name") : null,
-                hasConfig ? Switch(config, "access.token.claim") : null, hasConfig ? Switch(config, "id.token.claim") : null,
-                hasConfig && role ? Switch(config, "multivalued") : null, $"{at}/protocolMappers/{n}/name"));
+            var known = Known(type);
+            var unread = hasConfig ? config.EnumerateObject().Count(p => !known.Contains(p.Name)) : 0;
+            mappers.Add(new(owner, Name(row, "name"), protocol, type, client, role ? Text("claim.name") : null, prefix,
+                role ? Text("jsonType.label") : null, Setting("access.token.claim"), Setting("id.token.claim"),
+                Setting("userinfo.token.claim"), Setting("introspection.token.claim"), Setting("lightweight.claim"),
+                role ? Setting("multivalued") : null, unread, $"{at}/protocolMappers/{n}/name"));
         }
     }
 }
