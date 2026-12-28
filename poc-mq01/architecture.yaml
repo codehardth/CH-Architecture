@@ -1,0 +1,24 @@
+version: 1
+layers:
+  Core:           { broker: false, dependsOn: [] }
+  Shell:          { broker: false, dependsOn: [Core, Infrastructure] }
+  Infrastructure: { broker: true,  dependsOn: [Core] }
+providers:
+  rabbitmq:
+    assemblies: [RabbitMQ.Client]
+    packages: [amqplib]
+  kafka:
+    assemblies: [Confluent.Kafka]
+    packages: [kafkajs]
+  nats:
+    assemblies: [NATS.Client.Core, NATS.Client.Abstractions]
+    packages: ['@nats-io/nats-core']
+  servicebus:
+    assemblies: [Azure.Messaging.ServiceBus]
+    packages: []
+  sqs:
+    assemblies: [AWSSDK.SQS]
+    packages: []
+  masstransit:
+    assemblies: [MassTransit.Abstractions]
+    packages: []

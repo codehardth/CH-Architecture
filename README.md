@@ -1,6 +1,6 @@
 # CH-Architecture
 
-Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The experiments also test REST compatibility and database access rules.
+Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatically while retaining evidence for human review? These experiments cover C# and TypeScript purity, dependency direction, union handling and build enforcement. The experiments also test REST compatibility, database access and messaging boundaries.
 
 **เริ่มที่ [POC-CORE05](poc-core05/README.md)** เพื่อติดตั้ง CLI และตรวจ FC012/FC012U ในโปรเจกต์ C# ของคุณ หรือใช้ [POC-04](poc-04/README.md) เพื่อทดลองตรวจสถาปัตยกรรมสามเลเยอร์จาก YAML ไฟล์เดียว
 
@@ -24,6 +24,7 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-13 · Unified gate](poc-13/README.md) | Can seven checks share one gate and evidence format? | 11.0.101 + Node 24 | [26 scenarios](poc-13/results/evidence.json) |
 | [POC-SQ03 · Quality Gate and CI](poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](poc-sq03/results/main.json) |
 | [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
+| [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](poc-mq01/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
@@ -103,6 +104,23 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 | POC-DB04 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
 | POC-DB05 | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
 | POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
+
+### Messaging track
+
+Keep broker access in Infrastructure. Core returns decisions and event data. Shell coordinates adapters. Use compiler evidence for dependency checks, contract comparisons for compatibility and failure tests for delivery guarantees.
+
+| Stage | Experiment | Priority | Research question |
+|---|---|---|---|
+| [POC-MQ01](poc-mq01/README.md) | Messaging dependencies and FCIS boundaries | Critical | Can C# and TypeScript distinguish direct SDK use, forbidden dependencies and unresolved dispatch from data-only events? |
+| POC-MQ02 | Message contracts and schema compatibility | Critical | Can old and new consumers read the events they subscribe to across a rolling deployment? Extend [POC-11](poc-11/README.md). |
+| POC-MQ03 | Transactional outbox and inbox | Critical | Do state, pending events and consumer receipts commit or roll back together at the appropriate boundary? Coordinate with POC-DB06. |
+| POC-MQ04 | Consumer idempotency and deduplication | Critical | Can duplicate or concurrent deliveries repeat a business effect? |
+| POC-MQ05 | Retries, acknowledgements and dead letters | High | When do consumers acknowledge, retry or isolate a message that repeatedly fails? |
+| POC-MQ06 | Event ownership and service topology | High | Do observed publishers, subscribers and routes match declared ownership? Which cycles need review? |
+| POC-MQ07 | Ordering and concurrency | High | Which per-key ordering guarantees survive parallel workers, retries and rebalancing? |
+| POC-MQ08 | Sagas and distributed transactions | High | Do timeouts, late replies and compensations preserve business invariants? |
+| POC-MQ09 | Event-driven architecture drift | High | Which changes to code, routing and permissions introduce undeclared message flows? |
+| POC-MQ10 | Failure injection and recovery | High | What happens to pending, duplicated and in-flight messages during crashes, outages and replay? |
 
 ### SonarQube Community Build track
 
