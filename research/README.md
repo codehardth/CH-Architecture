@@ -11,7 +11,7 @@
 | [Messaging](#messaging) | สัญญาข้อความ การส่งซ้ำ การกู้คืน และสิทธิ์เผยแพร่ event |
 | [SonarQube](#sonarqube) | การเทียบผล นำเข้า finding และบังคับใช้ Quality Gate |
 
-ดู [แผนงานวิจัย](../README.md#research) สำหรับหัวข้อที่วางแผนไว้ รวมถึง [IAM](../README.md#identity-and-access-management-track) และ [Discovery](../README.md#architecture-discovery-track) หากต้องการนำ CLI ไปใช้กับโปรเจกต์ของทีม ให้เริ่มที่ [คู่มือใช้งาน](../docs/getting-started.th.md)
+ดู [ลำดับงานวิจัย](../README.md#research-sequence) สำหรับหัวข้อที่วางแผนไว้ รวมถึง [IAM](../README.md#identity-and-access-management-track) และ [Discovery](../README.md#architecture-discovery-track) หากต้องการนำ CLI ไปใช้กับโปรเจกต์ของทีม ให้เริ่มที่ [คู่มือใช้งาน](../docs/getting-started.th.md)
 
 ## วิธีรัน
 
@@ -75,6 +75,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-MQ04 · Consumer idempotency](messaging/poc-mq04/README.md) | When can a Wolverine consumer repeat a reservation despite deduplication? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [20 scenarios](messaging/poc-mq04/results/outcomes.md) |
 | [POC-MQ05 · Retries and dead letters](messaging/poc-mq05/README.md) | Does a broker ACK mean the reservation was committed, and where does a failed message go? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 Management | [20 scenarios](messaging/poc-mq05/results/outcomes.md) |
 | [POC-MQ06 · Event ownership](messaging/poc-mq06/README.md) | Which publishers, bindings and actual receivers violate the event contract? | .NET 10.0.405 + RabbitMQ 4 Management | [23 scenarios](messaging/poc-mq06/results/outcomes.md) |
+| [POC-MQ07 · Ordering and concurrency](messaging/poc-mq07/README.md) | Which per-order effects survive worker overlap, retries and redelivery? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [24 scenarios](messaging/poc-mq07/results/outcomes.md) |
 
 ## SonarQube
 

@@ -1,0 +1,56 @@
+name: POC-MQ07 Wolverine ordering and concurrency
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/messaging/poc-mq07/**'
+      - '.github/workflows/poc-mq07.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mq07
+          POSTGRES_PASSWORD: mq07
+          POSTGRES_DB: mq07
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U mq07 -d mq07"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      rabbit:
+        image: rabbitmq:4
+        env:
+          RABBITMQ_DEFAULT_USER: mq07
+          RABBITMQ_DEFAULT_PASS: mq07
+        ports:
+          - 5672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: research/messaging/poc-mq07
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/messaging/poc-mq07/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet run -c Release --no-build -- --replay
+      - name: Verify commit order, concurrency, retries and redelivery
+        env:
+          MQ07_PG: Host=127.0.0.1;Port=${{ job.services.postgres.ports[5432] }};Username=mq07;Password=mq07;Database=mq07
+          MQ07_AMQP: amqp://mq07:mq07@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+        run: dotnet run -c Release --no-build -- --check
