@@ -6,7 +6,7 @@ The first product slice checks a single trusted C# Core project. MSBuild can exe
 
 | Source | Responsibility |
 |---|---|
-| [Core](../src/product/Core/) | Decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
+| [Core](../src/product/Core/) | Match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
 | [Cli](../src/product/Cli/) | Initialize the project, read YAML, invoke the compiler and render text, JSON or SARIF. Ships the Core assembly inside the `CH.Architecture` tool. |
 | [Purity](../src/product/Purity/) | Package the [shared analyzer sources](../src/CH.Purity/) and MSBuild targets as `CH.Architecture.Purity`. The analyzer also checks the product Core. |
 
@@ -35,6 +35,25 @@ python3 poc-14b/compare.py --feed ../ch-feed
 python3 tests/product/consumer.py ../ch-feed 10
 python3 poc-14d/verify.py --feed ../ch-feed
 ```
+
+## Policy selection
+
+Run `ch-arch check` in the repository root to use `architecture.yaml`. To select a complete policy for CI, run `ch-arch check --policy ci/core.yaml --format json`. Options can appear in either order. Paths in both policies start at the repository root. A selected file replaces the default for that invocation. The CLI does not merge policies or write changes during a check. Choose the policy explicitly in trusted CI configuration.
+
+```yaml
+version: 1
+profile: fcis-core
+project: src/Shop.Core/Shop.Core.csproj
+unresolved: review
+dependencies:
+  allowProjects:
+    - src/Contracts/Contracts.csproj
+```
+
+- Omit `dependencies` for the original purity coverage. Set `allowProjects: []` to forbid all project references. A nonempty list permits existing projects by exact, case-sensitive path. Entries are optional dependencies, so an unused permission creates no finding.
+- The CLI reads evaluated `ProjectReference` items from the same Release build as purity. An unlisted target produces AR004 even when unused. The location is the selected project because a reference may originate in an import. This check covers that project's reported items only. Solution traversal, package dependencies and observed type usage are outside its scope.
+- Text, JSON and SARIF share the same diagnostics and exit code. JSON and SARIF identify an explicitly selected policy and include AR004 in `covered` when checked. A forbidden reference and FC012U yield both findings and exit 1. Incomplete evidence yields exit 2 with no claimed coverage.
+- Use repository-relative `.yaml` or `.yml` files and forward slashes. Parent traversal and symlinks are rejected. A missing or invalid selection fails the check. `init` and ordinary builds still use `architecture.yaml`. The alternate policy applies only to `check`.
 
 ## Consumer CI
 

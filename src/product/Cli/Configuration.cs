@@ -14,7 +14,8 @@ internal sealed class Problem(string code, string message, Diagnostic[]? diagnos
     public Diagnostic[] Diagnostics => diagnostics ?? [];
 }
 
-internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, Entity[] ReviewEntities);
+internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, Entity[] ReviewEntities,
+    string PolicyFile, string[]? AllowedProjects);
 internal sealed record Entity(string Name, int Line, int Column);
 
 internal static class Configuration
@@ -91,13 +92,53 @@ internal static class Configuration
         return [.. names];
     }
 
-    public static (Policy Policy, byte[] Bytes) Read()
+    private static string[]? AllowedProjects(Node root, string project)
     {
-        var file = new FileInfo(FileName);
-        if (!file.Exists || file.LinkTarget != null || file.Length > 65536)
-            throw new Problem("SPEC000", "Expected a regular architecture.yaml of at most 64 KiB. Run ch-arch init --template fcis.");
-        var bytes = File.ReadAllBytes(FileName);
-        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators", "purity");
+        if (!root.Has("dependencies")) return null;
+        var dependencies = root["dependencies"].Map("allowProjects");
+        var allowed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in dependencies["allowProjects"].Sequence())
+        {
+            var path = item.Text();
+            try { Project(path); }
+            catch (Exception e) when (e is Problem or IOException or UnauthorizedAccessException)
+            {
+                throw item.Error("SPEC004", "Expected an existing repository-relative .csproj without symlinks");
+            }
+            if (path == project) throw item.Error("SPEC004", "A project cannot reference itself");
+            if (!allowed.Add(path)) throw item.Error("SPEC006", "Duplicate allowed project");
+        }
+        return [.. allowed];
+    }
+
+    private static byte[] ReadPolicy(string path)
+    {
+        var parts = path.Split('/');
+        if (Path.IsPathRooted(path) || path.StartsWith('-') || path.Any(c => char.IsControl(c) || c is '\\' or ':') ||
+            parts.Any(p => p is "" or "." or "..") ||
+            !(path.EndsWith(".yaml", StringComparison.Ordinal) || path.EndsWith(".yml", StringComparison.Ordinal)))
+            throw new Problem("CLI002", "Use a repository-relative YAML policy path with forward slashes.");
+        var current = ".";
+        foreach (var part in parts)
+        {
+            current = Path.Combine(current, part);
+            if (File.Exists(current) || Directory.Exists(current))
+            {
+                if (File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
+                    throw new Problem("CLI002", "Symlinks are unsupported in policy paths.");
+            }
+            else throw new Problem("SPEC000", $"Missing {path}.");
+        }
+        var file = new FileInfo(path);
+        if (!file.Exists || file.Length > 65536)
+            throw new Problem("SPEC000", $"Expected a regular {path} of at most 64 KiB.");
+        return File.ReadAllBytes(path);
+    }
+
+    public static (Policy Policy, byte[] Bytes) Read(string path = FileName)
+    {
+        var bytes = ReadPolicy(path);
+        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies");
         root["version"].Version();
         root["profile"].Require("fcis-core");
         var accepted = new List<string>();
@@ -110,8 +151,10 @@ internal static class Configuration
                 if (accepted.Contains(name)) throw item.Error("SPEC006", "Duplicate generator");
                 accepted.Add(name);
             }
-        var policy = new Policy(Project(root["project"].Text()),
-            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted], ReviewEntities(root));
+        var project = Project(root["project"].Text());
+        var policy = new Policy(project,
+            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted],
+            ReviewEntities(root), path, AllowedProjects(root, project));
         return (policy, bytes);
     }
 

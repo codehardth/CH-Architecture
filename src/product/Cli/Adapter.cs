@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Architecture.Plugins;
@@ -25,7 +26,7 @@ internal static class Adapter
         let entity = policy.ReviewEntities.Single(e => e.Name == u.Name)
         orderby entity.Line, entity.Column
         select new Diagnostic("SPEC007", "warning", $"{u.Name} has no effect, {u.Reason}.",
-            Configuration.FileName, entity.Line, entity.Column);
+            policy.PolicyFile, entity.Line, entity.Column);
 
     // One entry per generator that the policy has not accepted. Its warning follows the unresolved setting.
     private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. Unknown(policy, receipt),
@@ -36,8 +37,18 @@ internal static class Adapter
                 $"Review it, then add {g.Name} to acceptedGenerators. First: {g.First.Message}"
         })];
 
-    private static (string Status, int Exit) Decide(Policy policy, Receipt receipt) =>
-        Engine.DecidePurity(policy.Unresolved, [.. Findings(policy, receipt).Select(d => new Finding(d.Id, d.Severity))]) switch
+    private static IEnumerable<Diagnostic> Dependencies(Policy policy, Receipt receipt)
+    {
+        if (policy.AllowedProjects == null) yield break;
+        var allowed = policy.AllowedProjects.ToImmutableArray();
+        foreach (var path in receipt.References!.Paths)
+            if (!Engine.AllowsProject(allowed, path))
+                yield return new("AR004", "error", $"Project reference to {path} is prohibited. " +
+                    "Remove the reference or review dependencies.allowProjects.", policy.Project);
+    }
+
+    private static (string Status, int Exit) Decide(Policy policy, Diagnostic[] findings) =>
+        Engine.DecideFindings(policy.Unresolved, [.. findings.Select(d => new Finding(d.Id, d.Severity))]) switch
         {
             Pass => ("pass", 0), Review => ("review", 3), Block => ("block", 1), CheckFailed => ("check-failed", 2)
         };
@@ -45,7 +56,7 @@ internal static class Adapter
     private static byte[] Encode(object reply) => JsonSerializer.SerializeToUtf8Bytes(reply, JsonSerializerOptions.Web);
 
     // Run as a built-in ch.analyzer/1 child. No executable is selected by YAML.
-    public static async Task<int> Serve()
+    public static async Task<int> Serve(string policyFile)
     {
         var request = JsonSerializer.Deserialize<Request>(Console.In.ReadToEnd(), JsonSerializerOptions.Web)!;
         if (request is not { Protocol: "ch.analyzer/1", Plugin: Name, Slot: "purity" }) return 2;
@@ -60,10 +71,10 @@ internal static class Adapter
         {
             try
             {
-                var (policy, bytes) = Configuration.Read();
+                var (policy, bytes) = Configuration.Read(policyFile);
                 if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
-                var receipt = await Compiler.Build(policy.Project, policy.ReviewEntities);
-                var decision = Decide(policy, receipt);
+                var receipt = await Compiler.Build(policy.Project, policy.ReviewEntities, policy.AllowedProjects != null);
+                var decision = Decide(policy, Findings(policy, receipt));
                 exit = decision.Exit;
                 reply["status"] = decision.Status;
                 reply["covered"] = receipt.Rules;
@@ -91,10 +102,10 @@ internal static class Adapter
         return exit;
     }
 
-    public static async Task<Report> Check()
+    public static async Task<Report> Check(string policyFile)
     {
-        var (policy, bytes) = Configuration.Read();
-        var plugin = new Plugin(Name, "dotnet", [typeof(Adapter).Assembly.Location, "--adapter"], Environment.CurrentDirectory);
+        var (policy, bytes) = Configuration.Read(policyFile);
+        var plugin = new Plugin(Name, "dotnet", [typeof(Adapter).Assembly.Location, "--adapter", policyFile], Environment.CurrentDirectory);
         Receipt? receipt = null;
         void Verify(string slot, string status, JsonElement evidence)
         {
@@ -112,7 +123,12 @@ internal static class Adapter
                 value.Diagnostics.All(d => d.Count is null or > 0) &&
                 value.Diagnostics.Sum(d => (long)(d.Count ?? 1)) == value.Findings &&
                 (value.BuildExit != 0) == value.Diagnostics.Any(d => d.Severity == "error") &&
-                Decide(policy, value).Status == status, "purity-evidence");
+                Decide(policy, Findings(policy, value)).Status == status, "purity-evidence");
+            if (policy.AllowedProjects != null)
+                Protocol.Require(value!.References is { Paths: not null } refs && refs.Count == refs.Paths.Length &&
+                    refs.Paths.All(p => !string.IsNullOrWhiteSpace(p)) &&
+                    refs.Paths.SequenceEqual(refs.Paths.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)),
+                    "project-reference-evidence");
             receipt = value;
         }
         var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify, Limit), Hash(bytes));
@@ -125,7 +141,11 @@ internal static class Adapter
                 error.GetString() : result.Failure;
             return Report.Failure(new("AR006", "error", reason ?? "Incomplete purity check."), policy.Project);
         }
-        return new(result.Check.Status, result.Check.Exit, policy.Project, result.Covered, Findings(policy, receipt),
+        // The adapter proves purity coverage. Only the host applies the project-reference policy.
+        Diagnostic[] findings = [.. Findings(policy, receipt), .. Dependencies(policy, receipt)];
+        var decision = Decide(policy, findings);
+        string[] covered = policy.AllowedProjects == null ? result.Covered : [.. result.Covered, "AR004"];
+        return new(decision.Status, decision.Exit, policy.Project, covered, findings,
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
                 new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))],
             policy.ReviewEntities.Length == 0 ? null : new Purity("pragmatic", receipt.BuildExit),
