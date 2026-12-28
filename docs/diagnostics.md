@@ -26,6 +26,8 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 | `GATE001` | Check that Git works, the full history is available and both commits are given as full SHAs |
 | `GATE002` | Check that both commits have a policy at the same path with the same profile. When introducing a policy, use `check` in the first pull request |
 | `GATE003` | Review the policy diff, including comments and line endings. A changed rule can hide findings or report old ones as added. See [how to read a gate result](ci-cd.md#pull-request-gate) |
+| `DASH001` | The [team manifest](dashboard.md#contract) is unreadable or contradicts itself. Fix it first, because no dashboard is written |
+| `DASH002` | One report is missing, damaged or from another revision. The message names the reason. Generate that report again or correct its manifest entry |
 
 <a id="large-reports"></a>
 ## Reports with thousands of findings

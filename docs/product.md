@@ -65,6 +65,10 @@ To replay a PR locally, pack a separate feed in a checkout of the target SHA. Fr
 
 The self-check job also opens the disposable solution probe in Chrome with networking disabled. To repeat it after the local checks above, install Chrome and `playwright==1.55.0` for Python, then run `python3 tests/product/report_browser.py ../ch-reports`. The CLI itself requires neither Playwright nor an installed browser.
 
+## Reproduce the team dashboard
+
+With the same packaged feed, self-check reports, Chrome and Playwright, run `python3 tests/product/dashboard.py ../ch-feed ../ch-reports`. This installs the tool in a temporary directory, feeds it the two Product checks and three disposable probes, and tests offline filtering and JSON export. CI includes `dashboard-demo.html` in **product-self-check**. Its demo repositories deliberately block or request review. The Product results are separate. See [input format and exit codes](dashboard.md).
+
 ## Reproduce the editor checks
 
 With Node.js 24 and the feed built above, run the same comparison as CI. The tests install the YAML language service and JSON Schema validator locally. The CLI itself needs neither Node.js nor a network connection for validation.

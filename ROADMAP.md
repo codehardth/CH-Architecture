@@ -26,7 +26,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 | DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | [Offline reports](docs/cli-reference.md#html-reports) for check, gate and validate with filters, location links and JSON export |
 | DEV-10 | High | Require a reason and expiry for policy exceptions and flag expired entries. | [Time-limited exceptions](docs/policy-reference.md#time-limited-exceptions) for direct references and individual Core warnings |
 | DEV-11 | Medium | Surface diagnostics and configuration help in IDEs, starting with VS Code. | [VS Code preview](docs/getting-started.th.md#vscode) with CLI diagnostics, policy help and opt-in validation on save |
-| DEV-12 | Medium | Aggregate versioned results across repositories in a team dashboard. | Planned |
+| DEV-12 | Medium | Aggregate versioned results across repositories in a team dashboard. | [Offline team dashboard](docs/dashboard.md) for versioned check and gate reports |
 
 ### FCIS adoption
 
