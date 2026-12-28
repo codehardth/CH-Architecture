@@ -10,6 +10,7 @@
 | [Database](#database) | ขอบเขตการเข้าถึงฐานข้อมูล |
 | [Messaging](#messaging) | สัญญาข้อความ การส่งซ้ำ การกู้คืน และสิทธิ์เผยแพร่ event |
 | [Discovery](#discovery) | โมเดลกลางของสิ่งที่ตรวจพบ แหล่งที่มา และข้อมูลที่ยังยืนยันไม่ได้ |
+| [IAM](#iam) | ตรวจ Authentication และ Authorization จากการตั้งค่าของแอปและผลการทดสอบ |
 | [SonarQube](#sonarqube) | การเทียบผล นำเข้า finding และบังคับใช้ Quality Gate |
 
 ดู [ลำดับงานวิจัย](../ROADMAP.md#research-sequence) สำหรับหัวข้อที่วางแผนไว้ รวมถึง [IAM](../ROADMAP.md#identity-and-access-management-track) และ [Discovery](../ROADMAP.md#architecture-discovery-track) หากต้องการนำ CLI ไปใช้กับโปรเจกต์ของทีม ให้เริ่มที่ [คู่มือใช้งาน](../docs/getting-started.th.md)
@@ -97,6 +98,12 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DISC01 · Unified discovery model](discovery/poc-disc01/README.md) | Can a shared graph retain source locations and uncertainty while reproducing existing policy results? | .NET 10.0.405 + Python 3.12 | [Example graph](discovery/poc-disc01/results/graph.json) · [23 MQ06 replays and 46 checks](discovery/poc-disc01/results/outcomes.md) |
 | [POC-DISC02 · ASP.NET Core endpoints](discovery/poc-disc02/README.md) | How do route declarations, inherited policies and anonymous overrides compare with observed requests when fallback changes? | .NET 10.0.405 | [DISC01 graph](discovery/poc-disc02/results/graph.json) · [442 requests and 23 controls](discovery/poc-disc02/results/outcomes.md) |
 | [POC-DISC03 · Keycloak configuration](discovery/poc-disc03/README.md) | Can a realm export preserve role namespaces, scope mappings and mapper settings while keeping sensitive fields out of reports? | .NET 10.0.405 + Keycloak 26.8.4 + Java 21 + Python 3.12 | [Round trip](discovery/poc-disc03/results/keycloak.json) · [53 controls](discovery/poc-disc03/results/outcomes.md) · [DISC01 graph](discovery/poc-disc03/results/graph.json) |
+
+## IAM
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-IAM01 · Authentication boundary](iam/poc-iam01/README.md) | Can we discover JWT validation settings and the selected scheme for each endpoint without a policy file? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [132 requests and 47 controls](iam/poc-iam01/results/outcomes.md) · [Keycloak test](iam/poc-iam01/verify_keycloak.py) |
 
 ## SonarQube
 

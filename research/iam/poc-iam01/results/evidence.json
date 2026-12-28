@@ -1,0 +1,861 @@
+{
+  "requests": 132,
+  "rows": [
+    {
+      "fallback": false,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /audit",
+          "policy": "Explicit",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 200,
+        "Billing": 401,
+        "NoStaff": 403,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": false,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /billing",
+          "policy": "Explicit",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": true,
+          "schemes": [
+            {
+              "name": "BillingJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 401,
+        "Billing": 200,
+        "NoStaff": 401,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": false,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /info",
+          "policy": "None",
+          "anonymous": false,
+          "requiresIdentity": false,
+          "policySchemes": false,
+          "schemes": [],
+          "unresolved": []
+        },
+        "verdict": "Review",
+        "findings": [
+          {
+            "level": "Review",
+            "code": "NoPolicy",
+            "scheme": null
+          }
+        ]
+      },
+      "status": {
+        "None": 200,
+        "Orders": 200,
+        "Billing": 200,
+        "NoStaff": 200,
+        "OtherIssuer": 200,
+        "OtherAudience": 200,
+        "MissingAudience": 200,
+        "NoExpiry": 200,
+        "Expired": 200,
+        "Future": 200,
+        "OtherSigner": 200
+      }
+    },
+    {
+      "fallback": false,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /orders/list",
+          "policy": "Default",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 200,
+        "Billing": 401,
+        "NoStaff": 200,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": false,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /orders/status",
+          "policy": "Default",
+          "anonymous": true,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Review",
+        "findings": [
+          {
+            "level": "Review",
+            "code": "AllowAnonymous",
+            "scheme": null
+          }
+        ]
+      },
+      "status": {
+        "None": 200,
+        "Orders": 200,
+        "Billing": 200,
+        "NoStaff": 200,
+        "OtherIssuer": 200,
+        "OtherAudience": 200,
+        "MissingAudience": 200,
+        "NoExpiry": 200,
+        "Expired": 200,
+        "Future": 200,
+        "OtherSigner": 200
+      }
+    },
+    {
+      "fallback": false,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /profile",
+          "policy": "Default",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 200,
+        "Billing": 401,
+        "NoStaff": 200,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": true,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /audit",
+          "policy": "Explicit",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 200,
+        "Billing": 401,
+        "NoStaff": 403,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": true,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /billing",
+          "policy": "Explicit",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": true,
+          "schemes": [
+            {
+              "name": "BillingJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 401,
+        "Billing": 200,
+        "NoStaff": 401,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": true,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /info",
+          "policy": "Fallback",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 200,
+        "Billing": 401,
+        "NoStaff": 200,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": true,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /orders/list",
+          "policy": "Default",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 200,
+        "Billing": 401,
+        "NoStaff": 200,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    },
+    {
+      "fallback": true,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /orders/status",
+          "policy": "Default",
+          "anonymous": true,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Review",
+        "findings": [
+          {
+            "level": "Review",
+            "code": "AllowAnonymous",
+            "scheme": null
+          }
+        ]
+      },
+      "status": {
+        "None": 200,
+        "Orders": 200,
+        "Billing": 200,
+        "NoStaff": 200,
+        "OtherIssuer": 200,
+        "OtherAudience": 200,
+        "MissingAudience": 200,
+        "NoExpiry": 200,
+        "Expired": 200,
+        "Future": 200,
+        "OtherSigner": 200
+      }
+    },
+    {
+      "fallback": true,
+      "inspection": {
+        "route": {
+          "endpoint": "GET /profile",
+          "policy": "Default",
+          "anonymous": false,
+          "requiresIdentity": true,
+          "policySchemes": false,
+          "schemes": [
+            {
+              "name": "RealmJwt",
+              "handler": "JwtBearer",
+              "forwarded": false,
+              "jwt": {
+                "requireSignedTokens": true,
+                "validateSigningKey": true,
+                "keySource": true,
+                "validateIssuer": true,
+                "issuerSource": true,
+                "validateAudience": true,
+                "requireAudience": true,
+                "audienceSource": true,
+                "validateLifetime": true,
+                "requireExpiration": true,
+                "clockSkewSeconds": 30,
+                "usesMetadata": false,
+                "secureMetadata": false,
+                "customMetadata": false,
+                "customValidation": false
+              }
+            }
+          ],
+          "unresolved": []
+        },
+        "verdict": "Configured",
+        "findings": []
+      },
+      "status": {
+        "None": 401,
+        "Orders": 200,
+        "Billing": 401,
+        "NoStaff": 200,
+        "OtherIssuer": 401,
+        "OtherAudience": 401,
+        "MissingAudience": 401,
+        "NoExpiry": 401,
+        "Expired": 401,
+        "Future": 401,
+        "OtherSigner": 401
+      }
+    }
+  ],
+  "controls": [
+    {
+      "test": "Core SignedTokenNotRequired",
+      "verdict": "Block",
+      "code": "SignedTokenNotRequired"
+    },
+    {
+      "test": "Core SigningKeyValidationOff",
+      "verdict": "Review",
+      "code": "SigningKeyValidationOff"
+    },
+    {
+      "test": "Core KeySourceUnknown",
+      "verdict": "Review",
+      "code": "KeySourceUnknown"
+    },
+    {
+      "test": "Core IssuerValidationOff",
+      "verdict": "Block",
+      "code": "IssuerValidationOff"
+    },
+    {
+      "test": "Core IssuerUnknown",
+      "verdict": "Review",
+      "code": "IssuerUnknown"
+    },
+    {
+      "test": "Core AudienceValidationOff",
+      "verdict": "Block",
+      "code": "AudienceValidationOff"
+    },
+    {
+      "test": "Core AudienceNotRequired",
+      "verdict": "Block",
+      "code": "AudienceNotRequired"
+    },
+    {
+      "test": "Core AudienceUnknown",
+      "verdict": "Review",
+      "code": "AudienceUnknown"
+    },
+    {
+      "test": "Core LifetimeValidationOff",
+      "verdict": "Block",
+      "code": "LifetimeValidationOff"
+    },
+    {
+      "test": "Core ExpirationNotRequired",
+      "verdict": "Block",
+      "code": "ExpirationNotRequired"
+    },
+    {
+      "test": "Core LongClockSkew",
+      "verdict": "Review",
+      "code": "LongClockSkew"
+    },
+    {
+      "test": "Core InsecureMetadata",
+      "verdict": "Block",
+      "code": "InsecureMetadata"
+    },
+    {
+      "test": "Core CustomMetadataClient",
+      "verdict": "Review",
+      "code": "CustomMetadataClient"
+    },
+    {
+      "test": "Block takes precedence over review",
+      "verdict": "Block",
+      "code": "IssuerValidationOff"
+    },
+    {
+      "test": "Unresolvable authentication scheme",
+      "verdict": "Review",
+      "code": "NoAuthenticateScheme"
+    },
+    {
+      "test": "No endpoints mapped",
+      "verdict": "Review",
+      "code": "EmptyInventory"
+    },
+    {
+      "test": "Named policy missing",
+      "verdict": "CheckFailed",
+      "code": "MissingPolicy"
+    },
+    {
+      "test": "Explicit scheme missing",
+      "verdict": "CheckFailed",
+      "code": "MissingScheme"
+    },
+    {
+      "test": "Policy selects two schemes",
+      "verdict": "Review",
+      "code": "MultipleSchemes"
+    },
+    {
+      "test": "JWT handler without audience",
+      "verdict": "Review",
+      "code": "AudienceUnknown"
+    },
+    {
+      "test": "Cookie handler",
+      "verdict": "Review",
+      "code": "UnverifiedHandler"
+    },
+    {
+      "test": "Forwarded handler",
+      "verdict": "Review",
+      "code": "ForwardedScheme"
+    },
+    {
+      "test": "JWT event callback",
+      "verdict": "Review",
+      "code": "CustomValidation"
+    },
+    {
+      "test": "Manager reads metadata over HTTP",
+      "verdict": "Block",
+      "code": "InsecureMetadata"
+    },
+    {
+      "test": "Claims without explicit identity requirement",
+      "verdict": "Review",
+      "code": "NoExplicitIdentityRequirement"
+    },
+    {
+      "test": "Inline policy",
+      "verdict": "Review",
+      "code": "UnresolvedPolicy"
+    },
+    {
+      "test": "Authenticate differs from challenge",
+      "verdict": "Configured",
+      "code": "api"
+    },
+    {
+      "test": "Authority without metadata download",
+      "verdict": "Configured",
+      "code": "metadata"
+    },
+    {
+      "test": "Handler that approves every requirement",
+      "verdict": "Review",
+      "code": "BroadAuthorizationHandler, 200 without a token"
+    },
+    {
+      "test": "Typed handler that overrides the entry point",
+      "verdict": "Review",
+      "code": "BroadAuthorizationHandler, 200 without a token"
+    },
+    {
+      "test": "Handler typed to any requirement",
+      "verdict": "Review",
+      "code": "BroadAuthorizationHandler, 200 without a token"
+    },
+    {
+      "test": "Handler for one application requirement",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Replaced policy evaluator",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced authorization service",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced authorization result handler",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced authentication service",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced scheme provider",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 401 without a token"
+    },
+    {
+      "test": "Security service that cannot be created",
+      "verdict": "Review",
+      "code": "UnresolvedSecurityService"
+    },
+    {
+      "test": "Lambda handler",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Health check without a handler method",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Route open to every method",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Custom algorithm check",
+      "verdict": "Review",
+      "code": "CustomValidation, 401 without a token"
+    },
+    {
+      "test": "Custom token type check",
+      "verdict": "Review",
+      "code": "CustomValidation, 401 without a token"
+    },
+    {
+      "test": "Custom replay check",
+      "verdict": "Review",
+      "code": "CustomValidation, 401 without a token"
+    },
+    {
+      "test": "Options that throw an unexpected exception",
+      "verdict": "CheckFailed",
+      "code": "InvalidOptions"
+    },
+    {
+      "test": "Metadata client that accepts any certificate",
+      "verdict": "Review",
+      "code": "CustomMetadataClient"
+    },
+    {
+      "test": "Own metadata manager over HTTPS",
+      "verdict": "Review",
+      "code": "CustomMetadataClient"
+    }
+  ]
+}

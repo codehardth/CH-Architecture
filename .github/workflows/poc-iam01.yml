@@ -1,0 +1,47 @@
+name: POC-IAM01 zero-configuration authentication
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/iam/poc-iam01/**'
+      - 'research/discovery/poc-disc02/Core/**'
+      - 'research/discovery/poc-disc02/Directory.Build.props'
+      - 'research/discovery/poc-disc02/EndpointReader.cs'
+      - 'research/discovery/poc-disc03/fixtures/realm.json'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-iam01.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: research/iam/poc-iam01
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/iam/poc-iam01/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: dotnet restore Iam01.csproj
+      - run: dotnet build Iam01.csproj -c Release --no-restore
+      - name: Verify JWT outcomes, policy selection and snapshots
+        run: dotnet run -c Release --no-build -- --check
+      - name: Inspect an independent consumer without YAML
+        run: python3 verify_zero.py
+      - name: Exercise both audiences against a disposable local Keycloak
+        run: python3 verify_keycloak.py

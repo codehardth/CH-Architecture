@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <!-- Pin the patched transitive dependency instead of the 10.0.2 minimum. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <ProjectReference Include="../Core/Boundary.Core.csproj" />
+    <ProjectReference Include="../../../discovery/poc-disc02/Core/Endpoint.Core.csproj" />
+    <Compile Include="../../../discovery/poc-disc02/EndpointReader.cs" Link="Discovery/EndpointReader.cs" />
+  </ItemGroup>
+</Project>
