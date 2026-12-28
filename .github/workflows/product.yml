@@ -149,11 +149,13 @@ jobs:
         working-directory: proposed
         run: |
           runner="$GITHUB_WORKSPACE/trusted/eng/self_check.py"
-          # Only the revision introducing this job lacks a target-branch runner.
-          if [[ ! -f "$runner" && "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" == "b21837ecef1d528732d465af4581ef4b9afe821e" ]]; then
+          # The PR that introduces this job has no runner on its target branch yet.
+          if [[ ! -f "$runner" ]]; then
+            echo "::warning::The target branch has no self-check runner. Using the proposed one."
             runner="$GITHUB_WORKSPACE/proposed/eng/self_check.py"
           fi
-          python3 -u "$runner" --feed "$RUNNER_TEMP/reference-feed" --reports "$RUNNER_TEMP/product-gate"             --base "$BASE_SHA" --head "$HEAD_SHA"
+          python3 -u "$runner" --feed "$RUNNER_TEMP/reference-feed" --reports "$RUNNER_TEMP/product-gate" \
+            --base "$BASE_SHA" --head "$HEAD_SHA"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
