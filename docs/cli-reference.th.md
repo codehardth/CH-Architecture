@@ -72,6 +72,7 @@ ch-arch check --format sarif > core.sarif
 
 ดู `status` ก่อนอ่าน `diagnostics` และ [ตรวจว่ารายงานถูกสรุปหรือไม่](diagnostics.th.md#large-reports) สำหรับ JSON จาก baseline ที่สำเร็จ ให้ดู `scanStatus` กับ `exit` แยกกัน
 
+<a id="html-reports"></a>
 ## รายงาน HTML
 
 ```bash

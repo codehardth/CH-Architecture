@@ -264,6 +264,16 @@ flowchart TD
 
 **รายงานขนาดใหญ่** ถ้า JSON มี `summary` ตัวตรวจ Core รวมปัญหาที่คล้ายกันไว้ในรายการเดียว อ่าน `summary.findings` และ `count` ของแต่ละกลุ่มแทนการนับบรรทัด ดู [วิธีนับและข้อจำกัดของ Baseline](diagnostics.th.md#large-reports)
 
+### อ่านรายงานแบบออฟไลน์
+
+```bash
+ch-arch check --format html > architecture.html
+```
+
+ลองเปิดไฟล์หลังเพิ่มการอ่านนาฬิกาใน [ข้อ 2](#demo) ค้นหา `FC012` แล้วกด **Download JSON** เพื่อเก็บข้อมูลรอบเดียวกัน คำสั่งนี้ยังคืน 1 เมื่อมีปัญหาที่บล็อก ดู [วิธีอ่านผลของแต่ละคำสั่ง](cli-reference.th.md#html-reports)
+
+ถ้าต้องทยอยแก้โค้ด ให้เลือกว่าจะติดตามจำนวนปัญหาเดิม หรืออนุญาตเฉพาะจุดที่มีวันสิ้นสุด ดู [ตัวอย่างเปรียบเทียบทั้งสองวิธี](use-cases.md#legacy)
+
 <a id="baseline"></a>
 ### เก็บปัญหาเดิมไว้ใน baseline
 
@@ -334,13 +344,13 @@ ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 3. ตรวจว่า Core อ้างถึง analyzer เวอร์ชันเดียวกับใน `manifest.json` ถ้าเป็น PR แรกที่เพิ่ม policy ให้ใช้ `mode: check` ก่อน หลัง merge ค่อยเปลี่ยนเป็น `auto`
 4. ตั้งให้ job นี้ต้องผ่านก่อน merge สำหรับ Azure Repos ให้ผูก pipeline กับ **Build validation** ใน branch policy ด้วย
 
-โหมด `auto` ใช้ `gate` กับ PR และ merge queue ของ GitHub ส่วนการ build ปกติใช้ `check` ถ้า PR ให้ข้อมูล commit ไม่ครบ หรือใช้ event ที่เทมเพลตไม่รองรับ เช่น `pull_request_target` งานจะล้มเหลวเพื่อให้ตรวจสาเหตุ
+โหมด `auto` ใช้ `gate` กับ PR และ merge queue ของ GitHub ส่วนการ build ปกติใช้ `check` หรือ `baseline diff` ถ้ากำหนดไฟล์ baseline ไว้ ถ้า PR ให้ข้อมูล commit ไม่ครบ หรือใช้ event ที่เทมเพลตไม่รองรับ เช่น `pull_request_target` งานจะล้มเหลวเพื่อให้ตรวจสาเหตุ
 
 log ของงานแสดงปัญหาไม่เกิน 20 รายการแรก โดยขึ้น error ก่อน บน GitHub ดูได้จากหน้า Summary ด้วย รายงานเต็มและ `exit-code.txt` อยู่ใน artifact `architecture-report` เลือก `format: sarif` ได้
 
 | ถ้าทีมพบว่า… | ตั้งค่า |
 |---|---|
-| build ของ `main` ไม่ผ่านเพราะปัญหาเดิม | [commit baseline](baseline.th.md) แล้วกำหนด `baseline: architecture.baseline.json` งานจะไม่ผ่านเฉพาะเมื่อมีปัญหาเพิ่ม |
+| build ของ `main` ไม่ผ่านเพราะปัญหาเดิม | [commit baseline](baseline.th.md) แล้วกำหนด `baseline: architecture.baseline.json` งานจะผ่านเมื่อเทียบได้ครบและไม่มีปัญหาเพิ่ม |
 | PR ที่แก้ policy ติดที่ผล `review` (exit 3) แม้มีคนตรวจแล้ว | กำหนด `allow-review: true` บน GitHub หรือ `allowReview: true` บน Azure เพื่อให้ผ่านพร้อมคำเตือน และ[บังคับให้มีคนอนุมัติไฟล์ policy ก่อน](ci-cd.md#results-that-need-a-review) |
 | restore ไม่ผ่านเพราะใช้ NuGet feed ส่วนตัว | ส่ง secret `nuget-credentials` บน GitHub หรือ `setupSteps` บน Azure ตาม[ตัวอย่าง](ci-cd.md#private-nuget-feeds) |
 

@@ -68,9 +68,79 @@ dotnet remove Domain/Core.csproj reference Web/Api.csproj
 ch-arch check --policy solution.yaml
 ```
 
-## 3. เริ่มตรวจระบบเก่าโดยยังแก้ปัญหาได้ไม่ครบ
+<a id="legacy"></a>
+## 3. เริ่มตรวจระบบเก่าที่ยังแก้ไม่ครบ
 
-สมมติ `check` รายงานการอ่านเวลาที่ทีมรับทราบอยู่แล้วหนึ่งจุด เก็บผลด้วย `baseline create` แล้วใช้ `baseline diff` หลังแก้โค้ด การเลื่อนบรรทัดอย่างเดียวจะยังเป็นรายการเดิม การเพิ่มจุดอ่านในเมธอดเดียวกันจะนับเพิ่มอีกหนึ่งจุด ดู [ตัวอย่างก่อนและหลังแก้พร้อม exit code](baseline.th.md)
+สมมติร้านต้องใช้เวลาหนึ่งรอบพัฒนาเพื่อย้ายการอ่านข้อมูลไปที่ Store ระหว่างนี้ `Web/Api.csproj` ยังอ้างถึง `Domain/Core.csproj` โดยตรง ลองทำต่อจาก [ข้อ 2](#solution) เมื่อ `check` ผ่านและเหลือเฉพาะสองเส้นที่อนุญาต
+
+```bash
+dotnet add Web/Api.csproj reference Domain/Core.csproj
+ch-arch check --policy solution.yaml --format html > before.html
+```
+
+คำสั่งสุดท้ายควรคืน 1 เปิด `before.html` แล้วค้นหา `AR004` จะพบต้นทาง API และปลายทาง Core ให้เลือกวิธีตามสิ่งที่ทีมต้องการตัดสิน
+
+```mermaid
+flowchart TD
+    Q{"ทีมต้องการตรวจอะไร"}
+    Q -->|หนี้เดิมเพิ่มไหม| B["baseline diff"]
+    Q -->|PR เพิ่มอะไร| G["gate"]
+    Q -->|ต้องให้ check ผ่านชั่วคราว| E{"ยกเว้นได้หรือไม่"}
+    B --> Count["เทียบกับ snapshot"]
+    G --> Commits["เทียบ merge base กับ head"]
+    E -->|ได้| Permit["ระบุจุด เหตุผล และวันหมดอายุ"]
+    E -->|ไม่ได้| Fix["แก้โค้ดหรือ reference"]
+```
+
+### ติดตามปัญหาเดิมด้วย Baseline
+
+หากทีมต้องการเห็นปัญหาเดิมในรายงานเต็มต่อไป ให้ตรวจรายการแล้วสร้าง snapshot ครั้งเดียว ใช้ชื่อไฟล์ใหม่และเก็บไฟล์ไว้ใน Git
+
+```bash
+ch-arch baseline create --policy solution.yaml --baseline shop.baseline.json
+ch-arch baseline diff --policy solution.yaml --baseline shop.baseline.json
+```
+
+รอบนี้ `check` ยังบล็อก แต่ `diff` คืน 0 เพราะมี `1 existing` และ `0 added` เมื่อเอา reference ออกแล้ว `diff` จะรายงาน `1 resolved` จึงค่อยรัน `ch-arch baseline update --policy solution.yaml --baseline shop.baseline.json` และรีวิวไฟล์ที่เปลี่ยน ดู [ตัวอย่างเพิ่มปัญหาในเมธอดเดิม](baseline.th.md) ส่วน [gate](ci-cd.th.md#pull-request-gate) สแกนสอง commit ใหม่ จึงไม่ใช้จำนวนที่ทีมบันทึกไว้ใน snapshot
+
+<a id="exception"></a>
+### อนุญาตเฉพาะเส้นที่ต้องใช้ระหว่างย้ายระบบ
+
+เริ่มจากกรณีที่ `before.html` แสดง `AR004` โดยยังมีเส้น API → Core อยู่ วิธีนี้ใช้ได้โดยไม่ต้องสร้าง baseline
+
+เพิ่มส่วนต่อไปนี้ท้าย `solution.yaml` ให้ `exceptions` อยู่ระดับเดียวกับ `projects` คง `allowProjects` เดิมไว้ เลือกวันสิ้นสุดที่ทีมตกลงกัน หากวันที่ในตัวอย่างผ่านไปแล้วให้เปลี่ยนก่อนทดลอง
+
+```yaml
+exceptions:
+  - rule: AR004
+    project: Web/Api.csproj
+    target: Domain/Core.csproj
+    reason: "SHOP-42 ย้ายการอ่านข้อมูลจาก API ไปที่ Store"
+    expires: "2027-03-31"
+```
+
+```bash
+ch-arch validate --policy solution.yaml --format json
+ch-arch check --policy solution.yaml --format html > exception.html
+```
+
+| จังหวะที่ตรวจ | ผลที่ควรเห็นเมื่อไม่มีปัญหาอื่น |
+|---|---|
+| `validate` ก่อนหมดอายุ | `configured` ยืนยันรูปแบบและวันที่ ยังไม่ได้ตรวจ reference |
+| `check` ขณะยังมีเส้น API → Core | exit 0 และ `applied` ใน Evidence ของ `exception.html` ยังเปิดดู `AR004` ที่ยกเว้นได้ |
+| เอาเส้นออกขณะที่ข้อยกเว้นยังใช้ได้ | exit 0 และ `unused` ให้ลบข้อยกเว้นออกจาก policy |
+| เก็บข้อยกเว้นตัวอย่างไว้ถึง 1 เมษายน 2027 ตาม UTC | `SPEC008` และ exit 2 แม้เลิกใช้เส้นนี้แล้ว |
+
+เมื่องาน SHOP-42 เสร็จ ให้ตรวจว่าไม่ต้องใช้ข้อยกเว้นแล้ว
+
+```bash
+dotnet remove Web/Api.csproj reference Domain/Core.csproj
+ch-arch check --policy solution.yaml --format json
+```
+
+ลบรายการ `SHOP-42` ออก ถ้าไม่มีรายการอื่นให้ลบคีย์ `exceptions` ด้วย แล้วรัน `ch-arch check --policy solution.yaml` อีกครั้งก่อน commit เมื่อเปรียบเทียบกับ commit ที่มีข้อยกเว้นอยู่ การเปลี่ยน policy จะทำให้ `gate` รายงาน `GATE003` เพื่อให้คนตรวจ หากลบเฉพาะข้อยกเว้นแต่ยังคง reference ไว้ `gate` จะนับเป็นปัญหาเพิ่ม
+
+**ข้อจำกัด** ข้อยกเว้นครอบคลุม `AR004` ทีละคู่หรือคำเตือน Core [บางประเภท](policy-reference.th.md#exceptions) เท่านั้น วงจร `AR002` และการอ่านเวลาโดยตรงที่ผิดกฎ `FC012` ยังต้องแก้ หากใช้ baseline ร่วมด้วย จำนวนที่ลดลงอาจเกิดจากข้อยกเว้นที่เพิ่งมีผล ให้ตรวจหลักฐานก่อนสรุปว่าแก้โค้ดแล้ว
 
 ## 4. เมื่อรับคำสั่งซื้อ ใครตัดสินใจ ใครบันทึกผล
 

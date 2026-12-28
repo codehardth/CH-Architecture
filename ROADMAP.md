@@ -22,7 +22,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 | DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | [Create, diff and update](docs/baseline.md#finding-baselines) for Core and solution checks |
 | DEV-07 | High | Compare PR findings against the base revision and gate new violations. | [PR gate](docs/ci-cd.md#pull-request-gate) for Core and solution commits |
 | DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | [Reusable CI templates](docs/ci-cd.md#reusable-consumer-templates) for PR, merge queue and branch builds |
-| DEV-08B | High | Check Product with its own packaged CLI and analyzer. | [Product self-hosting](docs/product.md#product-self-hosting) with Core and solution baselines, an independent PR gate and JSON/SARIF evidence |
+| DEV-08B | High | Check Product with its own packaged CLI and analyzer. | [Product self-hosting](docs/product.md#product-self-hosting) with Core and solution baselines and an independent PR gate. Reports include JSON, SARIF and offline HTML. |
 | DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | [Offline reports](docs/cli-reference.md#html-reports) for check, gate and validate with filters, location links and JSON export |
 | DEV-10 | High | Require a reason and expiry for policy exceptions and flag expired entries. | [Time-limited exceptions](docs/policy-reference.md#time-limited-exceptions) for direct references and individual Core warnings |
 | DEV-11 | Medium | Surface diagnostics and configuration help in IDEs, starting with VS Code. | Planned |
@@ -32,14 +32,14 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 
 These versions describe planned scope. A completed development item can be available as a CI artifact before a tagged release. See the [distribution guide](docs/product.md#release-procedure).
 
-| Target | Scope |
-|---|---|
-| v0.1.0 | Product layout, NuGet packages, a single-project FCIS CLI with direct reference checks and the policy schema |
-| v0.2.0 | Solution checks and dependency rules across projects |
-| v0.3.0 | Baselines, PR gate and consumer CI templates |
-| v0.4.0 | HTML reports and time-limited exceptions |
-| v0.5.0 | Plugin SDK and agent integration after research validation |
-| v1.0.0 | Stable API, policy compatibility and production support criteria |
+| Target | Scope | Availability |
+|---|---|---|
+| v0.1.0 | Product layout, NuGet packages, a single-project FCIS CLI with direct reference checks and the policy schema | [CI preview](docs/getting-started.th.md#install), first publication pending |
+| v0.2.0 | Solution checks and dependency rules across projects | [Solution checks](docs/use-cases.md#solution) in CI packages |
+| v0.3.0 | Baselines, PR gate and consumer CI templates | [Baseline](docs/baseline.md) and gate in the CLI, [templates](docs/ci-cd.md#reusable-consumer-templates) in this repository |
+| v0.4.0 | HTML reports and time-limited exceptions | [HTML](docs/cli-reference.md#html-reports) and [exceptions](docs/policy-reference.md#time-limited-exceptions) in CI packages |
+| v0.5.0 | Plugin SDK and agent integration after research validation | Planned |
+| v1.0.0 | Stable API, policy compatibility and production support criteria | Planned |
 
 <a id="research"></a>
 ## R&D

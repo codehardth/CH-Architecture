@@ -23,9 +23,45 @@
 | client เดิมพังหลังแก้ API | [REST](fcis/poc-09/README.md) · [gRPC](fcis/poc-10/README.md) · [Streaming](fcis/poc-11/README.md) | สัญญาเดิม โค้ดผู้ใช้ และตัวอย่างข้อความ |
 | ผู้บริโภคประมวลผลซ้ำหรือผิดลำดับ | [MQ03–MQ08](#messaging) | สิ่งที่ broker ส่งกับผลที่ฐานข้อมูลบันทึกจริง |
 | ผู้รับข้อความยังเหมือนเดิม แต่สิทธิ์บน broker เปลี่ยนไป | [MQ09](messaging/poc-mq09/README.md) | ผู้ส่งและผู้รับจริง เทียบกับสิทธิ์ส่งและอ่านที่ RabbitMQ อนุญาต |
+| เปิด endpoint บางตัวให้คนทั่วไปเรียกได้โดยไม่ตั้งใจ | [DISC02](discovery/poc-disc02/README.md) · [IAM01](iam/poc-iam01/README.md) | การสืบทอด policy, `AllowAnonymous` และ scheme ที่ endpoint เลือก |
+| ล็อกอินแล้วผู้ใช้สิทธิ์อ่านกลับเขียนได้ | [IAM02](iam/poc-iam02/README.md) | สิทธิ์ที่ endpoint บังคับจริงกับสิทธิ์ที่ทีมคาดหวัง |
+| ต้องการรู้ว่า role มาจาก realm หรือ client ใด | [DISC03](discovery/poc-disc03/README.md) | role, scope และ mapper ในไฟล์ export จาก Keycloak |
 | แก้ policy แล้วผลตรวจที่เคยพบหายไป | [AI01](ai/poc-ai01/README.md) | ข้อกำหนดเดิมกับการเปลี่ยนแปลงที่ต้องรีวิว |
 
 ผลที่บันทึกไว้ครอบคลุมชุดทดลองของแต่ละ POC เท่านั้น ดู [สิ่งที่ติดตั้งใช้ได้ใน Product](../README.md#capabilities) และ [งานถัดไป](../ROADMAP.md#research-sequence) แยกกัน
+
+<a id="discovery-iam"></a>
+## Discovery และ IAM ตอบคำถามคนละส่วน
+
+**Discovery** เก็บสิ่งที่ตรวจพบพร้อมแหล่งที่มา [DISC01](discovery/poc-disc01/README.md) กำหนดรูปแบบกราฟกลาง [DISC02](discovery/poc-disc02/results/outcomes.md) เทียบข้อมูล endpoint ของ ASP.NET Core กับคำขอ HTTP 442 ครั้ง ส่วน [DISC03](discovery/poc-disc03/results/outcomes.md) อ่านการตั้งค่า Keycloak จาก realm export การพบ role ในไฟล์ยังบอกไม่ได้ว่า API จะบังคับใช้ role นั้น
+
+**IAM** อ่านข้อมูลจากแอปที่ลงทะเบียน route แล้ว แผนภาพนี้แสดงการตรวจในชุดทดลอง IAM02 และการทดสอบ HTTP แยกต่างหาก
+
+```mermaid
+flowchart TD
+    App["ASP.NET Core หลัง map routes"] --> Auth["IAM01 · scheme และ JWT"]
+    App --> Rules["ข้อกำหนดของ endpoint"]
+    Auth --> Inspect["IAM02 · ตรวจ role และ permission"]
+    Rules --> Inspect
+    Inspect --> Default["รายงานโดยไม่ต้องมี YAML"]
+    Inspect --> Eval["เทียบสิทธิ์ที่คาดหวัง"]
+    Intent["conventions ที่ทีมเลือกส่ง"] --> Eval
+    Fixture["ตัวอย่าง realm จาก DISC03"] --> Token["Keycloak ออก token ทดสอบ"]
+    Token --> Test["ทดสอบ HTTP กับแอป"]
+    Eval --> Compare["เทียบผลตรวจกับ HTTP"]
+    Test --> Compare
+```
+
+ตัวอย่างจาก [IAM02](iam/poc-iam02/README.md) ใช้ชื่อ policy `order.write` เหมือนกันทั้งสองรอบ รอบแรกยอมรับทั้ง `order.read` และ `order.write` ผู้มีสิทธิ์อ่านจึงสร้างคำสั่งซื้อได้ เมื่อกำหนดให้ต้องมี `order.write` ผลของผู้มีสิทธิ์อ่านเปลี่ยนจาก HTTP 200 เป็น 403 ผู้มีสิทธิ์เขียนยังได้ 200
+
+- เริ่มจาก [IAM01](iam/poc-iam01/README.md) และ IAM02 ได้โดยไม่ต้องเขียน YAML ตัวตรวจรายงานเงื่อนไขที่พบและส่งกรณีที่ตัดสินไม่ได้ให้คนทบทวน
+- หากต้องการตรวจตามกฎธุรกิจ ให้ส่ง [conventions](iam/poc-iam02/conventions.example.yaml) เข้า IAM02 เอง ตัวตรวจไม่เรียก HTTP และไม่เปลี่ยนการอนุญาตของแอป ดู [การทดสอบด้วย token จริงในชุดทดลอง](iam/poc-iam02/keycloak_access.py)
+
+### สิทธิ์ของ API กับสิทธิ์อ่านคิว
+
+[MQ09](messaging/poc-mq09/results/outcomes.md) วัดสิทธิ์ของบัญชี RabbitMQ แยกจาก Keycloak ในกรณีที่ 15 มีเพียง Inventory ที่รับ `OrderCreated` ผ่าน Wolverine แต่บัญชี Analytics ก็อ่านคิว `stock` ได้ การทดสอบจึงแยก **สิ่งที่ได้รับจริง** กับ **สิ่งที่มีสิทธิ์อ่าน** จาก 34 กรณี มี 7 กรณีที่ MQ06 ตรวจเส้นทางแล้วผ่าน แต่ MQ09 พบสิทธิ์เกินข้อตกลง
+
+ชุดทดลองเหล่านี้มีวิธีรันของตัวเอง คำสั่ง `ch-arch check` ยังไม่ตรวจ endpoint, Keycloak หรือ RabbitMQ และ `conventions` ของ IAM02 แยกจาก [Product policy v1](../docs/policy-reference.th.md)
 
 ## วิธีรัน
 

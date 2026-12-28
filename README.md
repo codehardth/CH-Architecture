@@ -14,7 +14,8 @@
 | เทสต์ผ่านบางวัน เพราะกฎธุรกิจอ่านนาฬิกาเอง | [ตรวจ Core หนึ่งโปรเจกต์](docs/getting-started.th.md#demo) | `FC012` ชี้จุดอ่านเวลา ส่วน callback ที่วิเคราะห์ไม่ได้จะได้ `FC012U` |
 | Core อ้างถึงโปรเจกต์ที่ไม่ได้รับอนุญาต | [เพิ่ม dependencies.allowProjects](docs/getting-started.th.md#dependencies) | `AR004` ระบุ reference ที่ผิดกฎ แม้ยังไม่มีโค้ดเรียกใช้ |
 | ต้องการให้ทุกโปรเจกต์มีทิศทางการอ้างอิงที่ชัดเจน | [ตรวจ Solution](docs/use-cases.md#solution) | `AR004` ระบุเส้นที่ผิดกฎ และ `AR002` แสดงเส้นทางที่วนกลับมา |
-| ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.th.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
+| ระบบเดิมมีปัญหาหลายร้อยจุด | [ทยอยแก้ด้วย Baseline](docs/use-cases.md#legacy) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
+| ต้องคง reference ผิดชั้นไว้ระหว่างย้ายระบบ | [กำหนดข้อยกเว้นชั่วคราว](docs/use-cases.md#exception) | จำกัดเฉพาะคู่โปรเจกต์ ระบุเหตุผลและวันหมดอายุ |
 | อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.th.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
 | อยากตรวจ YAML ก่อนรอ build | [ตั้งค่า IntelliSense และ validate](docs/getting-started.th.md#editor) | ตรวจรูปแบบไฟล์และ path ได้โดยไม่ต้อง build |
 
@@ -50,7 +51,17 @@ ch-arch check
 | 2 · check-failed | ได้ข้อมูลไม่ครบ | ตรวจ policy, restore, build และ analyzer |
 | 3 · review | ต้องให้คนตรวจเพิ่ม | ตามดู callback, entity หรือ generator ที่รายงาน |
 
-รายงานมีทั้ง text, JSON และ SARIF ดู [วิธีอ่านผล](docs/diagnostics.th.md) และ [ใช้ผลตรวจใน CI](docs/ci-cd.th.md) คำสั่ง `baseline diff` มี [เกณฑ์คืน exit แยกจาก check](docs/baseline.th.md)
+### เปิดรายงานและนำกฎเข้า CI
+
+```bash
+ch-arch check --format html > architecture.html
+```
+
+เปิด `architecture.html` แบบออฟไลน์เพื่อค้นหารหัส กรองปัญหา และดาวน์โหลด JSON จากการตรวจรอบเดียวกัน คำสั่งยังคืน exit code เดิมแม้เขียนไฟล์สำเร็จ [HTML](docs/cli-reference.th.md#html-reports) ใช้ได้กับ `validate`, `check` และ `gate` ส่วน [baseline](docs/baseline.th.md) ใช้ text หรือ JSON
+
+ใช้ [เทมเพลต GitHub Actions หรือ Azure Pipelines](docs/ci-cd.th.md#templates) เพื่อให้ CI ตรวจด้วย policy เดียวกับบนเครื่อง เริ่มด้วย `mode: check` ใน PR ที่เพิ่ม policy ครั้งแรก แล้วเปลี่ยนเป็น `auto` หลัง merge เพื่อบล็อกปัญหาใหม่ใน PR ถัดไป
+
+โครงการนี้ [ใช้แพ็กเกจของตัวเองตรวจ Product](docs/architecture.md#self-hosting) ทั้งการตรวจ Core และกราฟโปรเจกต์ พร้อมตรวจ PR ซ้ำด้วยเครื่องมือที่สร้างจากสาขาปลายทาง
 
 ## สถานะและเอกสาร
 
@@ -64,7 +75,7 @@ ch-arch check
 <a id="roadmap"></a>
 <a id="product-development"></a>
 
-**Product Preview** รองรับการตรวจ Core, กราฟ Solution, Baseline และ PR gate ดู [สถานะตามรุ่นเป้าหมาย](CHANGELOG.md) และ [งานที่กำลังพัฒนา](ROADMAP.md#product-development) แพ็กเกจจาก CI มีเวอร์ชันอยู่ใน `manifest.json` ใช้ CLI และ analyzer จากชุดเดียวกัน
+**Product Preview** ดู [สิ่งที่ใช้ได้ใน main](CHANGELOG.md) และ [เป้าหมายแต่ละรุ่น](ROADMAP.md#release-targets) เมื่อติดตั้งจาก CI ให้ยึดเวอร์ชันใน `manifest.json` และใช้ CLI กับ analyzer จากชุดเดียวกัน
 
 <a id="rd"></a>
 <a id="research"></a>
@@ -81,6 +92,6 @@ ch-arch check
 <a id="experiments"></a>
 <a id="try-the-gate"></a>
 
-**งานวิจัย** เช่น [การใช้ type ข้ามเลเยอร์](docs/use-cases.md#try-the-gate), [REST และ gRPC](research/README.md#fcis) และ [Wolverine กับ RabbitMQ](research/README.md#messaging) มีชุดทดลองเฉพาะ ผลเหล่านี้ยังอยู่นอกขอบเขตของ `ch-arch check` ดูแผนแต่ละสายใน [Roadmap](ROADMAP.md#research) เช่น [Framework](ROADMAP.md#framework-implementation) · [AI](ROADMAP.md#ai-coding-and-architecture-governance) · [Database](ROADMAP.md#database-track) · [Messaging](ROADMAP.md#messaging-track) · [IAM](ROADMAP.md#identity-and-access-management-track) · [Discovery](ROADMAP.md#architecture-discovery-track) · [SonarQube](ROADMAP.md#sonarqube-community-build-track)
+**งานวิจัย** เช่น [การใช้ type ข้ามเลเยอร์](docs/use-cases.md#try-the-gate), [REST และ gRPC](research/README.md#fcis), [การค้นหา endpoint และการตรวจสิทธิ์](research/README.md#discovery-iam) และ [สิทธิ์บน RabbitMQ](research/messaging/poc-mq09/README.md) มีชุดทดลองแยกจาก `ch-arch check` ดู [แผน R&D](ROADMAP.md#research)
 
 [MIT License](LICENSE)
