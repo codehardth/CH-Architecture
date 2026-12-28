@@ -84,7 +84,7 @@ flowchart LR
 | 2 | `check-failed` | ตรวจ YAML, restore, build และการโหลด analyzer เพราะยังสรุปผลไม่ได้ |
 | 3 | `review` | ให้คนตรวจจุดที่ยังสรุปไม่ได้ เช่น callback ที่ผู้เรียกส่งเข้ามา |
 
-**ขอบเขตของ preview** คำสั่ง `ch-arch check` ตรวจความบริสุทธิ์ของ Core ตามกฎที่รองรับเท่านั้น การตรวจข้ามเลเยอร์และสัญญา API ใช้คำสั่งของแต่ละ POC แยกกัน แม้ไฟล์ตั้งค่าจะชื่อ `architecture.yaml` เหมือนกัน โครงสร้างของไฟล์ก็ต่างกัน
+**ขอบเขตของ preview** คำสั่ง `ch-arch check` ตรวจ purity และเลือกตรวจ [ProjectReference ของ Core](docs/getting-started.th.md#dependencies) ได้ในรอบเดียว การตรวจทั้งกราฟข้ามเลเยอร์และสัญญา API ใช้คำสั่งของแต่ละ POC แยกกัน แม้ไฟล์ตั้งค่าจะชื่อ `architecture.yaml` เหมือนกัน โครงสร้างของไฟล์ก็ต่างกัน
 
 ## Experiments
 
@@ -143,7 +143,7 @@ The first preview checks one C# Core project. [Product sources](src/product/) ·
 |---|---|---|---|
 | DEV-01 | Critical | Separate the pure policy Core, CLI shell and analyzer packaging. Build without POC sources. | Implemented for FCIS |
 | DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | Pipeline implemented, first publication pending |
-| DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | Planned |
+| DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | [Purity and project references](docs/product.md#policy-selection) for one Core |
 | DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | Planned |
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | Planned |
 | DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | Planned |

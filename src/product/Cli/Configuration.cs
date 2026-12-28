@@ -14,7 +14,8 @@ internal sealed class Problem(string code, string message, Diagnostic[]? diagnos
     public Diagnostic[] Diagnostics => diagnostics ?? [];
 }
 
-internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, Entity[] ReviewEntities);
+internal sealed record Policy(string Project, Unresolved Unresolved, string[] AcceptedGenerators, Entity[] ReviewEntities,
+    string PolicyFile, string[]? AllowedProjects);
 internal sealed record Entity(string Name, int Line, int Column);
 
 internal static class Configuration
@@ -91,13 +92,54 @@ internal static class Configuration
         return [.. names];
     }
 
-    public static (Policy Policy, byte[] Bytes) Read()
+    private static string[]? AllowedProjects(Node root, string project)
     {
-        var file = new FileInfo(FileName);
-        if (!file.Exists || file.LinkTarget != null || file.Length > 65536)
-            throw new Problem("SPEC000", "Expected a regular architecture.yaml of at most 64 KiB. Run ch-arch init --template fcis.");
-        var bytes = File.ReadAllBytes(FileName);
-        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators", "purity");
+        if (!root.Has("dependencies")) return null;
+        var dependencies = root["dependencies"].Map("allowProjects");
+        var allowed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in dependencies["allowProjects"].Sequence())
+        {
+            var path = item.Text();
+            try { Project(path); }
+            catch (Exception e) when (e is Problem or IOException or UnauthorizedAccessException)
+            {
+                throw item.Error("SPEC004", "Expected an existing repository-relative .csproj without symlinks");
+            }
+            if (path == project) throw item.Error("SPEC004", "A project cannot reference itself");
+            if (!allowed.Add(path)) throw item.Error("SPEC006", "Duplicate allowed project");
+        }
+        return [.. allowed];
+    }
+
+    private static byte[] ReadPolicy(string path)
+    {
+        var parts = path.Split('/');
+        if (Path.IsPathRooted(path) || path.StartsWith('-') || path.Any(c => char.IsControl(c) || c is '\\' or ':') ||
+            parts.Any(p => p is "" or "." or "..") ||
+            !(path.EndsWith(".yaml", StringComparison.Ordinal) || path.EndsWith(".yml", StringComparison.Ordinal)))
+            throw new Problem("CLI002", "Use a repository-relative YAML policy path with forward slashes.");
+        var hint = path == FileName ? " Run ch-arch init --template fcis." : "";
+        var current = ".";
+        foreach (var part in parts)
+        {
+            current = Path.Combine(current, part);
+            if (File.Exists(current) || Directory.Exists(current))
+            {
+                if (File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
+                    throw new Problem("CLI002", "Symlinks are unsupported in policy paths.");
+            }
+            else throw new Problem("SPEC000", $"Missing {path}.{hint}");
+        }
+        var file = new FileInfo(path);
+        if (!file.Exists || file.Length > 65536)
+            throw new Problem("SPEC000", $"Expected a regular {path} of at most 64 KiB.{hint}");
+        return File.ReadAllBytes(path);
+    }
+
+    public static (Policy Policy, byte[] Bytes) Read(string path = FileName)
+    {
+        var bytes = ReadPolicy(path);
+        var root = Node.Parse(Utf8.GetString(bytes).TrimStart('\uFEFF')).Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies");
         root["version"].Version();
         root["profile"].Require("fcis-core");
         var accepted = new List<string>();
@@ -110,8 +152,10 @@ internal static class Configuration
                 if (accepted.Contains(name)) throw item.Error("SPEC006", "Duplicate generator");
                 accepted.Add(name);
             }
-        var policy = new Policy(Project(root["project"].Text()),
-            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted], ReviewEntities(root));
+        var project = Project(root["project"].Text());
+        var policy = new Policy(project,
+            root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted],
+            ReviewEntities(root), path, AllowedProjects(root, project));
         return (policy, bytes);
     }
 
@@ -214,6 +258,15 @@ internal static class Configuration
     private static Problem Conflict(string where) => new("CLI003",
         $"This CLI needs {Package} at version {Pinned}. Update or remove {where}, then rerun ch-arch init --template fcis.");
 
+    // A central entry wins because the team put it there. Otherwise pin in the project and leave shared files alone.
+    private static string Pin(Packages packages) =>
+        !packages.Managed ? "Version" : packages.HasCentralVersion ? "" : "VersionOverride";
+
+    private static string Element(string pin) =>
+        $"<PackageReference Include=\"{Package}\"{(pin.Length == 0 ? "" : $" {pin}=\"{Pinned}\"")} PrivateAssets=\"all\" />";
+
+    private static readonly string CentralEntry = $"<PackageVersion Include=\"{Package}\" Version=\"{Pinned}\" />";
+
     // Keep comments, formatting, BOM and line endings. Validate the XML before preparing either write.
     private static async Task<(string Original, string Updated)> Prepare(string path)
     {
@@ -222,14 +275,12 @@ internal static class Configuration
         var packages = await Evaluate(path);
         if (packages.HasReference) return (text, text);
         if (existing != null) throw Conflict("the inactive reference in the project");
-        // A central entry wins because the team put it there. Otherwise pin in the project and leave shared files alone.
-        var pin = !packages.Managed ? "Version" : packages.HasCentralVersion ? "" : "VersionOverride";
+        var pin = Pin(packages);
         if (pin == "VersionOverride" && !packages.Override)
-            throw new Problem("CLI003", $"Version overrides are disabled here. Add <PackageVersion Include=\"{Package}\" Version=\"{Pinned}\" /> to {packages.File}, then rerun ch-arch init --template fcis.");
+            throw new Problem("CLI003", $"Version overrides are disabled here. Add {CentralEntry} to {packages.File}, then rerun ch-arch init --template fcis.");
 
         var nl = text.Contains("\r\n") ? "\r\n" : "\n";
-        var version = pin.Length == 0 ? "" : $" {pin}=\"{Pinned}\"";
-        var item = $"  <ItemGroup>{nl}    <PackageReference Include=\"{Package}\"{version} PrivateAssets=\"all\" />{nl}  </ItemGroup>{nl}";
+        var item = $"  <ItemGroup>{nl}    {Element(pin)}{nl}  </ItemGroup>{nl}";
         var end = text.LastIndexOf("</Project>", StringComparison.Ordinal);
         string updated;
         if (root.IsEmpty)
@@ -245,11 +296,18 @@ internal static class Configuration
         return (text, updated);
     }
 
-    public static async Task RequireReference(string project)
+    public static async Task RequireReference(Policy policy)
     {
-        Reference(Load(project).Root);
-        if (!(await Evaluate(project)).HasReference)
+        Reference(Load(policy.Project).Root);
+        var packages = await Evaluate(policy.Project);
+        if (packages.HasReference) return;
+        if (policy.PolicyFile == FileName)
             throw new Problem("AR006", $"Missing {Package}. Run ch-arch init --template fcis.");
+        // Init only configures the project in the default policy.
+        var pin = Pin(packages);
+        var central = pin == "VersionOverride" && !packages.Override;
+        throw new Problem("AR006", $"Missing {Package} in {policy.Project}. Add {Element(central ? "" : pin)} to that project" +
+            (central ? $" and {CentralEntry} to {packages.File}." : "."));
     }
 
     public static async Task<string> Init(string? selected)

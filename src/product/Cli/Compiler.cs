@@ -11,8 +11,9 @@ internal sealed record Diagnostic(string Id, string Severity, string Message, st
     int? Count = null);
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
 internal sealed record Generator(string Name, int Findings, int Forbidden, Diagnostic First);
+internal sealed record ProjectInventory(string[] Paths, int? Count);
 internal sealed record Receipt(string Project, int BuildExit, string[] Rules, Diagnostic[] Diagnostics, Generator[] Generators,
-    Unmatched[] Unmatched, int Findings)
+    Unmatched[] Unmatched, int Findings, ProjectInventory? References = null)
 {
     // The first location per file and rule, with a count. Entity types stay apart because the policy treats them differently.
     public Receipt Summarize() => this with
@@ -27,9 +28,10 @@ internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
-    public static async Task<Receipt> Build(string project, Entity[] entities)
+    public static async Task<Receipt> Build(Policy policy)
     {
-        await Configuration.RequireReference(project);
+        var (project, entities, checkReferences) = (policy.Project, policy.ReviewEntities, policy.AllowedProjects != null);
+        await Configuration.RequireReference(policy);
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
         try
         {
@@ -42,7 +44,9 @@ internal static class Compiler
                     "--nologo", "--verbosity", "quiet", "-m:1", "-p:UseSharedCompilation=false",
                     "-p:ChArchProject=" + Path.GetFullPath(project), "-p:ChArchReport=" + report,
                     "-p:ChArchEntities=" + string.Join('|', entities.Select(e => e.Name)),
-                    "-getProperty:ChArchGeneratedPath", "-getItem:Compile,Analyzer", "-getResultOutputFile:" + evaluated }
+                    "-getProperty:ChArchGeneratedPath",
+                    checkReferences ? "-getItem:Compile,Analyzer,ProjectReference" : "-getItem:Compile,Analyzer",
+                    "-getResultOutputFile:" + evaluated }
             };
             using var child = Process.Start(info) ?? throw new Problem("AR006", "Could not start dotnet build.");
             // Build output may contain arbitrary text and must never enter the JSON channel as is.
@@ -57,10 +61,35 @@ internal static class Compiler
             var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)]);
             if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time analyzer inventory.");
             using var inventory = JsonDocument.Parse(File.ReadAllText(evaluated));
-            RequireAnalyzer(inventory.RootElement.GetProperty("Items").GetProperty("Analyzer"));
-            return receipt with { Generators = Generators(run, inventory.RootElement) };
+            var items = inventory.RootElement.GetProperty("Items");
+            RequireAnalyzer(items.GetProperty("Analyzer"));
+            return receipt with
+            {
+                Generators = Generators(run, inventory.RootElement),
+                References = checkReferences ? References(items) : null
+            };
         }
         finally { temp.Delete(recursive: true); }
+    }
+
+    // The SDK target that adds indirect references to ProjectReference during a build.
+    private const string Indirect = "Microsoft.PackageDependencyResolution";
+
+    // Observe direct Release references from the same build, including imports and unused references.
+    private static ProjectInventory References(JsonElement items)
+    {
+        if (!items.TryGetProperty("ProjectReference", out var references) || references.ValueKind != JsonValueKind.Array)
+            throw new Problem("AR006", "Missing ProjectReference inventory.");
+        var paths = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var item in references.EnumerateArray())
+        {
+            if (Configuration.Metadata(item, "DefiningProjectName") == Indirect) continue;
+            var path = Configuration.Metadata(item, "FullPath");
+            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
+                throw new Problem("AR006", "Invalid ProjectReference path.");
+            paths.Add(Path.GetRelativePath(".", path).Replace(Path.DirectorySeparatorChar, '/'));
+        }
+        return new([.. paths], paths.Count);
     }
 
     // A later import or target can override the version seen during project evaluation.
@@ -141,7 +170,7 @@ internal static class Compiler
         foreach (var row in rows)
         {
             if ((row.TryGetProperty("level", out var level) ? level.GetString() : "warning") != "note")
-                throw new Problem("AR006", $"Changed severity of {InGenerated}. Use unresolved and acceptedGenerators in architecture.yaml.");
+                throw new Problem("AR006", $"Changed severity of {InGenerated}. Use unresolved and acceptedGenerators in the selected policy.");
             // The displayed SARIF path can point to an unrelated file after #line.
             var origin = row.GetProperty("properties").GetProperty("customProperties");
             var physical = origin.GetProperty("chTree").GetString();

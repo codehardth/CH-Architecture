@@ -7,8 +7,15 @@ public sealed record Finding(string Id, string Severity);
 
 public static partial class Engine
 {
-    // A single Core project can supply purity evidence without claiming to observe a layer graph.
-    public static Decision DecidePurity(Unresolved mode, ImmutableArray<Finding> findings)
+    // Exact, repository-relative paths. The shell materializes the Release inventory first.
+    public static bool AllowsProject(ImmutableArray<string> allowed, string project)
+    {
+        foreach (var candidate in allowed)
+            if (candidate == project) return true;
+        return false;
+    }
+
+    public static Decision DecideFindings(Unresolved mode, ImmutableArray<Finding> findings)
     {
         if (findings.IsDefault || mode is not (Unresolved.Review or Unresolved.Block))
             return new CheckFailed("purity", "invalid-evidence");

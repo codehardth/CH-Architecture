@@ -13,6 +13,8 @@ dotnet tool run ch-arch check --format json
 ```
 
 The default strict policy blocks forbidden operations (FC012) and requests review for unresolved calls (FC012U).
+Use `ch-arch check --policy ci/core.yaml` to select another complete policy from the repository root.
+Add `dependencies: {allowProjects: []}` to forbid all direct project references (AR004), or list the exact project paths to allow.
 Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for review.
 Keep the analyzer feed available during restore. Commit the tool manifest, analyzer package reference and architecture.yaml.
 

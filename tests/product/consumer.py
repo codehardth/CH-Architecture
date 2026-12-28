@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -51,6 +52,8 @@ def exercise(root, feed, major):
     clean = "public static class Pricing { public static int Price(int n) => n * 100; }"
     source.write_text(clean)
     policy = app / "architecture.yaml"
+    missing = check("check-failed", 2, "SPEC000")["diagnostics"][0]
+    expect("ch-arch init" in missing["message"], missing)
     cli("init", "--template", "fcis")
     original = project.read_bytes(), policy.read_bytes()
     expect(f'Version="[{version}]"' in project.read_text(), project.read_text())
@@ -69,7 +72,88 @@ def exercise(root, feed, major):
     check("check-failed", 2, "AR006")
     project.write_bytes(original[0])
     check("pass", 0)
-    print(f"SDK {sdk}, {version}: init twice, pass, block, SARIF, review, version mismatch and repair passed")
+    unified(app, cli, project, policy, source, clean, major)
+    print(f"SDK {sdk}, {version}: init twice, pass, block, SARIF, review, version mismatch, repair and unified policies passed")
+
+
+def unified(app, cli, project, policy, source, clean, major):
+    """Exercise the installed CLI against an imported Release-only reference."""
+    custom = "ci/core rules.yaml"
+    selected = app / custom
+    selected.parent.mkdir()
+    default = policy.read_text()
+    coverage = ["FC012", "FC012U", "AR004"]
+    rule = default + "dependencies:\n  allowProjects: "
+    selected.write_text(rule + "[]\n")
+
+    def report(status, code, *ids):
+        data = json.loads(cli("check", "--policy", custom, "--format", "json", code=code))
+        expect((data["status"], data["exit"], data["policy"]) == (status, code, custom), data)
+        expect(data["covered"] == ([] if code == 2 else coverage), data)
+        expect([d["id"] for d in data["diagnostics"]] == list(ids), data)
+        return data
+
+    # An observed empty inventory is valid. A missing policy or bad allowlist cannot fall back to default.
+    report("pass", 0)
+    target = "Contracts/Contracts.csproj"
+    contracts = app / target
+    contracts.parent.mkdir()
+    library = f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net{major}.0</TargetFramework></PropertyGroup></Project>'
+    # Core never names Shared. The SDK adds it to Core's ProjectReference items during the build.
+    (app / "Shared").mkdir()
+    (app / "Shared/Shared.csproj").write_text(library)
+    contracts.write_text(library.replace(
+        "</Project>", '<ItemGroup><ProjectReference Include="../Shared/Shared.csproj" /></ItemGroup></Project>'))
+    (app / "Directory.Build.targets").write_text(
+        """<Project><ItemGroup Condition="'$(MSBuildProjectName)' == 'Shop.Core' and '$(Configuration)' == 'Release'">
+        <Compile Remove="Contracts/**/*.cs;Shared/**/*.cs" />
+        <ProjectReference Include="Contracts/./Contracts.csproj" />
+        </ItemGroup></Project>""")
+    issue = report("block", 1, "AR004")["diagnostics"][0]
+    expect(issue["file"] == project.name and target in issue["message"], issue)
+    source.write_text(clean.replace("int n", "System.Func<int> f").replace("n * 100", "f()"))
+    report("block", 1, "FC012U", "AR004")
+    sarif = json.loads(cli("check", "--format", "sarif", "--policy", custom, code=1))["runs"][0]
+    expect([r["ruleId"] for r in sarif["results"]] == ["FC012U", "AR004"], sarif)
+    expect(sarif["properties"]["policy"] == custom and sarif["properties"]["covered"] == coverage, sarif)
+    expect(sarif["invocations"][0]["exitCode"] == 1, sarif)
+    source.write_text(clean.replace("n * 100", "System.DateTime.UtcNow.Day"))
+    report("block", 1, "FC012", "AR004")
+    source.write_text("public class Broken {")
+    report("check-failed", 2, "AR006")
+    source.write_text(clean.replace("int n", "System.Func<int> f").replace("n * 100", "f()"))
+    selected.write_text(rule + f"[{target}]\n")
+    report("review", 3, "FC012U")
+    source.write_text(clean)
+    text = cli("check", "--policy", custom)
+    expect(custom in text and "pass · " in text, text)
+    # Init configures only the default policy's project. The message for another one must be enough.
+    selected.write_text(default.replace(project.name, target) + "dependencies:\n  allowProjects: [Shared/Shared.csproj]\n")
+    message = report("check-failed", 2, "AR006")["diagnostics"][0]["message"]
+    reference = re.search("<PackageReference .*?/>", message)
+    expect(reference and target in message, message)
+    contracts.write_text(contracts.read_text().replace("</ItemGroup>", reference[0] + "</ItemGroup>"))
+    report("pass", 0)
+    selected.write_text(rule + f"[{target}, {target}]\n")
+    error = report("check-failed", 2, "SPEC006")["diagnostics"][0]
+    expect(error["file"] == custom and error["line"] > 0, error)
+    selected.write_text(rule + "[../Contracts.csproj]\n")
+    report("check-failed", 2, "SPEC004")
+    selected.unlink()
+    report("check-failed", 2, "SPEC000")
+    selected.symlink_to(policy)
+    report("check-failed", 2, "CLI002")
+    for args in (("--policy", "../architecture.yaml"), ("--policy", custom, "--policy", policy.name),
+                 ("--format", "text"), ("--policy",)):
+        bad = json.loads(cli("check", "--format", "json", *args, code=2))
+        expect(bad["status"] == "check-failed" and bad["covered"] == [], bad)
+    for args in (("--policy", "--format", "json"),
+                 ("--policy", custom, "--policy", policy.name, "--format", "json")):
+        bad = json.loads(cli("check", *args, code=2))
+        expect([d["id"] for d in bad["diagnostics"]] == ["CLI001"], bad)
+    expect(policy.read_text() == default, "check modified the default policy")
+    legacy = json.loads(cli("check", "--format", "json"))
+    expect(legacy["covered"] == coverage[:2] and "policy" not in legacy and not legacy["diagnostics"], legacy)
 
 
 if __name__ == "__main__":

@@ -124,6 +124,27 @@ unresolved: review
 
 ค่าเริ่มต้นใช้ **Strict** การละเมิด FC012 ทำให้ `dotnet build` ปกติล้มเหลวได้ ลองบน branch แยกก่อน หากทีมใช้ entity ที่เปลี่ยนสถานะตัวเอง อ่าน [เงื่อนไขของ Pragmatic](../poc-14b/README.md#policy-decision) ก่อนเลือกใช้ โหมดนี้ส่งการเขียนบางชนิดให้คนรีวิว และลดระดับรายงานทั้งหมดของ purity analyzer ใน build ปกติ จึงต้องใช้ `ch-arch check` ใน CI เพื่อบังคับกฎ
 
+<a id="dependencies"></a>
+### ตรวจ ProjectReference พร้อมกับ purity
+
+ถ้าทีมกำหนดว่า `Shop.Core` ห้ามอ้างถึงโปรเจกต์อื่น ให้คัดลอกไฟล์เดิมแล้วเพิ่มกฎสำหรับ CI
+
+```bash
+mkdir -p ci
+cp architecture.yaml ci/core.yaml
+cat >> ci/core.yaml <<'YAML'
+dependencies:
+  allowProjects: []
+YAML
+ch-arch check --policy ci/core.yaml --format json
+```
+
+ถ้าอ้างถึง `Contracts` ได้ ให้เปลี่ยนเป็น `allowProjects: [src/Contracts/Contracts.csproj]` โดยใช้ path ของโปรเจกต์ที่มีอยู่จริง นับจาก root ของ repo เสมอ รหัส `AR004` จะอยู่ใน `covered` เมื่อตรวจครบ กฎนี้อ่าน `ProjectReference` จาก Release build ของ Core ที่เลือก รวมถึงรายการจากไฟล์ import แม้โค้ดยังไม่ได้เรียกใช้
+
+กฎนี้ตรวจเฉพาะ reference โดยตรง ถ้า `Contracts` อ้างถึง `Shared` อีกทอด ไม่ต้องใส่ `Shared` ในรายการ ส่วนการอ้างถึงไฟล์ DLL โดยตรงด้วย `<Reference>` และ `HintPath` รวมถึงแพ็กเกจ NuGet กฎนี้ยังไม่ตรวจ
+
+`--policy` เลือกใช้ไฟล์ทั้งฉบับเฉพาะการรันครั้งนั้น ถ้าอ่านไม่ได้จะคืน exit 2 ถ้าไม่ระบุจะใช้ `architecture.yaml` ตามเดิม ไฟล์ที่ไม่มี `dependencies` จะตรวจเฉพาะ purity ส่วน `init` และ build ปกติยังใช้ไฟล์เดิม ถ้าไฟล์ที่เลือกชี้ไปโปรเจกต์อื่น ให้เพิ่ม analyzer ในโปรเจกต์นั้นเองตามบรรทัดที่ `AR006` แสดง
+
 <a id="results"></a>
 ## 4. อ่านผลแล้วตัดสินใจ
 
@@ -156,6 +177,7 @@ flowchart TD
 | `FC012M` | ใน Pragmatic ให้ตรวจว่าการเปลี่ยนสถานะของ entity มีผลกับผู้ใช้รายอื่นหรือทำให้กฎของ entity ผิดหรือไม่ |
 | `FC012G` | ตรวจชื่อและจำนวนปัญหาของ [source generator](product.md#generated-code) ก่อนยอมรับ generator นั้น |
 | `CLI002` หรือ `SPEC000` | ตรวจโฟลเดอร์ปัจจุบัน ตำแหน่ง YAML และ path ของโปรเจกต์ ถ้ามีหลายโปรเจกต์ ให้ระบุ `--project` ตอน init |
+| `AR004` | ดูชื่อโปรเจกต์ปลายทางในข้อความ ตรวจ `ProjectReference` และไฟล์ import แล้วลบ reference ที่ผิดทิศทาง หรือทบทวนสิทธิ์ใน `dependencies.allowProjects` กับทีม |
 | `AR006` | รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
 | restore หาแพ็กเกจไม่เจอ | รัน `dotnet nuget list source` ใน root แอป ตรวจว่าไฟล์ยังอยู่และ `NuGet.Config` ที่มี `<clear />` ไม่ได้ตัด source ออก หากถูกตัด ให้เพิ่ม source ใน config ที่แอปใช้งาน |
 
