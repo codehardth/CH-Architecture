@@ -32,7 +32,7 @@ public static class DefinitionReader
         {
             Other(e.GetProperty("arguments"), "ExchangeArguments");
             return new Exchange(Value(e, "name"), Value(e, "type"), Flag(e, "durable"),
-                Flag(e, "auto_delete"), Flag(e, "internal"));
+                Flag(e, "auto_delete"), e.TryGetProperty("internal", out _) ? Flag(e, "internal") : null);
         }).ToArray();
         var queues = Items("queues").Select(q =>
         {
@@ -62,6 +62,25 @@ public static class DefinitionReader
                 Optional(d, "dead-letter-exchange"), Optional(d, "dead-letter-routing-key"));
         }).ToArray();
         return new(scope, Sort(exchanges), Sort(queues), Sort(bindings), Sort(policies), gaps.Order(StringComparer.Ordinal).ToArray());
+    }
+
+    // Some exports omit the internal flag. Resolve it from the management inventory,
+    // matching both host and exchange identity. Never infer false from a missing flag.
+    public static Inventory WithExchangeDetails(Inventory data, string details)
+    {
+        using var doc = JsonDocument.Parse(details, new JsonDocumentOptions { AllowDuplicateProperties = false });
+        var items = doc.RootElement.EnumerateArray().ToArray();
+        if (items.Any(e => Value(e, "vhost") != data.Vhost)) throw new InvalidDataException("MixedScope");
+        var exchanges = data.Exchanges.Select(e =>
+        {
+            var item = items.Single(x => Value(x, "name", true) == e.Name);
+            var internalFlag = Flag(item, "internal");
+            if (Value(item, "type") != e.Type || Flag(item, "durable") != e.Durable ||
+                Flag(item, "auto_delete") != e.AutoDelete || e.Internal != null && e.Internal != internalFlag)
+                throw new InvalidDataException("ConflictingExchange");
+            return e with { Internal = internalFlag };
+        }).ToArray();
+        return data with { Exchanges = Sort(exchanges) };
     }
 
     private static T[] Sort<T>(T[] rows) => rows.OrderBy(x => Wire.Write(x), StringComparer.Ordinal).ToArray();

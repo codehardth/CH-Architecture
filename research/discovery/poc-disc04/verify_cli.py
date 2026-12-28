@@ -41,6 +41,13 @@ def change(path, value):
 run("inspect", source, 0, compare=False)
 run("compare", source, 0)
 run("array order", {key: value[::-1] if isinstance(value, list) else value for key, value in source.items()}, 0)
+partial = copy.deepcopy(source)
+for entry in partial["exchanges"]:
+    del entry["internal"]
+run("omitted internal flag", partial, 3, issues=["UnknownInternal"])
+run("inspection with missing exchange evidence", partial, 3, issues=["UnknownInternal"], compare=False)
+partial["exchanges"][0]["durable"] = False
+run("known exchange change plus missing flag", partial, 1, ["ExchangeChanged"], ["UnknownInternal"])
 run("policy redirect", change(["policies", 0, "definition", "dead-letter-routing-key"], "hold"),
     1, ["DeadLetterChanged"])
 run("unroutable key", change(["policies", 0, "definition", "dead-letter-routing-key"], secret),

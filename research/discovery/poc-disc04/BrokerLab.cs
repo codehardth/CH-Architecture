@@ -60,6 +60,8 @@ public static class BrokerLab
     {
         var actual = DefinitionReader.Read(await http.GetStringAsync("definitions/" + scope));
         if (actual.Vhost != scope) throw new InvalidDataException("Wrong observation scope");
+        actual = DefinitionReader.WithExchangeDetails(actual,
+            await http.GetStringAsync($"exchanges/{scope}?disable_stats=true"));
         // The temporary vhost represents shop in this experiment only.
         return actual with { Vhost = "shop" };
     }

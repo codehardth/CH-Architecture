@@ -36,6 +36,7 @@ public static class Reconcile
         string?[] issues = [
             .. data.Gaps,
             data.Queues.Length == 0 && data.Exchanges.Length == 0 ? "EmptyTopology" : null,
+            data.Exchanges.Any(e => e.Internal == null) ? "UnknownInternal" : null,
             data.Exchanges.Any(e => e.Type is not ("direct" or "topic" or "fanout")) ? "ExchangeType" : null,
             data.Queues.Any(q => q.Type is not ("classic" or "quorum")) ? "QueueType" : null,
             data.Bindings.Any(b => !data.Exchanges.Any(e => e.Name == b.Source) || MissingDestination(data, b))
@@ -72,7 +73,9 @@ public static class Reconcile
         string?[] changes = [
             declared.Exchanges.Any(e => !actual.Exchanges.Any(x => x.Name == e.Name)) ? "MissingExchange" : null,
             actual.Exchanges.Any(e => !declared.Exchanges.Any(x => x.Name == e.Name)) ? "ExtraExchange" : null,
-            declared.Exchanges.Any(e => actual.Exchanges.Any(x => x.Name == e.Name && x != e)) ? "ExchangeChanged" : null,
+            declared.Exchanges.Any(e => actual.Exchanges.Any(x => x.Name == e.Name &&
+                (x.Type != e.Type || x.Durable != e.Durable || x.AutoDelete != e.AutoDelete ||
+                 x.Internal != null && e.Internal != null && x.Internal != e.Internal))) ? "ExchangeChanged" : null,
             declared.Queues.Any(q => !actual.Queues.Any(x => x.Name == q.Name)) ? "MissingQueue" : null,
             actual.Queues.Any(q => !declared.Queues.Any(x => x.Name == q.Name)) ? "ExtraQueue" : null,
             declared.Queues.Any(q => actual.Queues.Any(x => x.Name == q.Name &&

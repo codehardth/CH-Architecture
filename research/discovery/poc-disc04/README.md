@@ -33,7 +33,7 @@ All 17 deployments matched their expected comparisons and probe destinations. Fo
 
 ## Inspect or compare exports offline
 
-Build with the [pinned SDK](global.json) from `research/discovery/poc-disc04`. The first commands reproduce the stored comparisons and run the [34 interface checks](verify_cli.py). The last two demonstrate the count-only interfaces using the [synthetic declaration](fixtures/declared.json).
+Build with the [pinned SDK](global.json) from `research/discovery/poc-disc04`. The first commands reproduce the stored comparisons and run the [37 interface checks](verify_cli.py). The last two demonstrate the count-only interfaces using the [synthetic declaration](fixtures/declared.json).
 
 ```bash
 dotnet restore --locked-mode
@@ -44,7 +44,7 @@ dotnet run -c Release --no-build -- --inspect < fixtures/declared.json
 dotnet run -c Release --no-build -- --compare fixtures/declared.json < fixtures/declared.json
 ```
 
-For an actual comparison, pass the approved single-vhost definitions file after `--compare` and pipe the candidate export to stdin. Both inputs must identify the same `original_vhost_name` and include `rabbitmq_definition_format` set to `single_virtual_host`, plus explicit arrays for exchanges, queues, bindings and policies. Missing arrays cannot stand in for empty collections. Use redacted exports and keep them outside the checkout. The commands read the inputs into memory and emit only counts and fixed diagnostic codes.
+For an actual comparison, pass the approved single-vhost definitions file after `--compare` and pipe the candidate export to stdin. Both inputs must identify the same `original_vhost_name` and include `rabbitmq_definition_format` set to `single_virtual_host`, plus explicit arrays for exchanges, queues, bindings and policies. Missing arrays cannot stand in for empty collections. If an exchange lacks the `internal` flag, offline inspection reports `UnknownInternal` and requires review. A confirmed difference in another field still blocks. Use redacted exports and keep them outside the checkout. The commands read the inputs into memory and emit only counts and fixed diagnostic codes.
 
 | Exit | Meaning |
 |---|---|
@@ -65,7 +65,7 @@ dotnet run -c Release --no-build -- --check
 docker compose down -v
 ```
 
-[BrokerLab](BrokerLab.cs) imports a fresh [mutation](Cases.cs) for each case and reads the single-vhost definitions endpoint before and after the probe. Only after verifying the requested vhost does it replace the generated fixture name with `shop`. The [reader](DefinitionReader.cs) sorts projected records and drops unrelated broker metadata. The normalized export must match the installed mutation and remain stable across the probe.
+[BrokerLab](BrokerLab.cs) imports a fresh [mutation](Cases.cs) for each case and reads the single-vhost definitions endpoint before and after the probe. The lab also queries the exchange list for that vhost. It checks type, durability and auto-delete settings, fills missing `internal` values and rejects conflicting evidence. Only after verifying the requested vhost does it replace the generated fixture name with `shop`. The [reader](DefinitionReader.cs) sorts projected records and drops unrelated broker metadata. The normalized export must match the installed mutation and remain stable across the probe.
 
 The test publishes a unique persistent message with mandatory routing and publisher confirms. It scans all declared queues, acknowledges the other copies and rejects the stock copy without requeue. Expected copy counts bound the wait. The test checks IDs, payloads, observed keys and `x-death` source, reason and count, then verifies no ready messages or consumers remain. Missing observations time out and fail the run. [Study](Study.cs) compares the receipts independently with the case expectations and the [routing model](Core/Routing.cs). Use `--write` only to refresh the synthetic evidence after reviewing expectations.
 
