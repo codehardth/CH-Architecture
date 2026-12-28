@@ -4,6 +4,8 @@
 
 A baseline lets a team acknowledge existing findings without hiding them from the full report. `check` tells you whether the selected scope meets the rules. `baseline diff` tells you whether anything was added since the snapshot the team reviewed.
 
+A baseline counts findings remaining after [time-limited exceptions](policy-reference.md#time-limited-exceptions) apply. A finding can appear resolved because the policy changed. Inspect `exceptions` in the report before updating the snapshot. An expired entry stops the comparison with `SPEC008` and exit 2.
+
 ```mermaid
 flowchart TD
     Inspect["Review the full report and the rules"] --> Create["Run baseline create once"]

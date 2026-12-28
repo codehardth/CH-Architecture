@@ -4,9 +4,30 @@
 
 ตัวอย่างสำหรับ repo แอปที่ทีมเชื่อถือได้ ใช้ Linux, Bash และ .NET SDK ที่ตรงกับแอป ให้ review การเปลี่ยน policy และ tool manifest พร้อมโค้ดเสมอ MSBuild รันโค้ดจากโปรเจกต์ได้ เลือก runner แยกสำหรับโค้ดที่ยังไม่ได้รับความไว้วางใจและอย่าส่ง credentials เข้า build นั้น
 
+<a id="templates"></a>
 ## เริ่มจากเทมเพลตสำเร็จรูป
 
 [เทมเพลตของ GitHub Actions และ Azure DevOps Services](ci-cd.md#reusable-consumer-templates) ติดตั้ง CLI กับ analyzer คู่ที่ตรวจ checksum แล้ว ใช้ `gate` กับ PR และ merge queue ของ GitHub ส่วนการ build ปกติใช้ `check` หรือเทียบกับ baseline ที่กำหนด ทำตาม [ขั้นตอนตั้งค่าและวิธีแก้เมื่องานไม่ผ่าน](getting-started.th.md#ci)
+
+สำหรับ PR แรกที่เพิ่ม policy ใช้ `mode: check` เพราะ `gate` ต้องอ่าน policy ได้ทั้งสอง commit หลัง merge จึงเปลี่ยนเป็น `mode: auto` ตามภาพ
+
+```mermaid
+flowchart TD
+    Auto{"auto รับงานแบบใด"}
+    Auto -->|PR หรือ GitHub merge queue| Gate["gate"]
+    Auto -->|branch build| Snapshot{"ระบุไฟล์ baseline ไหม"}
+    Snapshot -->|ระบุ| Diff["baseline diff"]
+    Snapshot -->|ไม่ระบุ| Full["check"]
+    Gate --> Report["JSON หรือ SARIF"]
+    Full --> Report
+    Diff --> Json["JSON"]
+    Json --> Save["architecture-report"]
+    Report --> Save
+```
+
+หากข้อมูล commit ของ PR ไม่ครบ เทมเพลตจะหยุดก่อนตรวจ เปิด `exit-code.txt` ใน artifact หลังการตรวจเพื่อดูผลเดิม แม้ตั้งให้ CI ยอมรับ exit 3 พร้อมคำเตือน การตั้งค่านี้ครอบคลุมทุกกรณีที่ต้องรีวิว ดู [ข้อควรพิจารณาก่อนเปิดใช้](ci-cd.md#results-that-need-a-review)
+
+เทมเพลตรับ `format` เป็น `json` หรือ `sarif` เท่านั้น หากต้องการ [รายงาน HTML](cli-reference.th.md#html-reports) ให้เรียก CLI แยกและเก็บไฟล์แม้ขั้นตรวจไม่ผ่าน
 
 ## เขียน job เอง
 
