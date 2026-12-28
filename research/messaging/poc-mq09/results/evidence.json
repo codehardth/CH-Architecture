@@ -1,0 +1,2297 @@
+{
+  "contract": [
+    {
+      "event": "OrderCreated",
+      "owner": "orders",
+      "key": "order.created",
+      "subscribers": [
+        {
+          "queue": "stock",
+          "service": "inventory",
+          "pattern": "order.created"
+        }
+      ]
+    },
+    {
+      "event": "StockReserved",
+      "owner": "inventory",
+      "key": "stock.reserved",
+      "subscribers": [
+        {
+          "queue": "reports",
+          "service": "analytics",
+          "pattern": "stock.reserved"
+        }
+      ]
+    }
+  ],
+  "samples": {
+    "traces": [
+      {
+        "name": "clean",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "reordered",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            },
+            {
+              "number": 2,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 3,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "reports",
+              "service": "analytics"
+            },
+            {
+              "number": 2,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 3,
+              "queue": "stock",
+              "service": "inventory"
+            }
+          ]
+        }
+      },
+      {
+        "name": "otherOwner",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "analytics",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "twoOwners",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "OrderCreated",
+              "service": "analytics",
+              "key": "order.created"
+            },
+            {
+              "number": 3,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 3,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "wrongKey",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "Order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "newEvent",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            },
+            {
+              "number": 3,
+              "event": "OrderImported",
+              "service": "orders",
+              "key": "order.created"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            },
+            {
+              "number": 3,
+              "queue": "stock",
+              "service": "inventory"
+            }
+          ]
+        }
+      },
+      {
+        "name": "fanOut",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "order.*"
+            },
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "reports",
+              "service": "analytics"
+            },
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "wider",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.#"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "idle",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "refund.*"
+            },
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "noRoute",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            }
+          ]
+        }
+      },
+      {
+        "name": "retained",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "pending",
+              "pattern": "order.created"
+            },
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "pending",
+              "service": null
+            },
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "notSent",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "mixed",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "analytics",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "order.*"
+            },
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "reports",
+              "service": "analytics"
+            },
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "inventory"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "analytics"
+            }
+          ]
+        }
+      },
+      {
+        "name": "swapped",
+        "observation": {
+          "publications": [
+            {
+              "number": 1,
+              "event": "OrderCreated",
+              "service": "orders",
+              "key": "order.created"
+            },
+            {
+              "number": 2,
+              "event": "StockReserved",
+              "service": "inventory",
+              "key": "stock.reserved"
+            }
+          ],
+          "bindings": [
+            {
+              "queue": "reports",
+              "pattern": "stock.reserved"
+            },
+            {
+              "queue": "stock",
+              "pattern": "order.created"
+            }
+          ],
+          "receipts": [
+            {
+              "number": 1,
+              "queue": "stock",
+              "service": "analytics"
+            },
+            {
+              "number": 2,
+              "queue": "reports",
+              "service": "inventory"
+            }
+          ]
+        }
+      }
+    ],
+    "access": [
+      {
+        "name": "standard",
+        "probes": [
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "order.created"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "stock"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "stock.reserved"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "reports"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          }
+        ]
+      },
+      {
+        "name": "equivalent",
+        "probes": [
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "order.created"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "stock"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "stock.reserved"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "reports"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          }
+        ]
+      },
+      {
+        "name": "extraRead",
+        "probes": [
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "order.created"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "stock"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "stock.reserved"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "stock"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "reports"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          }
+        ]
+      },
+      {
+        "name": "extraPublish",
+        "probes": [
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "order.created"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "stock"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "order.created"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "stock.reserved"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "reports"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          }
+        ]
+      },
+      {
+        "name": "lostRead",
+        "probes": [
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "order.created"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "stock.reserved"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "reports"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          }
+        ]
+      },
+      {
+        "name": "lostPublish",
+        "probes": [
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "orders",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "orders",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "stock"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "inventory",
+              "resource": "reports"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "inventory",
+              "resource": "stock.reserved"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "stock"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Read",
+              "service": "analytics",
+              "resource": "reports"
+            },
+            "allowed": true
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "order.created"
+            },
+            "allowed": false
+          },
+          {
+            "right": {
+              "operation": "Publish",
+              "service": "analytics",
+              "resource": "stock.reserved"
+            },
+            "allowed": false
+          }
+        ]
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "name": "Same evidence",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Pass",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Reordered sends and repeat publication",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "reordered",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Pass",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Different ACL expression with identical measured rights",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "equivalent",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Pass",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Publisher replaced",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "otherOwner",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "Cycle",
+            "subject": "observed"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "Second publisher",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "twoOwners",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "MultiplePublishers",
+            "subject": "OrderCreated"
+          },
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "Cycle",
+            "subject": "observed"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "Key case changed",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "wrongKey",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "MissingReceiver",
+            "subject": "OrderCreated/stock/inventory"
+          },
+          {
+            "code": "WrongKey",
+            "subject": "OrderCreated/Order.created"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "New event on an existing key",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "newEvent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "UnknownEvent",
+            "subject": "OrderImported"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Binding sends an extra copy",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "fanOut",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraBinding",
+            "subject": "reports/order.*"
+          },
+          {
+            "code": "ExtraReceiver",
+            "subject": "OrderCreated/reports/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "reports",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "Broader binding with identical deliveries",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "wider",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraBinding",
+            "subject": "stock/order.#"
+          },
+          {
+            "code": "MissingBinding",
+            "subject": "stock/order.created"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Unused binding",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "idle",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraBinding",
+            "subject": "reports/refund.*"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Business route removed",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "noRoute",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "MissingBinding",
+            "subject": "reports/stock.reserved"
+          },
+          {
+            "code": "MissingReceiver",
+            "subject": "StockReserved/reports/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Extra copy retained without a handler",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "retained",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraBinding",
+            "subject": "pending/order.created"
+          },
+          {
+            "code": "NoListener",
+            "subject": "OrderCreated/pending"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Swap the services on unchanged queues",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "swapped",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraReceiver",
+            "subject": "OrderCreated/stock/analytics"
+          },
+          {
+            "code": "ExtraReceiver",
+            "subject": "StockReserved/reports/inventory"
+          },
+          {
+            "code": "MissingReceiver",
+            "subject": "OrderCreated/stock/inventory"
+          },
+          {
+            "code": "MissingReceiver",
+            "subject": "StockReserved/reports/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "Cycle",
+            "subject": "observed"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "Event not exercised",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "notSent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Review",
+      "drift": {
+        "verdict": "Review",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "NotObserved",
+            "subject": "OrderCreated"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "Extra queue read",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "Extra publish key on permitted exchange",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "extraPublish",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraGrant",
+            "subject": "publish/inventory/order.created"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": [
+        {
+          "owner": "inventory",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "inventory"
+        }
+      ]
+    },
+    {
+      "name": "Required read denied",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "lostRead",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "Denied",
+            "subject": "read/inventory/stock"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Required topic denied",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "lostPublish",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "Denied",
+            "subject": "publish/orders/order.created"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Publish and binding expand together",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "fanOut",
+        "access": "extraPublish",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraBinding",
+            "subject": "reports/order.*"
+          },
+          {
+            "code": "ExtraGrant",
+            "subject": "publish/inventory/order.created"
+          },
+          {
+            "code": "ExtraReceiver",
+            "subject": "OrderCreated/reports/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": [
+        {
+          "owner": "inventory",
+          "key": "order.created",
+          "queue": "reports",
+          "handler": "analytics"
+        },
+        {
+          "owner": "inventory",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "inventory"
+        },
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "reports",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "Read expansion and routing drift hit the same reader",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "fanOut",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraBinding",
+            "subject": "reports/order.*"
+          },
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          },
+          {
+            "code": "ExtraReceiver",
+            "subject": "OrderCreated/reports/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "reports",
+          "handler": "analytics"
+        },
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "Persistent grant still blocks",
+      "before": {
+        "trace": "clean",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "reordered",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [],
+        "persistent": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "Extra grant removed",
+      "before": {
+        "trace": "clean",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Pass",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Ownership repaired while access expands",
+      "before": {
+        "trace": "otherOwner",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "persistent": [],
+        "resolved": [
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "New route with old owner drift and repaired grant",
+      "before": {
+        "trace": "otherOwner",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "mixed",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraBinding",
+            "subject": "reports/order.*"
+          },
+          {
+            "code": "ExtraReceiver",
+            "subject": "OrderCreated/reports/analytics"
+          }
+        ],
+        "persistent": [
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "resolved": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "Cycle",
+            "subject": "observed"
+          }
+        ]
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "reports",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "Unsent event cannot prove owner repair",
+      "before": {
+        "trace": "otherOwner",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "notSent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Review",
+      "drift": {
+        "verdict": "Review",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "gaps": [
+          {
+            "code": "NotObserved",
+            "subject": "OrderCreated"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "Unobserved baseline cannot prove new ownership drift",
+      "before": {
+        "trace": "notSent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "otherOwner",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "gaps": [
+          {
+            "code": "BaseNotObserved",
+            "subject": "OrderCreated"
+          },
+          {
+            "code": "Cycle",
+            "subject": "observed"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "No measurement cannot prove revocation",
+      "before": {
+        "trace": "clean",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": true
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Review",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "gaps": [
+          {
+            "code": "Unmeasured",
+            "subject": "read/analytics/stock"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "No baseline measurement cannot date a grant",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": true
+      },
+      "after": {
+        "trace": "clean",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "gaps": [
+          {
+            "code": "BaseUnmeasured",
+            "subject": "read/analytics/stock"
+          }
+        ]
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "analytics"
+        }
+      ]
+    },
+    {
+      "name": "An incomplete check cannot hide a wrong publisher",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "otherOwner",
+        "access": "standard",
+        "omitRead": true
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "Cycle",
+            "subject": "observed"
+          },
+          {
+            "code": "Unmeasured",
+            "subject": "read/analytics/stock"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "ACL exposure while the event is silent",
+      "before": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "notSent",
+        "access": "extraRead",
+        "omitRead": false
+      },
+      "topologyVerdict": "Review",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [
+          {
+            "code": "ExtraGrant",
+            "subject": "read/analytics/stock"
+          }
+        ],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "NotObserved",
+            "subject": "OrderCreated"
+          }
+        ]
+      },
+      "possible": [
+        {
+          "owner": "orders",
+          "key": "order.created",
+          "queue": "stock",
+          "handler": "analytics"
+        }
+      ]
+    }
+  ]
+}
