@@ -29,3 +29,4 @@
 | โครงสร้าง | [ย้าย POC ไปไว้ใน research ตามกลุ่ม](https://github.com/codehardth/CH-Architecture/pull/46) ปรับ path ของสคริปต์เดิม เช่น `poc-04/` เป็น `research/fcis/poc-04/` |
 | รายงาน | [POC-14C](https://github.com/codehardth/CH-Architecture/pull/38) ทดลองรักษายอดรวมและผลตัดสินเมื่อข้อมูลมีขนาดใหญ่ |
 | Messaging | [MQ03–MQ08](research/README.md#messaging) ครอบคลุม Outbox, การส่งซ้ำ, retry, topology, ลำดับการประมวลผล และ saga ผลของชุดทดลองเหล่านี้ยังไม่ใช่กฎใน CLI |
+| Discovery | [POC-DISC01](https://github.com/codehardth/CH-Architecture/pull/51) ทดลองเก็บสิ่งที่ตรวจพบไว้ในกราฟกลาง พร้อมแหล่งที่มาและข้อมูลที่ยังยืนยันไม่ได้ |

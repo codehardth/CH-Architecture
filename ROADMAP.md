@@ -53,7 +53,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 |---|---|---|
 | 1 | [POC-MQ07 · Ordering and concurrency](research/messaging/poc-mq07/README.md) | [Fixture results](research/messaging/poc-mq07/results/outcomes.md) cover competing Wolverine consumers, retries, worker changes and redelivery. |
 | 2 | [POC-MQ08 · Sagas and distributed transactions](research/messaging/poc-mq08/README.md) | [Fixture results](research/messaging/poc-mq08/results/outcomes.md) compare checkout state against committed stock and payment effects at each checkpoint. |
-| 3 | [POC-DISC01 · Discovery model](#architecture-discovery-track) | Define shared observations with source locations, confidence and missing evidence. |
+| 3 | [POC-DISC01 · Discovery model](research/discovery/poc-disc01/README.md) | [Fixture results](research/discovery/poc-disc01/results/outcomes.md) preserve all 23 MQ06 decisions after a graph round trip. DISC02 extends the endpoint sample. |
 | 4 | [POC-DISC02 · ASP.NET Core endpoints](#architecture-discovery-track) | Capture endpoint, group, fallback and anonymous metadata. |
 | 5 | [POC-DISC03 · Keycloak configuration](#architecture-discovery-track) | Map clients, roles and scopes from a redacted realm export or a read-only adapter. |
 | 6 | [POC-IAM01 · Authentication boundary](#identity-and-access-management-track) | Compare discovered schemes and JWT validation with the required boundary. |
@@ -168,7 +168,7 @@ Collect observed facts separately from the rules that define expected behavior. 
 
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
-| POC-DISC01 | Unified architecture discovery model | Critical | Can a common model represent endpoints, identities, handlers, resources and relationships with source locations and confidence? |
+| [POC-DISC01](research/discovery/poc-disc01/README.md) | Unified architecture discovery model | Critical | The [versioned graph](research/discovery/poc-disc01/graph.schema.json) records scoped identities, relations, source locations and confidence. [46 model checks](research/discovery/poc-disc01/results/outcomes.md) cover independent policy evaluation, incomplete sources, unstated endpoint authorization, ambiguous links and malformed input. |
 | POC-DISC02 | ASP.NET Core endpoint discovery | Critical | Can controller and minimal API metadata reveal routes, inherited policies, fallback rules and anonymous overrides? |
 | POC-DISC03 | Keycloak configuration discovery | Critical | Can a redacted realm export or read-only adapter recover clients, roles, scopes and mappings without storing secrets? |
 | POC-DISC04 | RabbitMQ topology discovery | Critical | Can exchanges, queues, bindings and dead-letter routes be reconciled with deployed topology? |

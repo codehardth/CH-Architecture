@@ -1,0 +1,42 @@
+name: POC-DISC01 discovery model
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/discovery/poc-disc01/**'
+      - 'research/messaging/poc-mq06/Policy.cs'
+      - 'research/messaging/poc-mq06/Topic.cs'
+      - 'research/messaging/poc-mq06/results/evidence.json'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-disc01.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/discovery/poc-disc01
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/discovery/poc-disc01/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet restore Disc01.csproj
+      - run: dotnet build Disc01.csproj -c Release --no-restore
+      - name: Capture endpoint metadata, replay MQ06 and verify model controls
+        run: dotnet run -c Release --no-build -- --check
+      - name: Validate the JSON Schema and CLI outcomes
+        run: |
+          python3 -m pip install jsonschema==4.26.0
+          python3 verify_cli.py
