@@ -1,0 +1,8 @@
+{
+  "name": "ch-architecture-vscode-tests",
+  "private": true,
+  "devDependencies": {
+    "@vscode/test-electron": "2.5.2",
+    "@vscode/vsce": "3.6.2"
+  }
+}
