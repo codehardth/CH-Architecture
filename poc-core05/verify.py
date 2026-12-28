@@ -1,12 +1,12 @@
 """Exercise only installed packages in clean git clones outside this checkout."""
 
+import argparse
 import json
 import os
 from pathlib import Path
 import platform
 import shutil
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 from urllib.parse import unquote
@@ -26,6 +26,7 @@ def package_version(project, *options):
 
 # CI adds its run number. The recorded evidence keeps the base version.
 VERSION = package_version("Cli")
+FEED = WORK / "feed"
 CORE = "src/Shop Core/Shop.Core.csproj"
 PRICE = "src/Shop Core/Price rule.cs"
 CLEAN = "public static class Pricing\n{\n    public static int Cents(int count) => count * 100;\n}\n"
@@ -81,6 +82,14 @@ def invoke(args, cwd, env=None, exit=0):
         (args, process.returncode, process.stdout[-1800:], process.stderr[-600:]),
     )
     return process.stdout
+
+
+def use(feed):
+    """Test packages built elsewhere instead of packing this directory."""
+    global FEED, VERSION
+    (cli,) = [p for p in feed.glob("CH.Architecture.*.nupkg") if ".Purity." not in p.name]
+    INSTALL[INSTALL.index(VERSION)] = version = cli.stem.removeprefix("CH.Architecture.")
+    FEED, VERSION = feed.resolve(), version
 
 
 def pack():
@@ -483,15 +492,22 @@ def regressions(repo, env, block):
     probe("explicit-project", "pass", None)
     invoke(["ch-arch", "check", "--format", "bogus"], repo, env, 2)
     passed.append("usage")
-    passed.append("build-version")
     return passed
 
 
 def main():
-    pack()
+    parser = argparse.ArgumentParser()
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--feed", type=Path, help="Use packages built elsewhere")
+    source.add_argument("--record", action="store_true")
+    args = parser.parse_args()
+    if args.feed:
+        use(args.feed)
+    else:
+        pack()
     with TemporaryDirectory(prefix="external app ") as tmp:
         root = Path(tmp)
-        shutil.copytree(WORK / "feed", root / "feed")
+        shutil.copytree(FEED, root / "feed")
         fixture(root)
         env = environment(root)
         cold, block = trial(root, env, "cold")
@@ -500,6 +516,9 @@ def main():
         require(block == repeat, "unstable report")
         print("Verifying failures and diagnostics", flush=True)
         checks = regressions(root / "warm", env, block)
+    # Only pack() checks how the version is built, so a supplied feed cannot claim it.
+    if not args.feed:
+        checks.append("build-version")
     print(len(checks), "regressions passed", flush=True)
     report = dict(
         package=VERSION,
@@ -515,16 +534,19 @@ def main():
         regressions=checks,
     )
     snapshot = json.dumps(report, indent=2, sort_keys=True) + "\n"
-    (WORK / "timings.json").write_text(snapshot)
+    if not args.feed:
+        (WORK / "timings.json").write_text(snapshot)
     snapshot = snapshot.replace(VERSION, BASE)
     report = json.loads(snapshot)
-    if sys.argv[1:] == ["--record"]:
+    if args.record:
         (HERE / "results/evidence.json").write_text(snapshot)
     else:
         previous = json.loads((HERE / "results/evidence.json").read_text())
         for key in ["seconds", "platform"]:
             previous.pop(key)
             report.pop(key)
+        if args.feed:
+            previous["regressions"].remove("build-version")
         require(previous == report, "Unexpected change to installation evidence")
 
 

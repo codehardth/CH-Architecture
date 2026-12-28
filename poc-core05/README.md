@@ -127,4 +127,6 @@ From this directory in the framework checkout run `python3 verify.py` with .NET 
 
 [Recorded evidence](results/evidence.json) includes both measurements, exact commands, the observed diagnostic and regression names. Each trial starts at tool installation and includes the version check, two init calls, clean scan, injected clock read, failing scan, repair and successful rerun. Both must finish within 300 seconds. The warm run reuses package caches with a new checkout and tool directory. CI publishes its own timings with the packages and compares all deterministic results to the snapshot.
 
+To replay the same cases against packages built elsewhere, run `python3 verify.py --feed path/to/packages`. The [product workflow](../.github/workflows/product.yml) uses this for the product packages. It skips only the `build-version` case, which checks how this directory packs.
+
 These are scripted timings for a small fixture with a preconfigured local package source. They exclude creating the fixture, producing and downloading the package archive, SDK setup and human reading time. POC-14 will measure adoption in existing applications with a real feed and manual edits.

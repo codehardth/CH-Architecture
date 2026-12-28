@@ -154,7 +154,7 @@ flowchart TD
 | `FC012` | ดู API หรือการเขียนค่าที่ถูกชี้ ลองส่งค่าที่ต้องใช้เข้ามา หรือคืนผลให้ Shell นำไปทำงานต่อ |
 | `FC012U` | เช่น `f()` ที่รับ `Func<int>` มาจากผู้เรียก ให้ตามดูว่า callback ทำอะไร ถ้าทำได้ให้ส่งผลลัพธ์เข้ามาแทน การตั้ง `unresolved: block` จะเปลี่ยนผลที่ต้องรีวิวเป็นการบล็อก |
 | `FC012M` | ใน Pragmatic ให้ตรวจว่าการเปลี่ยนสถานะของ entity มีผลกับผู้ใช้รายอื่นหรือทำให้กฎของ entity ผิดหรือไม่ |
-| `FC012G` | ตรวจชื่อและจำนวนปัญหาของ [source generator](../poc-core05/README.md#generated-code) ก่อนยอมรับ generator นั้น |
+| `FC012G` | ตรวจชื่อและจำนวนปัญหาของ [source generator](product.md#generated-code) ก่อนยอมรับ generator นั้น |
 | `CLI002` หรือ `SPEC000` | ตรวจโฟลเดอร์ปัจจุบัน ตำแหน่ง YAML และ path ของโปรเจกต์ ถ้ามีหลายโปรเจกต์ ให้ระบุ `--project` ตอน init |
 | `AR006` | รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
 | restore หาแพ็กเกจไม่เจอ | รัน `dotnet nuget list source` ใน root แอป ตรวจว่าไฟล์ยังอยู่และ `NuGet.Config` ที่มี `<clear />` ไม่ได้ตัด source ออก หากถูกตัด ให้เพิ่ม source ใน config ที่แอปใช้งาน |
@@ -173,6 +173,6 @@ exit "$status"
 
 ชุดคำสั่งนี้ใช้ใน CI step เพราะ `exit` จะจบ shell อ่านผลรวมจาก `status` ตรวจขอบเขตจาก `project` และ `covered` แล้วใช้ `diagnostics` เพื่อดูไฟล์ บรรทัด คอลัมน์ และข้อความของแต่ละรายการ การนับจำนวนรายการอย่างเดียวอาจทำให้ตีความการตรวจที่ไม่สำเร็จผิดไป
 
-ถ้าต้องการแสดงตำแหน่งในเครื่องมือรีวิว ใช้ `ch-arch check --format sarif > architecture.sarif` ดู [ตัวอย่าง GitHub Actions](../poc-core05/README.md#consumer-ci) สำหรับเก็บทั้ง JSON และ SARIF แม้ขั้นตอนตรวจจะไม่ผ่าน
+ถ้าต้องการแสดงตำแหน่งในเครื่องมือรีวิว ใช้ `ch-arch check --format sarif > architecture.sarif` ดู [ตัวอย่าง GitHub Actions](product.md#github-actions) สำหรับเก็บทั้ง JSON และ SARIF แม้ขั้นตอนตรวจจะไม่ผ่าน
 
 [ดูตัวอย่างโค้ดที่ผ่านและต้องรีวิว](../src/README.md#what-passes-and-what-needs-review) · [กลับไปเลือกการทดลองอื่น](../README.md#experiments)

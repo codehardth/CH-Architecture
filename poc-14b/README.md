@@ -44,7 +44,7 @@ The package looks for the nearest `architecture.yaml` in the project directory o
 
 ## Reproduce
 
-From the repository root with Git, Python 3.12 and .NET SDKs 11.0.101 and 10.0.1xx run `python3 poc-14b/compare.py`. The harness packs both packages, installs them in a temporary consumer and compares actual results with the snapshot. Use `--record` only when deliberately updating evidence.
+From the repository root with Git, Python 3.12 and .NET SDKs 11.0.101 and 10.0.1xx run `python3 poc-14b/compare.py`. The harness packs both packages, installs them in a temporary consumer and compares actual results with the snapshot. Use `--record` only when deliberately updating evidence, or `--feed path/to/packages` to compare packages built elsewhere.
 
 ## Replay on a private repository
 

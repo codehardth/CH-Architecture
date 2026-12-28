@@ -1,4 +1,5 @@
 """Run both policies with exactly the same installed analyzer and source bytes."""
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
@@ -84,7 +85,7 @@ public class Box<T> { public class Inner { } }
 
 
 def compare(root):
-    shutil.copytree(cli.WORK / "feed", root / "feed")
+    shutil.copytree(cli.FEED, root / "feed")
     repo = cli.fixture(root)
     env = cli.environment(root)
     cli.invoke(cli.INSTALL, repo, env)
@@ -176,11 +177,19 @@ def compare(root):
 
 
 if __name__ == "__main__":
-    cli.pack()
+    parser = argparse.ArgumentParser()
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--feed", type=Path, help="Use packages built elsewhere")
+    source.add_argument("--record", action="store_true")
+    args = parser.parse_args()
+    if args.feed:
+        cli.use(args.feed)
+    else:
+        cli.pack()
     with TemporaryDirectory() as tmp:
         evidence = compare(Path(tmp))
     snapshot = HERE / "results/evidence.json"
-    if sys.argv[1:] == ["--record"]:
+    if args.record:
         snapshot.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     require(json.loads(snapshot.read_text()) == evidence, "profile comparison changed")
     print(len(evidence["cases"]), "cases passed", evidence["profiles"], evidence["selfOnly"])

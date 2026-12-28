@@ -24,11 +24,13 @@ python3 tests/product/test_release.py ../ch-feed
 
 The script builds the analyzer with SDK 10 first, then the CLI and Core with SDK 11 for C# 15. Both packages target .NET 10. A disposable Core build must reject an injected clock read with FC012. The feed contains two `.nupkg` files and a `manifest.json` with version, Git HEAD, SDK versions and SHA-256 checksums. The hashes detect changes relative to the manifest. Obtain the entire artifact from a trusted run.
 
-Run each consumer test with its indicated SDK available in isolation. CI uses separate jobs and downloads the same **CH-Architecture-product** artifact into both. The last command replays the existing Central Package Management fixtures against the product packages.
+Run each consumer test with its indicated SDK available in isolation. CI uses separate jobs and downloads the same **CH-Architecture-product** artifact into both. The CORE05 replay covers suppressed findings, disabled or removed analyzers, generated code and malformed policies. POC-14B covers entity mutation profiles and POC-14D covers Central Package Management. All three install the product packages from the feed.
 
 ```bash
 # SDK 11
 python3 tests/product/consumer.py ../ch-feed 11
+python3 poc-core05/verify.py --feed ../ch-feed
+python3 poc-14b/compare.py --feed ../ch-feed
 # SDK 10 only
 python3 tests/product/consumer.py ../ch-feed 10
 python3 poc-14d/verify.py --feed ../ch-feed
@@ -36,7 +38,31 @@ python3 poc-14d/verify.py --feed ../ch-feed
 
 ## Consumer CI
 
-Use a successful main build or approved release. Configure the same trusted NuGet feed for tool installation and project restore. Set `version` to the exact version in the manifest. For a local artifact, use its extracted folder as a NuGet source on each runner. Keep access credentials out of version control.
+Use a successful main build or approved release. Configure the same trusted NuGet feed for tool installation and project restore.
+
+| Feed | Source | `version` |
+|---|---|---|
+| Workflow artifact | Its extracted folder, available on every machine and runner | `version` in `manifest.json` |
+| GitHub Packages, after the first release | `https://nuget.pkg.github.com/codehardth/index.json` with a token | The version listed on the package page, the same for both packages |
+
+### GitHub Packages access
+
+GitHub Packages [requires a token to install NuGet packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-nuget-registry), including public ones. On a developer machine, use a personal access token (classic) with only the `read:packages` scope. The account also needs read access to both packages while they are private.
+
+Add the source to the `packageSources` section of the consumer's `NuGet.Config` and commit it without credentials.
+
+```xml
+<add key="ch_arch" value="https://nuget.pkg.github.com/codehardth/index.json" />
+```
+
+Supply the token through the [environment variable that NuGet reads for this source](https://learn.microsoft.com/en-us/nuget/consume-packages/consuming-packages-authenticated-feeds). The suffix must match the source key exactly. NuGet ignores a misspelled name or malformed value without a message, and restore then fails with 401.
+
+```bash
+read -rsp "Token: " token
+export NuGetPackageSourceCredentials_ch_arch="Username=YOUR_GITHUB_LOGIN;Password=$token"
+```
+
+### Install and initialize
 
 ```bash
 # Once in the consumer repository, create a tool manifest if missing.
@@ -52,7 +78,54 @@ dotnet tool restore
 dotnet tool run ch-arch check --format sarif > architecture.sarif
 ```
 
+### GitHub Actions
+
+This job collects both reports and keeps the exit code when a check blocks. It assumes the GitHub Packages source above. In another repository, `GITHUB_TOKEN` works only after a package administrator adds that repository under **Manage Actions access** for both packages. Otherwise store a `read:packages` token as a secret and use it instead.
+
+```yaml
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      NuGetPackageSourceCredentials_ch_arch: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - name: Check Core
+        shell: bash
+        run: |
+          json=0
+          sarif=0
+          dotnet tool run ch-arch check --format json > architecture.json || json=$?
+          dotnet tool run ch-arch check --format sarif > architecture.sarif || sarif=$?
+          if [ "$json" -ne "$sarif" ]; then exit 2; fi
+          exit "$json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: architecture-reports
+          path: |
+            architecture.json
+            architecture.sarif
+```
+
 Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for review. A version mismatch requires repairing the tool and analyzer pair before relying on the result.
+
+## Generated code
+
+Source generators write code that nobody in the application can fix. Their findings use FC012G, appear once per generator and leave a native build alone. The first check returns `review` with the generator name, the number of findings and the first location. After reviewing a generator, accept it by assembly name in `architecture.yaml`.
+
+```yaml
+acceptedGenerators: [System.Text.RegularExpressions.Generator]
+```
+
+An accepted generator no longer affects the result, but its counts stay in every report format. Other generators still need review, or are blocked under `unresolved: block`. Only output that the compiler places in the generator directory qualifies. An `<auto-generated>` header changes nothing. Placing a compiled file in that directory by hand or turning FC012G off returns `check-failed` with AR006.
 
 ## Release procedure
 
@@ -60,6 +133,6 @@ Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for revi
 2. After merge, select an approved main commit and a fresh tag matching the prefix, either `v0.1.0-preview.N` with a positive integer N or `v0.1.0`. Dry-run the tag locally with `python3 eng/release.py pack ../tag-feed --tag v0.1.0-preview.1`. This creates no tag.
 3. After approval, create the tag and manually dispatch **CH-Architecture product** on that tag. Leave `publish` off for verification only. The workflow checks main ancestry. A tag push alone does not publish.
 4. For an authorized release, dispatch with `publish` enabled on the tag. Only the publish job gets package write access. It verifies the commit, tag, assets and checksums of the pair tested in that run and pushes the analyzer first, then the CLI to GitHub Packages under the repository owner.
-5. Confirm both versions are available and retain the manifest. If only one upload succeeds, stop distribution, investigate and issue a fresh matching pair under a new version. Never silently skip duplicates or mix versions.
+5. Confirm both versions are available and retain the manifest. After the first publication, check the visibility and access of each package, because [GitHub makes new packages private by default](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility). If only one upload succeeds, stop distribution, investigate and issue a fresh matching pair under a new version. Never silently skip duplicates or mix versions.
 
 No public NuGet.org publishing is configured.

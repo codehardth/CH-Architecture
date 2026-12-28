@@ -3,7 +3,8 @@
 Install the CLI and restore the private analyzer from the same feed at the same exact version.
 Run in a trusted repository with the .NET 10 or 11 SDK. The CLI checks a single C# Core project in Release.
 
-Configure the trusted source, set `version` from its `manifest.json` and run `dotnet new tool-manifest` once if the repository has no tool manifest.
+Configure the trusted source. GitHub Packages needs a token with `read:packages`, even for public packages. See [feed setup](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md#consumer-ci).
+Set `version` to the version on the package page, or to the one in `manifest.json` for a downloaded workflow artifact. Run `dotnet new tool-manifest` once if the repository has no tool manifest.
 
 ```bash
 dotnet tool install CH.Architecture --local --version "$version"
