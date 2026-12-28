@@ -73,7 +73,7 @@ internal static class Adapter
             {
                 var (policy, bytes) = Configuration.Read(policyFile);
                 if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
-                var receipt = await Compiler.Build(policy.Project, policy.ReviewEntities, policy.AllowedProjects != null);
+                var receipt = await Compiler.Build(policy);
                 var decision = Decide(policy, Findings(policy, receipt));
                 exit = decision.Exit;
                 reply["status"] = decision.Status;

@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -51,6 +52,8 @@ def exercise(root, feed, major):
     clean = "public static class Pricing { public static int Price(int n) => n * 100; }"
     source.write_text(clean)
     policy = app / "architecture.yaml"
+    missing = check("check-failed", 2, "SPEC000")["diagnostics"][0]
+    expect("ch-arch init" in missing["message"], missing)
     cli("init", "--template", "fcis")
     original = project.read_bytes(), policy.read_bytes()
     expect(f'Version="[{version}]"' in project.read_text(), project.read_text())
@@ -95,10 +98,15 @@ def unified(app, cli, project, policy, source, clean, major):
     target = "Contracts/Contracts.csproj"
     contracts = app / target
     contracts.parent.mkdir()
-    contracts.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net{major}.0</TargetFramework></PropertyGroup></Project>')
+    library = f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net{major}.0</TargetFramework></PropertyGroup></Project>'
+    # Core never names Shared. The SDK adds it to Core's ProjectReference items during the build.
+    (app / "Shared").mkdir()
+    (app / "Shared/Shared.csproj").write_text(library)
+    contracts.write_text(library.replace(
+        "</Project>", '<ItemGroup><ProjectReference Include="../Shared/Shared.csproj" /></ItemGroup></Project>'))
     (app / "Directory.Build.targets").write_text(
         """<Project><ItemGroup Condition="'$(MSBuildProjectName)' == 'Shop.Core' and '$(Configuration)' == 'Release'">
-        <Compile Remove="Contracts/**/*.cs" />
+        <Compile Remove="Contracts/**/*.cs;Shared/**/*.cs" />
         <ProjectReference Include="Contracts/./Contracts.csproj" />
         </ItemGroup></Project>""")
     issue = report("block", 1, "AR004")["diagnostics"][0]
@@ -119,6 +127,13 @@ def unified(app, cli, project, policy, source, clean, major):
     source.write_text(clean)
     text = cli("check", "--policy", custom)
     expect(custom in text and "pass · " in text, text)
+    # Init configures only the default policy's project. The message for another one must be enough.
+    selected.write_text(default.replace(project.name, target) + "dependencies:\n  allowProjects: [Shared/Shared.csproj]\n")
+    message = report("check-failed", 2, "AR006")["diagnostics"][0]["message"]
+    reference = re.search("<PackageReference .*?/>", message)
+    expect(reference and target in message, message)
+    contracts.write_text(contracts.read_text().replace("</ItemGroup>", reference[0] + "</ItemGroup>"))
+    report("pass", 0)
     selected.write_text(rule + f"[{target}, {target}]\n")
     error = report("check-failed", 2, "SPEC006")["diagnostics"][0]
     expect(error["file"] == custom and error["line"] > 0, error)
@@ -132,6 +147,10 @@ def unified(app, cli, project, policy, source, clean, major):
                  ("--format", "text"), ("--policy",)):
         bad = json.loads(cli("check", "--format", "json", *args, code=2))
         expect(bad["status"] == "check-failed" and bad["covered"] == [], bad)
+    for args in (("--policy", "--format", "json"),
+                 ("--policy", custom, "--policy", policy.name, "--format", "json")):
+        bad = json.loads(cli("check", *args, code=2))
+        expect([d["id"] for d in bad["diagnostics"]] == ["CLI001"], bad)
     expect(policy.read_text() == default, "check modified the default policy")
     legacy = json.loads(cli("check", "--format", "json"))
     expect(legacy["covered"] == coverage[:2] and "policy" not in legacy and not legacy["diagnostics"], legacy)

@@ -28,9 +28,10 @@ internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
-    public static async Task<Receipt> Build(string project, Entity[] entities, bool checkReferences)
+    public static async Task<Receipt> Build(Policy policy)
     {
-        await Configuration.RequireReference(project);
+        var (project, entities, checkReferences) = (policy.Project, policy.ReviewEntities, policy.AllowedProjects != null);
+        await Configuration.RequireReference(policy);
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
         try
         {
@@ -71,7 +72,10 @@ internal static class Compiler
         finally { temp.Delete(recursive: true); }
     }
 
-    // Observe evaluated Release items from the same build, including imports and unused references.
+    // The SDK target that adds indirect references to ProjectReference during a build.
+    private const string Indirect = "Microsoft.PackageDependencyResolution";
+
+    // Observe direct Release references from the same build, including imports and unused references.
     private static ProjectInventory References(JsonElement items)
     {
         if (!items.TryGetProperty("ProjectReference", out var references) || references.ValueKind != JsonValueKind.Array)
@@ -79,6 +83,7 @@ internal static class Compiler
         var paths = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var item in references.EnumerateArray())
         {
+            if (Configuration.Metadata(item, "DefiningProjectName") == Indirect) continue;
             var path = Configuration.Metadata(item, "FullPath");
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
                 throw new Problem("AR006", "Invalid ProjectReference path.");

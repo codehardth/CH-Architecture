@@ -141,7 +141,9 @@ ch-arch check --policy ci/core.yaml --format json
 
 ถ้าอ้างถึง `Contracts` ได้ ให้เปลี่ยนเป็น `allowProjects: [src/Contracts/Contracts.csproj]` โดยใช้ path ของโปรเจกต์ที่มีอยู่จริง นับจาก root ของ repo เสมอ รหัส `AR004` จะอยู่ใน `covered` เมื่อตรวจครบ กฎนี้อ่าน `ProjectReference` จาก Release build ของ Core ที่เลือก รวมถึงรายการจากไฟล์ import แม้โค้ดยังไม่ได้เรียกใช้
 
-`--policy` เลือกใช้ไฟล์ทั้งฉบับเฉพาะการรันครั้งนั้น ถ้าอ่านไม่ได้จะคืน exit 2 ถ้าไม่ระบุจะใช้ `architecture.yaml` ตามเดิม ไฟล์ที่ไม่มี `dependencies` จะตรวจเฉพาะ purity ส่วน `init` และ build ปกติยังใช้ไฟล์เดิม
+กฎนี้ตรวจเฉพาะ reference โดยตรง ถ้า `Contracts` อ้างถึง `Shared` อีกทอด ไม่ต้องใส่ `Shared` ในรายการ ส่วนการอ้างถึงไฟล์ DLL โดยตรงด้วย `<Reference>` และ `HintPath` รวมถึงแพ็กเกจ NuGet กฎนี้ยังไม่ตรวจ
+
+`--policy` เลือกใช้ไฟล์ทั้งฉบับเฉพาะการรันครั้งนั้น ถ้าอ่านไม่ได้จะคืน exit 2 ถ้าไม่ระบุจะใช้ `architecture.yaml` ตามเดิม ไฟล์ที่ไม่มี `dependencies` จะตรวจเฉพาะ purity ส่วน `init` และ build ปกติยังใช้ไฟล์เดิม ถ้าไฟล์ที่เลือกชี้ไปโปรเจกต์อื่น ให้เพิ่ม analyzer ในโปรเจกต์นั้นเองตามบรรทัดที่ `AR006` แสดง
 
 <a id="results"></a>
 ## 4. อ่านผลแล้วตัดสินใจ

@@ -15,7 +15,10 @@ if (args is ["--adapter", var file] && Console.IsInputRedirected) return await A
 if (args is ["--version"]) { Console.WriteLine(Configuration.Version); return 0; }
 if (args is ["--help"] or ["-h"]) { Console.WriteLine(help); return 0; }
 string? selectedPolicy = null;
-string? format = null;
+// Read the format first, so that a usage error is still reported in the requested form.
+var format = "text";
+for (var i = 1; i + 1 < args.Length && args[0] == "check"; i++)
+    if (args[i] == "--format" && args[i + 1] is "text" or "json" or "sarif") { format = args[i + 1]; break; }
 Report report;
 try
 {
@@ -26,12 +29,13 @@ try
         return 0;
     }
     if (args is not ["check", ..]) throw new Problem("CLI001", help);
+    var formatted = false;
     for (var i = 1; i < args.Length; i += 2)
     {
         if (i + 1 == args.Length) throw new Problem("CLI001", help);
         var value = args[i + 1];
-        if (args[i] == "--format" && format == null && value is "text" or "json" or "sarif")
-            format = value;
+        if (args[i] == "--format" && !formatted && value is "text" or "json" or "sarif")
+            formatted = true;
         else if (args[i] == "--policy" && selectedPolicy == null && !value.StartsWith('-'))
             selectedPolicy = value;
         else throw new Problem("CLI001", help);
@@ -55,5 +59,5 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException or Sys
     report = Report.Failure(new("CLI003", "error", e.Message));
 }
 if (selectedPolicy != null) report = report with { Policy = selectedPolicy };
-report.Print(format ?? "text");
+report.Print(format);
 return report.Exit;
