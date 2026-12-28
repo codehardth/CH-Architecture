@@ -3,12 +3,15 @@ using System.Text.Json;
 
 namespace ChArch;
 
+internal sealed record Anchor(string Subject, string? Detail = null);
 internal sealed record Diagnostic(string Id, string Severity, string Message, string? File = null, int Line = 0, int Column = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     string? SelfType = null,
     // Set only in a summarized report, where one entry stands for this many findings.
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    int? Count = null);
+    int? Count = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    Anchor? Anchor = null);
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
 internal sealed record Generator(string Name, int Findings, int Forbidden, Diagnostic First);
 internal sealed record ProjectInventory(string[] Paths, int? Count);
@@ -28,7 +31,7 @@ internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
-    public static async Task<Receipt> Build(Policy policy)
+    public static async Task<Receipt> Build(Policy policy, bool baseline)
     {
         var (project, entities, checkReferences) = (policy.Project, policy.ReviewEntities, policy.AllowedProjects != null);
         await Configuration.RequireReference(policy);
@@ -48,6 +51,7 @@ internal static class Compiler
                     checkReferences ? "-getItem:Compile,Analyzer,ProjectReference" : "-getItem:Compile,Analyzer",
                     "-getResultOutputFile:" + evaluated }
             };
+            if (baseline) info.ArgumentList.Add("-p:ChArchBaseline=true");
             using var child = Process.Start(info) ?? throw new Problem("AR006", "Could not start dotnet build.");
             // Build output may contain arbitrary text and must never enter the JSON channel as is.
             var output = ReadError(child.StandardOutput);
@@ -58,14 +62,14 @@ internal static class Compiler
                     "Check package restore, the selected target and dotnet build -c Release."));
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
-            var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)]);
+            var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)], baseline);
             if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time analyzer inventory.");
             using var inventory = JsonDocument.Parse(File.ReadAllText(evaluated));
             var items = inventory.RootElement.GetProperty("Items");
             RequireAnalyzer(items.GetProperty("Analyzer"));
             return receipt with
             {
-                Generators = Generators(run, inventory.RootElement),
+                Generators = Generators(run, inventory.RootElement, baseline),
                 References = checkReferences ? References(items) : null
             };
         }
@@ -127,10 +131,10 @@ internal static class Compiler
     private static Diagnostic Locate(JsonElement row, string id, string severity)
     {
         var loc = row.GetProperty("locations")[0].GetProperty("physicalLocation");
-        var uri = new Uri(loc.GetProperty("artifactLocation").GetProperty("uri").GetString()!);
+        var uri = new Uri(loc.GetProperty("artifactLocation").GetProperty("uri").GetString()!, UriKind.RelativeOrAbsolute);
         var region = loc.GetProperty("region");
         return new(id, severity, row.GetProperty("message").GetProperty("text").GetString()!,
-            Path.GetRelativePath(".", uri.LocalPath).Replace('\\', '/'),
+            Path.GetRelativePath(".", uri.IsAbsoluteUri ? uri.LocalPath : Uri.UnescapeDataString(uri.OriginalString)).Replace('\\', '/'),
             region.GetProperty("startLine").GetInt32(), region.GetProperty("startColumn").GetInt32());
     }
 
@@ -157,7 +161,7 @@ internal static class Compiler
 
     // The compiler lays generator output out as <assembly>/<type>/<file>. A file that is also a Compile
     // item was put there by hand and gets no credit for its location.
-    private static Generator[] Generators(JsonElement run, JsonElement inventory)
+    private static Generator[] Generators(JsonElement run, JsonElement inventory, bool baseline)
     {
         var rows = run.GetProperty("results").EnumerateArray()
             .Where(r => r.GetProperty("ruleId").GetString() == InGenerated).ToArray();
@@ -173,29 +177,50 @@ internal static class Compiler
                 throw new Problem("AR006", $"Changed severity of {InGenerated}. Use unresolved and acceptedGenerators in the selected policy.");
             // The displayed SARIF path can point to an unrelated file after #line.
             var origin = row.GetProperty("properties").GetProperty("customProperties");
-            var physical = origin.GetProperty("chTree").GetString();
-            if (string.IsNullOrWhiteSpace(physical) || !Path.IsPathFullyQualified(physical) ||
-                !int.TryParse(origin.GetProperty("chLine").GetString(), out var line) || line < 1 ||
-                !int.TryParse(origin.GetProperty("chColumn").GetString(), out var column) || column < 1)
-                throw new Problem("AR006", "Missing physical generator origin.");
-            var file = Path.GetFullPath(physical);
-            var finding = new Diagnostic(InGenerated, "warning", row.GetProperty("message").GetProperty("text").GetString()!,
-                Path.GetRelativePath(".", file).Replace('\\', '/'), line, column);
+            var finding = Physical(row, InGenerated, "warning", origin, out var file);
             var parts = Path.GetRelativePath(root, file).Replace('\\', '/').Split('/');
             if (written.Contains(file) || parts.Length < 3 || parts[0] == "..")
                 throw new Problem("AR006", "Source file inside the generated output directory.",
                     [finding with { Id = "AR006", Severity = "error", Message = "Source file inside the generated output directory. " + finding.Message }]);
+            if (baseline) finding = finding with { Anchor = Origin(origin, string.Join('/', parts)) };
             found.Add((parts[0], finding));
         }
         return [.. found.GroupBy(f => f.Name).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g =>
         {
             var forbidden = g.Where(f => f.Finding.Message.StartsWith("FC012 ", StringComparison.Ordinal)).Select(f => f.Finding).ToArray();
-            return new Generator(g.Key, g.Count(), forbidden.Length,
-                Sort(forbidden.Length > 0 ? forbidden : g.Select(f => f.Finding)).First());
+            var first = Sort(forbidden.Length > 0 ? forbidden : g.Select(f => f.Finding)).First();
+            if (baseline)
+            {
+                // A generator is one review decision. Include every operation, independent of output order.
+                var details = g.Select(f => Baseline.Digest(f.Finding.Anchor!.Subject, f.Finding.Anchor.Detail!,
+                    f.Finding.Message.StartsWith("FC012 ", StringComparison.Ordinal) ? "FC012" : "FC012U"));
+                first = first with { File = g.Key, Anchor = new(g.Key, Baseline.Digest(details.Order(StringComparer.Ordinal).ToArray())) };
+            }
+            return new Generator(g.Key, g.Count(), forbidden.Length, first);
         })];
     }
 
-    private static Receipt Read(JsonElement run, string project, int exit, string[] entities)
+    private static Diagnostic Physical(JsonElement row, string id, string severity, JsonElement origin, out string file)
+    {
+        var physical = origin.GetProperty("chTree").GetString();
+        if (string.IsNullOrWhiteSpace(physical) || !Path.IsPathFullyQualified(physical) ||
+            !int.TryParse(origin.GetProperty("chLine").GetString(), out var line) || line < 1 ||
+            !int.TryParse(origin.GetProperty("chColumn").GetString(), out var column) || column < 1)
+            throw new Problem("AR006", "Missing physical source origin.");
+        file = Path.GetFullPath(physical);
+        return new(id, severity, row.GetProperty("message").GetProperty("text").GetString()!,
+            Path.GetRelativePath(".", file).Replace('\\', '/'), line, column);
+    }
+
+    private static Anchor Origin(JsonElement metadata, string file)
+    {
+        var member = metadata.GetProperty("chMember").GetString();
+        if (string.IsNullOrWhiteSpace(member)) throw new Problem("AR006", "Missing baseline member.");
+        return new(member, Baseline.Digest(file, metadata.GetProperty("chReason").GetString()!,
+            metadata.GetProperty("chDetail").GetString()!));
+    }
+
+    private static Receipt Read(JsonElement run, string project, int exit, string[] entities, bool baseline)
     {
         var hidden = Suppressed(run);
         if (hidden.Length != 0) throw new Problem("AR006", "Suppressed findings in source.", hidden);
@@ -255,7 +280,14 @@ internal static class Compiler
             }
             if (severity != "error" && !(id == "FC012U" && severity == "warning"))
                 throw new Problem("AR006", "Downgraded " + id);
-            var diagnostic = Locate(row, id, severity);
+            Diagnostic diagnostic;
+            if (baseline)
+            {
+                var metadata = row.GetProperty("properties").GetProperty("customProperties");
+                diagnostic = Physical(row, id, severity, metadata, out _);
+                diagnostic = diagnostic with { Anchor = Origin(metadata, diagnostic.File!) };
+            }
+            else diagnostic = Locate(row, id, severity);
             if (id == "FC012" && entities.Length != 0 &&
                 row.TryGetProperty("properties", out var props) &&
                 props.TryGetProperty("customProperties", out var custom) &&

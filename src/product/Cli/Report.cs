@@ -56,7 +56,10 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             {
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
             };
-            Console.WriteLine(JsonSerializer.Serialize(format == "json" ? this : Sarif(), options));
+            Console.WriteLine(JsonSerializer.Serialize(format == "json" ? this with
+            {
+                Diagnostics = [.. Diagnostics.Select(d => d with { Anchor = null })]
+            } : Sarif(), options));
             return;
         }
         if (Operation == "validate") Console.WriteLine("validate · configuration only · no build or rule checks");

@@ -37,3 +37,9 @@ dotnet tool run ch-arch check --policy solution.yaml
 ```
 
 Use a `.sln` or `.slnx` that contains only single-target C# projects. The solution profile checks evaluated direct project references (AR004) and cycles (AR002). Keep the Core check for purity.
+
+## Track existing findings
+
+Review the full check, then run `dotnet tool run ch-arch baseline create` once and commit `architecture.baseline.json`.
+Use `baseline diff` to inspect changes and `baseline update` to remove resolved findings. Additions require explicit `update --accept-new`.
+The regular check continues to report every finding. Use a separate `--baseline` file for each `--policy`.

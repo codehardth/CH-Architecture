@@ -263,6 +263,40 @@ flowchart TD
 | `AR006` | สำหรับ solution ให้ตรวจว่าอ่าน MSBuild ของทุกโปรเจกต์ได้และใช้ target เดียว สำหรับ Core ให้รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
 | restore หาแพ็กเกจไม่เจอ | รัน `dotnet nuget list source` ใน root แอป ตรวจว่าไฟล์ยังอยู่และ `NuGet.Config` ที่มี `<clear />` ไม่ได้ตัด source ออก หากถูกตัด ให้เพิ่ม source ใน config ที่แอปใช้งาน |
 
+### เก็บปัญหาเดิมไว้ใน baseline
+
+ถ้าเริ่มใช้กับระบบที่มีปัญหาค้างอยู่ ให้ตรวจรายงานเต็มก่อน แล้วเก็บรายการที่ทีมรับทราบลงใน `architecture.baseline.json` และ commit ไฟล์นี้พร้อม policy
+
+```bash
+ch-arch check
+ch-arch baseline create
+ch-arch baseline diff
+```
+
+เช่น ถ้าเดิมมีการอ่านนาฬิกา 1 ครั้ง การเลื่อนโค้ดลง 10 บรรทัดยังนับเป็นรายการเดิม ถ้าเพิ่มการอ่านแบบเดียวกันอีกครั้งในเมธอดนั้น จะได้ `1 existing` และ `1 added` การย้ายไฟล์หรือเปลี่ยนชื่อเมธอดอาจทำให้รายการเดิมกลายเป็นรายการใหม่
+
+| คำสั่ง | ผล |
+|---|---|
+| `baseline create` | สร้างไฟล์ครั้งแรกและปฏิเสธการเขียนทับ |
+| `baseline diff` | แสดงจำนวนรายการเดิม รายการเพิ่ม และรายการที่หายไป ถ้ามีรายการเพิ่มจะคืน exit 1 โดยไม่แก้ไฟล์ |
+| `baseline update` | ตัดรายการที่แก้แล้ว ถ้ามีรายการเพิ่มจะคืน exit 1 และคงไฟล์เดิมทั้งฉบับ |
+| `baseline update --accept-new` | บันทึกผลปัจจุบันทั้งหมด ใช้หลังทีมตรวจรายการเพิ่มแล้วเท่านั้น |
+
+ทุกคำสั่งสแกนใหม่ ถ้าตรวจไม่ครบหรือไฟล์เสียจะคืน exit 2 เมื่อบันทึกสำเร็จจะคืน exit 0 แม้ผลสแกนเป็น `block` หรือ `review` ก็ตาม ให้ใช้ `ch-arch check` ดูรายละเอียดและผลตัดสินตาม policy ตามเดิม
+
+เก็บ baseline ของ solution แยกจาก Core และใช้พารามิเตอร์ชุดเดิมทุกครั้ง เช่น
+
+```bash
+ch-arch baseline create --policy solution.yaml --baseline solution.baseline.json
+ch-arch baseline diff --policy solution.yaml --baseline solution.baseline.json --format json
+```
+
+baseline นับ `AR002` เป็นรายเส้น คือทุก reference ที่อยู่ในวงจร จึงเห็นวงจรใหม่แม้มีวงจรเดิมค้างอยู่ ส่วน `check` แสดงตัวอย่างหนึ่งเส้นทางต่อกลุ่มโปรเจกต์ที่วนถึงกัน
+
+ถ้าเปลี่ยนขอบเขตของ policy เดิม เช่น เพิ่ม `allowProjects` ให้ตรวจรายงานเต็ม ลบไฟล์ baseline เดิม แล้วรัน `baseline create` ใหม่
+
+ตรวจการแก้ policy ควบคู่กับ diff เสมอ เพราะการเปลี่ยนกฎอาจทำให้รายการหายไปได้ ดู [รายละเอียดการจับคู่และข้อจำกัด](product.md#finding-baselines)
+
 <a id="ci"></a>
 ## 5. เก็บรายงานใน CI
 

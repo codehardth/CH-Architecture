@@ -125,7 +125,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 | DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | [Purity and project references](docs/product.md#policy-selection) for one Core |
 | DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | [Schema v1](src/product/schemas/architecture.v1.schema.json), [VS Code and CLI validation](docs/product.md#editor-and-validation) |
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | [Direct references and cycles](docs/product.md#solution-dependencies) in .sln and .slnx |
-| DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | Planned |
+| DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | [Create, diff and update](docs/product.md#finding-baselines) for Core and solution checks |
 | DEV-07 | High | Compare PR findings against the base revision and gate new violations. | Planned |
 | DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | Planned |
 | DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | Planned |

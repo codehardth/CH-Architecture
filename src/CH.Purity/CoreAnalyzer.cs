@@ -44,7 +44,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (c.Symbol is IFieldSymbol { IsStatic:true, IsConst:false, IsReadOnly:false, IsImplicitlyDeclared:false }
                 || c.Symbol is IPropertySymbol { IsStatic:true, SetMethod:not null }
                 || c.Symbol is IMethodSymbol { IsExtern:true })
-                c.ReportDiagnostic(Describe(Block, c.Options, c.Symbol.Locations.FirstOrDefault(),
+                c.ReportDiagnostic(Describe(Block, c.Options, c.Symbol, c.Symbol.Locations.FirstOrDefault(),
                     "Mutable static or external declaration", c.Symbol.ToDisplayString()));
         }, SymbolKind.Property, SymbolKind.Field, SymbolKind.Method);
         context.RegisterCompilationAction(c =>
@@ -79,21 +79,30 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return tree.FilePath[root.Length..].Split('/', '\\') is { Length: >= 3 } parts && parts.All(p => p is not ("" or "." or ".."));
     }
 
-    static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, Location? location, string why, string detail,
-        string? selfType = null)
+    static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, ISymbol owner, Location? location, string why, string detail,
+        string? selfType = null, string? identity = null)
     {
-        if (location == null || !FromGenerator(options, location.SourceTree))
+        var properties = ImmutableDictionary<string, string?>.Empty;
+        if (Option(options, "ChArchBaseline", out var mode) && mode == "true")
+            properties = properties.Add("chMember", owner.GetDocumentationCommentId() ?? owner.ToDisplayString())
+                .Add("chReason", why).Add("chDetail", identity ?? detail);
+        var generated = location != null && FromGenerator(options, location.SourceTree);
+        // SARIF display locations honor #line. Use the actual tree for generator provenance
+        // and baseline matching, even if the display path is relative or points elsewhere.
+        if ((generated || !properties.IsEmpty) && location != null)
+        {
+            var span = location.GetLineSpan();
+            properties = properties.Add("chTree", span.Path)
+                .Add("chLine", (span.StartLinePosition.Line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
+                .Add("chColumn", (span.StartLinePosition.Character + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (!generated)
+        {
+            if (selfType != null) properties = properties.Add("chSelfType", selfType);
             return Diagnostic.Create(d, location, Option(options, "ChArchAdvisory", out _) ? DiagnosticSeverity.Info : d.DefaultSeverity,
-                null, selfType == null ? null : ImmutableDictionary<string, string?>.Empty.Add("chSelfType", selfType), why, detail);
-
-        // SARIF locations honor #line. Keep the original tree identity and coordinates
-        // separately so that a display mapping cannot select an accepted generator.
-        var span = location.GetLineSpan();
-        var origin = ImmutableDictionary<string, string?>.Empty
-            .Add("chTree", span.Path)
-            .Add("chLine", (span.StartLinePosition.Line + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
-            .Add("chColumn", (span.StartLinePosition.Character + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
-        return Diagnostic.Create(Generated, location, origin, d.Id, why + ": " + detail);
+                null, properties.IsEmpty ? null : properties, why, detail);
+        }
+        return Diagnostic.Create(Generated, location, properties, d.Id, why + ": " + detail);
     }
 
     static bool Under(string ns, string root) => ns == root || ns.StartsWith(root + ".", StringComparison.Ordinal);
@@ -182,7 +191,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         var op = c.Operation;
         if (op.Syntax.FirstAncestorOrSelf<Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax>() != null) return;
         void Flag(DiagnosticDescriptor d, string why, string? detail=null) =>
-            c.ReportDiagnostic(Describe(d, c.Options, op.Syntax.GetLocation(), why, detail ?? op.Kind.ToString()));
+            c.ReportDiagnostic(Describe(d, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(), why, detail ?? op.Kind.ToString()));
         foreach (var (method, _) in ImplicitCalls.Of(op)) Classify(method.AssociatedSymbol ?? method);
         foreach (var value in Formatting.Values(op))
             if (value.Doubt != null && !(value.Doubt == Formatting.Culture && PureApi.IsPinned(op))) Flag(Review,value.Doubt);
@@ -195,8 +204,10 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
             if (IsInitialization(target, c.ContainingSymbol) || IsConstruction(op, target, c.ContainingSymbol)) return;
             if (target is ITupleOperation or IDiscardOperation) Flag(Review,"Check destination");
-            else c.ReportDiagnostic(Describe(Block, c.Options, op.Syntax.GetLocation(),
-                "Non-local write (strict policy)", target.Syntax.ToString(), SelfWrite(target, c.ContainingSymbol)));
+            else c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
+                "Non-local write (strict policy)", target.Syntax.ToString(), SelfWrite(target, c.ContainingSymbol),
+                // Tokens only, so that indentation, line endings and comments do not change the baseline identity.
+                string.Join(" ", target.Syntax.DescendantTokens().Select(t => t.Text))));
             return;
         }
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value, c.ContainingSymbol)) return;

@@ -11,6 +11,8 @@ internal static class Adapter
     private const string Name = "ch.purity";
     // Room for about 80,000 findings with short paths. The parent holds the whole reply in memory, so it stays bounded.
     private const int Limit = 16 * 1024 * 1024;
+    // A baseline scan also carries the member and digest of each finding, so it needs more room for the same list.
+    private const int BaselineLimit = 64 * 1024 * 1024;
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     // Validate the original build receipt before projecting it into the CLI policy report.
@@ -26,7 +28,7 @@ internal static class Adapter
         let entity = policy.ReviewEntities.Single(e => e.Name == u.Name)
         orderby entity.Line, entity.Column
         select new Diagnostic("SPEC007", "warning", $"{u.Name} has no effect, {u.Reason}.",
-            policy.PolicyFile, entity.Line, entity.Column);
+            policy.PolicyFile, entity.Line, entity.Column, Anchor: new(u.Name, Baseline.Digest(u.Reason)));
 
     // One entry per generator that the policy has not accepted. Its warning follows the unresolved setting.
     private static Diagnostic[] Findings(Policy policy, Receipt receipt) => [.. Unknown(policy, receipt),
@@ -44,7 +46,7 @@ internal static class Adapter
         foreach (var path in receipt.References!.Paths)
             if (!Engine.AllowsProject(allowed, path))
                 yield return new("AR004", "error", $"Project reference to {path} is prohibited. " +
-                    "Remove the reference or review dependencies.allowProjects.", policy.Project);
+                    "Remove the reference or review dependencies.allowProjects.", policy.Project, Anchor: new(path));
     }
 
     private static (string Status, int Exit) Decide(Policy policy, Diagnostic[] findings) =>
@@ -56,7 +58,7 @@ internal static class Adapter
     private static byte[] Encode(object reply) => JsonSerializer.SerializeToUtf8Bytes(reply, JsonSerializerOptions.Web);
 
     // Run as a built-in ch.analyzer/1 child. No executable is selected by YAML.
-    public static async Task<int> Serve(string policyFile)
+    public static async Task<int> Serve(string policyFile, bool baseline)
     {
         var request = JsonSerializer.Deserialize<Request>(Console.In.ReadToEnd(), JsonSerializerOptions.Web)!;
         if (request is not { Protocol: "ch.analyzer/1", Plugin: Name, Slot: "purity" }) return 2;
@@ -73,14 +75,15 @@ internal static class Adapter
             {
                 var (policy, bytes) = Configuration.Read(policyFile);
                 if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
-                var receipt = await Compiler.Build(policy);
+                var receipt = await Compiler.Build(policy, baseline);
                 var decision = Decide(policy, Findings(policy, receipt));
                 exit = decision.Exit;
                 reply["status"] = decision.Status;
                 reply["covered"] = receipt.Rules;
                 reply["evidence"] = receipt;
-                if (Encode(reply).Length > Limit) reply["evidence"] = receipt.Summarize();
-                if (Encode(reply).Length > Limit)
+                var limit = baseline ? BaselineLimit : Limit;
+                if (Encode(reply).Length > limit) reply["evidence"] = receipt.Summarize();
+                if (Encode(reply).Length > limit)
                     throw new Problem("AR006", "Too many findings to report. " + string.Join(" and ", receipt.Diagnostics.CountBy(d => d.Id)
                         .Select(c => $"{c.Value} {c.Key}")) + $" in {receipt.Diagnostics.Select(d => d.File).Distinct().Count()} files.");
             }
@@ -102,10 +105,11 @@ internal static class Adapter
         return exit;
     }
 
-    public static async Task<Report> Check(Policy policy, byte[] bytes)
+    public static async Task<Report> Check(Policy policy, byte[] bytes, bool baseline)
     {
         var policyFile = policy.PolicyFile;
-        var plugin = new Plugin(Name, "dotnet", [typeof(Adapter).Assembly.Location, "--adapter", policyFile], Environment.CurrentDirectory);
+        string[] args = [typeof(Adapter).Assembly.Location, "--adapter", policyFile];
+        var plugin = new Plugin(Name, "dotnet", baseline ? [.. args, "--baseline"] : args, Environment.CurrentDirectory);
         Receipt? receipt = null;
         void Verify(string slot, string status, JsonElement evidence)
         {
@@ -131,7 +135,7 @@ internal static class Adapter
                     "project-reference-evidence");
             receipt = value;
         }
-        var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify, Limit), Hash(bytes));
+        var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify, baseline ? BaselineLimit : Limit), Hash(bytes));
         if (receipt == null)
         {
             if (result.Evidence is { } failure && failure.TryGetProperty("diagnostics", out var list) &&

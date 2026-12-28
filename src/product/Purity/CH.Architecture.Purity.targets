@@ -11,7 +11,7 @@
     <ChArchAdvisory Condition="'$(ChArchReport)' == '' and '$(ChArchPolicy)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(ChArchPolicy)')), '(?m)^[^#\r\n]*\bprofile:\s*.?pragmatic\b'))">true</ChArchAdvisory>
   </PropertyGroup>
   <ItemGroup>
-    <CompilerVisibleProperty Include="ChArchGeneratedPath;ChArchAdvisory;ChArchEntities" />
+    <CompilerVisibleProperty Include="ChArchGeneratedPath;ChArchAdvisory;ChArchEntities;ChArchBaseline" />
   </ItemGroup>
   <!-- Only the selected project may produce the report for this invocation. -->
   <Target Name="ChArchitectureReport" BeforeTargets="CoreCompile"
