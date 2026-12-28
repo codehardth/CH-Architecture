@@ -35,7 +35,9 @@ Every protected route returned 401 for the other issuer, unrelated audience, mis
 | Core AudienceUnknown | Review | AudienceUnknown |
 | Core LifetimeValidationOff | Block | LifetimeValidationOff |
 | Core ExpirationNotRequired | Block | ExpirationNotRequired |
+| Core LongClockSkew | Review | LongClockSkew |
 | Core InsecureMetadata | Block | InsecureMetadata |
+| Core CustomMetadataClient | Review | CustomMetadataClient |
 | Block takes precedence over review | Block | IssuerValidationOff |
 | Unresolvable authentication scheme | Review | NoAuthenticateScheme |
 | No endpoints mapped | Review | EmptyInventory |
@@ -46,7 +48,27 @@ Every protected route returned 401 for the other issuer, unrelated audience, mis
 | Cookie handler | Review | UnverifiedHandler |
 | Forwarded handler | Review | ForwardedScheme |
 | JWT event callback | Review | CustomValidation |
+| Manager reads metadata over HTTP | Block | InsecureMetadata |
 | Claims without explicit identity requirement | Review | NoExplicitIdentityRequirement |
 | Inline policy | Review | UnresolvedPolicy |
 | Authenticate differs from challenge | Configured | api |
 | Authority without metadata download | Configured | metadata |
+| Handler that approves every requirement | Review | BroadAuthorizationHandler, 200 without a token |
+| Typed handler that overrides the entry point | Review | BroadAuthorizationHandler, 200 without a token |
+| Handler typed to any requirement | Review | BroadAuthorizationHandler, 200 without a token |
+| Handler for one application requirement | Configured | No findings, 401 without a token |
+| Replaced policy evaluator | Review | ReplacedSecurityService, 200 without a token |
+| Replaced authorization service | Review | ReplacedSecurityService, 200 without a token |
+| Replaced authorization result handler | Review | ReplacedSecurityService, 200 without a token |
+| Replaced authentication service | Review | ReplacedSecurityService, 200 without a token |
+| Replaced scheme provider | Review | ReplacedSecurityService, 401 without a token |
+| Security service that cannot be created | Review | UnresolvedSecurityService |
+| Lambda handler | Configured | No findings, 401 without a token |
+| Health check without a handler method | Configured | No findings, 401 without a token |
+| Route open to every method | Configured | No findings, 401 without a token |
+| Custom algorithm check | Review | CustomValidation, 401 without a token |
+| Custom token type check | Review | CustomValidation, 401 without a token |
+| Custom replay check | Review | CustomValidation, 401 without a token |
+| Options that throw an unexpected exception | CheckFailed | InvalidOptions |
+| Metadata client that accepts any certificate | Review | CustomMetadataClient |
+| Own metadata manager over HTTPS | Review | CustomMetadataClient |

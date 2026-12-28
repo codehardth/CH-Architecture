@@ -9,7 +9,7 @@ public sealed record JwtChecks(
     bool RequireSignedTokens, bool ValidateSigningKey, bool KeySource,
     bool ValidateIssuer, bool IssuerSource, bool ValidateAudience, bool RequireAudience, bool AudienceSource,
     bool ValidateLifetime, bool RequireExpiration, double ClockSkewSeconds,
-    bool UsesMetadata, bool SecureMetadata, bool CustomValidation);
+    bool UsesMetadata, bool SecureMetadata, bool CustomMetadata, bool CustomValidation);
 public sealed record Scheme(string Name, Handler Handler, bool Forwarded, JwtChecks? Jwt);
 public sealed record Route(string Endpoint, Source Policy, bool Anonymous, bool RequiresIdentity,
     bool PolicySchemes, Scheme[] Schemes, string[] Unresolved);
@@ -44,6 +44,9 @@ public static class Boundary
         return risks.OfType<Finding>().Concat(route.Schemes.SelectMany(s => Check(s))).ToArray();
     }
 
+    // The framework allows five minutes. A longer allowance keeps expired tokens usable.
+    private const double DefaultClockSkewSeconds = 300;
+
     private static Finding[] Check(Scheme scheme)
     {
         var name = scheme.Name;
@@ -65,7 +68,9 @@ public static class Boundary
             !jwt.RequireAudience ? new(Verdict.Block, "AudienceNotRequired", name) : null,
             !jwt.ValidateLifetime ? new(Verdict.Block, "LifetimeValidationOff", name) : null,
             !jwt.RequireExpiration ? new(Verdict.Block, "ExpirationNotRequired", name) : null,
-            jwt.UsesMetadata && !jwt.SecureMetadata ? new(Verdict.Block, "InsecureMetadata", name) : null
+            jwt.ClockSkewSeconds > DefaultClockSkewSeconds ? new(Verdict.Review, "LongClockSkew", name) : null,
+            jwt.UsesMetadata && !jwt.SecureMetadata ? new(Verdict.Block, "InsecureMetadata", name) : null,
+            jwt.UsesMetadata && jwt.CustomMetadata ? new(Verdict.Review, "CustomMetadataClient", name) : null
         ];
         return findings.OfType<Finding>().ToArray();
     }

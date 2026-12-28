@@ -42,12 +42,16 @@ public static class Controls
         Change(jwt with { AudienceSource = false }, Review, "AudienceUnknown");
         Change(jwt with { ValidateLifetime = false }, Block, "LifetimeValidationOff");
         Change(jwt with { RequireExpiration = false }, Block, "ExpirationNotRequired");
+        Change(jwt with { ClockSkewSeconds = 301 }, Review, "LongClockSkew");
         Change(jwt with { UsesMetadata = true, SecureMetadata = false }, Block, "InsecureMetadata");
+        Change(jwt with { UsesMetadata = true, SecureMetadata = true, CustomMetadata = true }, Review, "CustomMetadataClient");
         var mixed = scheme with { Jwt = jwt with { ValidateIssuer = false, KeySource = false } };
         Check("Block takes precedence over review", Boundary.Evaluate(basis with { Schemes = [mixed] }),
             Block, "IssuerValidationOff");
         Check("Unresolvable authentication scheme", Boundary.Evaluate(basis with { Schemes = [] }), Review, "NoAuthenticateScheme");
         if (Boundary.Evaluate(basis).Verdict != Configured) throw new InvalidOperationException("Input mutation");
+        if (Boundary.Evaluate(basis with { Schemes = [scheme with { Jwt = jwt with { ClockSkewSeconds = 300 } }] }).Verdict != Configured)
+            throw new InvalidOperationException("Framework clock skew needs no review");
 
         var builder = WebApplication.CreateBuilder(Array.Empty<string>());
         builder.Logging.ClearProviders();
@@ -78,6 +82,13 @@ public static class Controls
             o.Authority = Tokens.Issuer;
             o.Audience = "ch-orders";
             o.TokenValidationParameters.ValidateIssuerSigningKey = true;
+        })
+        .AddJwtBearer("http-manager", o =>
+        {
+            o.MetadataAddress = "https://login.example.invalid/metadata";
+            o.Audience = "ch-orders";
+            o.TokenValidationParameters.ValidateIssuerSigningKey = true;
+            o.ConfigurationManager = Bypasses.Manager("http://login.example.invalid/metadata");
         });
         builder.Services.AddAuthorization(o =>
         {
@@ -94,7 +105,7 @@ public static class Controls
         app.MapGet("/both", HandlerMethod).RequireAuthorization("both");
         app.MapGet("/claim", HandlerMethod).RequireAuthorization("claim");
         app.MapGet("/inline", HandlerMethod).RequireAuthorization(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
-        foreach (var name in new[] { "browser", "missing-scheme", "no-audience", "custom", "forwarded", "metadata" })
+        foreach (var name in new[] { "browser", "missing-scheme", "no-audience", "custom", "forwarded", "metadata", "http-manager" })
             app.MapGet("/" + name, HandlerMethod).RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = name });
         var report = await Inspector.InspectAsync(app);
         Result At(string name) => report.Endpoints.Single(r => r.Route.Endpoint == "GET /" + name);
@@ -105,6 +116,7 @@ public static class Controls
         Check("Cookie handler", At("browser"), Review, "UnverifiedHandler");
         Check("Forwarded handler", At("forwarded"), Review, "ForwardedScheme");
         Check("JWT event callback", At("custom"), Review, "CustomValidation");
+        Check("Manager reads metadata over HTTP", At("http-manager"), Block, "InsecureMetadata");
         Check("Claims without explicit identity requirement", At("claim"), Review, "NoExplicitIdentityRequirement");
         Check("Inline policy", At("inline"), Review, "UnresolvedPolicy");
         if (At("normal") is not { Verdict: Configured, Route.Schemes: [{ Name: "api" }] } ||
@@ -112,6 +124,7 @@ public static class Controls
             report.Verdict != CheckFailed) throw new InvalidOperationException("Authentication scheme selection");
         tests.Add(new("Authenticate differs from challenge", Configured, "api"));
         tests.Add(new("Authority without metadata download", Configured, "metadata"));
+        tests.AddRange(await Bypasses.Run(keys));
         return tests.ToArray();
     }
 }

@@ -20,7 +20,9 @@ public static class Inspector
     // Run after mapping endpoints. No requests, file lookup or metadata downloads by this reader.
     public static async Task<Report> InspectAsync(WebApplication app)
     {
-        var services = app.Services;
+        // Applications may register these services as scoped.
+        await using var scope = app.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
         var schemes = services.GetService<IAuthenticationSchemeProvider>();
         var provider = services.GetService<IAuthorizationPolicyProvider>();
         var endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(ds => ds.Endpoints).ToArray();
@@ -30,11 +32,14 @@ public static class Inspector
         var reader = provider ?? new DefaultAuthorizationPolicyProvider(Options.Create(new AuthorizationOptions()));
         var rows = await EndpointReader.Read(endpoints, reader);
         if (rows.Length == 0) return new(Verdict.Review, ["EmptyInventory"], []);
+        var replaced = Replacements.Find(services);
         var results = new List<Result>();
         foreach (var entry in rows)
         {
             var r = entry.Route;
-            var unresolved = entry.Issues.Where(x => x is not ("Schemes" or "Roles")).ToList();
+            // How a handler is named and which methods it accepts do not change the scheme or its checks.
+            var unresolved = entry.Issues.Where(x => x is not ("Schemes" or "Roles" or "GeneratedHandler"
+                or "MissingHandler" or "UnboundedMethod")).Concat(replaced).ToList();
             if (provider == null && r.Rules.Length > 0) unresolved.Add("NoAuthorizationServices");
             var source = entry.Selection switch
             {
@@ -83,8 +88,9 @@ public static class Inspector
                 options.ForwardDefaultSelector != null;
             return new(name, Handler.JwtBearer, forwarded, Read(options));
         }
-        catch (Exception ex) when (ex is OptionsValidationException or InvalidOperationException or ArgumentException)
+        catch (Exception)
         {
+            // Application code configures the options and can throw anything. Its message may hold a setting.
             return new(name, Handler.InvalidOptions, false, null);
         }
     }
@@ -94,11 +100,15 @@ public static class Inspector
     {
         var p = options.TokenValidationParameters;
         var config = options.Configuration;
-        var remote = options.ConfigurationManager is ConfigurationManager<OpenIdConnectConfiguration>;
+        var manager = options.ConfigurationManager as ConfigurationManager<OpenIdConnectConfiguration>;
+        var remote = manager != null;
         var explicitConfig = options.ConfigurationManager is StaticConfigurationManager<OpenIdConnectConfiguration>
             && config != null;
-        var secure = options.RequireHttpsMetadata && Uri.TryCreate(options.MetadataAddress, UriKind.Absolute, out var uri)
+        var secure = options.RequireHttpsMetadata && Uri.TryCreate(manager?.MetadataAddress, UriKind.Absolute, out var uri)
             && uri.Scheme == Uri.UriSchemeHttps;
+        // A custom HTTP handler can accept any certificate. The application can also supply its own manager.
+        var customMetadata = options.BackchannelHttpHandler != null ||
+            manager != null && manager.MetadataAddress != options.MetadataAddress;
         var ordinary = new JwtBearerEvents();
         var events = options.Events;
         var custom = options.UseSecurityTokenValidators || options.TokenHandlers.Count != 1 ||
@@ -111,7 +121,8 @@ public static class Inspector
             p.IssuerSigningKeyValidator != null || p.IssuerSigningKeyValidatorUsingConfiguration != null ||
             p.IssuerSigningKeyResolver != null || p.IssuerSigningKeyResolverUsingConfiguration != null ||
             p.IssuerValidator != null || p.IssuerValidatorUsingConfiguration != null ||
-            p.AudienceValidator != null || p.LifetimeValidator != null || p.TokenReader != null ||
+            p.AudienceValidator != null || p.LifetimeValidator != null || p.AlgorithmValidator != null ||
+            p.TypeValidator != null || p.TokenReplayValidator != null || p.TokenReader != null ||
             p.TransformBeforeSignatureValidation != null || p.ConfigurationManager != null;
         return new(p.RequireSignedTokens, p.ValidateIssuerSigningKey,
             remote || p.IssuerSigningKey != null || p.IssuerSigningKeys?.Any() == true ||
@@ -119,6 +130,7 @@ public static class Inspector
             p.ValidateIssuer, remote || Present(p.ValidIssuer) || p.ValidIssuers?.Any(Present) == true ||
                 explicitConfig && Present(config!.Issuer),
             p.ValidateAudience, p.RequireAudience, Present(p.ValidAudience) || p.ValidAudiences?.Any(Present) == true,
-            p.ValidateLifetime, p.RequireExpirationTime, p.ClockSkew.TotalSeconds, remote, secure, custom);
+            p.ValidateLifetime, p.RequireExpirationTime, p.ClockSkew.TotalSeconds, remote, secure,
+            customMetadata, custom);
     }
 }

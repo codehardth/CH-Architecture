@@ -103,7 +103,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 
 | Experiment | Question | Environment | Evidence |
 |---|---|---|---|
-| [POC-IAM01 · Authentication boundary](iam/poc-iam01/README.md) | Can we discover JWT validation settings and the selected scheme for each endpoint without a policy file? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [132 requests and 25 controls](iam/poc-iam01/results/outcomes.md) · [Keycloak test](iam/poc-iam01/verify_keycloak.py) |
+| [POC-IAM01 · Authentication boundary](iam/poc-iam01/README.md) | Can we discover JWT validation settings and the selected scheme for each endpoint without a policy file? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [132 requests and 47 controls](iam/poc-iam01/results/outcomes.md) · [Keycloak test](iam/poc-iam01/verify_keycloak.py) |
 
 ## SonarQube
 

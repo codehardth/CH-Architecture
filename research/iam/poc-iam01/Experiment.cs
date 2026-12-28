@@ -90,10 +90,10 @@ public static class Experiment
         var basis = rows.First(r => r.Inspection.Route.Endpoint == "GET /orders/list").Inspection.Route;
         var controls = await Controls.Run(basis, tokens.Keys);
         var total = rows.Sum(r => r.Status.Count);
-        Require(total == 132 && controls.Length == 25, "matrix size");
+        Require(total == 132 && controls.Length == 47, "matrix size");
         var reportJson = Json(new { requests = total, rows, controls });
         Require(!cases.Values.Any(t => t != null && reportJson.Contains(t, StringComparison.Ordinal)) &&
-            !reportJson.Contains(Tokens.Issuer, StringComparison.Ordinal), "credential-free evidence");
+            !reportJson.Contains(Tokens.Issuer, StringComparison.Ordinal) && !reportJson.Contains("canary", StringComparison.Ordinal), "credential-free evidence");
 
         var md = new StringBuilder();
         void Line(string value = "") => md.AppendLine(value);

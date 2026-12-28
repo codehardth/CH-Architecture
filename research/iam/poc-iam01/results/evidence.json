@@ -29,6 +29,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -80,6 +81,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -166,6 +168,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -217,6 +220,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -274,6 +278,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -325,6 +330,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -376,6 +382,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -427,6 +434,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -478,6 +486,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -529,6 +538,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -586,6 +596,7 @@
                 "clockSkewSeconds": 30,
                 "usesMetadata": false,
                 "secureMetadata": false,
+                "customMetadata": false,
                 "customValidation": false
               }
             }
@@ -662,9 +673,19 @@
       "code": "ExpirationNotRequired"
     },
     {
+      "test": "Core LongClockSkew",
+      "verdict": "Review",
+      "code": "LongClockSkew"
+    },
+    {
       "test": "Core InsecureMetadata",
       "verdict": "Block",
       "code": "InsecureMetadata"
+    },
+    {
+      "test": "Core CustomMetadataClient",
+      "verdict": "Review",
+      "code": "CustomMetadataClient"
     },
     {
       "test": "Block takes precedence over review",
@@ -717,6 +738,11 @@
       "code": "CustomValidation"
     },
     {
+      "test": "Manager reads metadata over HTTP",
+      "verdict": "Block",
+      "code": "InsecureMetadata"
+    },
+    {
       "test": "Claims without explicit identity requirement",
       "verdict": "Review",
       "code": "NoExplicitIdentityRequirement"
@@ -735,6 +761,101 @@
       "test": "Authority without metadata download",
       "verdict": "Configured",
       "code": "metadata"
+    },
+    {
+      "test": "Handler that approves every requirement",
+      "verdict": "Review",
+      "code": "BroadAuthorizationHandler, 200 without a token"
+    },
+    {
+      "test": "Typed handler that overrides the entry point",
+      "verdict": "Review",
+      "code": "BroadAuthorizationHandler, 200 without a token"
+    },
+    {
+      "test": "Handler typed to any requirement",
+      "verdict": "Review",
+      "code": "BroadAuthorizationHandler, 200 without a token"
+    },
+    {
+      "test": "Handler for one application requirement",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Replaced policy evaluator",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced authorization service",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced authorization result handler",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced authentication service",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 200 without a token"
+    },
+    {
+      "test": "Replaced scheme provider",
+      "verdict": "Review",
+      "code": "ReplacedSecurityService, 401 without a token"
+    },
+    {
+      "test": "Security service that cannot be created",
+      "verdict": "Review",
+      "code": "UnresolvedSecurityService"
+    },
+    {
+      "test": "Lambda handler",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Health check without a handler method",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Route open to every method",
+      "verdict": "Configured",
+      "code": "No findings, 401 without a token"
+    },
+    {
+      "test": "Custom algorithm check",
+      "verdict": "Review",
+      "code": "CustomValidation, 401 without a token"
+    },
+    {
+      "test": "Custom token type check",
+      "verdict": "Review",
+      "code": "CustomValidation, 401 without a token"
+    },
+    {
+      "test": "Custom replay check",
+      "verdict": "Review",
+      "code": "CustomValidation, 401 without a token"
+    },
+    {
+      "test": "Options that throw an unexpected exception",
+      "verdict": "CheckFailed",
+      "code": "InvalidOptions"
+    },
+    {
+      "test": "Metadata client that accepts any certificate",
+      "verdict": "Review",
+      "code": "CustomMetadataClient"
+    },
+    {
+      "test": "Own metadata manager over HTTPS",
+      "verdict": "Review",
+      "code": "CustomMetadataClient"
     }
   ]
 }
