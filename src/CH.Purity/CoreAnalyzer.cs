@@ -186,6 +186,22 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
     }
 
+    // Only the storage read is transparent. The receiver is visited independently.
+    static bool TupleRead(IOperation op)
+    {
+        if (op is not IFieldReferenceOperation { Field: { IsStatic:false, CorrespondingTupleField:not null,
+                ContainingType.IsTupleType:true } }) return false;
+        while (op.Parent is ITupleOperation or IParenthesizedOperation) op = op.Parent;
+        return op.Parent switch
+        {
+            IAssignmentOperation a => a.Target != op && a is not ISimpleAssignmentOperation { IsRef:true },
+            IIncrementOrDecrementOperation or IAddressOfOperation => false,
+            IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out } => false,
+            IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol.RefKind:not RefKind.None } } => false,
+            _ => true
+        };
+    }
+
     static void Check(OperationAnalysisContext c)
     {
         var op = c.Operation;
@@ -236,7 +252,12 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
 
         void Classify(ISymbol member)
         {
-            if (member is IFieldSymbol { IsConst:true }) return;
+            if (member is IFieldSymbol { IsConst:true } || TupleRead(op)) return;
+            if (op is IInvocationOperation { TargetMethod: { Name:"ToString", IsStatic:false,
+                    Arity:0, Parameters.Length:0, ReturnType.SpecialType:SpecialType.System_String } } &&
+                SymbolEqualityComparer.Default.Equals(member.ContainingType, c.Compilation.GetTypeByMetadataName("System.Guid")) &&
+                SymbolEqualityComparer.Default.Equals(member.ContainingAssembly,
+                    c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly)) return;
             var owner = member.ContainingType;
             var ns = owner.ContainingNamespace.ToDisplayString();
             var type = owner.OriginalDefinition.ToDisplayString();
