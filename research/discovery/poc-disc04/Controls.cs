@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Topology;
 using Discovery;
 
@@ -78,6 +79,73 @@ public static class Controls
             Gaps = ["OperatorPolicy"] }, Verdict.Block, "ExtraBinding", "OperatorPolicy");
         Changed("Unknown exchange kind", ReplaceExchange(order with { Type = "headers" }),
             Verdict.Block, "ExchangeChanged", "ExchangeType");
+
+        Changed("Bindings that differ by arguments", data with { Bindings = [.. data.Bindings, binding],
+            Gaps = ["BindingArguments"] }, Verdict.Review, "", "BindingArguments");
+        var idle = data.Exchanges.Single(e => e.Name == "failure") with { Name = "idle" };
+        Changed("Inherited key into an exchange without queues", ReplacePolicy(rule with { Dlx = "idle", Key = null }) with
+        {
+            Exchanges = [.. data.Exchanges, idle]
+        }, Verdict.Block, "DeadLetterChanged,ExtraExchange", "UnresolvedDeadLetter");
+        Changed("Inherited key through an exchange hop", ReplacePolicy(rule with { Dlx = "idle", Key = null }) with
+        {
+            Exchanges = [.. data.Exchanges, idle],
+            Bindings = [.. data.Bindings, new("idle", "exchange", "failure", "")]
+        }, Verdict.Block, "DeadLetterChanged,ExtraBinding,ExtraExchange", "");
+        var dormant = ReplacePolicy(rule with { Dlx = null, Key = "rejected" });
+        var renamed = Reconcile.Compare(dormant, ReplacePolicy(rule with { Dlx = null, Key = "hold" }));
+        Require("A dead-letter key without an exchange is not drift", renamed.Verdict == Verdict.Review &&
+            renamed.Changes.Length == 0 && renamed.Issues is ["UnresolvedDeadLetter"]);
+
+        Changed("Exchange auto-delete", ReplaceExchange(order with { AutoDelete = true }), Verdict.Block, "ExchangeChanged", "");
+        Changed("Binding to a missing exchange", data with { Bindings = [.. data.Bindings, new("orders", "exchange", "ghost", "#")] },
+            Verdict.Block, "ExtraBinding", "UnresolvedBinding");
+        Changed("Binding from a missing exchange", data with { Bindings = [.. data.Bindings, binding with { Source = "ghost" }] },
+            Verdict.Block, "ExtraBinding", "UnresolvedBinding");
+        Changed("Operator policy cannot hide a redirect", ReplacePolicy(rule with { Key = "hold" }) with { Gaps = ["OperatorPolicy"] },
+            Verdict.Block, "DeadLetterChanged", "OperatorPolicy");
+        Changed("Unsupported policy scope leaves a redirect unproven", ReplacePolicy(rule with { Key = "hold" }) with
+        {
+            Gaps = ["PolicyScope"]
+        }, Verdict.Review, "", "PolicyScope");
+        var direct = ReplaceQueue(stock with { Dlx = "failure" });
+        var moved = Reconcile.Compare(direct, ReplaceQueue(stock with { Dlx = "events" }) with
+        {
+            Policies = [rule with { Pattern = "s.*" }]
+        });
+        Require("Changed queue exchange is known without the policy", moved.Verdict == Verdict.Block &&
+            moved.Changes is ["DeadLetterChanged"] && moved.Issues is ["PolicyPattern"]);
+        var partial = Reconcile.Compare(data with { Gaps = ["QueueArguments"] }, data);
+        Require("Incomplete declaration", partial.Verdict == Verdict.Review && partial.Issues is ["QueueArguments"]);
+        var nothing = Reconcile.Inspect(data with { Exchanges = [], Queues = [], Bindings = [], Policies = [] });
+        Require("Empty topology", nothing.Verdict == Verdict.Review && nothing.Issues is ["EmptyTopology"]);
+        var wide = ReplacePolicy(rule with { Pattern = ".*" });
+        Require("Policy for every queue", wide.Queues.All(q => Routing.Effective(wide, q).Exchange == "failure"));
+        var chain = data with
+        {
+            Exchanges = [.. data.Exchanges, idle],
+            Bindings = [.. data.Bindings, new("events", "exchange", "idle", ""), new("idle", "queue", "hold", Cases.Key)]
+        };
+        Require("Two exchange hops", Routing.Destinations(chain, "orders", Cases.Key) is ["audit", "hold", "stock"]);
+
+        // The live adapter fills only a missing flag. It cannot settle conflicting evidence.
+        string Details(string vhost = "shop", bool autoDelete = false, bool flag = false) => new JsonArray([.. data.Exchanges
+            .Select(e => new JsonObject
+            {
+                ["name"] = e.Name, ["vhost"] = vhost, ["type"] = e.Type, ["durable"] = e.Durable,
+                ["auto_delete"] = autoDelete, ["internal"] = flag
+            })]).ToJsonString();
+        bool Rejects(string details)
+        {
+            try { DefinitionReader.WithExchangeDetails(data, details); return false; }
+            catch (InvalidDataException) { return true; }
+        }
+        var unknown = data with { Exchanges = data.Exchanges.Select(e => e with { Internal = null }).ToArray() };
+        Require("Missing internal flag resolved from exchange details",
+            Wire.Write(DefinitionReader.WithExchangeDetails(unknown, Details())) == Wire.Write(data));
+        Require("Conflicting internal flag", Rejects(Details(flag: true)));
+        Require("Conflicting exchange settings", Rejects(Details(autoDelete: true)));
+        Require("Exchange details from another host", Rejects(Details(vhost: "other")));
 
         Require("Star consumes one word", Routing.Matches("order.*", "order.created") && !Routing.Matches("order.*", "order"));
         Require("Hash consumes zero words", Routing.Matches("order.#.created", "order.created"));

@@ -70,18 +70,34 @@ run("unknown exchange feature", change(["exchanges", 0, "arguments", "alternate-
     3, issues=["ExchangeArguments"])
 run("policy type", change(["policies", 0, "apply-to"], "all"), 3, issues=["PolicyScope"])
 run("unsupported policy field", change(["policies", 0, "definition", secret], 2), 3, issues=["PolicyDefinition"])
-run("operator policy", change(["operator_policies"], [{"name": secret}]), 3, issues=["OperatorPolicy"])
+run("operator policy", change(["parameters"], [{"component": "operator_policy", "name": secret, "value":
+    {"pattern": "^stock$", "definition": {"message-ttl": 1000}, "priority": 0, "apply-to": "queues"}}]),
+    3, issues=["OperatorPolicy"])
+run("shovel", change(["parameters"], [{"component": "shovel", "name": secret, "value": {"src-queue": "dead"}}]),
+    3, issues=["RuntimeParameter"])
+run("virtual host limits", change(["parameters"], [{"component": "vhost-limits", "name": "limits",
+    "value": {"max-queues": 50}}]), 0)
+run("bindings that differ by arguments", change(["bindings"], source["bindings"] +
+    [{**source["bindings"][0], "arguments": {"x-match": value}} for value in ("all", "any")]),
+    3, issues=["BindingArguments"])
+run("dead-letter exchange without a queue", change(["policies", 0, "definition"], {"dead-letter-exchange": "idle"}) |
+    {"exchanges": source["exchanges"] + [{**source["exchanges"][2], "name": "idle"}]},
+    3, issues=["UnresolvedDeadLetter"], compare=False)
 run("unknown pattern", change(["policies", 0, "pattern"], "(stock|audit)"), 3, issues=["PolicyPattern"])
+run("empty pattern", change(["policies", 0, "pattern"], ""), 3, issues=["PolicyPattern"])
+run("exclusive queue", change(["queues", 0, "exclusive"], True), 3, issues=["ExclusiveQueue"])
 run("tie", change(["policies"], source["policies"] + [{**source["policies"][0], "name": secret}]),
     3, issues=["PolicyTie"])
 run("known mismatch with a gap", change(["bindings", 0, "arguments", secret], "x") | {"exchanges":
     change(["exchanges", 0, "internal"], True)["exchanges"]}, 1, ["ExchangeChanged"], ["BindingArguments"])
 
-for key in ("bindings", "queues", "exchanges", "policies", "original_vhost_name", "rabbitmq_definition_format"):
+for key in ("bindings", "queues", "exchanges", "policies", "parameters", "original_vhost_name", "rabbitmq_definition_format"):
     run("missing " + key, {k: v for k, v in source.items() if k != key}, 2, issues=["InvalidInput"])
 for label, invalid in [
     ("malformed", '{"' + secret + '":'),
     ("duplicate key", '{"queues":[],' + json.dumps(source)[1:]),
+    ("cluster format", change(["rabbitmq_definition_format"], "cluster")),
+    ("control character", change(["queues", 0, "name"], "stock\n" + secret)),
     ("mixed host", change(["queues", 0, "vhost"], secret)),
     ("cluster export", source | {"vhosts": []}),
     ("wrong type", change(["queues", 0, "durable"], secret)),

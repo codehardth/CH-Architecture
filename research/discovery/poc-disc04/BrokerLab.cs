@@ -53,7 +53,44 @@ public static class BrokerLab
                 deleted.EnsureSuccessStatusCode();
             }
         }
+        await VerifyGaps(http);
         return samples.ToArray();
+    }
+
+    // Read these gaps from a real export, so a fixture cannot invent the format.
+    private static async Task VerifyGaps(HttpClient http)
+    {
+        var scope = $"disc04_{Guid.NewGuid():N}";
+        using var create = await http.PutAsJsonAsync("vhosts/" + scope, new { });
+        create.EnsureSuccessStatusCode();
+        try
+        {
+            var seed = Cases.Install(Cases.All[0]);
+            seed["original_vhost_name"] = scope;
+            using var deploy = await http.PostAsJsonAsync("definitions/" + scope, seed);
+            deploy.EnsureSuccessStatusCode();
+            using var policy = await http.PutAsJsonAsync($"operator-policies/{scope}/expire", new Dictionary<string, object>
+            {
+                ["pattern"] = "^stock$", ["apply-to"] = "queues", ["priority"] = 0,
+                ["definition"] = new Dictionary<string, int> { ["message-ttl"] = 60000 }
+            });
+            policy.EnsureSuccessStatusCode();
+            foreach (var value in new[] { "all", "any" })
+            {
+                using var bind = await http.PostAsJsonAsync($"bindings/{scope}/e/orders/q/stock",
+                    new { routing_key = "order.*", arguments = new Dictionary<string, string> { ["x-match"] = value } });
+                bind.EnsureSuccessStatusCode();
+            }
+            var result = Reconcile.Inspect(DefinitionReader.Read(await http.GetStringAsync("definitions/" + scope)));
+            if (result.Verdict != Verdict.Review || !result.Issues.SequenceEqual(["BindingArguments", "OperatorPolicy"]))
+                throw new InvalidOperationException("The export hid an unsupported feature. " + Wire.Write(result));
+            Console.WriteLine("Operator policy and binding arguments in a broker export require review");
+        }
+        finally
+        {
+            using var deleted = await http.DeleteAsync("vhosts/" + scope);
+            deleted.EnsureSuccessStatusCode();
+        }
     }
 
     private static async Task<Inventory> Discover(HttpClient http, string scope)

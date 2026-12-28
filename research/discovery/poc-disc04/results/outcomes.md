@@ -2,7 +2,7 @@
 
 [Experiment](../README.md) · [Declaration](../fixtures/declared.json) · [Evidence](evidence.json) · [Graph](graph.json)
 
-Verified 17 deployments. Pass 4, Block 13. 35 normal and 18 dead-letter deliveries. 35 controls.
+Verified 18 deployments. Pass 4, Block 14. 37 normal and 19 dead-letter deliveries. 53 controls.
 
 Each deployment received one order.created publication on orders. The test rejected the stock copy without requeue. Each resulting copy carried x-death for that rejection. An empty exchange name selects the default exchange.
 
@@ -25,6 +25,7 @@ Each deployment received one order.created publication on orders. The test rejec
 | 15 | return exchange hop | audit, stock | `failure` | `rejected` | dead | Block | ExtraBinding |
 | 16 | reroute rejected key | audit, stock | `failure` | `rejected` | hold | Block | ExtraBinding, MissingBinding |
 | 17 | same names across kinds | audit, events, stock | `failure` | `rejected` | dead | Block | ExtraBinding, ExtraExchange, ExtraQueue |
+| 18 | argument exchange over policy | audit, stock | `events` | `rejected` | audit | Block | DeadLetterChanged |
 
 ## Model controls
 
@@ -54,6 +55,24 @@ Each check matched its expected result.
 - Unmodelled regular expression
 - Known binding drift survives policy gap
 - Unknown exchange kind
+- Bindings that differ by arguments
+- Inherited key into an exchange without queues
+- Inherited key through an exchange hop
+- A dead-letter key without an exchange is not drift
+- Exchange auto-delete
+- Binding to a missing exchange
+- Binding from a missing exchange
+- Operator policy cannot hide a redirect
+- Unsupported policy scope leaves a redirect unproven
+- Changed queue exchange is known without the policy
+- Incomplete declaration
+- Empty topology
+- Policy for every queue
+- Two exchange hops
+- Missing internal flag resolved from exchange details
+- Conflicting internal flag
+- Conflicting exchange settings
+- Exchange details from another host
 - Star consumes one word
 - Hash consumes zero words
 - Multiple hashes terminate

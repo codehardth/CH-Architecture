@@ -24,7 +24,8 @@ public static class Cases
         new("replace topic filter", "ExtraBinding,MissingBinding"),
         new("return exchange hop", "ExtraBinding"),
         new("reroute rejected key", "ExtraBinding,MissingBinding", Rejected: "hold"),
-        new("same names across kinds", "ExtraBinding,ExtraExchange,ExtraQueue", Normal: "audit,events,stock")
+        new("same names across kinds", "ExtraBinding,ExtraExchange,ExtraQueue", Normal: "audit,events,stock"),
+        new("argument exchange over policy", "DeadLetterChanged", Rejected: "audit", Dlx: "events")
     ];
 
     // Mutate a broker-native declaration, separately from the assertions above.
@@ -85,6 +86,7 @@ public static class Cases
                 exchanges.Add(exchange);
                 Add("orders", "queue", "events", "order.#");
                 break;
+            case "argument exchange over policy": args["x-dead-letter-exchange"] = "events"; break;
             default: throw new InvalidOperationException(trial.Name);
         }
         return root;

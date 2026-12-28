@@ -2223,5 +2223,133 @@
       "dlx": "failure",
       "deadKey": "rejected"
     }
+  },
+  {
+    "name": "argument exchange over policy",
+    "observed": {
+      "vhost": "shop",
+      "exchanges": [
+        {
+          "name": "events",
+          "type": "fanout",
+          "durable": true,
+          "autoDelete": false,
+          "internal": false
+        },
+        {
+          "name": "failure",
+          "type": "direct",
+          "durable": true,
+          "autoDelete": false,
+          "internal": false
+        },
+        {
+          "name": "orders",
+          "type": "topic",
+          "durable": true,
+          "autoDelete": false,
+          "internal": false
+        }
+      ],
+      "queues": [
+        {
+          "name": "audit",
+          "type": "classic",
+          "durable": true,
+          "autoDelete": false,
+          "dlx": null,
+          "key": null
+        },
+        {
+          "name": "dead",
+          "type": "classic",
+          "durable": true,
+          "autoDelete": false,
+          "dlx": null,
+          "key": null
+        },
+        {
+          "name": "hold",
+          "type": "classic",
+          "durable": true,
+          "autoDelete": false,
+          "dlx": null,
+          "key": null
+        },
+        {
+          "name": "stock",
+          "type": "classic",
+          "durable": true,
+          "autoDelete": false,
+          "dlx": "events",
+          "key": null
+        }
+      ],
+      "bindings": [
+        {
+          "source": "events",
+          "destinationType": "queue",
+          "destination": "audit",
+          "key": ""
+        },
+        {
+          "source": "failure",
+          "destinationType": "queue",
+          "destination": "dead",
+          "key": "rejected"
+        },
+        {
+          "source": "failure",
+          "destinationType": "queue",
+          "destination": "hold",
+          "key": ""
+        },
+        {
+          "source": "failure",
+          "destinationType": "queue",
+          "destination": "hold",
+          "key": "hold"
+        },
+        {
+          "source": "failure",
+          "destinationType": "queue",
+          "destination": "hold",
+          "key": "order.created"
+        },
+        {
+          "source": "orders",
+          "destinationType": "exchange",
+          "destination": "events",
+          "key": "order.#"
+        },
+        {
+          "source": "orders",
+          "destinationType": "queue",
+          "destination": "stock",
+          "key": "order.*"
+        }
+      ],
+      "policies": [
+        {
+          "name": "on-reject",
+          "pattern": "^stock$",
+          "priority": 1,
+          "dlx": "failure",
+          "key": "rejected"
+        }
+      ],
+      "gaps": []
+    },
+    "witness": {
+      "normal": [
+        "audit",
+        "stock"
+      ],
+      "rejected": [
+        "audit"
+      ],
+      "dlx": "events",
+      "deadKey": "rejected"
+    }
   }
 ]

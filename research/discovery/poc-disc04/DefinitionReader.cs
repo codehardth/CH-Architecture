@@ -13,8 +13,6 @@ public static class DefinitionReader
         var scope = Value(root, "original_vhost_name");
         var gaps = new HashSet<string>();
         var fallback = Optional(root, "default_queue_type");
-        if (root.TryGetProperty("operator_policies", out var operators) && operators.GetArrayLength() != 0)
-            gaps.Add("OperatorPolicy");
         JsonElement[] Items(string name)
         {
             var items = root.GetProperty(name).EnumerateArray().ToArray();
@@ -22,6 +20,14 @@ public static class DefinitionReader
                 if (item.TryGetProperty("vhost", out _) && Value(item, "vhost") != scope)
                     throw new InvalidDataException("MixedScope");
             return items;
+        }
+        // RabbitMQ exports operator policies, shovels and federation as runtime parameters.
+        // Virtual host limits restrict new resources and connections. They do not route messages.
+        foreach (var parameter in Items("parameters"))
+        {
+            var component = Value(parameter, "component");
+            if (component != "vhost-limits")
+                gaps.Add(component == "operator_policy" ? "OperatorPolicy" : "RuntimeParameter");
         }
         void Other(JsonElement args, string gap, params string[] allowed)
         {

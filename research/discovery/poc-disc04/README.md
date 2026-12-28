@@ -22,7 +22,7 @@ The two outgoing paths from `failure` show different deployments. The broker too
 
 [MQ09](../../messaging/poc-mq09/README.md) checked whether broker permissions can expose new paths. DISC04 asks what the broker can route with the deployed configuration, including the path after a rejection. It compares a reference and a candidate within one virtual host. No Wolverine service or application credentials are needed for the offline comparison.
 
-All 17 deployments matched their expected comparisons and probe destinations. Four retained the reference topology within the measured scope. Thirteen changed a binding, resource or effective dead-letter setting. There were 35 initial queue deliveries and 18 dead-letter deliveries. The fanout dead-letter exchange in case 10 produced two copies from a single rejection.
+All 18 deployments matched their expected comparisons and probe destinations. Four retained the reference topology within the measured scope. Fourteen changed a binding, resource or effective dead-letter setting. There were 37 initial queue deliveries and 19 dead-letter deliveries. The fanout dead-letter exchange in case 10 produced two copies from a single rejection.
 
 | Cases | What the probes established |
 |---|---|
@@ -30,10 +30,11 @@ All 17 deployments matched their expected comparisons and probe destinations. Fo
 | 7–9 | Omitting the dead-letter key reused `order.created`. An explicit empty string produced an empty key. An empty exchange name routed by queue name through the default exchange. |
 | 12–15 | Overlapping bindings delivered one copy per queue. Removing the exchange hop removed the audit copy. A return binding between exchanges terminated without a second copy. An extra or replaced binding still counted as structural drift. |
 | 16–17 | Changing a binding redirected a rejection without changing the queue policy. A queue and an exchange with the same name remained distinct destinations. |
+| 18 | A queue argument that names another exchange replaced the policy exchange. The rejected copy went to `audit`. |
 
 ## Inspect or compare exports offline
 
-Build with the [pinned SDK](global.json) from `research/discovery/poc-disc04`. The first commands reproduce the stored comparisons and run the [40 interface checks](verify_cli.py). The last two demonstrate the count-only interfaces using the [synthetic declaration](fixtures/declared.json).
+Build with the [pinned SDK](global.json) from `research/discovery/poc-disc04`. The first commands reproduce the stored comparisons and run the [49 interface checks](verify_cli.py). The last two demonstrate the count-only interfaces using the [synthetic declaration](fixtures/declared.json).
 
 ```bash
 dotnet restore --locked-mode
@@ -44,7 +45,7 @@ dotnet run -c Release --no-build -- --inspect < fixtures/declared.json
 dotnet run -c Release --no-build -- --compare fixtures/declared.json < fixtures/declared.json
 ```
 
-For an actual comparison, pass the approved single-vhost definitions file after `--compare` and pipe the candidate export to stdin. Both inputs must identify the same `original_vhost_name` and include `rabbitmq_definition_format` set to `single_virtual_host`, plus explicit arrays for exchanges, queues, bindings and policies. Missing arrays cannot stand in for empty collections. If an exchange lacks the `internal` flag, offline inspection reports `UnknownInternal` and requires review. A missing queue type requires review when the export also lacks a default type. A confirmed difference in another field still blocks. Use redacted exports and keep them outside the checkout. The commands read the inputs into memory and emit only counts and fixed diagnostic codes.
+For an actual comparison, pass the approved single-vhost definitions file after `--compare` and pipe the candidate export to stdin. Both inputs must identify the same `original_vhost_name` and include `rabbitmq_definition_format` set to `single_virtual_host`, plus explicit arrays for exchanges, queues, bindings, policies and parameters. RabbitMQ 4.0.5 writes all of these fields. A 3.12.1 export lacks the format and vhost names and returns CheckFailed. Missing arrays cannot stand in for empty collections. If an exchange lacks the `internal` flag, offline inspection reports `UnknownInternal` and requires review. A missing queue type requires review when the export also lacks a default type. A confirmed difference in another field still blocks. RabbitMQ stores operator policies, shovels and federation under `parameters`. They require review because they can move messages without a rejection. An operator policy with a message TTL sent an unread message to `dead` on RabbitMQ 4.0.5. Use redacted exports and keep them outside the checkout. The commands read the inputs into memory and emit only counts and fixed diagnostic codes.
 
 | Exit | Meaning |
 |---|---|
@@ -69,11 +70,13 @@ docker compose down -v
 
 The test publishes a unique persistent message with mandatory routing and publisher confirms. It scans all declared queues, acknowledges the other copies and rejects the stock copy without requeue. Expected copy counts bound the wait. The test checks IDs, payloads, observed keys and `x-death` source, original routing key, reason and count, then verifies no ready messages or consumers remain.
 
+After the 18 cases, the lab adds an operator policy and two bindings that differ only by arguments. It confirms that the real export requires review for both.
+
 The initial copies must have `Redelivered=false`. On RabbitMQ 4.4.2 the first receipt in the dead-letter queue can already carry `Redelivered=true` after a rejection. The lab logs that flag separately. It checks for exactly one copy per expected destination, one rejection and no extra deliveries on both broker versions. Missing observations time out and fail the run. [Study](Study.cs) compares the receipts independently with the case expectations and the [routing model](Core/Routing.cs). Use `--write` only to refresh the synthetic evidence after reviewing expectations.
 
 ## Scope and interpretation
 
 - [Reconcile](Core/Reconcile.cs) compares typed bindings and resource attributes. For dead-letter settings it compares the effective exchange and key of existing queues. An unused policy or a different source of an identical effective value does not block. Policy names and definitions remain in the inventory.
-- Supported routing includes direct, fanout and topic exchanges, exchange-to-exchange bindings, the default exchange for dead letters and one rejection hop. Queue policies cover `.*` and anchored literal names containing ASCII letters, numbers, underscores or hyphens. The model checks explicitly configured dead-letter keys for a reachable destination. When the key is inherited, the lab tests one publication key.
-- Unsupported patterns, policy ties, unmodelled arguments, unresolved targets and reported operator policies require review. A single-vhost export cannot prove that all cluster settings were included. This study does not establish access rights, delivery guarantees, TTL behavior, retry chains, exclusive or transient runtime resources absent from the export, or complete coverage of all routing keys.
+- Supported routing includes direct, fanout and topic exchanges, exchange-to-exchange bindings, the default exchange for dead letters and one rejection hop. Queue policies cover `.*` and anchored literal names containing ASCII letters, numbers, underscores or hyphens. The model checks explicitly configured dead-letter keys for a reachable destination. When the key is inherited, it only checks that some queue is bound behind the exchange. The lab tests one publication key.
+- Unsupported patterns, policy ties, unmodelled arguments, unresolved targets and runtime parameters other than virtual host limits require review. RabbitMQ omits its predeclared `amq.*` exchanges from exports, so a binding or dead-letter route that uses one also requires review. A single-vhost export cannot prove that all cluster settings were included. This study does not establish access rights, delivery guarantees, TTL behavior, retry chains, exclusive or transient runtime resources absent from the export, or complete coverage of all routing keys.
 - [Projection](Projection.cs) preserves queues and direct topic-to-queue bindings in DISC01 v1, scoping filters by vhost and exchange. Origins point into the normalized [inventory](results/inventory.json). The companion inventory retains exchange types, typed destinations, policies and queue arguments. The shared schema and product CLI are unchanged.

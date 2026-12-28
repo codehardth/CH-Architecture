@@ -2,6 +2,7 @@
   "rabbitmq_definition_format": "single_virtual_host",
   "original_vhost_name": "shop",
   "default_queue_type": "classic",
+  "parameters": [],
   "exchanges": [
     { "name": "orders", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
     { "name": "events", "type": "fanout", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },

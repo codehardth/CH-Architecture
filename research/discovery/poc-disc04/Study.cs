@@ -9,7 +9,7 @@ public static class Study
     public static void Run(CaptureResult[] samples, bool write)
     {
         var declared = DefinitionReader.Read(File.ReadAllText(Cases.Fixture));
-        if (samples.Length != Cases.All.Length || samples.Length != 17 ||
+        if (samples.Length != Cases.All.Length || samples.Length != 18 ||
             Reconcile.Inspect(declared).Verdict != Verdict.Pass)
             throw new InvalidOperationException("Incomplete matrix");
         var rows = new StringBuilder();
@@ -42,7 +42,7 @@ public static class Study
         }
 
         var controls = Controls.Verify(declared, samples);
-        if (passed != 4 || blocked != 13 || controls.Length != 35) throw new InvalidOperationException("Unexpected totals");
+        if (passed != 4 || blocked != 14 || controls.Length != 53) throw new InvalidOperationException("Unexpected totals");
         var summary = $"Verified {samples.Length} deployments. Pass {passed}, Block {blocked}. " +
             $"{samples.Sum(s => s.Witness.Normal.Length)} normal and {samples.Sum(s => s.Witness.Rejected.Length)} " +
             $"dead-letter deliveries. {controls.Length} controls.";

@@ -29,11 +29,16 @@ public static class Routing
         });
 
     // Only expand a validated, complete inventory. A queue reached twice is one destination.
-    public static string[] Destinations(Inventory data, string source, string key)
+    public static string[] Destinations(Inventory data, string source, string key) => source == ""
+        ? data.Queues.Any(q => q.Name == key) ? [key] : []
+        : Queues(data.Bindings.Where(b => Accepts(data, b, key)).ToArray(), source);
+
+    // With an inherited key, any binding may match. No queue behind the exchange means every rejection is lost.
+    public static bool ReachesQueue(Inventory data, string source) => Queues(data.Bindings, source).Length > 0;
+
+    private static string[] Queues(Binding[] matches, string source)
     {
-        if (source == "") return data.Queues.Any(q => q.Name == key) ? [key] : [];
         string[] reached = [source];
-        var matches = data.Bindings.Where(b => Accepts(data, b, key)).ToArray();
         while (true)
         {
             var next = reached.Concat(matches.Where(b => b.DestinationType == "exchange" &&

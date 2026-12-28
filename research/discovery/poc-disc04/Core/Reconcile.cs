@@ -9,12 +9,14 @@ public static class Reconcile
         t.Queues.Select(q => q.Name).Distinct().Count() != t.Queues.Length ||
         t.Exchanges.Select(e => e.Name).Distinct().Count() != t.Exchanges.Length ||
         t.Policies.Select(p => p.Name).Distinct().Count() != t.Policies.Length ||
-        t.Bindings.Distinct().Count() != t.Bindings.Length ||
+        // Bindings may differ only by arguments, which the inventory reports as a gap.
+        !t.Gaps.Any(g => g == "BindingArguments") && t.Bindings.Distinct().Count() != t.Bindings.Length ||
         t.Queues.Any(q => q.Key != null && q.Dlx == null);
 
+    // RabbitMQ rejects dead-letter settings in operator policies, so they cannot change this route.
     private static bool UnknownPolicy(Inventory t, Queue q) =>
         t.Policies.Any(p => !Routing.Supported(p.Pattern)) ||
-        t.Gaps.Any(g => g == "PolicyScope" || g == "OperatorPolicy") ||
+        t.Gaps.Any(g => g == "PolicyScope") ||
         Routing.Winners(t, q).Length > 1;
 
     private static bool MissingDestination(Inventory t, Binding b) => b.DestinationType == "queue"
@@ -27,7 +29,8 @@ public static class Reconcile
         if (route.Exchange == null) return route.Key != null;
         if (route.Exchange == "") return route.Key != null && !t.Queues.Any(x => x.Name == route.Key);
         return !t.Exchanges.Any(e => e.Name == route.Exchange) ||
-            route.Key != null && Routing.Destinations(t, route.Exchange, route.Key).Length == 0;
+            (route.Key == null ? !Routing.ReachesQueue(t, route.Exchange)
+                : Routing.Destinations(t, route.Exchange, route.Key).Length == 0);
     }
 
     public static Result Inspect(Inventory data)
@@ -57,8 +60,11 @@ public static class Reconcile
         var second = UnknownPolicy(right, b) ? null : Routing.Effective(right, b);
         var knownDlx = (first != null || a.Dlx != null) && (second != null || b.Dlx != null);
         var knownKey = (first != null || a.Key != null) && (second != null || b.Key != null);
-        return knownDlx && (first?.Exchange ?? a.Dlx) != (second?.Exchange ?? b.Dlx) ||
-            knownKey && (first?.Key ?? a.Key) != (second?.Key ?? b.Key);
+        var before = first?.Exchange ?? a.Dlx;
+        var after = second?.Exchange ?? b.Dlx;
+        // A key has no effect until a dead-letter exchange is set.
+        return knownDlx && before != after ||
+            knownKey && (before ?? after) != null && (first?.Key ?? a.Key) != (second?.Key ?? b.Key);
     }
 
     public static Result Compare(Inventory declared, Inventory actual)
