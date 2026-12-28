@@ -104,7 +104,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | Experiment | Question | Environment | Evidence |
 |---|---|---|---|
 | [POC-IAM01 · Authentication boundary](iam/poc-iam01/README.md) | Can we discover JWT validation settings and the selected scheme for each endpoint without a policy file? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [132 requests and 47 controls](iam/poc-iam01/results/outcomes.md) · [Keycloak test](iam/poc-iam01/verify_keycloak.py) |
-| [POC-IAM02 · Endpoint authorization](iam/poc-iam02/README.md) | Which endpoints restrict access beyond sign-in, and do they require the intended permission? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [297 requests and 31 controls](iam/poc-iam02/results/outcomes.md) · [Optional conventions](iam/poc-iam02/conventions.example.yaml) · [Keycloak test](iam/poc-iam02/keycloak_access.py) |
+| [POC-IAM02 · Endpoint authorization](iam/poc-iam02/README.md) | Which endpoints restrict access beyond sign-in, and do they require the intended permission? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [297 requests and 42 controls](iam/poc-iam02/results/outcomes.md) · [Optional conventions](iam/poc-iam02/conventions.example.yaml) · [Keycloak test](iam/poc-iam02/keycloak_access.py) |
 
 ## SonarQube
 

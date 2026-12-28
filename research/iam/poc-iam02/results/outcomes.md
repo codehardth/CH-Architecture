@@ -41,16 +41,27 @@ Changing the requirement behind `order.write` changed the reader's POST from 200
 | Single-value clause alongside alternatives | Configured (PermissionRequired) |
 | Two broader clauses can accept different values | Block (PermissionIsOptional) |
 | Permission value case differs | Block (PermissionNotRequired) |
+| Right permission without an identity requirement | Review (IdentityUnconfirmed) |
+| Wrong permission without an identity requirement | Block (PermissionNotRequired) |
+| Unknown finding from IAM01 | Review (UnresolvedEvidence) |
+| Base path at the root | Configured (PermissionRequired) |
 | Unknown field | Rejected |
 | Duplicate convention | Rejected |
 | YAML alias | Rejected |
 | Invalid template | Rejected |
 | Unbounded exception | Rejected |
+| Exception for other access | Rejected |
+| Base path with a trailing slash | Rejected |
 | Missing owner | Rejected |
 | Missing reason | Rejected |
 | Invalid expiry date | Rejected |
 | Duplicate exception | Rejected |
 | Second document | Rejected |
 | Typed custom handler | Review |
+| Typed role handler | Review |
+| Framework default for signing key validation | Broad write policy: Block. Correct read policy: Review (AuthenticationReview) |
+| Claims transformation | Broad write policy: Block. Correct read policy: Review (AuthenticationReview) |
+| Handler for an application requirement | Broad write policy: Block. Correct read policy: Configured (PermissionRequired) |
+| Claim type in another case | Broad write policy: Block. Correct read policy: Configured (PermissionRequired) |
 | Empty app | Review |
 | Same method and template across hosts | Both retained for review |

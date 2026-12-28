@@ -1,12 +1,15 @@
 using AuthenticationBoundary;
 using AuthorizationCoverage;
 using AuthorizationCoverage.AspNetCore;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 using static AuthenticationBoundary.Verdict;
 using static Experiment;
 
@@ -20,7 +23,25 @@ public static class Controls
             => Task.CompletedTask;
     }
 
-    public static async Task<Control[]> Run(Snapshot snapshot, Expectations rules, string yaml, SecurityKey[] keys)
+    private sealed class RoleHandler : AuthorizationHandler<RolesAuthorizationRequirement>
+    {
+        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, RolesAuthorizationRequirement requirement)
+            => Task.CompletedTask;
+    }
+
+    private sealed record Ownership : IAuthorizationRequirement;
+    private sealed class OwnershipHandler : AuthorizationHandler<Ownership>
+    {
+        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, Ownership requirement)
+            => Task.CompletedTask;
+    }
+
+    private sealed class SameClaims : IClaimsTransformation
+    {
+        public Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal) => Task.FromResult(principal);
+    }
+
+    public static async Task<Control[]> Run(Snapshot snapshot, Expectations rules, string yaml, SecurityKey[] keys, string? reader)
     {
         var tests = new List<Control>();
         void Verify(string test, bool ok, string result)
@@ -68,6 +89,18 @@ public static class Controls
         {
             AllOf = [new(Check.Identity, []), new(Check.Permission, ["Order.Read"])]
         }, rules, Block, "PermissionNotRequired");
+        var claimOnly = orders with
+        {
+            Authentication = Review, Issues = ["NoExplicitIdentityRequirement"],
+            AllOf = [new(Check.Permission, ["order.read"])]
+        };
+        Expect("Right permission without an identity requirement", claimOnly, rules, Review, "IdentityUnconfirmed");
+        Expect("Wrong permission without an identity requirement", claimOnly with { Method = "POST" }, rules,
+            Block, "PermissionNotRequired");
+        Expect("Unknown finding from IAM01", orders with { Authentication = Review, Issues = ["AddedLater"] }, rules,
+            Review, "UnresolvedEvidence");
+        Expect("Base path at the root", orders with { Path = "/orders" }, rules with { BasePath = "/" },
+            Configured, "PermissionRequired");
 
         void Invalid(string label, string value)
         {
@@ -80,6 +113,8 @@ public static class Controls
         Invalid("YAML alias", yaml.Replace("sample-team", "*owner"));
         Invalid("Invalid template", yaml.Replace("{resource}", "{name}"));
         Invalid("Unbounded exception", yaml.Replace("/orders/status", "/orders/*"));
+        Invalid("Exception for other access", yaml.Replace("access: anonymous", "access: any"));
+        Invalid("Base path with a trailing slash", yaml.Replace("basePath: /api", "basePath: /api/"));
         Invalid("Missing owner", yaml.Replace("      owner: sample-team\n", ""));
         Invalid("Missing reason", yaml.Replace("      reason: Public status check\n", ""));
         Invalid("Invalid expiry date", yaml.Replace("2027-03-31", "2027-02-30"));
@@ -93,6 +128,31 @@ public static class Controls
         Verify("Typed custom handler", customRow.Issues.Contains("CustomAuthorizationHandler") &&
             Coverage.Evaluate(customSnapshot, rules).Endpoints.Single(r => r.Endpoint == orders.Endpoint).Verdict == Review,
             "Review");
+        await using var roles = new Sample(Profiles.Issuer, keys, true, extra: s =>
+            s.AddSingleton<IAuthorizationHandler, RoleHandler>());
+        Verify("Typed role handler", (await roles.Discover()).Endpoints.All(e => e.Issues.Contains("CustomAuthorizationHandler")),
+            "Review");
+
+        // The broad write policy admits a reader in each app. The report must keep saying so.
+        async Task StillBlocked(string label, string readCode, Action<IServiceCollection> extra)
+        {
+            await using var app = new Sample(Profiles.Issuer, keys, true, extra: extra);
+            var decisions = Coverage.Evaluate(await app.Discover(), rules).Endpoints;
+            Decision At(string endpoint) => decisions.Single(d => d.Endpoint == endpoint);
+            var admitted = await app.Send("POST", "/api/orders", reader);
+            Verify(label, admitted == 200 && At("POST /api/orders") is { Verdict: Block, Code: "PermissionIsOptional" } &&
+                At("GET /api/orders").Code == readCode && At("GET /api/orders/status").Code == "ReviewedAnonymous",
+                $"Broad write policy: Block. Correct read policy: {At("GET /api/orders").Verdict} ({readCode})");
+        }
+        await StillBlocked("Framework default for signing key validation", "AuthenticationReview", s =>
+            s.PostConfigure<JwtBearerOptions>("Api", o => o.TokenValidationParameters.ValidateIssuerSigningKey = false));
+        await StillBlocked("Claims transformation", "AuthenticationReview", s =>
+            s.AddTransient<IClaimsTransformation, SameClaims>());
+        await StillBlocked("Handler for an application requirement", "PermissionRequired", s =>
+            s.AddSingleton<IAuthorizationHandler, OwnershipHandler>());
+        await StillBlocked("Claim type in another case", "PermissionRequired", s => s.Configure<AuthorizationOptions>(o =>
+            o.AddPolicy("order.read", p => p.RequireClaim("Permission", "order.read"))));
+
         var builder = WebApplication.CreateBuilder(Array.Empty<string>());
         builder.Logging.ClearProviders();
         builder.Services.AddAuthentication().AddCookie();

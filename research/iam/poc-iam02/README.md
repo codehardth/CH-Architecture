@@ -40,10 +40,14 @@ var checkedRoutes = Coverage.Evaluate(snapshot, rules);
 | No policy or only an authenticated identity | Review | Block |
 | Permission claim with no required value | Review | Block |
 | Standard role or value restriction | Restriction observed | Only a required permission value satisfies the convention |
-| Unknown requirement, filter, ambiguous endpoint or custom handler | Review | Review |
+| Restriction without an authenticated-user requirement | Review | Block for a wrong permission, otherwise Review |
+| Authentication setting that needs review, or a claims transformation | Review | Block for a wrong permission, otherwise Review |
+| Unknown requirement, filter, ambiguous endpoint or custom handler for claims or roles | Review | Review |
 | Authentication block or missing policy | Retain the IAM01 severity | An exception cannot override it |
 
 `Configured` in the baseline means the adapter found a supported restriction. It does not establish business intent. A `Block` is a finding in the report. The inspector does not change application behavior. When a convention covers only some routes, unmatched methods or resources receive `Review`.
+
+An open question about identity does not hide a wrong permission. For example, `ValidateIssuerSigningKey` is false by default, so IAM01 asks for review on every protected route of an ordinary JWT app. The adapter still blocks a POST that only needs the read permission, and it marks a correct route `AuthenticationReview`. A handler for the application's own requirement affects only the routes that use that requirement.
 
 The [Core](Core/Coverage.cs) retains separate requirements as an AND and values within one requirement as alternatives. For example, the invoices controller requires both the permission `invoices.read` and one of the roles `manager` or `auditor`. A role named `invoices.write` does not supply a `permission` claim of the same value. Two broad permission clauses may be satisfied by two different claims. The checker requires an exact, single-value permission clause before confirming an expected permission.
 
@@ -90,6 +94,6 @@ The first two runs print sample reports and exit 0 when evaluation completes, in
 
 ## Limits
 
-This experiment recognizes standard role requirements and exact values of the `permission` claim. It preserves other claim checks as unknown without copying their values. It cannot establish custom handler semantics, middleware ordering in another app, ownership, tenant isolation, role-to-claim translation or a deployed system's effective access. The runtime findings apply only to the tested fixtures.
+This experiment recognizes standard role requirements and exact values of the `permission` claim. A policy passed inline to `RequireAuthorization` stays unresolved. It preserves other claim checks as unknown without copying their values. It cannot establish custom handler semantics, middleware ordering in another app, ownership, tenant isolation, role-to-claim translation or a deployed system's effective access. The runtime findings apply only to the tested fixtures.
 
 [Research sequence](../../../ROADMAP.md#research-sequence) · [ASP.NET Core policy requirements](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/policies?view=aspnetcore-10.0) · [Role checks](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/roles?view=aspnetcore-10.0)

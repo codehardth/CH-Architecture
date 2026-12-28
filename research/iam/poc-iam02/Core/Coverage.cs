@@ -41,8 +41,8 @@ public static class Coverage
         var key = route.Endpoint;
         if (route.Authentication is Verdict.CheckFailed or Verdict.Block)
             return new(key, expected, route.Authentication, "AuthenticationFinding");
-        if (route.Issues.Any(x => x is not ("AllowAnonymous" or "NoPolicy" or "NoExplicitIdentityRequirement")) ||
-            route.Source == Source.Unresolved)
+        if (route.Issues.Any(x => x is not ("AllowAnonymous" or "NoPolicy" or "NoExplicitIdentityRequirement") &&
+            !ConcernsIdentity(x)) || route.Source == Source.Unresolved)
             return new(key, expected, Verdict.Review, "UnresolvedEvidence");
         if (approval != null)
         {
@@ -58,7 +58,24 @@ public static class Coverage
         return CheckRequirements(route, expected, rules != null);
     }
 
+    // These findings question who the caller is, not which requirements the route declares.
+    // Any other code, including one added to IAM01 later, leaves the requirements unresolved.
+    private static bool ConcernsIdentity(string code) => code is "SigningKeyValidationOff" or "KeySourceUnknown"
+        or "IssuerUnknown" or "AudienceUnknown" or "LongClockSkew" or "CustomMetadataClient" or "CustomValidation"
+        or "UnverifiedHandler" or "ForwardedScheme" or "MultipleSchemes" or "NoAuthenticateScheme" or "ClaimsTransformation";
+
+    // An open question about identity cannot excuse a wrong permission. It only prevents a clean result.
     private static Decision CheckRequirements(Evidence route, string? expected, bool conventionMode)
+    {
+        var result = CompareRequirements(route, expected, conventionMode);
+        if (result.Verdict != Verdict.Configured) return result;
+        if (!route.AllOf.Any(r => r.Kind == Check.Identity))
+            return result with { Verdict = Verdict.Review, Code = "IdentityUnconfirmed" };
+        return route.Authentication != Verdict.Configured || route.Issues.Any(ConcernsIdentity)
+            ? result with { Verdict = Verdict.Review, Code = "AuthenticationReview" } : result;
+    }
+
+    private static Decision CompareRequirements(Evidence route, string? expected, bool conventionMode)
     {
         var key = route.Endpoint;
         if (route.Anonymous || route.Source == Source.None)
@@ -66,8 +83,6 @@ public static class Coverage
                 route.Anonymous ? "AllowAnonymous" : "NoPolicy");
         if (route.AllOf.Any(r => r.Kind is Check.OtherClaim or Check.Unknown))
             return new(key, expected, Verdict.Review, "UnmodelledRequirement");
-        if (route.Authentication != Verdict.Configured || !route.AllOf.Any(r => r.Kind == Check.Identity))
-            return new(key, expected, Verdict.Review, "IdentityUnconfirmed");
         if (expected != null)
         {
             // Requirements are ANDed. A permission with multiple alternatives can be

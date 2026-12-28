@@ -106,7 +106,7 @@ public static class Experiment
         var correctedRow = runs[2].Rows.Single(r => r.Route.Endpoint == "POST /api/orders");
         Require(original.Route.Policies is ["order.write"] && correctedRow.Route.Policies is ["order.write"] &&
             original.Status["Reader"] == 200 && correctedRow.Status["Reader"] == 403, "unchanged policy name");
-        var controls = await Controls.Run(first!, rules, yaml, keys.Keys);
+        var controls = await Controls.Run(first!, rules, yaml, keys.Keys, callers["Reader"]);
         var requests = runs.SelectMany(r => r.Rows).Sum(r => r.Status.Count);
         var evidence = Json(new { requests, rules.AsOf, runs, controls });
         Require(requests == 297 && !callers.Values.Any(t => t != null && evidence.Contains(t, StringComparison.Ordinal)),

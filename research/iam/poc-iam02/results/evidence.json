@@ -1510,6 +1510,22 @@
       "outcome": "Block (PermissionNotRequired)"
     },
     {
+      "name": "Right permission without an identity requirement",
+      "outcome": "Review (IdentityUnconfirmed)"
+    },
+    {
+      "name": "Wrong permission without an identity requirement",
+      "outcome": "Block (PermissionNotRequired)"
+    },
+    {
+      "name": "Unknown finding from IAM01",
+      "outcome": "Review (UnresolvedEvidence)"
+    },
+    {
+      "name": "Base path at the root",
+      "outcome": "Configured (PermissionRequired)"
+    },
+    {
       "name": "Unknown field",
       "outcome": "Rejected"
     },
@@ -1527,6 +1543,14 @@
     },
     {
       "name": "Unbounded exception",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Exception for other access",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Base path with a trailing slash",
       "outcome": "Rejected"
     },
     {
@@ -1552,6 +1576,26 @@
     {
       "name": "Typed custom handler",
       "outcome": "Review"
+    },
+    {
+      "name": "Typed role handler",
+      "outcome": "Review"
+    },
+    {
+      "name": "Framework default for signing key validation",
+      "outcome": "Broad write policy: Block. Correct read policy: Review (AuthenticationReview)"
+    },
+    {
+      "name": "Claims transformation",
+      "outcome": "Broad write policy: Block. Correct read policy: Review (AuthenticationReview)"
+    },
+    {
+      "name": "Handler for an application requirement",
+      "outcome": "Broad write policy: Block. Correct read policy: Configured (PermissionRequired)"
+    },
+    {
+      "name": "Claim type in another case",
+      "outcome": "Broad write policy: Block. Correct read policy: Configured (PermissionRequired)"
     },
     {
       "name": "Empty app",

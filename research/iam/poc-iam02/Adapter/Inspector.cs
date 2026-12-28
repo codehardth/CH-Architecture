@@ -68,15 +68,31 @@ public static class Inspector
     {
         try
         {
-            // A typed handler for claims or roles can change permission checks without changing authentication.
             var issues = new List<string>();
-            if (services.GetServices<IAuthorizationHandler>().Any(h => h.GetType() != typeof(PassThroughAuthorizationHandler)))
+            if (services.GetServices<IAuthorizationHandler>().Any(h => ChecksClaimsOrRoles(h.GetType())))
                 issues.Add("CustomAuthorizationHandler");
             if (services.GetServices<IClaimsTransformation>().Any(t => t.GetType() != typeof(NoopClaimsTransformation)))
                 issues.Add("ClaimsTransformation");
             return issues.ToArray();
         }
         catch (Exception) { return ["UnresolvedSecurityService"]; }
+    }
+
+    // A typed handler for claims or roles can change permission checks without changing authentication.
+    // A handler for the application's own requirement never receives them. That requirement is reported as unknown.
+    private static bool ChecksClaimsOrRoles(Type type)
+    {
+        if (type == typeof(PassThroughAuthorizationHandler)) return false;
+        for (var current = type; current != null; current = current.BaseType)
+        {
+            if (!current.IsGenericType) continue;
+            var definition = current.GetGenericTypeDefinition();
+            if (definition != typeof(AuthorizationHandler<>) && definition != typeof(AuthorizationHandler<,>)) continue;
+            var requirement = current.GetGenericArguments()[0];
+            return requirement.IsAssignableFrom(typeof(ClaimsAuthorizationRequirement)) ||
+                requirement.IsAssignableFrom(typeof(RolesAuthorizationRequirement));
+        }
+        return true;
     }
 
     private static Requirement Describe(IAuthorizationRequirement requirement)
@@ -90,7 +106,8 @@ public static class Inspector
         if (type == typeof(ClaimsAuthorizationRequirement))
         {
             var claim = (ClaimsAuthorizationRequirement)requirement;
-            return claim.ClaimType == "permission"
+            // ASP.NET Core ignores case in the claim type and respects it in the value.
+            return string.Equals(claim.ClaimType, "permission", StringComparison.OrdinalIgnoreCase)
                 ? new(Check.Permission, Values(claim.AllowedValues)) : new(Check.OtherClaim, []);
         }
         return new(Check.Unknown, []);
