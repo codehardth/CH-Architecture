@@ -43,6 +43,9 @@ internal static class HtmlReport
         var explanation = report.Exit == 2 ? "The operation could not finish. Coverage may be incomplete."
             : operation == "validate" ? "Configuration only. No build or architecture checks ran."
             : operation == "gate" ? "Only additions and policy changes appear in the diagnostics below."
+            : report.Exceptions?.Any(e => e.Status == "applied") == true
+                ? issues.Length == 0 ? "Temporary exceptions applied. Review the evidence below."
+                    : "Review the diagnostics below. The evidence lists the temporary exceptions applied."
             : issues.Length == 0 ? "No diagnostics from the rules checked." : "Review the diagnostics below.";
         output.Write($"""
             <!doctype html>
@@ -76,6 +79,8 @@ internal static class HtmlReport
             """);
         if (report.Purity is { } purity)
             output.Write($"<dt>Purity</dt><dd>{Text(purity.Profile)} &middot; scan build exit {purity.ScanBuildExit}</dd>");
+        foreach (var e in report.Exceptions ?? [])
+            output.Write($"<dt>Exception</dt><dd>{Text(e.ToString())}</dd>");
         foreach (var g in report.Generated ?? [])
             output.Write($"<dt>Generator</dt><dd>{Text(g.Generator)} &middot; {g.Findings} findings &middot; {g.Forbidden} forbidden &middot; {(g.Accepted ? "accepted" : "unaccepted")}</dd>");
         output.Write($"""

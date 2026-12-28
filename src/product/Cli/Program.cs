@@ -88,11 +88,12 @@ try
         i++;
     }
     if (baseline && format is ("sarif" or "html")) throw new Problem("CLI001", help);
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
     var fileName = selectedPolicy ?? Configuration.FileName;
     if (gate)
     {
         if (basis == null) throw new Problem("CLI001", help);
-        report = await Gate.Run(basis, head, fileName);
+        report = await Gate.Run(basis, head, fileName, today);
     }
     else
     {
@@ -101,13 +102,18 @@ try
         if (Configuration.IsSolution(root))
         {
             var solution = await SolutionPolicy.Read(root);
+            Exceptions.RequireCurrent(solution.Permissions, today, fileName);
             report = validating ? new Report("pass", 0, null, [], [], Solution: solution.FileName)
                 : await SolutionCheck.Run(solution, baseline);
+            report = Exceptions.Apply(report, solution.Permissions, Architecture.Policy.Unresolved.Block, validating);
         }
         else
         {
             var policy = Configuration.Core(root, fileName);
-            report = validating ? new Report("pass", 0, policy.Project, [], []) : await Adapter.Check(policy, bytes, baseline);
+            Exceptions.RequireCurrent(policy.Permissions, today, fileName);
+            var identities = baseline || policy.Permissions.Any(p => p.Key.Rule != "AR004");
+            report = validating ? new Report("pass", 0, policy.Project, [], []) : await Adapter.Check(policy, bytes, identities);
+            report = Exceptions.Apply(report, policy.Permissions, policy.Unresolved, validating);
         }
         if (snapshot != null && report.Exit != 2)
         {
@@ -116,6 +122,7 @@ try
         }
     }
 }
+catch (ExpiredPermissions e) { report = new("check-failed", 2, null, [], e.Issues); }
 catch (SpecError e)
 {
     report = Report.Failure(new(e.Code, "error", e.Path + " · " + e.Message,

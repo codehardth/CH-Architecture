@@ -10,8 +10,13 @@ internal sealed record Summary(int Findings, int Entries);
 internal sealed record ProjectEdges(string Project, string[] References);
 internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics,
     Generated[]? Generated = null, Purity? Purity = null, Summary? Summary = null, string? Policy = null, string? Operation = null,
-    string? Solution = null, ProjectEdges[]? Projects = null, GateResult? Gate = null)
+    string? Solution = null, ProjectEdges[]? Projects = null, GateResult? Gate = null, ExceptionEvidence[]? Exceptions = null)
 {
+    internal static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
     public string Schema => "ch.architecture/1";
     public static Report Failure(Diagnostic issue, string? project = null) =>
         new("check-failed", 2, project, [], [issue]);
@@ -24,7 +29,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             new
             {
                 tool = new { driver = new { name = "CH.Architecture", semanticVersion = Configuration.Version } },
-                properties = new { operation = Operation, status = Status, project = Project, solution = Solution, projects = Projects, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary, gate = Gate },
+                properties = new { operation = Operation, status = Status, project = Project, solution = Solution, projects = Projects, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary, gate = Gate, exceptions = Exceptions },
                 invocations = new[] { new { executionSuccessful = Exit != 2, exitCode = Exit } },
                 results = Diagnostics.Select(d => new
                 {
@@ -52,15 +57,11 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
     {
         if (format != "text")
         {
-            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
-            {
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-            };
             // Keep the default HTML-safe JSON encoder. HTML embeds this same public payload.
             var json = JsonSerializer.Serialize(format == "sarif" ? Sarif() : this with
             {
                 Diagnostics = [.. Diagnostics.Select(d => d with { Anchor = null })]
-            }, options);
+            }, JsonOptions);
             if (format == "html") HtmlReport.Write(Console.Out, this, json);
             else Console.WriteLine(json);
             return;
@@ -75,6 +76,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
         if (Policy != null) Console.WriteLine($"policy · {Policy}");
         if (Projects != null) Console.WriteLine($"solution · {Projects.Length} projects · {Projects.Sum(p => p.References.Length)} direct references");
         if (Purity != null) Console.WriteLine($"{Purity.Profile} · scan build exit {Purity.ScanBuildExit} · dotnet build reports findings as information");
+        foreach (var e in Exceptions ?? []) Console.WriteLine($"exception · {e}");
         foreach (var d in Diagnostics)
         {
             var location = d.File == null ? "" : d.Line <= 0 ? $"{d.File}: " : $"{d.File}({d.Line},{d.Column}): ";

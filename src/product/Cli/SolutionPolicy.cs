@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.SolutionPersistence.Serializer;
 namespace ChArch;
 
 internal sealed record ProjectRule(string Project, ImmutableArray<string> Allowed);
-internal sealed record SolutionPolicy(string FileName, ProjectRule[] Projects)
+internal sealed record SolutionPolicy(string FileName, ProjectRule[] Projects, Permission[] Permissions)
 {
     // Solution paths are relative to their containing directory. Normalize them once at the shell.
     private static async Task<string[]> Members(string file)
@@ -44,7 +44,7 @@ internal sealed record SolutionPolicy(string FileName, ProjectRule[] Projects)
 
     public static async Task<SolutionPolicy> Read(Node root)
     {
-        root.Map("version profile solution projects");
+        root.Map("version profile solution projects", "exceptions");
         root["version"].Version();
         root["profile"].Require("solution");
         var file = root["solution"].Text();
@@ -71,7 +71,8 @@ internal sealed record SolutionPolicy(string FileName, ProjectRule[] Projects)
         var missing = members.Where(m => !rules.ContainsKey(m)).ToArray();
         if (missing.Length > 0)
             throw root["projects"].Error("SPEC003", "Missing policy for " + string.Join(", ", missing));
-        return new(file, [.. members.Select(path => rules[path])]);
+        var projects = members.Select(path => rules[path]).ToArray();
+        return new(file, projects, Exceptions.Read(root, null, null, projects));
     }
 
     public static async Task Init(string file, string output)

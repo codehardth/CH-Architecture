@@ -29,6 +29,7 @@ Run each consumer test with its indicated SDK available in isolation. CI uses se
 ```bash
 # SDK 11
 python3 tests/product/consumer.py ../ch-feed 11
+python3 tests/product/policy_exceptions.py ../ch-feed 11
 python3 tests/product/solution.py ../ch-feed 11
 python3 tests/product/baseline.py ../ch-feed 11
 python3 tests/product/gate.py ../ch-feed 11
@@ -36,6 +37,7 @@ python3 research/core/poc-core05/verify.py --feed ../ch-feed
 python3 research/fcis/poc-14b/compare.py --feed ../ch-feed
 # SDK 10 only
 python3 tests/product/consumer.py ../ch-feed 10
+python3 tests/product/policy_exceptions.py ../ch-feed 10
 python3 tests/product/solution.py ../ch-feed 10
 python3 tests/product/baseline.py ../ch-feed 10
 python3 tests/product/gate.py ../ch-feed 10

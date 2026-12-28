@@ -98,6 +98,37 @@ async function verify() {
   }
   for (const policy of schema.examples) await compare(policy, true)
   const graph = schema.examples.find(p => p.profile === 'solution')
+  const permission = {
+    rule: 'AR004', project: base.project, target: contracts, reason: 'Temporary migration', expires: '9999-12-31'
+  }
+  const dependencies = { allowProjects: [] }
+  const temporary = { ...base, dependencies, exceptions: [permission] }
+  await compare(temporary, true)
+  await compare({ ...graph, exceptions: [{ ...permission, project: contracts, target: base.project }] }, true)
+  const warning = {
+    rule: 'FC012U', project: base.project, file: 'Domain/Rate.cs', subject: 'M:Rate.Get',
+    detail: 'a'.repeat(64), reason: 'Review callback', expires: permission.expires
+  }
+  await compare({ ...base, exceptions: [warning] }, true)
+  await compare({ ...base, exceptions: [{ ...warning, subject: 'M:Rate.Get(System.Int32*)' }] }, true)
+  await compare({ ...base, exceptions: [{ ...warning, subject: 'M:Rate.*' }] }, false)
+  await compare({ ...graph, exceptions: [warning] }, false)
+  for (const invalid of [{ rule: 'AR002' }, { rule: 'FC012' }, { reason: ' ' }, { reason: true },
+    { expires: '2028-13-01' }, { expires: 'tomorrow' }, { extra: 'unknown' }, { target: '*.csproj' }]) {
+    await compare({ ...temporary, exceptions: [{ ...permission, ...invalid }] }, false)
+  }
+  for (const key of Object.keys(permission)) {
+    const incomplete = { ...permission }
+    delete incomplete[key]
+    await compare({ ...temporary, exceptions: [incomplete] }, false)
+  }
+  await compare({ ...base, exceptions: [{ ...warning, detail: 'short' }] }, false)
+  // The YAML language server does not compare mapping values for uniqueItems.
+  const duplicate = { ...temporary, exceptions: [permission, { ...permission }] }
+  assert.equal(matches(duplicate), false)
+  assert.equal(validate(stringify(duplicate), false).id, 'SPEC006')
+  assert.equal(validate(stringify({ ...temporary, exceptions: [{ ...permission, expires: '2027-02-29' }] }), false).id, 'SPEC004')
+  assert.equal(validate(stringify({ ...temporary, exceptions: [{ ...permission, expires: '2000-01-01' }] }), false).id, 'SPEC008')
   for (const change of [{ solution: 'Bad.txt' }, { solution: '../Shop.sln' }, { projects: [] },
     { project: base.project }, { unresolved: 'review' }, { projects: [{ project: base.project }] },
     { projects: [{ project: base.project, allowProjects: [contracts, contracts] }] }]) {

@@ -15,7 +15,7 @@ internal static class Gate
 
     // Only the CLI changes directory, sequentially and for the duration of one scan.
     // All existing policy, adapter and MSBuild paths stay relative to the snapshot.
-    private static async Task<(Report Report, Unresolved Mode, string? Unrestored)> Scan(string folder, string policy, byte[] expected)
+    private static async Task<(Report Report, Unresolved Mode, string? Unrestored)> Scan(string folder, string policy, byte[] expected, DateOnly? today)
     {
         var root = Environment.CurrentDirectory;
         try
@@ -26,9 +26,12 @@ internal static class Gate
             var mode = Unresolved.Block;
             string? unrestored = null;
             Report report;
+            Permission[] permissions;
             if (Configuration.IsSolution(node))
             {
                 var solution = await SolutionPolicy.Read(node);
+                permissions = solution.Permissions;
+                if (today.HasValue) Exceptions.RequireCurrent(permissions, today.Value, policy);
                 var failure = await SolutionCheck.Restore(solution.FileName);
                 report = await SolutionCheck.Run(solution, baseline: true);
                 // NuGet cannot restore a cycle. The caller decides whether such partial evidence is enough.
@@ -41,11 +44,13 @@ internal static class Gate
             else
             {
                 var core = Configuration.Core(node, policy);
+                permissions = core.Permissions;
+                if (today.HasValue) Exceptions.RequireCurrent(permissions, today.Value, policy);
                 mode = core.Unresolved;
                 report = await Adapter.Check(core, bytes, baseline: true);
             }
             if (!expected.SequenceEqual(File.ReadAllBytes(policy))) throw Invalid("Policy changed during the scan.");
-            return (report, mode, unrestored);
+            return (Exceptions.Apply(report, permissions, mode), mode, unrestored);
         }
         finally { Environment.CurrentDirectory = root; }
     }
@@ -68,7 +73,7 @@ internal static class Gate
         finally { Environment.CurrentDirectory = root; }
     }
 
-    public static async Task<Report> Run(string basis, string? head, string policy)
+    public static async Task<Report> Run(string basis, string? head, string policy, DateOnly today)
     {
         var temp = Directory.CreateTempSubdirectory("ch-gate-");
         var stage = "revisions";
@@ -87,10 +92,12 @@ internal static class Gate
 
             stage = $"base {ids.Base}";
             // Without its restored packages the base can only show fewer old findings, never hide a new one.
-            var (previous, _, _) = await Scan(before, policy, trusted);
+            // Reconstruct the historical allowance even after expiry. Removing it without fixing
+            // the violation must surface a new finding. Only the proposed policy can permit a pass.
+            var (previous, _, _) = await Scan(before, policy, trusted, null);
             if (previous.Exit == 2) return Failed(previous, stage);
             stage = $"head {ids.Head}";
-            var (current, mode, unrestored) = await Scan(after, policy, proposed);
+            var (current, mode, unrestored) = await Scan(after, policy, proposed, today);
             if (current.Exit == 2) return Failed(current, stage);
             if ((previous.Solution == null) != (current.Solution == null))
                 throw Invalid("Gate requires the same profile on both commits.");
@@ -108,7 +115,7 @@ internal static class Gate
                 additions = [new("GATE003", "warning", "The policy changed. Each commit was scanned with its own policy. " +
                     "Review this change, because it can add or hide findings.", policy), .. additions];
             }
-            return new(status, exit, current.Project, current.Covered, additions, Solution: current.Solution,
+            return new(status, exit, current.Project, current.Covered, additions, Solution: current.Solution, Exceptions: current.Exceptions,
                 Gate: new(ids.Base, ids.Requested, ids.Head, previous.Status, current.Status, total, moved, changed));
         }
         catch (Problem e) { throw new Problem(e.Code, $"{stage} · {e.Message}"); }

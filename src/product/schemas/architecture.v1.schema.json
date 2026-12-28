@@ -8,7 +8,10 @@
   "if": { "properties": { "profile": { "const": "solution" } }, "required": ["profile"] },
   "then": {
     "required": ["solution", "projects"],
-    "properties": { "project": false, "unresolved": false, "purity": false, "acceptedGenerators": false, "dependencies": false }
+    "properties": {
+      "exceptions": { "type": "array", "items": { "type": "object", "properties": { "rule": { "const": "AR004" } } } },
+      "project": false, "unresolved": false, "purity": false, "acceptedGenerators": false, "dependencies": false
+    }
   },
   "else": {
     "required": ["project", "unresolved"],
@@ -70,6 +73,16 @@
       "enum": ["review", "block"],
       "examples": ["review"]
     },
+    "exceptions": {
+      "description": "Temporary permission for one forbidden direct reference or one exact Core warning. Record the reason and the last valid UTC date.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/exception" },
+      "examples": [[{
+        "rule": "AR004", "project": "src/Shop.Core/Shop.Core.csproj", "target": "src/Contracts/Contracts.csproj",
+        "reason": "Remove the adapter after migration CH-42", "expires": "2030-01-31"
+      }]]
+    },
     "acceptedGenerators": {
       "description": "Exact assembly names of reviewed source generators. Omit to require review of all generator findings. Quote a name that starts with a digit.",
       "type": "array",
@@ -123,6 +136,24 @@
     }
   },
   "definitions": {
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "project", "reason", "expires"],
+      "properties": {
+        "rule": { "type": "string", "enum": ["AR004", "FC012U", "FC012M", "FC012G"], "description": "AR004 for dependencies or an eligible Core warning." },
+        "project": { "$ref": "#/definitions/projectPath" },
+        "target": { "$ref": "#/definitions/projectPath" },
+        "file": { "type": "string", "pattern": "^(?!/)(?!.*//)(?!\\.{1,2}(?:/|$))(?!.*\\/\\.{1,2}(?:/|$))[^\\\\:*?]+$", "description": "Copy the exact file or generator name from the baseline key." },
+        "subject": { "type": "string", "pattern": "^[^*?(]+(?:\\([^?]*)?$", "description": "Copy the exact subject from the baseline key." },
+        "detail": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Copy the quoted detail digest from the baseline key." },
+        "reason": { "type": "string", "pattern": "^(?!.*[\\u0000-\\u001f\\u007f-\\u009f])(?=.*\\S).+$", "description": "Why the team temporarily accepts this finding." },
+        "expires": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Last valid day in UTC, YYYY-MM-DD. The CLI checks the calendar and expiry." }
+      },
+      "if": { "properties": { "rule": { "const": "AR004" } } },
+      "then": { "required": ["target"], "properties": { "file": false, "subject": false, "detail": false } },
+      "else": { "required": ["file", "subject", "detail"], "properties": { "target": false } }
+    },
     "projectPath": {
       "type": "string",
       "pattern": "^(?![-/])(?!.*//)(?!\\.{1,2}/)(?!.*\\/\\.{1,2}/)[^\\u0000-\\u001f\\u007f-\\u009f\\\\:;,=%$*?\"]*\\.csproj$",
