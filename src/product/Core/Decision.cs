@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Architecture.Policy;
 
 public sealed record Pass;
@@ -8,6 +10,15 @@ public union Decision(Pass, Review, Block, CheckFailed);
 
 public static partial class Engine
 {
+    // Reports already contain decisions. Do not reinterpret warnings under a different policy.
+    public static Decision Combine(ImmutableArray<Decision> decisions)
+    {
+        if (decisions.IsDefaultOrEmpty) return new CheckFailed("dashboard", "missing-results");
+        Decision result = new Pass();
+        foreach (var decision in decisions) result = Stronger(result, decision);
+        return result;
+    }
+
     // Rank is independent of process exit codes. Keep the first cause at equal rank.
     private static int Rank(Decision decision) => decision switch
     {

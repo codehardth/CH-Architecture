@@ -15,6 +15,8 @@ const string help = """
     ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
     baseline defaults to architecture.baseline.json. Only update accepts --accept-new.
     baseline exits 1 for additions on diff or an update refused because of additions, 2 for failures.
+    ch-arch dashboard --input team.json [--format html|json]
+    dashboard reads saved check and gate results. The default output is offline HTML.
     ch-arch --version
     schema writes the bundled JSON Schema to stdout.
     validate reads the policy and checks project paths without running MSBuild.
@@ -28,6 +30,7 @@ if (args is ["--adapter", var file] && Console.IsInputRedirected) return await A
 if (args is ["--adapter", var path, "--baseline"] && Console.IsInputRedirected) return await Adapter.Serve(path, true);
 if (args is ["--version"]) { Console.WriteLine(Configuration.Version); return 0; }
 if (args is ["--help"] or ["-h"]) { Console.WriteLine(help); return 0; }
+if (args is ["dashboard", ..]) return Dashboard.Run(args);
 var gate = args is ["gate", ..];
 var baseline = args is ["baseline", ..];
 var validating = args is ["validate", ..];

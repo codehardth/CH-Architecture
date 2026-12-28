@@ -50,7 +50,9 @@ internal static class Adapter
     }
 
     internal static (string Status, int Exit) Decide(Unresolved mode, Diagnostic[] findings) =>
-        Engine.DecideFindings(mode, [.. findings.Select(d => new Finding(d.Id, d.Severity))]) switch
+        Describe(Engine.DecideFindings(mode, [.. findings.Select(d => new Finding(d.Id, d.Severity))]));
+
+    internal static (string Status, int Exit) Describe(Decision decision) => decision switch
         {
             Pass => ("pass", 0), Review => ("review", 3), Block => ("block", 1), CheckFailed => ("check-failed", 2)
         };

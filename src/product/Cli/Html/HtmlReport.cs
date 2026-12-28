@@ -9,7 +9,7 @@ internal static class HtmlReport
 {
     // Windows consoles and some locales redirect output in a legacy encoding, while the page declares UTF-8.
     // Write ASCII only, like the JSON report, so that Thai paths and names survive any of them.
-    private static string Text(string? value)
+    internal static string Text(string? value)
     {
         var text = new StringBuilder();
         foreach (var rune in (value ?? "").EnumerateRunes())
@@ -19,16 +19,32 @@ internal static class HtmlReport
         return text.ToString();
     }
 
-    private static string Asset(string name)
+    internal static string Asset(string name)
     {
         using var reader = new StreamReader(typeof(HtmlReport).Assembly.GetManifestResourceStream(name)!);
         return reader.ReadToEnd().ReplaceLineEndings("\n");
     }
 
+    internal static void Start(TextWriter output, string encodedTitle, string script, string css = "")
+    {
+        var hash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(script)));
+        output.Write($"""
+            <!doctype html>
+            <html lang="en"><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{hash}'; base-uri 'none'; form-action 'none'">
+            <title>{encodedTitle} &middot; CH.Architecture</title>
+            <style>{Asset("report.css")}{css}</style></head>
+            <body id="top"><header><div class="wrap bar">
+            <strong class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 2 26 9 14 16 2 9Z" fill="#45e0c0"/><path d="m3 15 11 6 11-6M3 20l11 6 11-6" stroke="#45e0c0" stroke-width="2.5"/></svg>CH.Architecture</strong>
+            <button id="download" hidden>&darr; Download JSON</button></div></header>
+            """);
+    }
+
     public static void Write(TextWriter output, Report report, string publicJson)
     {
         var script = Asset("report.js");
-        var hash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(script)));
         var operation = report.Operation ?? "check";
         var target = report.Project ?? report.Solution ?? report.Policy ?? Configuration.FileName;
         var policy = report.Policy ?? Configuration.FileName;
@@ -47,17 +63,8 @@ internal static class HtmlReport
                 ? issues.Length == 0 ? "Temporary exceptions applied. Review the evidence below."
                     : "Review the diagnostics below. The evidence lists the temporary exceptions applied."
             : issues.Length == 0 ? "No diagnostics from the rules checked." : "Review the diagnostics below.";
+        Start(output, $"{status} &middot; {Text(target)}", script);
         output.Write($"""
-            <!doctype html>
-            <html lang="en"><head><meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{hash}'; base-uri 'none'; form-action 'none'">
-            <title>{status} &middot; {Text(target)} &middot; CH.Architecture</title>
-            <style>{Asset("report.css")}</style></head>
-            <body id="top"><header><div class="wrap bar">
-            <strong class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <path d="M14 2 26 9 14 16 2 9Z" fill="#45e0c0"/><path d="m3 15 11 6 11-6M3 20l11 6 11-6" stroke="#45e0c0" stroke-width="2.5"/></svg>CH.Architecture</strong>
-            <button id="download" hidden>&darr; Download JSON</button></div></header>
             <main class="wrap"><div class="heading"><div><div class="label">{title}</div>
             <h1>{Text(Path.GetFileName(target))}</h1><code>{Text(target)}</code></div>
             <div class="verdict {status}"><strong>{status}</strong> <span>Exit {report.Exit}</span></div></div>

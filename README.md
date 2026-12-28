@@ -16,6 +16,7 @@
 | ต้องการให้ทุกโปรเจกต์มีทิศทางการอ้างอิงที่ชัดเจน | [ตรวจ Solution](docs/use-cases.md#solution) | `AR004` ระบุเส้นที่ผิดกฎ และ `AR002` แสดงเส้นทางที่วนกลับมา |
 | ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.th.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
 | อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.th.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
+| ต้องติดตามผลหลาย repo ของทีม | [สร้าง Team Dashboard](docs/dashboard.md) | ดูสถานะราย repo ค้นหา rule และแยกปัญหาทั้งหมดจากรายการที่ PR เพิ่ม |
 | อยากดูผลตรวจใน VS Code และเปิดบรรทัดที่ผิด | [ติดตั้งส่วนขยาย CH.Architecture](docs/getting-started.th.md#vscode) | ดู rule ใน Problems และตรวจ policy ตอนบันทึกได้ |
 | อยากตรวจ YAML ก่อนรอ build | [ตั้งค่า IntelliSense และ validate](docs/getting-started.th.md#editor) | ตรวจรูปแบบไฟล์และ path ได้โดยไม่ต้อง build |
 
