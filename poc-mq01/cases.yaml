@@ -1,0 +1,433 @@
+# Each entry expands to one independent compilation per listed layer.
+# Only source and layer go to the inspectors. A blank list means pass.
+dotnet:
+  rabbit-publish:
+    source: |
+      using RabbitMQ.Client;
+      class Probe {
+          void Send(IChannel ch) => _ = ch.BasicPublishAsync("", "orders", new byte[] { 1 });
+      }
+    expect: &operation {Core: [MQ001, MQ002], Shell: [MQ003], Infrastructure: []}
+  rabbit-consume:
+    source: |
+      using RabbitMQ.Client;
+      class Probe {
+          void Listen(IChannel ch, IAsyncBasicConsumer handler) =>
+              _ = ch.BasicConsumeAsync("orders", false, handler);
+      }
+    expect: *operation
+  rabbit-ack:
+    source: |
+      using Channel = RabbitMQ.Client.IChannel;
+      class Probe {
+          void Ack(Channel? channel) => _ = channel?.BasicAckAsync(42, false);
+      }
+    expect: *operation
+  rabbit-property:
+    source: |
+      class Probe { bool Check(RabbitMQ.Client.IChannel c) => c.IsOpen; }
+    expect: {Core: [MQ001, MQ002]}
+  kafka-produce:
+    source: |
+      using Confluent.Kafka;
+      class Probe {
+          void Send(IProducer<string,string> p, Message<string,string> m) =>
+              _ = p.ProduceAsync("orders", m);
+      }
+    expect: *operation
+  kafka-subscribe:
+    source: |
+      using Confluent.Kafka;
+      class Probe { void Listen(IConsumer<string,string> c) => c.Subscribe("orders"); }
+    expect: *operation
+  nats-publish:
+    source: |
+      using NATS.Client.Core;
+      class Probe { void Send(INatsConnection c) => _ = c.PublishAsync("orders", "confirmed"); }
+    expect: *operation
+  nats-subscribe:
+    source: |
+      using NATS.Client.Core;
+      class Probe { void Listen(INatsConnection c) => _ = c.SubscribeAsync<string>("orders"); }
+    expect: *operation
+  servicebus-send:
+    source: |
+      using Azure.Messaging.ServiceBus;
+      class Probe { void Send(ServiceBusSender s, ServiceBusMessage m) => _ = s.SendMessageAsync(m); }
+    expect: *operation
+  servicebus-new:
+    source: |
+      using Azure.Messaging.ServiceBus;
+      class Probe { ServiceBusClient Open(string config) => new(config); }
+    expect: *operation
+  sqs-receive:
+    source: |
+      using Amazon.SQS;
+      class Probe { void Read(IAmazonSQS s, string url) => _ = s.ReceiveMessageAsync(url); }
+    expect: *operation
+  mass-publish:
+    source: |
+      using MassTransit;
+      record Confirmed(int Id);
+      class Probe { void Send(IPublishEndpoint bus) => _ = bus.Publish(new Confirmed(1)); }
+    expect: *operation
+  mass-contract:
+    source: |
+      using MassTransit;
+      record Confirmed(int Id);
+      class Probe : IConsumer<Confirmed> {
+          public System.Threading.Tasks.Task Consume(ConsumeContext<Confirmed> context) =>
+              System.Threading.Tasks.Task.CompletedTask;
+      }
+    expect: &reference {Core: [MQ002], Shell: [MQ003], Infrastructure: []}
+  rabbit-type-alias:
+    source: |
+      using Message = RabbitMQ.Client.BasicProperties;
+      record Envelope(Message Headers);
+    expect: *reference
+  adapter:
+    source: |
+      class Probe { void Save(string id) => Shop.Infrastructure.Outbox.Save(id); }
+    expect: &adapter {Core: [MQ002], Shell: []}
+  adapter-leak:
+    source: |
+      class Probe {
+          void Ack() => _ = Shop.Infrastructure.Outbox.Channel.BasicAckAsync(42, false);
+      }
+    expect: {Core: [MQ001, MQ002], Shell: [MQ003]}
+  adapter-object:
+    source: |
+      class Probe {
+          object Leak() {
+              var channel = Shop.Infrastructure.Outbox.Channel;
+              return channel;
+          }
+      }
+    expect: {Core: [MQ002], Shell: [MQ003]}
+  shell-orchestration:
+    source: |
+      class Probe {
+          void Run(string id) => Shop.Infrastructure.Outbox.Save(Shop.Core.Orders.Decide(id));
+      }
+    expect: {Shell: []}
+  port:
+    source: |
+      interface IBus { void Publish(int id); }
+      class Probe { void Run(IBus bus) => bus.Publish(1); }
+    expect: &opaque {Core: [MQ001U], Shell: []}
+  delegate:
+    source: |
+      class Probe { void Run(System.Action<int> publish) => publish(1); }
+    expect: {Core: [MQ001U]}
+  dynamic:
+    source: |
+      class Probe { void Run(dynamic bus) => bus.Send(1); }
+    expect: {Core: [MQ001U]}
+  mixed:
+    source: |
+      class Probe {
+          void Run(System.Action callback, RabbitMQ.Client.IChannel ch) {
+              callback();
+              _ = ch.BasicAckAsync(42, false);
+          }
+      }
+    expect: {Core: [MQ001, MQ002, MQ001U]}
+  data:
+    source: |
+      record OrderConfirmed(int Id);
+      class Probe { OrderConfirmed Decide(int id) => new(id); }
+    expect: {Core: []}
+  same-name:
+    source: |
+      class IChannel {
+          string BasicPublishAsync(string title) => title.Trim();
+          string Publish() => BasicPublishAsync("RabbitMQ.Client");
+      }
+    expect: {Core: []}
+  method-group:
+    source: |
+      class Probe {
+          System.Action<string> Handler(Confluent.Kafka.IConsumer<string,string> c) => c.Subscribe;
+      }
+    expect: {Core: [MQ002]}
+  name-only:
+    source: |
+      class Probe { const string Name = nameof(RabbitMQ.Client.IChannel.IsOpen); }
+    expect: {Core: [MQ002]}
+  private-helper:
+    source: |
+      using RabbitMQ.Client;
+      class Probe {
+          void Handle(IChannel ch) => Ack(ch);
+          private void Ack(IChannel ch) => _ = ch.BasicAckAsync(1, false);
+      }
+    expect: {Core: [MQ001, MQ002]}
+  virtual:
+    source: |
+      abstract class Bus { public abstract void Send(); }
+      class Probe { void Run(Bus b) => b.Send(); }
+    expect: {Core: [MQ001U]}
+  event-attribute:
+    source: |
+      using MassTransit;
+      [EntityName("order-confirmed")]
+      record OrderConfirmed(int Id);
+    expect: *reference
+  qualified-attribute:
+    source: |
+      [MassTransit.EntityNameAttribute("order-confirmed")]
+      record OrderConfirmed(int Id);
+    expect: {Core: [MQ002]}
+  local-attribute:
+    source: |
+      class EntityNameAttribute(string name) : System.Attribute { public string Name => name; }
+      [EntityName("order-confirmed")]
+      record OrderConfirmed(int Id);
+    expect: {Core: []}
+  port-callback:
+    source: |
+      interface IBus { void Publish(int id); }
+      class Probe {
+          void Run(IBus bus, System.Collections.Generic.List<int> ids) => ids.ForEach(bus.Publish);
+      }
+    expect: *opaque
+  delegate-callback:
+    source: |
+      class Probe {
+          void Run(System.Action<int> publish, System.Collections.Generic.List<int> ids) =>
+              ids.ForEach(publish);
+      }
+    expect: {Core: [MQ001U]}
+  known-callback:
+    source: |
+      class Probe {
+          static bool Large(int id) => id > 10;
+          int Count(System.Collections.Generic.List<int> ids) =>
+              ids.FindAll(Large).FindAll(id => id < 99).Count;
+      }
+    expect: {Core: []}
+  standard-library:
+    source: |
+      using System.Collections.Generic;
+      record Order(int Id);
+      class Probe {
+          string Read(IReadOnlyList<Order> orders, System.Exception e) =>
+              orders.Count + orders[0].ToString() + e.Message;
+      }
+    expect: {Core: []}
+  observer:
+    source: |
+      class Probe { void Run(System.IObserver<int> bus) => bus.OnNext(1); }
+    expect: {Core: [MQ001U]}
+  returned-callback:
+    source: |
+      using System;
+      class Probe {
+          static Action<int> Keep(Action<int> publish) => publish;
+          Action<int> Run(Action<int> publish) => Keep(publish);
+      }
+    expect: {Core: []}
+typescript:
+  rabbit-publish:
+    source: |
+      import type { Channel as Bus } from "amqplib";
+      export const send = (ch: Bus) => ch.publish("", "orders", Buffer.from("ok"));
+    expect: *operation
+  rabbit-consume:
+    source: |
+      import type { Channel } from "amqplib";
+      export const listen = (ch: Channel) => ch.consume("orders", m => { if (m) ch.ack(m); });
+    expect: *operation
+  rabbit-connect:
+    source: |
+      import { connect as open } from "amqplib";
+      export const start = (url: string) => open(url);
+    expect: *operation
+  kafka-produce:
+    source: |
+      import type { Producer } from "kafkajs";
+      export function run(p: Producer) {
+        const { send } = p;
+        return send({topic: "orders", messages: [{value: "ok"}]});
+      }
+    expect: *operation
+  kafka-subscribe:
+    source: |
+      import type { Consumer } from "kafkajs";
+      export const listen = (c: Consumer) => c.subscribe({topic:"orders"});
+    expect: *operation
+  kafka-new:
+    source: |
+      import * as sdk from "kafkajs";
+      export const client = new sdk.Kafka({brokers: []});
+    expect: *operation
+  nats-publish:
+    source: |
+      import type { NatsConnection } from "@nats-io/nats-core";
+      export const send = (nc: NatsConnection) => nc.publish("orders", "ok");
+    expect: *operation
+  nats-subscribe:
+    source: |
+      import type { NatsConnection } from "@nats-io/nats-core";
+      export const listen = (nc: NatsConnection) => nc.subscribe("orders");
+    expect: *operation
+  rabbit-callback:
+    source: |
+      export type { Channel } from "amqplib/callback_api";
+    expect: *reference
+  kafka-type:
+    source: |
+      export type Envelope = { m: import("kafkajs").Message };
+    expect: *reference
+  dynamic-import:
+    source: |
+      export const load = () => import("amqplib");
+    expect: *reference
+  require:
+    source: |
+      const sdk = require("kafkajs");
+    expect: {Core: [MQ002], Shell: [MQ003]}
+  adapter:
+    source: |
+      import { save } from "./Infrastructure";
+      export const run = () => save("1");
+    expect: *adapter
+  adapter-leak:
+    source: |
+      import { channel } from "./Infrastructure";
+      export const run = () => channel.ackAll();
+    expect: {Core: [MQ001, MQ002], Shell: [MQ003]}
+  shell-orchestration:
+    source: |
+      import { decide } from "./Core";
+      import { save } from "./Infrastructure";
+      export const run = (id: string) => save(decide(id));
+    expect: {Shell: []}
+  port:
+    source: |
+      interface Bus { publish(id: number): void; }
+      export const run = (bus: Bus) => bus.publish(1);
+    expect: *opaque
+  delegate:
+    source: |
+      export const run = (send: (id: number) => void) => send(1);
+    expect: {Core: [MQ001U]}
+  computed-import:
+    source: |
+      export const load = (pkg: string) => import(pkg);
+    expect: {Core: [MQ001U]}
+  mixed:
+    source: |
+      import type { Channel } from "amqplib";
+      export function run(ch: Channel, cb: () => void) { cb(); ch.ackAll(); }
+    expect: {Core: [MQ001, MQ002, MQ001U]}
+  data:
+    source: |
+      export const decide = (id: number) => ({ type: "OrderConfirmed", id } as const);
+    expect: {Core: []}
+  same-name:
+    source: |
+      class Kafka { publish(s: string) { return s.trim(); } }
+      export const story = new Kafka().publish("amqplib");
+    expect: {Core: []}
+  buffer-data:
+    source: |
+      export const encode = (s: string) => Buffer.from(s.trim());
+    expect: {Core: []}
+  unknown-call:
+    source: |
+      export const run = (port: any) => port.send(1);
+    expect: {Core: [MQ001U]}
+  optional-ack:
+    source: |
+      import type { Channel } from "amqplib";
+      export const run = (c?: Channel) => c?.ackAll();
+    expect: {Core: [MQ001, MQ002]}
+  method-reference:
+    source: |
+      import { channel } from "./Infrastructure";
+      export const handle = channel.ackAll;
+    expect: {Shell: [MQ003]}
+  adapter-object:
+    source: |
+      import { channel as raw } from "./Infrastructure";
+      export const leaked = raw;
+    expect: {Core: [MQ002], Shell: [MQ003]}
+  import-equals:
+    source: |
+      import type sdk = require("amqplib");
+      export type Bus = sdk.Channel;
+    expect: *reference
+  namespace-leak:
+    source: |
+      import * as infra from "./Infrastructure";
+      export const leaked = infra.channel;
+    expect: &leak {Core: [MQ002], Shell: [MQ003]}
+  element-leak:
+    source: |
+      import * as infra from "./Infrastructure";
+      export const leaked = infra["channel"];
+    expect: {Shell: [MQ003]}
+  destructured-leak:
+    source: |
+      import * as infra from "./Infrastructure";
+      export const { channel: leaked } = infra;
+    expect: {Shell: [MQ003]}
+  returned-leak:
+    source: |
+      import { open } from "./Infrastructure";
+      export const leaked = open();
+    expect: *leak
+  named-reexport:
+    source: |
+      export { channel as bus } from "./Infrastructure";
+    expect: *leak
+  star-reexport:
+    source: |
+      export * from "./Infrastructure";
+    expect: *leak
+  type-query-leak:
+    source: |
+      export type Bus = typeof import("./Infrastructure").channel;
+    expect: {Shell: [MQ003]}
+  adapter-reexport:
+    source: |
+      import * as infra from "./Infrastructure";
+      export { save } from "./Infrastructure";
+      export const run = () => infra.save("1");
+    expect: {Shell: []}
+  abstract-port:
+    source: |
+      abstract class Bus { abstract publish(id: number): void; }
+      export const run = (bus: Bus) => bus.publish(1);
+    expect: *opaque
+  concrete-class:
+    source: |
+      abstract class Rule { abstract test(id: number): boolean; }
+      class Large extends Rule { test(id: number) { return id > 10; } }
+      export const run = (id: number) => new Large().test(id);
+    expect: {Core: []}
+  port-callback:
+    source: |
+      interface Bus { publish(id: number): void; }
+      export const run = (bus: Bus, ids: number[]) => ids.forEach(bus.publish);
+    expect: *opaque
+  delegate-callback:
+    source: |
+      export const run = (send: (id: number) => void, ids: number[]) => ids.forEach(send);
+    expect: {Core: [MQ001U]}
+  indirect-call:
+    source: |
+      export const run = (send: (id: number) => void) => send.call(null, 1);
+    expect: {Core: [MQ001U]}
+  known-callback:
+    source: |
+      const large = (id: number) => id > 10;
+      export const run = (ids: number[]) => ids.filter(large).filter(id => id < 99).map(String);
+    expect: {Core: []}
+  returned-callback:
+    source: |
+      type Send = (id: number) => void;
+      const keep = (send: Send) => send;
+      export const run = (send: Send) => keep(send);
+    expect: {Core: []}
