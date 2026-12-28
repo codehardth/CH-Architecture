@@ -28,6 +28,17 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) �
 | DEV-11 | Medium | Surface diagnostics and configuration help in IDEs, starting with VS Code. | [VS Code preview](docs/getting-started.th.md#vscode) with CLI diagnostics, policy help and opt-in validation on save |
 | DEV-12 | Medium | Aggregate versioned results across repositories in a team dashboard. | Planned |
 
+### FCIS adoption
+
+These planned items depend on the [FCIS experiments](#fcis-validation). Each needs a packaged consumer test before release.
+
+| ID | Priority | Deliverable | Acceptance criteria |
+|---|---|---|---|
+| DEV-13 | High | Automatic entity discovery | Show candidate types and evidence without configuration. Preview the exact policy diff and require approval before writing it. Rejected or ambiguous candidates leave enforcement unchanged. |
+| DEV-14 | High | Actionable diagnostics and remediation | Show the rule, category, member, location, operation and evidence. Distinguish a confirmed call from its possible business impact. Include a suggested fix and a test, starting with clock reads. Keep CLI, JSON, SARIF and HTML decisions consistent. |
+| DEV-15 | Medium | Analyzer accuracy dashboard | Extend DEV-12 with comparisons by analyzer version, policy and fixture revision. Show reviewed counts, false positives, missed violations, unresolved cases and performance. Mark missing evidence explicitly. |
+| DEV-16 | Medium | Legacy project adoption assistant | Guide a team through a first scan, entity review, baseline preview and a PR gate using DEV-06 and DEV-07. Show existing debt separately from new violations. Test that a new external write still blocks and that a preview never updates the baseline. |
+
 ### Release targets
 
 These versions describe planned scope. A completed development item can be available as a CI artifact before a tagged release. See the [distribution guide](docs/product.md#release-procedure).
@@ -44,7 +55,7 @@ These versions describe planned scope. A completed development item can be avail
 <a id="research"></a>
 ## R&D
 
-[Research sequence](#research-sequence) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
+[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
 
 ### Research sequence
 
@@ -78,6 +89,52 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
 
 [The first domain trial](https://github.com/codehardth/CH-Architecture/pull/30) reported 956 hand-written findings after separating generator output and initialization. The author identified 737 as entity state changes. These counts are a starting point for POC-14B. Establish ground truth before claiming a false-positive rate. The trial used a copy with central package management removed.
+
+### FCIS validation
+
+A second trial on a private C# Domain project found two different reasons for a noisy report. Policy determines which entity writes need review. The analyzer also requests review for operations as simple as reading a named tuple field. Measure the two effects separately.
+
+Start by freezing the POC-14H benchmark. Run 14I and 14J first against that snapshot. Entity discovery informs the inheritance tests, and time handling can proceed independently. Repeat the benchmark after each change.
+
+```mermaid
+flowchart TD
+    H["14H · Freeze benchmark"] --> I["14I · Tuple and BCL"]
+    H --> J["14J · Collection ownership"]
+    H --> E["14E · Entity discovery"]
+    E --> F["14F · Inherited state"]
+    H --> G["14G · Time dependencies"]
+    I --> R["14H · Regression check"]
+    J --> R
+    F --> R
+    G --> R
+    R --> P["Packaged consumer tests"]
+```
+
+| Planned experiment | Priority | Evidence needed |
+|---|---|---|
+| POC-14H · Real-world benchmark and regression | High | Pin source, SDK, package and policy revisions. Keep customer code and raw reports private. Publish synthetic cases with reviewed expected outcomes and controls for each rule. |
+| POC-14I · Tuple and pure BCL API recognition | High | Compare named tuple reads with direct values, writes and effectful receivers. Verify deterministic overloads such as parameterless `Guid.ToString()` individually. Preserve checks on arguments, culture-sensitive formatting and `Guid.NewGuid()`. |
+| POC-14J · Collection ownership and escape analysis | High | Prove a fresh local collection stays local before allowing mutation. Compare aliases, captures, returned references and read-only views. Block proven writes through parameters or shared static state. Review uncertain ownership. Test entity-owned writes under both profiles. |
+| POC-14E · Entity discovery and classification | High | Rank candidates using base types, interfaces, identity, state changes, aggregate structure and available ORM mappings. Compare with reviewed entities and value objects. Measure missed candidates and incorrect suggestions. Require explicit approval for policy changes. |
+| POC-14F · Inheritance and aggregate mutation | High | Trace storage from the receiver to the declaring type. Contrast inherited fields and auto-properties with virtual setters, nested references and writes to other instances. Only proven, approved entity writes may move to review under Pragmatic. Keep Strict as the default. |
+| POC-14G · Temporal dependencies and time zones | Medium | Replay a fixed UTC interval under UTC and Asia/Bangkok. Compare ambient local time with an explicit instant before, at and after both boundaries. Distinguish UTC instants from business calendar dates and verify the caller's contract before recommending a conversion. |
+
+#### Benchmark and acceptance criteria
+
+The trial covered one project with 160 C# files in 17 aggregate folders and shared code. The original Release build passed. All three scans blocked with `unresolved: review`. The two entity lists were experimental.
+
+| Policy | Blocking writes | Clock and ID calls | Total errors | Entity reviews | Unresolved | Total warnings |
+|---|---:|---:|---:|---:|---:|---:|
+| Strict | 566 | 116 | 682 | 0 | 182 | 182 |
+| Pragmatic · 26 entities | 153 | 116 | 269 | 413 | 182 | 595 |
+| Pragmatic · 27 entities | 105 | 116 | 221 | 461 | 182 | 643 |
+
+All 864 findings remained visible in each run. Adding one candidate moved 48 writes to review. The 182 unresolved findings included 18 tuple reads and 103 `List<T>` operations. A runtime probe reproduced different active-state decisions for the same UTC interval across the two zones. Production impact depends on the calling code.
+
+- **Detection.** Match all 90 clock reads and 26 ID creation sites by operation and location in the frozen snapshot. Verify that external writes still block and that no previously detected, confirmed violation disappears.
+- **Accuracy.** Review both flagged and unflagged cases. Report false positives and false negatives against labeled cases for each profile, with denominators and unknowns. Require fewer confirmed false positives on the targeted cases and no new misses. Count severity changes separately.
+- **Cost.** Record elapsed time and peak memory on the same runner over repeated scans. Set budgets from the initial benchmark before evaluating changes. Record incomplete runs separately.
+- **Adoption.** Recheck with the packaged analyzer and CLI. Preserve Strict defaults and verify that discovery alone never changes a decision. Use the reviewed results to evaluate [DEV-13 through DEV-16](#fcis-adoption).
 
 ### Framework implementation
 
