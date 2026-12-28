@@ -70,14 +70,19 @@ public static class Drift
         var now = current.Violations;
         if (previous.Invalid || current.Invalid)
             return new("CheckFailed", [], [], [], [], Ordered(previous.Gaps.Concat(current.Gaps).ToArray()));
+        // MQ06 reports silence only for declared events. An undeclared event that stops appearing was not
+        // observed either, so its findings stay open. Its first appearance still counts as introduced.
+        var silent = before.Where(i => i.Code == "UnknownEvent" && !now.Any(v => v == i))
+            .Select(i => new Issue("NotObserved", i.Subject));
+        var candidate = current with { Gaps = current.Gaps.Concat(silent).ToArray() };
         var introduced = now.Where(i => !before.Any(v => v == i) && Covered(previous, i)).ToArray();
         var persistent = now.Where(i => before.Any(v => v == i)).ToArray();
-        var resolved = before.Where(i => !now.Any(v => v == i) && Covered(current, i)).ToArray();
-        var uncertain = before.Where(i => !now.Any(v => v == i) && !Covered(current, i))
+        var resolved = before.Where(i => !now.Any(v => v == i) && Covered(candidate, i)).ToArray();
+        var uncertain = before.Where(i => !now.Any(v => v == i) && !Covered(candidate, i))
             .Concat(now.Where(i => !before.Any(v => v == i) && !Covered(previous, i))).ToArray();
         // A past cycle is a graph observation, not a hole in the baseline.
         var gaps = previous.Gaps.Where(i => i.Code != "Cycle")
-            .Select(i => i with { Code = "Base" + i.Code }).Concat(current.Gaps).ToArray();
+            .Select(i => i with { Code = "Base" + i.Code }).Concat(candidate.Gaps).ToArray();
         var verdict = now.Length > 0 ? "Block" : gaps.Length > 0 ? "Review" : "Pass";
         return new(verdict, Ordered(introduced), Ordered(persistent), Ordered(resolved), Ordered(uncertain), Ordered(gaps));
     }

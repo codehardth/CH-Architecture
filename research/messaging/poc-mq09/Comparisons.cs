@@ -21,6 +21,7 @@ public static class Comparisons
         var missing = new Revision(OmitRead: true);
         var wrong = new Revision("otherOwner");
         var silent = new Revision("notSent");
+        var imported = new Revision("newEvent");
         return [
             new("Same evidence", clean, clean, "Pass"),
             new("Reordered sends and repeat publication", clean, new("reordered"), "Pass"),
@@ -71,7 +72,14 @@ public static class Comparisons
             new("An incomplete check cannot hide a wrong publisher", clean, new("otherOwner", OmitRead: true),
                 "Block", owner, Gaps: "Cycle observed," + noRead),
             new("ACL exposure while the event is silent", clean, new("notSent", "extraRead"),
-                "Block", read, Gaps: "NotObserved OrderCreated", Possible: possibleRead)
+                "Block", read, Gaps: "NotObserved OrderCreated", Possible: possibleRead),
+
+            new("Undeclared event still sent", imported, imported, "Block", Kept: "UnknownEvent OrderImported"),
+            new("Undeclared event not seen again", imported, clean, "Review",
+                Unverified: "UnknownEvent OrderImported", Gaps: "NotObserved OrderImported"),
+            new("Unsent event cannot prove that the second publisher stopped", new("twoOwners"), silent, "Review",
+                Unverified: $"MultiplePublishers OrderCreated,{owner}", Gaps: "NotObserved OrderCreated"),
+            new("Event seen again after an unobserved baseline", silent, clean, "Review", Gaps: "BaseNotObserved OrderCreated")
         ];
     }
 

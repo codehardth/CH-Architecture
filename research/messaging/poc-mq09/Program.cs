@@ -18,6 +18,7 @@ var report = new StringBuilder("""
     [Experiment](../README.md) · [Captured inputs and exact deltas](evidence.json) · [Independent expectations](../Comparisons.cs)
 
     """);
+report.AppendLine();
 report.AppendLine(summary);
 report.AppendLine($"The {samples.Traces.Length} Wolverine traces and {samples.Access.Length} access profiles are reused across comparisons.");
 report.AppendLine($"RabbitMQ allowed {probes.Count(p => p.Allowed)} of {probes.Length} operations and refused {probes.Count(p => !p.Allowed)}.");

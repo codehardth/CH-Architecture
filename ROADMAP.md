@@ -59,7 +59,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 5 | [POC-DISC03 · Keycloak configuration](research/discovery/poc-disc03/README.md) | [Keycloak 26.8.4 round trip](research/discovery/poc-disc03/results/keycloak.json) preserved the synthetic application configuration. The wider realm needs review for unsupported mappers. |
 | 6 | [POC-IAM01 · Authentication boundary](research/iam/poc-iam01/README.md) | [132 requests and 47 controls](research/iam/poc-iam01/results/outcomes.md) check scheme selection and JWT validation without YAML. A separate Keycloak run exercises two audiences. |
 | 7 | [POC-IAM02 · Endpoint authorization](research/iam/poc-iam02/README.md) | [297 requests and 42 controls](research/iam/poc-iam02/results/outcomes.md) compare effective requirements with optional conventions and expiring exceptions. |
-| 8 | [POC-MQ09 · Architecture drift](research/messaging/poc-mq09/README.md) | [30 comparisons](research/messaging/poc-mq09/results/outcomes.md) combine Wolverine traffic and RabbitMQ bindings with 72 broker permission probes. |
+| 8 | [POC-MQ09 · Architecture drift](research/messaging/poc-mq09/README.md) | [34 comparisons](research/messaging/poc-mq09/results/outcomes.md) combine Wolverine traffic and RabbitMQ bindings with 72 broker permission probes. |
 | 9 | [POC-MQ10 · Failure injection and recovery](#messaging-track) | Measure pending work and duplicate effects through outages, restarts and replay. |
 
 ### Research status

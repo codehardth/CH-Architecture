@@ -91,7 +91,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-MQ06 · Event ownership](messaging/poc-mq06/README.md) | Which publishers, bindings and actual receivers violate the event contract? | .NET 10.0.405 + RabbitMQ 4 Management | [23 scenarios](messaging/poc-mq06/results/outcomes.md) |
 | [POC-MQ07 · Ordering and concurrency](messaging/poc-mq07/README.md) | Which per-order effects survive worker overlap, retries and redelivery? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [24 scenarios](messaging/poc-mq07/results/outcomes.md) |
 | [POC-MQ08 · Sagas and distributed transactions](messaging/poc-mq08/README.md) | Do checkout decisions agree with committed stock and payment effects after deadlines, late replies and retries? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [37 scenarios](messaging/poc-mq08/results/outcomes.md) |
-| [POC-MQ09 · Architecture drift](messaging/poc-mq09/README.md) | Which undeclared flows become possible when routing or broker permissions change? | .NET 10.0.405 + RabbitMQ 4 Management | [30 comparisons and 72 permission probes](messaging/poc-mq09/results/outcomes.md) |
+| [POC-MQ09 · Architecture drift](messaging/poc-mq09/README.md) | Which undeclared flows become possible when routing or broker permissions change? | .NET 10.0.405 + RabbitMQ 4 Management | [34 comparisons and 72 permission probes](messaging/poc-mq09/results/outcomes.md) |
 
 ## Discovery
 

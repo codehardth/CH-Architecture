@@ -2292,6 +2292,132 @@
           "handler": "analytics"
         }
       ]
+    },
+    {
+      "name": "Undeclared event still sent",
+      "before": {
+        "trace": "newEvent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "newEvent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Block",
+      "drift": {
+        "verdict": "Block",
+        "introduced": [],
+        "persistent": [
+          {
+            "code": "UnknownEvent",
+            "subject": "OrderImported"
+          }
+        ],
+        "resolved": [],
+        "unverified": [],
+        "gaps": []
+      },
+      "possible": []
+    },
+    {
+      "name": "Undeclared event not seen again",
+      "before": {
+        "trace": "newEvent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Review",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [
+          {
+            "code": "UnknownEvent",
+            "subject": "OrderImported"
+          }
+        ],
+        "gaps": [
+          {
+            "code": "NotObserved",
+            "subject": "OrderImported"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "Unsent event cannot prove that the second publisher stopped",
+      "before": {
+        "trace": "twoOwners",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "notSent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Review",
+      "drift": {
+        "verdict": "Review",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [
+          {
+            "code": "MultiplePublishers",
+            "subject": "OrderCreated"
+          },
+          {
+            "code": "WrongPublisher",
+            "subject": "OrderCreated/analytics"
+          }
+        ],
+        "gaps": [
+          {
+            "code": "NotObserved",
+            "subject": "OrderCreated"
+          }
+        ]
+      },
+      "possible": []
+    },
+    {
+      "name": "Event seen again after an unobserved baseline",
+      "before": {
+        "trace": "notSent",
+        "access": "standard",
+        "omitRead": false
+      },
+      "after": {
+        "trace": "clean",
+        "access": "standard",
+        "omitRead": false
+      },
+      "topologyVerdict": "Pass",
+      "drift": {
+        "verdict": "Review",
+        "introduced": [],
+        "persistent": [],
+        "resolved": [],
+        "unverified": [],
+        "gaps": [
+          {
+            "code": "BaseNotObserved",
+            "subject": "OrderCreated"
+          }
+        ]
+      },
+      "possible": []
     }
   ]
 }

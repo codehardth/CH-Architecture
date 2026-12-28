@@ -1,7 +1,8 @@
 # POC-MQ09 · Measured drift
 
 [Experiment](../README.md) · [Captured inputs and exact deltas](evidence.json) · [Independent expectations](../Comparisons.cs)
-Verified 30 comparisons. Pass 4, Block 23, Review 3.
+
+Verified 34 comparisons. Pass 4, Block 24, Review 6.
 The 14 Wolverine traces and 6 access profiles are reused across comparisons.
 RabbitMQ allowed 24 of 72 operations and refused 48.
 
@@ -40,6 +41,10 @@ Unverified means a comparison lacked evidence on one side. A proven violation in
 | 28 | No baseline measurement cannot date a grant | Pass | Block | — | — | — | `ExtraGrant read/analytics/stock` | `BaseUnmeasured read/analytics/stock` |
 | 29 | An incomplete check cannot hide a wrong publisher | Block | Block | `WrongPublisher OrderCreated/analytics` | — | — | — | `Cycle observed` · `Unmeasured read/analytics/stock` |
 | 30 | ACL exposure while the event is silent | Review | Block | `ExtraGrant read/analytics/stock` | — | — | — | `NotObserved OrderCreated` |
+| 31 | Undeclared event still sent | Block | Block | — | `UnknownEvent OrderImported` | — | — | — |
+| 32 | Undeclared event not seen again | Pass | Review | — | — | — | `UnknownEvent OrderImported` | `NotObserved OrderImported` |
+| 33 | Unsent event cannot prove that the second publisher stopped | Review | Review | — | — | — | `MultiplePublishers OrderCreated` · `WrongPublisher OrderCreated/analytics` | `NotObserved OrderCreated` |
+| 34 | Event seen again after an unobserved baseline | Pass | Review | — | — | — | — | `BaseNotObserved OrderCreated` |
 
 ## Possible undeclared paths in the candidate
 

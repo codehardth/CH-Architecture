@@ -46,7 +46,7 @@ public static class Study
             Comparisons.Verify(c, delta, now.Possible);
             return new Outcome(c.Name, c.Before, c.After, now.TopologyVerdict, delta, now.Possible);
         }).ToArray();
-        if (rows.Length != 30 || rows.Select(r => r.Name).Distinct().Count() != rows.Length)
+        if (rows.Length != 34 || rows.Select(r => r.Name).Distinct().Count() != rows.Length)
             throw new InvalidOperationException("Comparison matrix changed");
         Controls.Verify(flows, samples);
         if (original != JsonWire.Write(samples)) throw new InvalidOperationException("Input mutation");

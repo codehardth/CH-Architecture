@@ -36,17 +36,18 @@ flowchart TD
 
 ## Results and interpretation
 
-All 30 [expectations](Comparisons.cs) matched. Four comparisons passed, 23 blocked and three required review. RabbitMQ allowed 24 operations and refused 48. The scenarios reuse captures, so these counts describe the chosen controls and cannot estimate a production detection rate.
+All 34 [expectations](Comparisons.cs) matched. Four comparisons passed, 24 blocked and six required review. RabbitMQ allowed 24 operations and refused 48. The scenarios reuse captures, so these counts describe the chosen controls and cannot estimate a production detection rate.
 
 | What the comparison showed | Cases |
 |---|---|
 | MQ06 passed the candidate traffic and bindings. Permission probes revealed an extra grant or a required operation that failed. | 15–18, 21, 23, 28 |
 | An extra read remained possible when the event was never sent. | 30 |
 | Restoring a permission to its intended state removed the finding. Omitting the probe left it unverified. | 22, 27 |
+| An undeclared event stopped appearing in the candidate. Its absence did not prove that the code was removed. | 32 |
 | Replacing the publisher with Analytics created an observed cycle with Inventory. The wrong owner still blocked. | 4 |
 | New routing drift, an existing publisher violation and a repaired grant appeared in one comparison. | 24 |
 
-The candidate blocks on any proven violation, including a persistent one. A previous finding counts as resolved only when the relevant check has evidence in the candidate. Conversely, a missing baseline observation can leave the introduction date unknown even when a violation clearly exists now. Missing coverage or a current cycle triggers review in an otherwise clean comparison. Invalid probe sets fail the check. The comparison never accepts a baseline as authorization.
+The candidate blocks on any proven violation, including a persistent one. A previous finding counts as resolved only when the relevant check has evidence in the candidate. MQ06 reports missing traffic only for declared events, so the comparison adds `NotObserved` for an undeclared event that was seen before and is now silent. Conversely, a missing baseline observation can leave the introduction date unknown even when a violation clearly exists now. Missing coverage or a current cycle triggers review in an otherwise clean comparison. Invalid probe sets fail the check. The comparison never accepts a baseline as authorization.
 
 ## How the evidence was collected
 
@@ -54,7 +55,7 @@ The candidate blocks on any proven violation, including a persistent one. A prev
 2. Capture 14 independent batches with the [MQ06 runner](../poc-mq06/Experiment.cs), including a batch with the listeners exchanged. Wolverine hosts use the lab connection so the test can vary publisher and handler behavior independently of the access measurements. The temporary accounts do not authenticate the traffic traces. The experiment associates both sets by fixture service name.
 3. [Project the observations](Projection.cs) through the [DISC01](../../discovery/poc-disc01/README.md) graph. Validate publication stimuli, queue coverage, provider quality and the round trip before invoking the original MQ06 policy. Access probes stay alongside the graph because its v1 schema has no broker permission relation.
 4. [Compare revisions](Study.cs) under the same rules. Join allowed writes to matching bindings and allowed reads to show potential paths. Only receipts establish that a handler ran. The read-coverage controls deliberately omit one recorded probe from a revision. The original measurements remain in the evidence.
-5. [Assert every case](Comparisons.cs) against independent expectations, including finding identities and permitted paths. [Negative controls](Controls.cs) reject conflicting, repeated and out-of-scope probes and missing or repeated receipts. Reordering observations and repeating a route must preserve the same decisions.
+5. [Assert every case](Comparisons.cs) against independent expectations, including finding identities and permitted paths. [Negative controls](Controls.cs) reject conflicting, repeated and out-of-scope probes and missing or repeated receipts. They also keep a refused operation open until it is measured again. Reordering observations and repeating a route must preserve the same decisions.
 
 ## Reproduce
 
@@ -80,6 +81,6 @@ Use `--write` in place of `--check` only to regenerate both result files after r
 
 ## Scope
 
-The comparison uses one vhost, one topic exchange, two declared keys, two business queues and three service aliases. The inventory covers these combinations only. A broader regex may allow other keys that the test never sends. It does not assess configure rights, alternate exchanges, other principals, Keycloak, credentials used in a deployment or unexecuted source paths. A single observed delivery cannot prove exclusive ownership.
+The comparison uses one vhost, one topic exchange, two declared keys, two business queues and three service aliases. The inventory covers these combinations only. A broader regex may allow other keys that the test never sends. It does not assess configure rights, alternate exchanges, other principals, Keycloak, credentials used in a deployment or unexecuted source paths. A single observed delivery cannot prove exclusive ownership. A resolved publisher finding means the event was sent again without that publisher. It does not prove that the old code path was removed.
 
 Revisions are controlled combinations of measurements. They do not represent deployment history. Findings use MQ06 code and subject plus a named operation, service and resource for permissions. The fixture uses case-sensitive aliases without slashes. Comparing different contract versions, production discovery and the product CLI remain separate work.
