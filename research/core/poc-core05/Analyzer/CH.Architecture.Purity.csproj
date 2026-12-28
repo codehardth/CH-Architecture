@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>CH.Architecture FC012 and FC012U Roslyn diagnostics for C# Core projects built with the .NET 10 SDK or later.</Description>
+    <!-- An analyzer loads into any compiler at least as new as the one it was built against, so
+         global.json here selects the .NET 10 SDK and its Roslyn. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../../src/CH.Purity/*.cs" />
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" Private="false" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" Private="false" />
+    <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" />
+    <None Update="CH.Architecture.Purity.targets" Pack="true" PackagePath="build" />
+  </ItemGroup>
+</Project>

@@ -2,13 +2,13 @@ name: POC-14D central packages on .NET 10
 on:
   pull_request:
     paths: &inputs
-      - 'poc-14d/**'
-      - 'poc-core05/**'
-      - 'poc-core04/Host/**'
-      - 'poc-core03/Core/**'
-      - 'poc-core02/Core/**'
-      - 'poc-core02/Reader/Document.cs'
-      - 'poc-core01/Directory.Build.props'
+      - 'research/fcis/poc-14d/**'
+      - 'research/core/poc-core05/**'
+      - 'research/core/poc-core04/Host/**'
+      - 'research/core/poc-core03/Core/**'
+      - 'research/core/poc-core02/Core/**'
+      - 'research/core/poc-core02/Reader/Document.cs'
+      - 'research/core/poc-core01/Directory.Build.props'
       - 'src/CH.Purity/**'
       - '.github/workflows/poc-14d.yml'
   push:
@@ -34,11 +34,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Build both packages and run the cases with both SDKs installed
-        run: python3 -u poc-14d/verify.py
+        run: python3 -u research/fcis/poc-14d/verify.py
       - uses: actions/upload-artifact@v4
         with:
           name: poc-14d-feed
-          path: poc-core05/.work/feed/
+          path: research/core/poc-core05/.work/feed/
           include-hidden-files: true
           if-no-files-found: error
   net10-only:
@@ -63,4 +63,4 @@ jobs:
           name: poc-14d-feed
           path: feed
       - name: Run the same packages where .NET 11 is not installed
-        run: python3 -u poc-14d/verify.py --feed feed
+        run: python3 -u research/fcis/poc-14d/verify.py --feed feed

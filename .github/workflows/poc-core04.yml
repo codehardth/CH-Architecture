@@ -2,22 +2,22 @@ name: POC-CORE04 analyzer plugin protocol
 on:
   pull_request:
     paths:
-      - 'poc-core04/**'
-      - 'poc-core03/**'
-      - 'poc-core02/Core/**'
-      - 'poc-core02/Reader/**'
-      - 'poc-core01/Analyzer/**'
-      - 'poc-core01/Directory.Build.props'
-      - 'poc-core01/selfcheck.py'
+      - 'research/core/poc-core04/**'
+      - 'research/core/poc-core03/**'
+      - 'research/core/poc-core02/Core/**'
+      - 'research/core/poc-core02/Reader/**'
+      - 'research/core/poc-core01/Analyzer/**'
+      - 'research/core/poc-core01/Directory.Build.props'
+      - 'research/core/poc-core01/selfcheck.py'
       - 'src/CH.Purity/**'
-      - 'poc-03/**'
-      - 'poc-04/**'
-      - 'poc-08/**'
-      - 'poc-09/**'
-      - 'poc-10/**'
-      - 'poc-11/**'
-      - 'poc-db01/**'
-      - 'poc-13/**'
+      - 'research/fcis/poc-03/**'
+      - 'research/fcis/poc-04/**'
+      - 'research/fcis/poc-08/**'
+      - 'research/fcis/poc-09/**'
+      - 'research/fcis/poc-10/**'
+      - 'research/fcis/poc-11/**'
+      - 'research/database/poc-db01/**'
+      - 'research/fcis/poc-13/**'
       - '.github/workflows/poc-core04.yml'
 permissions:
   contents: read
@@ -40,13 +40,13 @@ jobs:
           node-version: '24'
       - name: Install adapter dependencies
         run: |
-          python3 -m pip install -r poc-04/requirements.txt
-          for dir in poc-08 poc-09 poc-10 poc-11; do
+          python3 -m pip install -r research/fcis/poc-04/requirements.txt
+          for dir in research/fcis/poc-08 research/fcis/poc-09 research/fcis/poc-10 research/fcis/poc-11; do
             (cd "$dir" && npm ci --ignore-scripts --no-fund --no-audit)
           done
       - name: Verify protocol, live analyzers and recorded evidence
-        working-directory: poc-core04
+        working-directory: research/core/poc-core04
         run: python3 -u verify.py
       - name: Check the policy engine with CH.Purity
-        working-directory: poc-core03
+        working-directory: research/core/poc-core03
         run: python3 ../poc-core01/selfcheck.py --project-root .

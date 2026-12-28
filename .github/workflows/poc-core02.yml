@@ -2,17 +2,17 @@ name: POC-CORE02 typed specifications
 on:
   pull_request:
     paths:
-      - 'poc-core02/**'
-      - 'poc-core01/Analyzer/**'
-      - 'poc-core01/Directory.Build.props'
-      - 'poc-core01/selfcheck.py'
+      - 'research/core/poc-core02/**'
+      - 'research/core/poc-core01/Analyzer/**'
+      - 'research/core/poc-core01/Directory.Build.props'
+      - 'research/core/poc-core01/selfcheck.py'
       - 'src/CH.Purity/**'
-      - 'poc-03/policy.py'
-      - 'poc-04/architecture.yaml'
-      - 'poc-04/cases.yaml'
-      - 'poc-04/spec.py'
-      - 'poc-13/architecture.yaml'
-      - 'poc-13/gate.py'
+      - 'research/fcis/poc-03/policy.py'
+      - 'research/fcis/poc-04/architecture.yaml'
+      - 'research/fcis/poc-04/cases.yaml'
+      - 'research/fcis/poc-04/spec.py'
+      - 'research/fcis/poc-13/architecture.yaml'
+      - 'research/fcis/poc-13/gate.py'
       - '.github/workflows/poc-core02.yml'
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: poc-core02
+        working-directory: research/core/poc-core02
     steps:
       - uses: actions/checkout@v4
         with:

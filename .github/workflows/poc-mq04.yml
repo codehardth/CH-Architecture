@@ -2,7 +2,7 @@ name: POC-MQ04 Wolverine consumer idempotency
 on:
   pull_request:
     paths: &inputs
-      - 'poc-mq04/**'
+      - 'research/messaging/poc-mq04/**'
       - '.github/workflows/poc-mq04.yml'
   push:
     branches: [main]
@@ -38,14 +38,14 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
     defaults:
       run:
-        working-directory: poc-mq04
+        working-directory: research/messaging/poc-mq04
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: poc-mq04/global.json
+          global-json-file: research/messaging/poc-mq04/global.json
       - run: dotnet restore --locked-mode
       - run: dotnet build -c Release --no-restore
       - name: Verify concurrent deliveries and negative controls

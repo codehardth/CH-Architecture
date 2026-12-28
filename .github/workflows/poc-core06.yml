@@ -2,8 +2,11 @@ name: POC-CORE06 self-hosting
 on:
   pull_request:
     paths: &inputs
-      - 'poc-core0[1-6]/**'
+      - 'research/core/poc-core0[1-6]/**'
       - 'src/CH.Purity/**'
+      # Shared build and analyzer settings can also live above the POC folders.
+      - 'research/*'
+      - 'research/core/*'
       - 'Directory.Build.*'
       - 'Directory.Packages.props'
       - '.editorconfig'
@@ -35,12 +38,12 @@ jobs:
             11.0.101
       - run: python3 -m pip install PyYAML==6.0.3
       - name: Check the Release graph, analyzer execution and installed CLI
-        run: python3 -u poc-core06/verify.py
+        run: python3 -u research/core/poc-core06/verify.py
       - name: Save self-check evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: CH-Architecture-CORE06
-          path: poc-core06/.work/report.json
+          path: research/core/poc-core06/.work/report.json
           include-hidden-files: true
           if-no-files-found: error

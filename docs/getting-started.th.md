@@ -111,7 +111,7 @@ ch-arch check
 
 - **`architecture.yaml`** ระบุโปรเจกต์เดียวและวิธีจัดการจุดที่ตัวตรวจยังสรุปไม่ได้ ให้รัน `check` จากโฟลเดอร์ที่มีไฟล์นี้เสมอ
 - **`.csproj`** ได้ reference ของ `CH.Architecture.Purity` แบบระบุเวอร์ชันแน่นอนพร้อม `PrivateAssets="all"` หากมี reference ที่เข้ากันได้อยู่แล้ว `init` จะใช้ของเดิม รันซ้ำกับโปรเจกต์เดิมได้
-- **กรณีใช้ Central Package Management** ตัวติดตั้งใช้เวอร์ชันกลางที่ตรงกันหรือ `VersionOverride` ตามการตั้งค่า ถ้าไม่อนุญาตให้ override ให้เพิ่มรายการตามข้อความที่ CLI แจ้งใน `Directory.Packages.props` แล้วรันใหม่ ดู [กรณีที่รองรับ](../poc-14d/README.md#result) และอัปเดต `packages.lock.json` ตามขั้นตอนของทีมถ้าใช้ locked mode
+- **กรณีใช้ Central Package Management** ตัวติดตั้งใช้เวอร์ชันกลางที่ตรงกันหรือ `VersionOverride` ตามการตั้งค่า ถ้าไม่อนุญาตให้ override ให้เพิ่มรายการตามข้อความที่ CLI แจ้งใน `Directory.Packages.props` แล้วรันใหม่ ดู [กรณีที่รองรับ](../research/fcis/poc-14d/README.md#result) และอัปเดต `packages.lock.json` ตามขั้นตอนของทีมถ้าใช้ locked mode
 
 ไฟล์เริ่มต้นสำหรับตัวอย่างนี้คือ
 
@@ -122,7 +122,7 @@ project: "src/Shop.Core/Shop.Core.csproj"
 unresolved: review
 ```
 
-ค่าเริ่มต้นใช้ **Strict** การละเมิด FC012 ทำให้ `dotnet build` ปกติล้มเหลวได้ ลองบน branch แยกก่อน หากทีมใช้ entity ที่เปลี่ยนสถานะตัวเอง อ่าน [เงื่อนไขของ Pragmatic](../poc-14b/README.md#policy-decision) ก่อนเลือกใช้ โหมดนี้ส่งการเขียนบางชนิดให้คนรีวิว และลดระดับรายงานทั้งหมดของ purity analyzer ใน build ปกติ จึงต้องใช้ `ch-arch check` ใน CI เพื่อบังคับกฎ
+ค่าเริ่มต้นใช้ **Strict** การละเมิด FC012 ทำให้ `dotnet build` ปกติล้มเหลวได้ ลองบน branch แยกก่อน หากทีมใช้ entity ที่เปลี่ยนสถานะตัวเอง อ่าน [เงื่อนไขของ Pragmatic](../research/fcis/poc-14b/README.md#policy-decision) ก่อนเลือกใช้ โหมดนี้ส่งการเขียนบางชนิดให้คนรีวิว และลดระดับรายงานทั้งหมดของ purity analyzer ใน build ปกติ จึงต้องใช้ `ch-arch check` ใน CI เพื่อบังคับกฎ
 
 <a id="editor"></a>
 ### เปิด IntelliSense ใน VS Code และตรวจไฟล์โดยไม่ build

@@ -1,0 +1,30 @@
+version: 1
+# All paths are repository relative. Each slot is mandatory.
+checks:
+  backend:
+    root: research/fcis/poc-04/Demo
+    policy: research/fcis/poc-04/architecture.yaml
+  frontend:
+    source: research/fcis/poc-13/price.ts
+    policy: research/fcis/poc-08/architecture.yaml
+  database:
+    source: research/fcis/poc-13/repository.ts
+    policy: research/database/poc-db01/architecture.yaml
+    layer: Infrastructure
+  rest:
+    candidate: research/fcis/poc-13/orders.yaml
+    response: research/fcis/poc-13/response.json
+  grpc:
+    baseline: research/fcis/poc-10/orders.proto
+    candidate: research/fcis/poc-13/orders.proto
+    policy: research/fcis/poc-10/architecture.yaml
+  sse:
+    contract: research/fcis/poc-11/asyncapi.yaml
+    capture: research/fcis/poc-13/feed.sse
+    address: /events
+    action: send
+  ws:
+    contract: research/fcis/poc-11/asyncapi.yaml
+    capture: research/fcis/poc-13/subscribe.json
+    address: /socket
+    action: receive

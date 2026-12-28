@@ -2,21 +2,21 @@ name: POC-CORE03 functional policy decisions
 on:
   pull_request:
     paths:
-      - 'poc-core03/**'
-      - 'poc-core02/Core/**'
-      - 'poc-core02/Reader/**'
-      - 'poc-core01/Analyzer/**'
-      - 'poc-core01/Directory.Build.props'
-      - 'poc-core01/selfcheck.py'
-      - 'poc-core01/suite.py'
-      - 'poc-core01/results/correctness.json'
+      - 'research/core/poc-core03/**'
+      - 'research/core/poc-core02/Core/**'
+      - 'research/core/poc-core02/Reader/**'
+      - 'research/core/poc-core01/Analyzer/**'
+      - 'research/core/poc-core01/Directory.Build.props'
+      - 'research/core/poc-core01/selfcheck.py'
+      - 'research/core/poc-core01/suite.py'
+      - 'research/core/poc-core01/results/correctness.json'
       - 'src/CH.Purity/**'
-      - 'poc-04/architecture.yaml'
-      - 'poc-04/cases.yaml'
-      - 'poc-04/results/evidence.json'
-      - 'poc-13/architecture.yaml'
-      - 'poc-13/gate.py'
-      - 'poc-13/results/evidence.json'
+      - 'research/fcis/poc-04/architecture.yaml'
+      - 'research/fcis/poc-04/cases.yaml'
+      - 'research/fcis/poc-04/results/evidence.json'
+      - 'research/fcis/poc-13/architecture.yaml'
+      - 'research/fcis/poc-13/gate.py'
+      - 'research/fcis/poc-13/results/evidence.json'
       - '.github/workflows/poc-core03.yml'
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: poc-core03
+        working-directory: research/core/poc-core03
     steps:
       - uses: actions/checkout@v4
         with:

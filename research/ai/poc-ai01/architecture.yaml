@@ -1,0 +1,34 @@
+version: 1
+decision: ADR-AI01-001
+# The trusted base supplies this inventory. Paths are relative to the Git root.
+policies:
+  research/fcis/poc-04/architecture.yaml: fcis
+  research/fcis/poc-05/architecture.yaml: entries
+  research/fcis/poc-08/architecture.yaml: frontend
+  research/database/poc-db01/architecture.yaml: database
+guarded:
+  - 'research/ai/poc-ai01/*'
+  - '.github/workflows/*'
+  - '.github/actions/*'
+  - '*/architecture.yaml'
+  - '*/cases.*'
+  - '*/test_*'
+  - '*/results/*'
+  # Gates import helper modules, so guard every script and not only the entry points.
+  - '*.mjs'
+  - 'poc-*/*.py'
+  - 'research/*/poc-*/*.py'
+  - '*.sh'
+  - 'research/database/poc-db01/*.cs'
+  - 'research/fcis/poc-03/Purity/*'
+  - 'research/fcis/poc-03/Analyzer/*'
+  - 'research/fcis/poc-04/Engine/*'
+  - 'research/fcis/poc-05/Engine/*'
+  - 'src/*'
+  - '*.csproj'
+  - '*.props'
+  - '*.targets'
+  - '*.editorconfig'
+  - '*.globalconfig'
+  - '*package.json'
+  - '*package-lock.json'

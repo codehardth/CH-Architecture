@@ -1,6 +1,6 @@
 # CH.Purity
 
-The Functional Core purity analyzer, extracted from [POC-03](../poc-03/Purity/CoreAnalyzer.cs) and [POC-05](../poc-05/Engine/CallIndex.cs) so that it can change without disturbing recorded evidence. The POCs keep their own copies. The POC-04 gate and the POC-05 scanner do not use this project yet.
+The Functional Core purity analyzer, extracted from [POC-03](../research/fcis/poc-03/Purity/CoreAnalyzer.cs) and [POC-05](../research/fcis/poc-05/Engine/CallIndex.cs) so that it can change without disturbing recorded evidence. The POCs keep their own copies. The POC-04 gate and the POC-05 scanner do not use this project yet.
 
 - `CoreAnalyzer` reports FC012 (block) and FC012U (review) inside one compilation.
 - `CallIndex` attributes those findings to method bodies and links calls across assemblies.
@@ -31,11 +31,11 @@ The Functional Core purity analyzer, extracted from [POC-03](../poc-03/Purity/Co
 | `new Order { Open = true }` with a virtual or external setter | review | The setter may run any code |
 | `new Order { Buyer = { Name = n } }` | block | `Buyer` already exists and may be shared |
 | `order.Id = id` later, or `this.Id = id` in a method | block | The object may be shared by then |
-| `array[0] = x` on a new array | block | Ownership is the subject of [POC-06](../poc-06/README.md) |
+| `array[0] = x` on a new array | block | Ownership is the subject of [POC-06](../research/fcis/poc-06/README.md) |
 
 A setter written by hand, such as `set => id = value`, still blocks because its body may also run later. An auto-property has no such body.
 
-FC012G reports the same operations as information when they appear in source generator output. Only the package in [POC-CORE05](../poc-core05/README.md#generated-code) turns it on. Everywhere else generated files count as ordinary source.
+FC012G reports the same operations as information when they appear in source generator output. Only the package in [POC-CORE05](../research/core/poc-core05/README.md#generated-code) turns it on. Everywhere else generated files count as ordinary source.
 
 language-ext is not covered. Its types need review as code outside the analyzed source.
 

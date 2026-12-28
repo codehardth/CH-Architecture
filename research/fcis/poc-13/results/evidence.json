@@ -1,0 +1,564 @@
+{
+  "baseline": {
+    "manifestSha256": "8d8f77a18608df9c72633475195368608ea67ed4faf73f1271024f53bdbc4937",
+    "results": [
+      {
+        "check": "backend",
+        "evidence": {
+          "allowed": {
+            "Core": [],
+            "Infrastructure": [
+              "Core"
+            ],
+            "Shell": [
+              "Core",
+              "Infrastructure"
+            ]
+          },
+          "buildExit": 0,
+          "compilerPolicySha256": "6c016ee5c02ee2a4188c16b53fe79a97964ba2e1ec552d29dac132a9eabfe461",
+          "coverage": {
+            "Core": {
+              "policyMatched": true,
+              "rules": [
+                "AR001",
+                "AR003",
+                "AR005",
+                "AR006",
+                "CH0001",
+                "DU000",
+                "DU001",
+                "DU002",
+                "DU003",
+                "DU004",
+                "DU005",
+                "FC012",
+                "FC012U",
+                "IM001"
+              ]
+            },
+            "Infrastructure": {
+              "policyMatched": true,
+              "rules": [
+                "AR001",
+                "AR003",
+                "AR005",
+                "AR006",
+                "CH0001",
+                "DU000",
+                "DU001",
+                "DU002",
+                "DU003",
+                "DU004",
+                "DU005",
+                "IM001"
+              ]
+            },
+            "Shell": {
+              "policyMatched": true,
+              "rules": [
+                "AR001",
+                "AR003",
+                "AR005",
+                "AR006",
+                "CH0001",
+                "DU000",
+                "DU001",
+                "DU002",
+                "DU003",
+                "DU004",
+                "DU005",
+                "IM001"
+              ]
+            }
+          },
+          "diagnostics": [],
+          "expectedUses": {
+            "Core": [],
+            "Infrastructure": [],
+            "Shell": [
+              "Core",
+              "Infrastructure"
+            ]
+          },
+          "observedUses": {
+            "Core": [],
+            "Infrastructure": [],
+            "Shell": [
+              "Core",
+              "Infrastructure"
+            ]
+          },
+          "projectReferences": {
+            "Core": [],
+            "Infrastructure": [],
+            "Shell": [
+              "Core",
+              "Infrastructure"
+            ]
+          },
+          "sdk": "11.0.101",
+          "skipped": [],
+          "specSha256": "5a797d5667eb9494b2b60536886aab04f1774f116ca204eb9a67d614d8ec6881",
+          "status": "pass"
+        },
+        "inputs": {
+          "policy": "research/fcis/poc-04/architecture.yaml",
+          "root": "research/fcis/poc-04/Demo"
+        },
+        "status": "pass"
+      },
+      {
+        "check": "frontend",
+        "evidence": {
+          "calls": [
+            {
+              "column": 10,
+              "file": "price.ts",
+              "from": "cents",
+              "line": 6,
+              "to": "round"
+            }
+          ],
+          "findings": [],
+          "status": "pass",
+          "visited": [
+            {
+              "column": 1,
+              "file": "price.ts",
+              "line": 5,
+              "name": "cents"
+            },
+            {
+              "column": 1,
+              "file": "price.ts",
+              "line": 1,
+              "name": "round"
+            }
+          ]
+        },
+        "inputs": {
+          "policy": "research/fcis/poc-08/architecture.yaml",
+          "source": "research/fcis/poc-13/price.ts"
+        },
+        "status": "pass"
+      },
+      {
+        "check": "database",
+        "evidence": {
+          "findings": []
+        },
+        "inputs": {
+          "layer": "Infrastructure",
+          "policy": "research/database/poc-db01/architecture.yaml",
+          "source": "research/fcis/poc-13/repository.ts"
+        },
+        "status": "pass"
+      },
+      {
+        "check": "rest",
+        "evidence": {
+          "compiler": [],
+          "diff": [],
+          "hash": "421e7d89253e8e1438c35028b2c90dbf6e06c7698c3d93c6310d2042075f0809",
+          "status": "pass",
+          "watch": [],
+          "wire": []
+        },
+        "inputs": {
+          "candidate": "research/fcis/poc-13/orders.yaml",
+          "response": "research/fcis/poc-13/response.json"
+        },
+        "status": "pass"
+      },
+      {
+        "check": "grpc",
+        "evidence": {
+          "diffs": {
+            "FILE": [],
+            "WIRE_JSON": []
+          },
+          "missingService": false,
+          "unsupported": []
+        },
+        "inputs": {
+          "baseline": "research/fcis/poc-10/orders.proto",
+          "candidate": "research/fcis/poc-13/orders.proto",
+          "policy": "research/fcis/poc-10/architecture.yaml"
+        },
+        "status": "pass"
+      },
+      {
+        "check": "sse",
+        "evidence": {
+          "payloadOnly": true,
+          "reason": "matched",
+          "status": "pass"
+        },
+        "inputs": {
+          "action": "send",
+          "address": "/events",
+          "capture": "research/fcis/poc-13/feed.sse",
+          "contract": "research/fcis/poc-11/asyncapi.yaml"
+        },
+        "status": "pass"
+      },
+      {
+        "check": "ws",
+        "evidence": {
+          "payloadOnly": true,
+          "reason": "matched",
+          "status": "pass"
+        },
+        "inputs": {
+          "action": "receive",
+          "address": "/socket",
+          "capture": "research/fcis/poc-13/subscribe.json",
+          "contract": "research/fcis/poc-11/asyncapi.yaml"
+        },
+        "status": "pass"
+      }
+    ],
+    "status": "pass"
+  },
+  "scenarios": [
+    {
+      "case": "baseline",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "case": "core-clock",
+      "checks": {
+        "backend": "block",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "frontend-clock",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "block",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "frontend-callback",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "review",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "frontend-unscanned-export",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "review",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "frontend-module-code",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "review",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "frontend-plain-values",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "case": "typescript-error",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "check-failed",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "check-failed"
+    },
+    {
+      "case": "postgres-in-core",
+      "checks": {
+        "backend": "pass",
+        "database": "block",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "db-indirect",
+      "checks": {
+        "backend": "pass",
+        "database": "review",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "rest-provider-drift",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "block",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "rest-rename-unused-id",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "case": "rest-rename-consumed-id",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "block",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "rpc-deleted",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "block",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "rpc-client-stream",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "block",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "rpc-invalid",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "check-failed",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "check-failed"
+    },
+    {
+      "case": "rpc-file-option",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "review",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "rpc-import-timestamp",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "case": "rpc-import-new-upload",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "block",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "sse-wrong-way",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "block",
+        "ws": "pass"
+      },
+      "status": "block"
+    },
+    {
+      "case": "sse-truncated",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "review",
+        "ws": "pass"
+      },
+      "status": "review"
+    },
+    {
+      "case": "sse-missing",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "check-failed",
+        "ws": "pass"
+      },
+      "status": "check-failed"
+    },
+    {
+      "case": "ws-wrong-way",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "block"
+      },
+      "status": "block"
+    },
+    {
+      "case": "ws-extra",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "pass",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "block"
+      },
+      "status": "block"
+    },
+    {
+      "case": "block-over-review",
+      "checks": {
+        "backend": "pass",
+        "database": "pass",
+        "frontend": "review",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "pass",
+        "ws": "block"
+      },
+      "status": "block"
+    },
+    {
+      "case": "failure-with-block-and-review",
+      "checks": {
+        "backend": "block",
+        "database": "pass",
+        "frontend": "review",
+        "grpc": "pass",
+        "rest": "pass",
+        "sse": "check-failed",
+        "ws": "pass"
+      },
+      "status": "check-failed"
+    }
+  ]
+}

@@ -2,10 +2,10 @@ name: POC-CORE01 shared decisions and self-check
 on:
   pull_request:
     paths:
-      - 'poc-core01/**'
+      - 'research/core/poc-core01/**'
       - 'src/CH.Purity/**'
-      - 'poc-13/gate.py'
-      - 'poc-13/results/evidence.json'
+      - 'research/fcis/poc-13/gate.py'
+      - 'research/fcis/poc-13/results/evidence.json'
       - '.github/workflows/poc-core01.yml'
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: poc-core01
+        working-directory: research/core/poc-core01
     steps:
       - uses: actions/checkout@v4
         with:

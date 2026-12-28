@@ -2,7 +2,7 @@ name: POC-MQ01 messaging boundaries
 on:
   pull_request:
     paths: &inputs
-      - 'poc-mq01/**'
+      - 'research/messaging/poc-mq01/**'
       - '.github/workflows/poc-mq01.yml'
   push:
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 12
     defaults:
       run:
-        working-directory: poc-mq01
+        working-directory: research/messaging/poc-mq01
     steps:
       - uses: actions/checkout@v4
         with:

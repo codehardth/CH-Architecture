@@ -2,14 +2,14 @@ name: POC-14C large reports
 on:
   pull_request:
     paths: &inputs
-      - 'poc-14c/**'
-      - 'poc-14d/verify.py'
-      - 'poc-core05/**'
-      - 'poc-core04/Host/**'
-      - 'poc-core03/Core/**'
-      - 'poc-core02/Core/**'
-      - 'poc-core02/Reader/Document.cs'
-      - 'poc-core01/Directory.Build.props'
+      - 'research/fcis/poc-14c/**'
+      - 'research/fcis/poc-14d/verify.py'
+      - 'research/core/poc-core05/**'
+      - 'research/core/poc-core04/Host/**'
+      - 'research/core/poc-core03/Core/**'
+      - 'research/core/poc-core02/Core/**'
+      - 'research/core/poc-core02/Reader/Document.cs'
+      - 'research/core/poc-core01/Directory.Build.props'
       - 'src/CH.Purity/**'
       - '.github/workflows/poc-14c.yml'
   push:
@@ -34,4 +34,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 -u poc-14c/verify.py
+      - run: python3 -u research/fcis/poc-14c/verify.py

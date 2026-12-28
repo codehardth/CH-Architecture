@@ -30,12 +30,12 @@ Run each consumer test with its indicated SDK available in isolation. CI uses se
 # SDK 11
 python3 tests/product/consumer.py ../ch-feed 11
 python3 tests/product/solution.py ../ch-feed 11
-python3 poc-core05/verify.py --feed ../ch-feed
-python3 poc-14b/compare.py --feed ../ch-feed
+python3 research/core/poc-core05/verify.py --feed ../ch-feed
+python3 research/fcis/poc-14b/compare.py --feed ../ch-feed
 # SDK 10 only
 python3 tests/product/consumer.py ../ch-feed 10
 python3 tests/product/solution.py ../ch-feed 10
-python3 poc-14d/verify.py --feed ../ch-feed
+python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 ```
 
 ## Editor and validation

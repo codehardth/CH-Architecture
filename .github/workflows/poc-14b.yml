@@ -2,12 +2,12 @@ name: POC-14B entity mutation profiles
 on:
   pull_request:
     paths: &inputs
-      - 'poc-14b/**'
-      - 'poc-core05/**'
-      - 'poc-core04/Host/**'
-      - 'poc-core03/**'
-      - 'poc-core02/**'
-      - 'poc-core01/**'
+      - 'research/fcis/poc-14b/**'
+      - 'research/core/poc-core05/**'
+      - 'research/core/poc-core04/Host/**'
+      - 'research/core/poc-core03/**'
+      - 'research/core/poc-core02/**'
+      - 'research/core/poc-core01/**'
       - 'src/CH.Purity/**'
       - '.github/workflows/poc-14b.yml'
   push:
@@ -34,4 +34,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compare installed CLI profiles on identical inputs
-        run: python3 -u poc-14b/compare.py
+        run: python3 -u research/fcis/poc-14b/compare.py
