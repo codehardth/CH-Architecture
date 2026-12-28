@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -31,13 +32,15 @@ public sealed class Harness : IAsyncDisposable
     public IAuthorizationPolicyProvider Provider => app.Services.GetRequiredService<IAuthorizationPolicyProvider>();
     public Endpoint[] Routes => ((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).ToArray();
 
-    public Harness(bool fallback)
+    // The extra registrations let a control compare the reader with a real response.
+    public Harness(bool fallback, Action<WebApplication>? extra = null, Action<MvcOptions>? mvc = null)
     {
         var builder = WebApplication.CreateBuilder(Array.Empty<string>());
         builder.Logging.ClearProviders();
-        builder.Services.AddControllers().AddApplicationPart(typeof(InvoicesController).Assembly);
+        builder.Services.AddControllers(o => mvc?.Invoke(o)).AddApplicationPart(typeof(InvoicesController).Assembly);
         builder.Services.AddAuthentication("fixture")
             .AddScheme<AuthenticationSchemeOptions, FixtureAuthentication>("fixture", _ => { });
+        builder.Services.AddHealthChecks();
         builder.Services.AddAuthorization(o => AppRoutes.Configure(o, fallback));
         app = builder.Build();
         app.UseRouting();
@@ -49,8 +52,21 @@ public sealed class Harness : IAsyncDisposable
             await next(context);
         });
         AppRoutes.Map(app);
+        extra?.Invoke(app);
         app.UseEndpoints(_ => { });
         pipeline = ((IApplicationBuilder)app).Build();
+    }
+
+    // The status alone. Send also requires the authorization middleware to have run.
+    public async Task<int> Status(string method, string path, string[]? grants)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        context.Request.Method = method;
+        context.Request.Path = path;
+        context.Items[typeof(FixtureAuthentication)] = grants;
+        await pipeline(context);
+        return context.Response.StatusCode;
     }
 
     public async Task<int> Send(Observation route, string[]? grants)

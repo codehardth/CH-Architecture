@@ -34,6 +34,14 @@ Each status pair shows fallback **off → on** for the same caller. Signed means
 | No HTTP method constraint | Review (UnboundedMethod) |
 | No handler metadata | Review (MissingHandler) |
 | Case and parameter names differ | Review (DuplicateRoute) |
+| Unbounded method over a GET route | Review (DuplicateRoute) |
+| Short circuit skips the fallback policy | Review (ShortCircuit), anonymous 200, signed 200 |
+| Global MVC authorize filter | Review (AuthorizationFilter), anonymous 401, signed 403 |
+| Custom MVC authorization filter | Review (AuthorizationFilter), anonymous 403, signed 403 |
+| Endpoint filter rejects every caller | Not visible to the reader, anonymous 401, signed 401 |
+| Lambda handler | Review (GeneratedHandler) |
+| Route limited to one host | Review (HostConstraint) |
+| Incomplete endpoints beside complete ones | Review (Partial), 13 exported and 3 named as omitted |
 | Outbound-only route | Excluded from inbound inventory |
 | Unnamed and named rules | Retained both inputs |
 | Missing route template | Rejected |

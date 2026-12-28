@@ -997,6 +997,38 @@
       "result": "Review (DuplicateRoute)"
     },
     {
+      "case": "Unbounded method over a GET route",
+      "result": "Review (DuplicateRoute)"
+    },
+    {
+      "case": "Short circuit skips the fallback policy",
+      "result": "Review (ShortCircuit), anonymous 200, signed 200"
+    },
+    {
+      "case": "Global MVC authorize filter",
+      "result": "Review (AuthorizationFilter), anonymous 401, signed 403"
+    },
+    {
+      "case": "Custom MVC authorization filter",
+      "result": "Review (AuthorizationFilter), anonymous 403, signed 403"
+    },
+    {
+      "case": "Endpoint filter rejects every caller",
+      "result": "Not visible to the reader, anonymous 401, signed 401"
+    },
+    {
+      "case": "Lambda handler",
+      "result": "Review (GeneratedHandler)"
+    },
+    {
+      "case": "Route limited to one host",
+      "result": "Review (HostConstraint)"
+    },
+    {
+      "case": "Incomplete endpoints beside complete ones",
+      "result": "Review (Partial), 13 exported and 3 named as omitted"
+    },
+    {
       "case": "Outbound-only route",
       "result": "Excluded from inbound inventory"
     },
