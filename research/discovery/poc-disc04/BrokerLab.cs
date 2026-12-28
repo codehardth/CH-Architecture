@@ -81,7 +81,7 @@ public static class BrokerLab
                     new { routing_key = "order.*", arguments = new Dictionary<string, string> { ["x-match"] = value } });
                 bind.EnsureSuccessStatusCode();
             }
-            var result = Reconcile.Inspect(DefinitionReader.Read(await http.GetStringAsync("definitions/" + scope)));
+            var result = Reconcile.Inspect(await Discover(http, scope));
             if (result.Verdict != Verdict.Review || !result.Issues.SequenceEqual(["BindingArguments", "OperatorPolicy"]))
                 throw new InvalidOperationException("The export hid an unsupported feature. " + Wire.Write(result));
             Console.WriteLine("Operator policy and binding arguments in a broker export require review");
