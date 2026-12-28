@@ -1,12 +1,12 @@
 # เริ่มใช้ CH-Architecture กับโปรเจกต์ C#
 
-[ภาพรวม](../README.md) · [ติดตั้ง](#install) · [ลองกับแอปตัวอย่าง](#demo) · [ใช้กับแอปของทีม](#adopt) · [อ่านผล](#results) · [ใช้ใน CI](#ci)
+[ภาพรวม](../README.md) · [ติดตั้ง](#install) · [ลองกับแอปตัวอย่าง](#demo) · [ใช้กับแอปของทีม](#adopt) · [ตรวจ solution](#solution) · [อ่านผล](#results) · [ใช้ใน CI](#ci)
 
 สมมติร้านมีโปรส่งฟรีทุกวันที่ 1 ตามเวลา UTC ทีมต้องการทดสอบทั้งวันที่ได้และไม่ได้สิทธิ์ โดยไม่ต้องรอให้วันที่เปลี่ยน ถ้าโค้ดตัดสินสิทธิ์อ่านนาฬิกาเอง เวลาจะกลายเป็นข้อมูลที่มีผลต่อคำตอบแต่ผู้เรียกกำหนดไม่ได้
 
 ในคู่มือนี้เราจะใช้ `ch-arch` หาจุดที่อ่านนาฬิกา ย้ายการอ่านไปที่ **Shell** ซึ่งติดต่อกับระบบภายนอก แล้วให้ **Core** ซึ่งเก็บกฎธุรกิจรับวันเป็นตัวเลข ผลที่ควรเห็นคือ `pass → block → pass`
 
-> มีโปรเจกต์อยู่แล้วให้ [ติดตั้ง](#install) แล้วข้ามไป [ใช้กับแอปของทีม](#adopt) ได้เลย ถ้าต้องการตรวจว่าโปรเจกต์ไหนอ้างถึงกันได้ ให้ใช้ [ตัวอย่างสามเลเยอร์](../README.md#try-the-gate) แยกต่างหาก
+> มีโปรเจกต์อยู่แล้วให้ [ติดตั้ง](#install) แล้วข้ามไป [ใช้กับแอปของทีม](#adopt) ได้เลย ถ้าต้องการตรวจว่าโปรเจกต์ไหนอ้างถึงกันได้ ให้ไปที่ [ตรวจ solution](#solution)
 
 <a id="install"></a>
 ## 1. ติดตั้ง CLI และเตรียม analyzer
@@ -184,7 +184,46 @@ ch-arch check --policy ci/core.yaml --format json
 
 กฎนี้ตรวจเฉพาะ reference โดยตรง ถ้า `Contracts` อ้างถึง `Shared` อีกทอด ไม่ต้องใส่ `Shared` ในรายการ ส่วนการอ้างถึงไฟล์ DLL โดยตรงด้วย `<Reference>` และ `HintPath` รวมถึงแพ็กเกจ NuGet กฎนี้ยังไม่ตรวจ
 
-`--policy` เลือกใช้ไฟล์ทั้งฉบับเฉพาะการรันครั้งนั้น ถ้าอ่านไม่ได้จะคืน exit 2 ถ้าไม่ระบุจะใช้ `architecture.yaml` ตามเดิม ไฟล์ที่ไม่มี `dependencies` จะตรวจเฉพาะ purity ส่วน `init` และ build ปกติยังใช้ไฟล์เดิม ถ้าไฟล์ที่เลือกชี้ไปโปรเจกต์อื่น ให้เพิ่ม analyzer ในโปรเจกต์นั้นเองตามบรรทัดที่ `AR006` แสดง
+`--policy` เลือกใช้ไฟล์ทั้งฉบับเฉพาะการรันครั้งนั้น ถ้าอ่านไม่ได้จะคืน exit 2 ถ้าไม่ระบุจะใช้ `architecture.yaml` ตามเดิม ไฟล์ `fcis-core` ที่ไม่มี `dependencies` จะตรวจเฉพาะ purity ส่วน `init` และ build ปกติยังใช้ไฟล์เดิม ถ้าไฟล์ที่เลือกชี้ไปโปรเจกต์อื่น ให้เพิ่ม analyzer ในโปรเจกต์นั้นเองตามบรรทัดที่ `AR006` แสดง
+
+<a id="solution"></a>
+### ตรวจทิศทาง dependency ทั้ง solution
+
+สมมติว่า `Shop.slnx` มี Core, Store และ API ทีมกำหนดให้ Store อ้างถึง Core ได้ และให้ API อ้างถึง Store ได้ ส่วน Core ต้องไม่มี reference ไปยังโปรเจกต์อื่น
+
+รันจาก root ของ repo ที่เชื่อถือได้ ใช้ `--policy solution.yaml` เพื่อเก็บกฎนี้แยกจาก `architecture.yaml` ของ Core เปลี่ยนชื่อ solution เป็น `.sln` ได้เช่นกัน
+
+```bash
+ch-arch init --template solution --solution Shop.slnx --policy solution.yaml
+ch-arch validate --policy solution.yaml
+```
+
+`init` อ่านรายชื่อโปรเจกต์และตั้ง `allowProjects: []` ให้ทุกตัวโดยไม่แก้ `.csproj` เปิด `solution.yaml` แล้วใส่ปลายทางที่ทีมอนุญาตให้แต่ละโปรเจกต์อ้างถึงโดยตรง
+
+```yaml
+version: 1
+profile: solution
+solution: Shop.slnx
+projects:
+  - project: Domain/Core.csproj
+    allowProjects: []
+  - project: IO/Store.csproj
+    allowProjects: [Domain/Core.csproj]
+  - project: Web/Api.csproj
+    allowProjects: [IO/Store.csproj]
+```
+
+```bash
+ch-arch validate --policy solution.yaml
+ch-arch check --policy solution.yaml --format json
+```
+
+ถ้า API อ้างถึง Core โดยตรงจะได้ `AR004` แม้ API จะเข้าถึง Core ผ่าน Store อยู่แล้ว ถ้าเพิ่ม Core → API จะเกิดวงจร Core → API → Store → Core และได้ `AR002` ด้วย แม้อนุญาตทุกเส้นในวงจรแล้วก็ยังต้องตัดวงจรออก
+
+- ใส่ทุกโปรเจกต์ใน solution ให้ครบและไม่ซ้ำ ใช้ path จาก root ของ repo ถ้าเพิ่มโปรเจกต์ใหม่ให้เพิ่มกฎของโปรเจกต์นั้นด้วย `init` จะไม่เขียนทับไฟล์เดิม
+- `validate` ตรวจรายชื่อโดยไม่เรียก MSBuild ส่วน `check` อ่านรายการ `ProjectReference` ที่ MSBuild ประเมินใน Release รวมเงื่อนไขกับไฟล์ import ที่มีอยู่หลัง restore
+- รองรับ C# แบบ target เดียว ตรวจเฉพาะ reference โดยตรงที่มีอยู่ตอนประเมินโปรเจกต์ การเพิ่ม reference ระหว่างรัน target, การใช้ type จริง, DLL และ NuGet อยู่นอกขอบเขตนี้
+- หากต้องการตรวจ purity ด้วย ให้เก็บคำสั่ง `ch-arch check` สำหรับ `fcis-core` ไว้อีกขั้นใน CI ใช้ [คู่มือภาษาอังกฤษ](product.md#solution-dependencies) สำหรับตัวอย่างและขอบเขตรายงาน
 
 <a id="results"></a>
 ## 4. อ่านผลแล้วตัดสินใจ
@@ -218,8 +257,9 @@ flowchart TD
 | `FC012M` | ใน Pragmatic ให้ตรวจว่าการเปลี่ยนสถานะของ entity มีผลกับผู้ใช้รายอื่นหรือทำให้กฎของ entity ผิดหรือไม่ |
 | `FC012G` | ตรวจชื่อและจำนวนปัญหาของ [source generator](product.md#generated-code) ก่อนยอมรับ generator นั้น |
 | `CLI002` หรือ `SPEC000` | ตรวจโฟลเดอร์ปัจจุบัน ตำแหน่ง YAML และ path ของโปรเจกต์ ถ้ามีหลายโปรเจกต์ ให้ระบุ `--project` ตอน init |
-| `AR004` | ดูชื่อโปรเจกต์ปลายทางในข้อความ ตรวจ `ProjectReference` และไฟล์ import แล้วลบ reference ที่ผิดทิศทาง หรือทบทวนสิทธิ์ใน `dependencies.allowProjects` กับทีม |
-| `AR006` | รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
+| `AR002` | ไล่ตามวงจรที่รายงานแล้วตัด reference ที่ทำให้ย้อนกลับมายังโปรเจกต์ต้นทาง |
+| `AR004` | ดูชื่อโปรเจกต์ปลายทางในข้อความ ตรวจ `ProjectReference` และไฟล์ import แล้วลบ reference ที่ผิดทิศทาง หรือทบทวนสิทธิ์ใน `allowProjects` กับทีม |
+| `AR006` | สำหรับ solution ให้ตรวจว่าอ่าน MSBuild ของทุกโปรเจกต์ได้และใช้ target เดียว สำหรับ Core ให้รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
 | restore หาแพ็กเกจไม่เจอ | รัน `dotnet nuget list source` ใน root แอป ตรวจว่าไฟล์ยังอยู่และ `NuGet.Config` ที่มี `<clear />` ไม่ได้ตัด source ออก หากถูกตัด ให้เพิ่ม source ใน config ที่แอปใช้งาน |
 
 <a id="ci"></a>

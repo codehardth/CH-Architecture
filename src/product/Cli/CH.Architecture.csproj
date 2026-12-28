@@ -13,5 +13,6 @@
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
     <ProjectReference Include="../Core/CH.Architecture.Core.csproj" />
     <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
+    <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" Version="[1.0.52]" />
   </ItemGroup>
 </Project>

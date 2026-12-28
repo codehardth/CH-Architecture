@@ -1,7 +1,7 @@
 # CH.Architecture
 
 Install the CLI and restore the private analyzer from the same feed at the same exact version.
-Run in a trusted repository with the .NET 10 or 11 SDK. The CLI checks a single C# Core project in Release.
+Run in a trusted repository with the .NET 10 or 11 SDK. Choose a Core purity check or a solution dependency check in Release.
 
 Configure the trusted source. GitHub Packages needs a token with `read:packages`, even for public packages. See [feed setup](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md#consumer-ci).
 Set `version` to the version on the package page, or to the one in `manifest.json` for a downloaded workflow artifact. Run `dotnet new tool-manifest` once if the repository has no tool manifest.
@@ -25,3 +25,15 @@ Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for revi
 Keep the analyzer feed available during restore. Commit the tool manifest, analyzer package reference and architecture.yaml.
 
 [Installation and release guide](https://github.com/codehardth/CH-Architecture/blob/main/docs/product.md)
+
+
+## Solution dependencies
+
+```bash
+dotnet tool run ch-arch init --template solution --solution Shop.slnx --policy solution.yaml
+# Review allowProjects for every project. Each list starts empty.
+dotnet tool run ch-arch validate --policy solution.yaml
+dotnet tool run ch-arch check --policy solution.yaml
+```
+
+Use `.sln` or `.slnx` with single-target C# projects. The solution profile checks evaluated direct project references (AR004) and cycles (AR002). Keep the Core check for purity.

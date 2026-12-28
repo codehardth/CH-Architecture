@@ -2,11 +2,11 @@
 
 [Roadmap](../README.md#product-development) · [Install and try the CLI in Thai](getting-started.th.md) · [Product workflow](../.github/workflows/product.yml)
 
-The first product slice checks a single trusted C# Core project. MSBuild can execute project code. Run checks only in an appropriate build environment.
+Choose a C# solution dependency check or a single Core purity check. MSBuild can execute project code. Run checks only in an appropriate build environment.
 
 | Source | Responsibility |
 |---|---|
-| [Core](../src/product/Core/) | Match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
+| [Core](../src/product/Core/) | Find project cycles, match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
 | [Cli](../src/product/Cli/) | Initialize the project, read YAML, invoke the compiler and render text, JSON or SARIF. Ships the Core assembly inside the `CH.Architecture` tool. |
 | [Purity](../src/product/Purity/) | Package the [shared analyzer sources](../src/CH.Purity/) and MSBuild targets as `CH.Architecture.Purity`. The analyzer also checks the product Core. |
 
@@ -29,10 +29,12 @@ Run each consumer test with its indicated SDK available in isolation. CI uses se
 ```bash
 # SDK 11
 python3 tests/product/consumer.py ../ch-feed 11
+python3 tests/product/solution.py ../ch-feed 11
 python3 poc-core05/verify.py --feed ../ch-feed
 python3 poc-14b/compare.py --feed ../ch-feed
 # SDK 10 only
 python3 tests/product/consumer.py ../ch-feed 10
+python3 tests/product/solution.py ../ch-feed 10
 python3 poc-14d/verify.py --feed ../ch-feed
 ```
 
@@ -68,7 +70,7 @@ Commit the exported file with the association and regenerate it on CLI upgrades.
 |---|---|---|
 | `schema` | Exports the installed Draft 7 schema to stdout. No policy is required. | 0 on success |
 | `validate` | Uses the same policy reader as `check`, including YAML syntax, required keys, duplicate entries, project existence, self-references and symlinks. No restore, MSBuild evaluation or compilation. | 0 valid, 2 invalid or unreadable |
-| `check` | Reads the selected policy, builds the project and evaluates rules. | 0 pass, 1 block, 2 incomplete, 3 review |
+| `check` | Evaluates the solution graph or builds the selected Core and evaluates rules. | 0 pass, 1 block, 2 incomplete, 3 review |
 
 The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. Quote a path or generator name that starts with a digit, for example `project: "3rdParty.Core/3rdParty.Core.csproj"`. The editor accepts it without quotes, but the CLI reports SPEC004. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif`. Validation reports use `operation: validate` and an empty `covered` list.
 
@@ -99,7 +101,41 @@ dependencies:
 - Omit `dependencies` for the original purity coverage. Set `allowProjects: []` to forbid all project references. A nonempty list permits existing projects by exact, case-sensitive path. Entries are optional dependencies, so an unused permission creates no finding.
 - The CLI reads evaluated `ProjectReference` items from the same Release build as purity. An unlisted target produces AR004 even when unused. The location is the selected project because a reference may originate in an import. Only direct references count. If Core references Contracts and Contracts references Shared, Shared does not need an entry, even though the SDK makes its types available to Core. Direct assembly references (`<Reference>` with a `HintPath`), package dependencies, observed type usage and solution traversal are outside its scope, so a DLL reference to an unlisted project passes.
 - Text, JSON and SARIF share the same diagnostics and exit code. JSON and SARIF identify an explicitly selected policy and include AR004 in `covered` when checked. A forbidden reference and FC012U yield both findings and exit 1. Incomplete evidence yields exit 2 with no claimed coverage.
-- Use repository-relative `.yaml` or `.yml` files and forward slashes. Parent traversal and symlinks are rejected. A missing or invalid selection fails the check. `init` and ordinary builds still use `architecture.yaml`. The alternate policy applies only to `check`. If it selects a different project, add the analyzer reference to that project by hand. AR006 prints the exact element.
+- Use repository-relative `.yaml` or `.yml` files and forward slashes. Parent traversal and symlinks are rejected. A missing or invalid selection fails the check. FCIS `init` and ordinary builds still use `architecture.yaml`. Both `check` and `validate` accept an alternate policy. If it selects a different project, add the analyzer reference to that project by hand. AR006 prints the exact element.
+
+## Solution dependencies
+
+Run in a trusted checkout with .NET SDK 10 or 11. Restore your dependencies first so MSBuild can see generated imports. Use a separate policy if you already have a Core check.
+
+```bash
+ch-arch init --template solution --solution Shop.slnx --policy solution.yaml
+# Edit the permitted direct targets, then run both commands.
+ch-arch validate --policy solution.yaml
+ch-arch check --policy solution.yaml --format sarif > dependencies.sarif
+```
+
+`init` lists all C# members of a `.sln` or `.slnx` with empty allowlists. Existing references earn no automatic permission. It preserves an existing policy for that solution and refuses a different scope. Omit `--policy` to use `architecture.yaml`. No analyzer installation or project edits are required for this profile.
+
+```yaml
+version: 1
+profile: solution
+solution: Shop.slnx
+projects:
+  - project: Domain/Core.csproj
+    allowProjects: []
+  - project: IO/Store.csproj
+    allowProjects: [Domain/Core.csproj]
+  - project: Web/Api.csproj
+    allowProjects: [IO/Store.csproj]
+```
+
+Use exact case-sensitive paths relative to the repository root, including when the solution is in a subdirectory. List every member once. Allowed targets must belong to the solution. Adding or removing a project requires updating the policy. Validation reads membership with Microsoft.VisualStudio.SolutionPersistence and runs no MSBuild processes.
+
+`check` evaluates each single-target C# project with `Configuration=Release` and `SolutionDir`. It reads direct `ProjectReference` items from MSBuild evaluation, including imported and unused references. It runs no restore, build or compiler targets. References added by running targets, solution build-order entries, per-project solution configuration mappings, package/DLL references and type usage are outside this check. Keep `fcis-core` as a separate check for purity.
+
+- AR004 blocks a direct edge outside the source project's allowlist, including edges leaving the solution. An indirect dependency needs no entry.
+- AR002 blocks a cycle even when every edge is permitted. The report shows the first cycle in ordinal path traversal order.
+- A complete scan includes the observed adjacency list in JSON `projects` and SARIF `runs[0].properties.projects`. A violation returns 1. Unsupported members, missing policies and incomplete evaluation return 2 with empty coverage. Multi-target projects require per-framework evaluation and currently fail the scan.
 
 ## Consumer CI
 

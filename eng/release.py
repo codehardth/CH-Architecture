@@ -19,7 +19,7 @@ TOOL = "tools/net10.0/any/"
 SCHEMA = "schemas/architecture.v1.schema.json"
 ASSETS = {
     CLI: {TOOL + name for name in ("CH.Architecture.dll", "CH.Architecture.Core.dll",
-                                    "YamlDotNet.dll", "DotnetToolSettings.xml", SCHEMA)},
+                                    "YamlDotNet.dll", "Microsoft.VisualStudio.SolutionPersistence.dll", "DotnetToolSettings.xml", SCHEMA)},
     ANALYZER: {"analyzers/dotnet/cs/CH.Architecture.Purity.dll", "build/CH.Architecture.Purity.targets"},
 }
 

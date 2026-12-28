@@ -102,9 +102,9 @@ internal static class Adapter
         return exit;
     }
 
-    public static async Task<Report> Check(string policyFile)
+    public static async Task<Report> Check(Policy policy, byte[] bytes)
     {
-        var (policy, bytes) = Configuration.Read(policyFile);
+        var policyFile = policy.PolicyFile;
         var plugin = new Plugin(Name, "dotnet", [typeof(Adapter).Assembly.Location, "--adapter", policyFile], Environment.CurrentDirectory);
         Receipt? receipt = null;
         void Verify(string slot, string status, JsonElement evidence)

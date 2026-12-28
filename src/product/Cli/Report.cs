@@ -7,8 +7,10 @@ internal sealed record Generated(string Generator, int Findings, int Forbidden, 
 internal sealed record Purity(string Profile, int ScanBuildExit);
 // Present only when a full list would not fit. Findings is the real number, Entries the number listed.
 internal sealed record Summary(int Findings, int Entries);
+internal sealed record ProjectEdges(string Project, string[] References);
 internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics,
-    Generated[]? Generated = null, Purity? Purity = null, Summary? Summary = null, string? Policy = null, string? Operation = null)
+    Generated[]? Generated = null, Purity? Purity = null, Summary? Summary = null, string? Policy = null, string? Operation = null,
+    string? Solution = null, ProjectEdges[]? Projects = null)
 {
     public string Schema => "ch.architecture/1";
     public static Report Failure(Diagnostic issue, string? project = null) =>
@@ -22,7 +24,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             new
             {
                 tool = new { driver = new { name = "CH.Architecture", semanticVersion = Configuration.Version } },
-                properties = new { operation = Operation, status = Status, project = Project, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary },
+                properties = new { operation = Operation, status = Status, project = Project, solution = Solution, projects = Projects, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary },
                 invocations = new[] { new { executionSuccessful = Exit != 2, exitCode = Exit } },
                 results = Diagnostics.Select(d => new
                 {
@@ -59,6 +61,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
         }
         if (Operation == "validate") Console.WriteLine("validate · configuration only · no build or rule checks");
         if (Policy != null) Console.WriteLine($"policy · {Policy}");
+        if (Projects != null) Console.WriteLine($"solution · {Projects.Length} projects · {Projects.Sum(p => p.References.Length)} direct references");
         if (Purity != null) Console.WriteLine($"{Purity.Profile} · scan build exit {Purity.ScanBuildExit} · dotnet build reports findings as information");
         foreach (var d in Diagnostics)
         {
@@ -69,6 +72,6 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             if (g.Accepted) Console.WriteLine($"accepted FC012G: {g.Generator}, {g.Findings} findings, {g.Forbidden} forbidden operations");
         if (Summary != null)
             Console.WriteLine($"summarized · {Summary.Findings} findings in {Summary.Entries} entries, one per file and rule");
-        Console.WriteLine($"{Status} · {Project ?? "ch-arch"} · {Diagnostics.Length} diagnostic(s)");
+        Console.WriteLine($"{Status} · {Project ?? Solution ?? "ch-arch"} · {Diagnostics.Length} diagnostic(s)");
     }
 }

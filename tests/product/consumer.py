@@ -60,7 +60,7 @@ def exercise(root, feed, major):
     cli("init", "--template", "fcis")
     expect(original == (project.read_bytes(), policy.read_bytes()), "Repeated init changed files")
     schema = json.loads(cli("schema"))
-    expect(schema["properties"]["profile"]["enum"] == ["fcis-core"], schema)
+    expect(schema["properties"]["profile"]["enum"] == ["fcis-core", "solution"], schema)
     validated = json.loads(cli("validate", "--format", "json"))
     expect(validated["operation"] == "validate" and validated["status"] == "pass"
            and validated["project"] == project.name and validated["covered"] == [], validated)
