@@ -1,0 +1,27 @@
+# Disposable fixtures only. Bind to loopback on non-default ports.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: mq08
+      POSTGRES_PASSWORD: mq08
+      POSTGRES_DB: mq08
+    ports:
+      - "127.0.0.1:38432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "mq08", "-d", "mq08"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  rabbit:
+    image: rabbitmq:4
+    environment:
+      RABBITMQ_DEFAULT_USER: mq08
+      RABBITMQ_DEFAULT_PASS: mq08
+    ports:
+      - "127.0.0.1:38678:5672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

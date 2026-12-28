@@ -1,0 +1,3138 @@
+[
+  {
+    "name": "confirmed",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "out-of-stock",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Unavailable",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Unavailable",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "declined",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Declined",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "early-timer",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "EarlyTimer",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "timer-after-sale",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "late-reservation",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "late-decline",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Declined",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "late-capture",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "reverse-compensations",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "scheduled-timeout",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "ScheduledTimer",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "duplicate-replies",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "duplicate-timeouts",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "redelivered-charge",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "RepeatCharge",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 0,
+        "reused": true,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "redelivered-compensations",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RepeatRelease",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 5
+      },
+      {
+        "step": "RepeatRefund",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 6
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 6
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 6
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": 0,
+        "cents": 0,
+        "reused": true,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": 0,
+        "reused": true,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "restart-before-reply",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Restart",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "refund-retry",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "RefundFailed",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "Retry",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "RefundFailed",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 2
+      }
+    ]
+  },
+  {
+    "name": "release-retry",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "ReleaseFailed",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Retry",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 2,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 2,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "ReleaseFailed",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 2
+      }
+    ]
+  },
+  {
+    "name": "stale-refund-failure",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "RefundFailed",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "Retry",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      },
+      {
+        "step": "StaleFailure",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "RefundFailed",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 2
+      }
+    ]
+  },
+  {
+    "name": "stale-release-failure",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "ReleaseFailed",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Retry",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 2,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "StaleFailure",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 2,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 2,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "ReleaseFailed",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 2
+      }
+    ]
+  },
+  {
+    "name": "foreign-reply",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "ForeignPayment",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 1,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 1,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 1,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Declined",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "unknown-payment",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "refund-unresolved",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "RefundFailed",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "RefundFailed",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "release-unresolved",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "ReleaseFailed",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "ReleaseFailed",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "timeout-is-decline",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "forget-release",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Declined",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Declined",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "forget-refund",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "reopen-on-late-capture",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "double-charge",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "RepeatCharge",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "double-release",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "RepeatRelease",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Idle",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "double-refund",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RepeatRefund",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 5
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 5
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunded",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 5
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  },
+  {
+    "name": "unfenced-retry",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "Deadline",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Pending",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 3
+      },
+      {
+        "step": "PaymentReply",
+        "state": {
+          "stock": "Releasing",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "ReleaseReply",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "RefundFailed",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 4
+      },
+      {
+        "step": "Retry",
+        "state": {
+          "stock": "Released",
+          "funds": "Refunding",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      },
+      {
+        "step": "StaleFailure",
+        "state": {
+          "stock": "Released",
+          "funds": "RefundFailed",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      },
+      {
+        "step": "RefundReply",
+        "state": {
+          "stock": "Released",
+          "funds": "RefundFailed",
+          "cancelling": true,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 2
+        },
+        "receipts": 5
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Charged",
+        "units": 0,
+        "cents": 1200,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Release",
+        "notice": "Released",
+        "units": -2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "RefundFailed",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Refund",
+        "notice": "Refunded",
+        "units": 0,
+        "cents": -1200,
+        "reused": false,
+        "attempt": 2
+      }
+    ]
+  },
+  {
+    "name": "wrong-checkout",
+    "frames": [
+      {
+        "step": "Start",
+        "state": {
+          "stock": "Pending",
+          "funds": "Idle",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 1
+      },
+      {
+        "step": "StockReply",
+        "state": {
+          "stock": "Held",
+          "funds": "Pending",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      },
+      {
+        "step": "ForeignPayment",
+        "state": {
+          "stock": "Held",
+          "funds": "Captured",
+          "cancelling": false,
+          "foreignRejected": 0,
+          "releaseAttempt": 1,
+          "refundAttempt": 1
+        },
+        "receipts": 2
+      }
+    ],
+    "journal": [
+      {
+        "op": "Reserve",
+        "notice": "Reserved",
+        "units": 2,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      },
+      {
+        "op": "Charge",
+        "notice": "Declined",
+        "units": 0,
+        "cents": 0,
+        "reused": false,
+        "attempt": 1
+      }
+    ]
+  }
+]
