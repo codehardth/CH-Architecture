@@ -11,6 +11,8 @@ internal static class Adapter
     private const string Name = "ch.purity";
     // Room for about 80,000 findings with short paths. The parent holds the whole reply in memory, so it stays bounded.
     private const int Limit = 16 * 1024 * 1024;
+    // A baseline scan also carries the member and digest of each finding, so it needs more room for the same list.
+    private const int BaselineLimit = 64 * 1024 * 1024;
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     // Validate the original build receipt before projecting it into the CLI policy report.
@@ -79,8 +81,9 @@ internal static class Adapter
                 reply["status"] = decision.Status;
                 reply["covered"] = receipt.Rules;
                 reply["evidence"] = receipt;
-                if (Encode(reply).Length > Limit) reply["evidence"] = receipt.Summarize();
-                if (Encode(reply).Length > Limit)
+                var limit = baseline ? BaselineLimit : Limit;
+                if (Encode(reply).Length > limit) reply["evidence"] = receipt.Summarize();
+                if (Encode(reply).Length > limit)
                     throw new Problem("AR006", "Too many findings to report. " + string.Join(" and ", receipt.Diagnostics.CountBy(d => d.Id)
                         .Select(c => $"{c.Value} {c.Key}")) + $" in {receipt.Diagnostics.Select(d => d.File).Distinct().Count()} files.");
             }
@@ -132,7 +135,7 @@ internal static class Adapter
                     "project-reference-evidence");
             receipt = value;
         }
-        var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify, Limit), Hash(bytes));
+        var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify, baseline ? BaselineLimit : Limit), Hash(bytes));
         if (receipt == null)
         {
             if (result.Evidence is { } failure && failure.TryGetProperty("diagnostics", out var list) &&

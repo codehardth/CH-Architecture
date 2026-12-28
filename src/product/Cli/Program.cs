@@ -87,7 +87,7 @@ try
     {
         var solution = await SolutionPolicy.Read(root);
         report = validating ? new Report("pass", 0, null, [], [], Solution: solution.FileName)
-            : await SolutionCheck.Run(solution);
+            : await SolutionCheck.Run(solution, baseline);
     }
     else
     {

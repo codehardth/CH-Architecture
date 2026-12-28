@@ -46,7 +46,7 @@ internal static class SolutionCheck
         finally { temp.Delete(recursive: true); }
     }
 
-    public static async Task<Report> Run(SolutionPolicy policy)
+    public static async Task<Report> Run(SolutionPolicy policy, bool baseline)
     {
         var projects = policy.Projects;
         var observed = new List<ProjectEdges>();
@@ -75,11 +75,24 @@ internal static class SolutionCheck
         var indices = projects.Select((p, i) => (p.Project, i)).ToDictionary(p => p.Project, p => p.i, StringComparer.Ordinal);
         var graph = observed.Select(row => row.References.Where(indices.ContainsKey)
             .Select(target => indices[target]).ToImmutableArray()).ToImmutableArray();
-        var cycle = Engine.FindCycle(graph);
-        if (!cycle.IsEmpty)
-            diagnostics.Add(new("AR002", "error", "Project cycle: " +
-                string.Join(" -> ", cycle.Select(i => projects[i].Project)), projects[cycle[0]].Project,
-                Anchor: new("cycle", Baseline.Digest(cycle.Select(i => projects[i].Project).ToArray()))));
+        foreach (var members in Engine.FindCycleGroups(graph))
+        {
+            var edges = Engine.Within(graph, members);
+            // One example path is enough to act on. A baseline tracks each reference inside the group, so that
+            // a new cycle always adds a finding and removing a reference never does.
+            if (baseline)
+                diagnostics.AddRange(from source in members
+                    from target in edges[source]
+                    select new Diagnostic("AR002", "error",
+                        $"Reference from {projects[source].Project} to {projects[target].Project} is part of a project cycle.",
+                        projects[source].Project, Anchor: new(projects[target].Project)));
+            else
+            {
+                var cycle = Engine.FindCycle(edges);
+                diagnostics.Add(new("AR002", "error", "Project cycle: " +
+                    string.Join(" -> ", cycle.Select(i => projects[i].Project)), projects[cycle[0]].Project));
+            }
+        }
         var blocked = diagnostics.Count != 0;
         return new(blocked ? "block" : "pass", blocked ? 1 : 0, null, ["AR002", "AR004"],
             [.. diagnostics], Solution: policy.FileName, Projects: [.. observed]);

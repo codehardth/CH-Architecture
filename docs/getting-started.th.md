@@ -263,7 +263,6 @@ flowchart TD
 | `AR006` | สำหรับ solution ให้ตรวจว่าอ่าน MSBuild ของทุกโปรเจกต์ได้และใช้ target เดียว สำหรับ Core ให้รัน Release build ของโปรเจกต์ที่เลือก ตรวจเวอร์ชันแพ็กเกจกับ `ch-arch --version` และตรวจว่าไม่มีการปิด analyzer หรือซ่อนผลด้วย pragma |
 | restore หาแพ็กเกจไม่เจอ | รัน `dotnet nuget list source` ใน root แอป ตรวจว่าไฟล์ยังอยู่และ `NuGet.Config` ที่มี `<clear />` ไม่ได้ตัด source ออก หากถูกตัด ให้เพิ่ม source ใน config ที่แอปใช้งาน |
 
-<a id="ci"></a>
 ### เก็บปัญหาเดิมไว้ใน baseline
 
 ถ้าเริ่มใช้กับระบบที่มีปัญหาค้างอยู่ ให้ตรวจรายงานเต็มก่อน แล้วเก็บรายการที่ทีมรับทราบลงใน `architecture.baseline.json` และ commit ไฟล์นี้พร้อม policy
@@ -292,8 +291,13 @@ ch-arch baseline create --policy solution.yaml --baseline solution.baseline.json
 ch-arch baseline diff --policy solution.yaml --baseline solution.baseline.json --format json
 ```
 
+baseline นับ `AR002` เป็นรายเส้น คือทุก reference ที่อยู่ในวงจร จึงเห็นวงจรใหม่แม้มีวงจรเดิมค้างอยู่ ส่วน `check` แสดงตัวอย่างหนึ่งเส้นทางต่อกลุ่มโปรเจกต์ที่วนถึงกัน
+
+ถ้าเปลี่ยนขอบเขตของ policy เดิม เช่น เพิ่ม `allowProjects` ให้ตรวจรายงานเต็ม ลบไฟล์ baseline เดิม แล้วรัน `baseline create` ใหม่
+
 ตรวจการแก้ policy ควบคู่กับ diff เสมอ เพราะการเปลี่ยนกฎอาจทำให้รายการหายไปได้ ดู [รายละเอียดการจับคู่และข้อจำกัด](product.md#finding-baselines)
 
+<a id="ci"></a>
 ## 5. เก็บรายงานใน CI
 
 Commit policy และการเปลี่ยนแปลงของโปรเจกต์ ให้ runner เข้าถึงแพ็กเกจทั้งคู่ในเวอร์ชันเดียวกับที่ทีมใช้ และติดตั้ง CLI เวอร์ชันนั้นก่อนรัน ไม่ต้อง `init` ซ้ำใน CI

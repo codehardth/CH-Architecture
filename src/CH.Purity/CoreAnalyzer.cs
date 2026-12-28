@@ -80,12 +80,12 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     }
 
     static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, ISymbol owner, Location? location, string why, string detail,
-        string? selfType = null)
+        string? selfType = null, string? identity = null)
     {
         var properties = ImmutableDictionary<string, string?>.Empty;
         if (Option(options, "ChArchBaseline", out var mode) && mode == "true")
             properties = properties.Add("chMember", owner.GetDocumentationCommentId() ?? owner.ToDisplayString())
-                .Add("chReason", why).Add("chDetail", detail);
+                .Add("chReason", why).Add("chDetail", identity ?? detail);
         var generated = location != null && FromGenerator(options, location.SourceTree);
         // SARIF display locations honor #line. Use the actual tree for generator provenance
         // and baseline matching, even if the display path is relative or points elsewhere.
@@ -205,7 +205,9 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (IsInitialization(target, c.ContainingSymbol) || IsConstruction(op, target, c.ContainingSymbol)) return;
             if (target is ITupleOperation or IDiscardOperation) Flag(Review,"Check destination");
             else c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
-                "Non-local write (strict policy)", target.Syntax.ToString(), SelfWrite(target, c.ContainingSymbol)));
+                "Non-local write (strict policy)", target.Syntax.ToString(), SelfWrite(target, c.ContainingSymbol),
+                // Tokens only, so that indentation, line endings and comments do not change the baseline identity.
+                string.Join(" ", target.Syntax.DescendantTokens().Select(t => t.Text))));
             return;
         }
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value, c.ContainingSymbol)) return;
