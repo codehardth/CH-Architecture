@@ -1,0 +1,18 @@
+{
+  "review": "synthetic-only",
+  "contexts": {
+    "Modules/Shop.Sales.Domain.Order": ["Sales", "candidate"],
+    "Modules/Shop.Sales.Domain.Line": ["Sales", "candidate"],
+    "Modules/Shop.Sales.Domain.OrderPlaced": ["Sales", "candidate"],
+    "Modules/Shop.Sales.Domain.IOrders": ["Sales", "candidate"],
+    "Modules/Shop.Sales.Domain.IEvents": ["Sales", "candidate"],
+    "Modules/Shop.Billing.Domain.Entity": ["Billing", "uncertain"],
+    "Modules/Shop.Billing.Domain.Invoice": ["Billing", "candidate"],
+    "Modules/Shop.Billing.Domain.Order": ["Billing", "uncertain"],
+    "Modules/Shop.Billing.Domain.IInvoices": ["Billing", "candidate"],
+    "Modules/Shop.Billing.Domain.Receiver": ["Billing", "candidate"],
+    "Worker/Shop.Sales.Application.Checkout": ["Sales", "candidate"],
+    "Worker/Shop.Shared.IArchive": [null, "conflict"],
+    "Worker/Shop.Shared.IRelay": ["Sales", "candidate"]
+  }
+}
