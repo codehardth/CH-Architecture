@@ -325,6 +325,27 @@ ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 <a id="ci"></a>
 ## 5. เก็บรายงานใน CI
 
+### ใช้เทมเพลตสำเร็จรูป
+
+เลือก [GitHub Actions](ci-cd.md#call-the-template-from-github-actions) หรือ [Azure DevOps Services](ci-cd.md#call-the-template-from-azure-devops) แล้วคัดลอกเทมเพลตและตัวอย่างไฟล์เรียกใช้จากคู่มือ
+
+1. เลือก build ของ Product ที่ผ่านบน `main` แล้วเก็บเลข run เป็น `CH_PRODUCT_RUN` และค่า **Consumer manifest SHA-256** ในหน้า Summary เป็น `CH_MANIFEST_SHA256`
+2. ถ้าดาวน์โหลดข้าม repo ให้ตั้ง `CH_PRODUCT_TOKEN` เป็น secret ที่อ่าน Actions ของ repo ต้นทางได้เท่านั้น ถ้า runner รับ secret ไม่ได้ ให้ใช้ [artifact จาก job ก่อนหน้า](ci-cd.md#reusable-consumer-templates) และกำหนด `current`
+3. ตรวจว่า Core อ้างถึง analyzer เวอร์ชันเดียวกับใน `manifest.json` ถ้าเป็น PR แรกที่เพิ่ม policy ให้ใช้ `mode: check` ก่อน หลัง merge ค่อยเปลี่ยนเป็น `auto`
+4. ตั้งให้ job นี้ต้องผ่านก่อน merge สำหรับ Azure Repos ให้ผูก pipeline กับ **Build validation** ใน branch policy ด้วย
+
+โหมด `auto` ใช้ `gate` กับ PR และ merge queue ของ GitHub ส่วนการ build ปกติใช้ `check` ถ้า PR ให้ข้อมูล commit ไม่ครบ หรือใช้ event ที่เทมเพลตไม่รองรับ เช่น `pull_request_target` งานจะล้มเหลวเพื่อให้ตรวจสาเหตุ
+
+log ของงานแสดงปัญหาไม่เกิน 20 รายการแรก โดยขึ้น error ก่อน บน GitHub ดูได้จากหน้า Summary ด้วย รายงานเต็มและ `exit-code.txt` อยู่ใน artifact `architecture-report` เลือก `format: sarif` ได้
+
+| ถ้าทีมพบว่า… | ตั้งค่า |
+|---|---|
+| build ของ `main` ไม่ผ่านเพราะปัญหาเดิม | [commit baseline](baseline.th.md) แล้วกำหนด `baseline: architecture.baseline.json` งานจะไม่ผ่านเฉพาะเมื่อมีปัญหาเพิ่ม |
+| PR ที่แก้ policy ติดที่ผล `review` (exit 3) แม้มีคนตรวจแล้ว | กำหนด `allow-review: true` บน GitHub หรือ `allowReview: true` บน Azure เพื่อให้ผ่านพร้อมคำเตือน และ[บังคับให้มีคนอนุมัติไฟล์ policy ก่อน](ci-cd.md#results-that-need-a-review) |
+| restore ไม่ผ่านเพราะใช้ NuGet feed ส่วนตัว | ส่ง secret `nuget-credentials` บน GitHub หรือ `setupSteps` บน Azure ตาม[ตัวอย่าง](ci-cd.md#private-nuget-feeds) |
+
+### เรียก CLI เอง
+
 Commit policy และการเปลี่ยนแปลงของโปรเจกต์ ให้ runner เข้าถึงแพ็กเกจทั้งคู่ในเวอร์ชันเดียวกับที่ทีมใช้ และติดตั้ง CLI เวอร์ชันนั้นก่อนรัน ไม่ต้อง `init` ซ้ำใน CI
 
 ```bash

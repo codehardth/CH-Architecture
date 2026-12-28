@@ -52,6 +52,10 @@ dotnet tool install CH.Architecture --tool-path ../policy-tools --version 0.1.0-
 node tests/product/policy/verify.mjs ../policy-tools/ch-arch
 ```
 
+## Test the CI templates
+
+From the product root, install PyYAML 6.0.3 and run `python3 tests/product/ci_templates.py ../ch-feed` against a packed pair. The test runs the Bash from both YAML files against local Git histories and a local NuGet feed that requires a login. The product workflow also calls the GitHub reusable workflow on a small solution containing the product projects. Azure service orchestration requires an Azure DevOps pipeline.
+
 ## Release procedure
 
 1. Set `VersionPrefix` in [Directory.Build.props](../src/product/Directory.Build.props) through review. Local builds default to `0.1.0-preview.0` at the current prefix. CI uses `0.1.0-ci.RUN_ID.ATTEMPT`.
@@ -76,4 +80,5 @@ These links also support readers of earlier package guides.
 - <a id="github-packages-access"></a>[GitHub Packages access](ci-cd.md#github-packages-access)
 - <a id="install-and-initialize"></a>[Install and initialize](ci-cd.md#install-and-initialize)
 - <a id="github-actions"></a>[GitHub Actions](ci-cd.md#github-actions)
+- <a id="reusable-consumer-templates"></a>[Reusable CI templates](ci-cd.md#reusable-consumer-templates)
 - <a id="generated-code"></a>[Generated code](diagnostics.md#generated-code)

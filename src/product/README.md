@@ -51,3 +51,7 @@ Run `dotnet tool run ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA"` at the 
 The tool rescans the head and its merge base with `--base`, and reports added occurrences only. Omitting `--head` uses committed HEAD.
 The usual check exit codes apply to the additions. A changed policy triggers review (3) unless new violations block (1) or the scan fails (2).
 See [PR gate setup and limitations](https://github.com/codehardth/CH-Architecture/blob/main/docs/ci-cd.md#pull-request-gate).
+
+## Consumer CI
+
+Use the [GitHub Actions and Azure DevOps templates](https://github.com/codehardth/CH-Architecture/blob/main/docs/ci-cd.md#reusable-consumer-templates) to pin a tested package pair, compare PRs and retain a JSON or SARIF report on failure.

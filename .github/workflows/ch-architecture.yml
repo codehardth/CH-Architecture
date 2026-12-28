@@ -1,0 +1,262 @@
+name: CH Architecture consumer
+on:
+  workflow_call:
+    inputs:
+      product-run:
+        description: Trusted CH-Architecture product run ID, or current for an upstream artifact
+        type: string
+        required: true
+      manifest-sha256:
+        description: SHA-256 of the trusted manifest.json
+        type: string
+        required: true
+      policy:
+        type: string
+        default: architecture.yaml
+      mode:
+        description: auto, check, gate or baseline
+        type: string
+        default: auto
+      baseline:
+        description: Committed baseline file. When set, auto compares branch builds with it instead of running a full check
+        type: string
+        default: ''
+      allow-review:
+        description: Pass with a warning when the result needs a review (exit 3)
+        type: boolean
+        default: false
+      format:
+        description: json or sarif
+        type: string
+        default: json
+      dotnet-version:
+        type: string
+        default: '10.0.x'
+      artifact-name:
+        type: string
+        default: architecture-report
+    secrets:
+      product-token:
+        description: Actions read access to codehardth/CH-Architecture for a cross-run download
+        required: false
+      nuget-credentials:
+        description: One SOURCE=Username=...;Password=... line for each private feed in the project's NuGet.Config
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+      - uses: actions/download-artifact@v4
+        if: inputs.product-run == 'current'
+        with:
+          name: CH-Architecture-product
+          path: ${{ runner.temp }}/feed
+      - name: Download trusted product
+        if: inputs.product-run != 'current'
+        shell: bash
+        env:
+          CH_TEMP: ${{ runner.temp }}
+          CH_RUN: ${{ inputs.product-run }}
+          GH_TOKEN: ${{ secrets.product-token || github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$CH_RUN" =~ ^[1-9][0-9]*$ ]] || { echo 'Expected a numeric product run ID'; exit 2; }
+          cd "$CH_TEMP"
+          gh run download "$CH_RUN" --repo codehardth/CH-Architecture --name CH-Architecture-product --dir feed
+      - name: Install matched packages
+        shell: bash
+        env:
+          CH_TEMP: ${{ runner.temp }}
+          CH_DIGEST: ${{ inputs.manifest-sha256 }}
+          NUGET_PACKAGES: ${{ runner.temp }}/ch-cache
+        run: |
+          set -euo pipefail
+          cd "$CH_TEMP"
+          mkdir -p reports
+          # Pin the manifest independently of the download. Never evaluate the consumer's tool manifest.
+          version=$(python3 -I - <<'PYTHON'
+          import hashlib, json, os, pathlib, re, sys
+          feed = pathlib.Path("feed")
+          data = (feed / "manifest.json").read_bytes()
+          if hashlib.sha256(data).hexdigest() != os.environ["CH_DIGEST"]:
+              sys.exit("Unexpected product manifest SHA-256")
+          doc = json.loads(data)
+          version = doc["version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-(?:ci\.[0-9]+\.[0-9]+|preview\.[0-9]+))?", version):
+              sys.exit("Invalid product version")
+          names = {f"{name}.{version}.nupkg" for name in ("CH.Architecture", "CH.Architecture.Purity")}
+          if {p.name for p in feed.iterdir()} != names | {"manifest.json"} or any(p.is_symlink() for p in feed.iterdir()):
+              sys.exit("Unexpected product files")
+          if {n: hashlib.sha256((feed / n).read_bytes()).hexdigest() for n in names} != doc["sha256"]:
+              sys.exit("Product package checksum mismatch")
+          print(version)
+          PYTHON
+          )
+          mkdir install
+          cd install
+          echo '<configuration><packageSources><clear/><add key="product" value="../feed"/></packageSources></configuration>' > NuGet.Config
+          dotnet tool install CH.Architecture --version "$version" --tool-path ../tools --configfile NuGet.Config
+          [[ "$(../tools/ch-arch --version)" == "$version" ]] || exit 2
+          # Seed the exact analyzer in the same isolated cache used by both gate snapshots.
+          sdk=$(dotnet --version)
+          echo "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net${sdk%%.*}.0</TargetFramework></PropertyGroup><ItemGroup><PackageDownload Include=\"CH.Architecture.Purity\" Version=\"[$version]\"/></ItemGroup></Project>" > seed.csproj
+          dotnet restore seed.csproj --configfile NuGet.Config --nologo
+          cp ../feed/manifest.json ../reports/manifest.json
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run architecture policy
+        shell: bash
+        env:
+          CH_TEMP: ${{ runner.temp }}
+          NUGET_PACKAGES: ${{ runner.temp }}/ch-cache
+          CH_POLICY: ${{ inputs.policy }}
+          CH_MODE: ${{ inputs.mode }}
+          CH_FORMAT: ${{ inputs.format }}
+          CH_BASELINE: ${{ inputs.baseline }}
+          CH_ALLOW_REVIEW: ${{ inputs.allow-review }}
+          CH_NUGET: ${{ secrets.nuget-credentials }}
+          CH_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          CH_HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: |
+          set -euo pipefail
+          report="$CH_TEMP/reports"
+          mkdir -p "$report"
+          echo 2 > "$report/exit-code.txt"
+          fail() { echo "$1" >&2; exit 2; }
+          case "$CH_FORMAT" in json|sarif) ;; *) fail "Expected json or sarif" ;; esac
+          warn() { echo "::warning title=Architecture::$1"; }
+          summary=${GITHUB_STEP_SUMMARY:-}
+          # Other events, such as pull_request_target, check out the base branch and would pass without reading the PR.
+          case "$GITHUB_EVENT_NAME" in
+            pull_request|merge_group) proposed=yes ;;
+            push|schedule|workflow_dispatch) proposed=no ;;
+            *) fail "Unsupported event $GITHUB_EVENT_NAME. Use pull_request, merge_group, push, schedule or workflow_dispatch" ;;
+          esac
+          mode=$CH_MODE
+          if [[ "$mode" == auto ]]; then
+            if [[ "$proposed" == yes ]]; then mode=gate; elif [[ -n "$CH_BASELINE" ]]; then mode=baseline; else mode=check; fi
+          fi
+          base=$CH_BASE
+          head=$CH_HEAD
+          if [[ "$mode" == gate && "$proposed" == no ]]; then fail "Gate requires a pull_request or merge_group event"; fi
+          # NuGet reads the credentials of a source from an environment variable. Nothing is written to disk.
+          shape='^([A-Za-z0-9_]+)=(Username=[^;]*; *Password=(.+))$'
+          while IFS= read -r line; do
+            line=${line%$'\r'}
+            [[ -n "$line" ]] || continue
+            [[ "$line" =~ $shape ]] ||
+              fail "Expected SOURCE=Username=...;Password=... on each line of nuget-credentials"
+            echo "::add-mask::${BASH_REMATCH[3]%%;ValidAuthenticationTypes=*}"
+            export "NuGetPackageSourceCredentials_${BASH_REMATCH[1]}=${BASH_REMATCH[2]}"
+          done <<< "$CH_NUGET"
+          unset CH_NUGET
+          case "$mode" in
+            check) args=(check) ;;
+            baseline)
+              [[ -n "$CH_BASELINE" ]] || fail "Set baseline to the path of a committed baseline file"
+              # The CLI has no SARIF form for a baseline comparison.
+              CH_FORMAT=json
+              args=(baseline diff --baseline "$CH_BASELINE") ;;
+            gate)
+              for id in "$base" "$head"; do
+                [[ "$id" =~ ^([0-9a-fA-F]{40}|[0-9a-fA-F]{64})$ ]] || fail "Missing or invalid commit to compare"
+              done
+              args=(gate --base "$base" --head "$head") ;;
+            *) fail "Expected auto, check, gate or baseline" ;;
+          esac
+          tool="$CH_TEMP/tools/ch-arch"
+          out="$report/architecture.$CH_FORMAT"
+          restored=yes
+          if [[ "$mode" != gate ]]; then
+            # Gate restores its own snapshots. The other commands read this checkout, where MSBuild silently
+            # skips references added by packages until they are restored. A Core check restores while building.
+            solution=$("$tool" validate --policy "$CH_POLICY" --format json |
+              python3 -I -c 'import json, sys; print(json.load(sys.stdin).get("solution") or "")') || solution=
+            if [[ -n "$solution" ]]; then
+              dotnet restore "./$solution" -p:Configuration=Release -nodeReuse:false --verbosity quiet || restored=no
+            fi
+          fi
+          rc=0
+          "$tool" "${args[@]}" --policy "$CH_POLICY" --format "$CH_FORMAT" > "$out" || rc=$?
+          # Validate the report before trusting a successful process exit.
+          python3 -I - "$out" "$mode" "$rc" "$restored" "$summary" <<'PYTHON' || exit 2
+          import json, pathlib, re, sys
+          from urllib.parse import unquote
+          path, mode, code, restored, summary = sys.argv[1:]
+          doc = json.loads(pathlib.Path(path).read_bytes())
+          status = {"0": "pass", "1": "block", "2": "check-failed", "3": "review"}.get(code)
+          def row(severity, rule, message, file=None, line=None, count=None):
+              return severity, rule, message, file, line, count
+          if doc.get("schema") == "ch.architecture.baseline.result/1":
+              # Exit 0 can accompany a blocked scan here, because only additions count.
+              ok = mode == "baseline" and doc["action"] == "diff" and code in ("0", "1") and str(doc["exit"]) == code
+              ok = ok and (doc["total"]["added"] > 0) == (code == "1")
+              issues = [row(c["key"]["severity"], c["key"]["rule"], c["example"], c["file"], c["line"], c["delta"]["added"])
+                        for c in doc["changes"] if c["delta"]["added"]]
+              cycle = any(c["key"]["rule"] == "AR002" and c["delta"]["existing"] + c["delta"]["added"] for c in doc["changes"])
+              comparison = doc["total"]
+          else:
+              if path.endswith(".sarif"):
+                  run, = doc["runs"]
+                  result, = run["invocations"]
+                  props, reported, issues = run["properties"], result["exitCode"], []
+                  for r in run["results"]:
+                      place = (r.get("locations") or [{}])[0].get("physicalLocation", {})
+                      file = place.get("artifactLocation", {}).get("uri")
+                      issues.append(row(r["level"], r["ruleId"], r["message"]["text"], file and unquote(file),
+                                        place.get("region", {}).get("startLine"), r.get("occurrenceCount")))
+              else:
+                  props, reported = doc, doc["exit"]
+                  issues = [row(d["severity"], d["id"], d["message"], d.get("file"), d.get("line"), d.get("count"))
+                            for d in doc["diagnostics"]]
+              ok = status and str(reported) == code and props["status"] == status
+              ok = ok and (mode == "check" or props.get("operation") == mode) and (mode != "baseline" or code == "2")
+              cycle = any(i[1] == "AR002" for i in issues)
+              gate = props.get("gate")
+              comparison = gate and gate["total"]
+          if not ok:
+              sys.exit("Architecture report disagrees with the command")
+          # NuGet cannot restore a project cycle, which is still a violation. Any other result would be incomplete.
+          if restored == "no" and code != "2" and not (cycle and code == "1"):
+              pathlib.Path(path).unlink()
+              sys.exit("Package restore failed, so references added by packages are unknown")
+          lines = [f"ch-arch {mode} | {status} | exit {code} | {len(issues)} diagnostic(s)"]
+          if comparison:
+              lines.append("Comparison: " + ", ".join(f"{comparison[k]} {k}" for k in ("existing", "added", "resolved")))
+          shown = sorted(issues, key=lambda i: i[0] != "error")[:20]
+          for severity, rule, message, file, line, count in shown:
+              place = f" {file}" + (f":{line}" if line and line > 0 else "") if file else ""
+              more = f" ({count} occurrences)" if count and count > 1 else ""
+              # Names come from the checked code. Keep each finding on one line and never form a CI logging command.
+              text = re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", f"- {severity} {rule}{place} {message}{more}")
+              lines.append(text.replace("##", "# #"))
+          if len(issues) > len(shown):
+              lines.append(f"{len(issues) - len(shown)} more in the report artifact")
+          print("\n".join(lines))
+          if summary:
+              with open(summary, "a", encoding="utf-8") as f:
+                  f.write("### Architecture\n\n~~~text\n" + "\n".join(lines) + "\n~~~\n")
+          PYTHON
+          echo "$rc" > "$report/exit-code.txt"
+          if [[ "$rc" == 3 && "${CH_ALLOW_REVIEW,,}" == true ]]; then
+            warn "The architecture result needs a review. allow-review lets this job pass."
+            exit 0
+          fi
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ runner.temp }}/reports/
+          if-no-files-found: error

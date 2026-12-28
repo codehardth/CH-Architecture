@@ -13,6 +13,8 @@ on:
       - 'research/fcis/poc-14d/verify.py'
       - 'research/fcis/poc-14d/results/evidence.json'
       - '.github/workflows/product.yml'
+      - '.github/workflows/ch-architecture.yml'
+      - 'ci/azure-pipelines.yml'
   push:
     branches: [main]
     paths: *inputs
@@ -27,6 +29,8 @@ permissions:
 
 jobs:
   pack:
+    outputs:
+      manifest: ${{ steps.digest.outputs.sha256 }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -55,11 +59,54 @@ jobs:
             python3 eng/release.py pack dist --build "$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
           fi
       - run: python3 tests/product/test_release.py dist
+      - id: digest
+        name: Record the consumer manifest pin
+        shell: bash
+        run: |
+          digest=$(sha256sum dist/manifest.json | cut -d ' ' -f 1)
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+          echo "Consumer manifest SHA-256 \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: CH-Architecture-product
           path: dist/
           if-no-files-found: error
+
+  # Exercise workflow_call and real artifact handoff without issuing a package credential.
+  template-smoke:
+    needs: pack
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ch-architecture.yml
+    with:
+      product-run: current
+      manifest-sha256: ${{ needs.pack.outputs.manifest }}
+      mode: check
+      policy: tests/product/ci/solution.yaml
+      artifact-name: product-dependency-report
+
+  template-tests:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CH-Architecture-product
+          path: dist
+      - run: python3 -m pip install PyYAML==6.0.3
+      - name: Test both templates against local Git histories
+        run: python3 tests/product/ci_templates.py dist
 
   consumer:
     needs: pack
@@ -136,7 +183,7 @@ jobs:
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_type == 'tag'
-    needs: [pack, consumer, editor]
+    needs: [pack, consumer, editor, template-smoke, template-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: product-${{ github.ref }}

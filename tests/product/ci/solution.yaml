@@ -1,0 +1,10 @@
+version: 1
+profile: solution
+solution: tests/product/ci/Product.slnx
+projects:
+  - project: src/product/Cli/CH.Architecture.csproj
+    allowProjects: [src/product/Core/CH.Architecture.Core.csproj]
+  - project: src/product/Core/CH.Architecture.Core.csproj
+    allowProjects: []
+  - project: src/product/Purity/CH.Architecture.Purity.csproj
+    allowProjects: []

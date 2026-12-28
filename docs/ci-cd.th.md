@@ -4,7 +4,11 @@
 
 ตัวอย่างสำหรับ repo แอปที่ทีมเชื่อถือได้ ใช้ Linux, Bash และ .NET SDK ที่ตรงกับแอป ให้ review การเปลี่ยน policy และ tool manifest พร้อมโค้ดเสมอ MSBuild รันโค้ดจากโปรเจกต์ได้ เลือก runner แยกสำหรับโค้ดที่ยังไม่ได้รับความไว้วางใจและอย่าส่ง credentials เข้า build นั้น
 
-## เลือกตัวอย่าง
+## เริ่มจากเทมเพลตสำเร็จรูป
+
+[เทมเพลตของ GitHub Actions และ Azure DevOps Services](ci-cd.md#reusable-consumer-templates) ติดตั้ง CLI กับ analyzer คู่ที่ตรวจ checksum แล้ว ใช้ `gate` กับ PR และ merge queue ของ GitHub ส่วนการ build ปกติใช้ `check` หรือเทียบกับ baseline ที่กำหนด ทำตาม [ขั้นตอนตั้งค่าและวิธีแก้เมื่องานไม่ผ่าน](getting-started.th.md#ci)
+
+## เขียน job เอง
 
 | ระบบ CI | ตัวอย่าง | สิ่งที่ตรวจ |
 |---|---|---|
