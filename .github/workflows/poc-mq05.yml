@@ -1,0 +1,57 @@
+name: POC-MQ05 Wolverine retries, acknowledgements and dead letters
+on:
+  pull_request:
+    paths: &inputs
+      - 'poc-mq05/**'
+      - '.github/workflows/poc-mq05.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mq05
+          POSTGRES_PASSWORD: mq05
+          POSTGRES_DB: mq05
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U mq05 -d mq05"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      rabbit:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: mq05
+          RABBITMQ_DEFAULT_PASS: mq05
+        ports:
+          - 5672/tcp
+          - 15672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: poc-mq05
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: poc-mq05/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Verify broker acknowledgements, retry budgets and dead letters
+        env:
+          MQ05_PG: Host=127.0.0.1;Port=${{ job.services.postgres.ports[5432] }};Username=mq05;Password=mq05;Database=mq05
+          MQ05_MANAGEMENT_PORT: ${{ job.services.rabbit.ports[15672] }}
+          MQ05_AMQP: amqp://mq05:mq05@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+        run: dotnet run -c Release --no-build -- --check
