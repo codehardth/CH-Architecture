@@ -56,7 +56,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 3 | [POC-DISC01 · Discovery model](research/discovery/poc-disc01/README.md) | [Fixture results](research/discovery/poc-disc01/results/outcomes.md) preserve all 23 MQ06 decisions after a graph round trip. DISC02 extends the endpoint sample. |
 | 4 | [POC-DISC02 · ASP.NET Core endpoints](research/discovery/poc-disc02/README.md) | [442 requests](research/discovery/poc-disc02/results/outcomes.md) compare inherited, default, fallback and anonymous behavior across controllers and Minimal APIs. |
 | 5 | [POC-DISC03 · Keycloak configuration](research/discovery/poc-disc03/README.md) | [Keycloak 26.8.4 round trip](research/discovery/poc-disc03/results/keycloak.json) preserved the synthetic application configuration. The wider realm needs review for unsupported mappers. |
-| 6 | [POC-IAM01 · Authentication boundary](#identity-and-access-management-track) | Compare discovered schemes and JWT validation with the required boundary. |
+| 6 | [POC-IAM01 · Authentication boundary](research/iam/poc-iam01/README.md) | [132 requests and 25 controls](research/iam/poc-iam01/results/outcomes.md) check scheme selection and JWT validation without YAML. A separate Keycloak run exercises two audiences. |
 | 7 | [POC-IAM02 · Endpoint authorization](#identity-and-access-management-track) | Check effective route policies against conventions and reviewed exceptions. |
 | 8 | [POC-MQ09 · Architecture drift](#messaging-track) | Compare publisher, handler and broker observations with declared message flows. |
 | 9 | [POC-MQ10 · Failure injection and recovery](#messaging-track) | Measure pending work and duplicate effects through outages, restarts and replay. |
@@ -145,11 +145,11 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 
 ### Identity and access management track
 
-Use Keycloak as the first identity provider. Express required access as conventions and reviewed exceptions. Compare those requirements with [discovered evidence](#architecture-discovery-track) from the application and the provider. Keep provider-specific extraction in adapters. Use runtime tests where static evidence cannot establish enforcement.
+Use Keycloak as the first identity provider. Start with application registrations and built-in checks. No policy file is required. Use optional conventions and reviewed exceptions for organization-specific expectations. Compare those requirements with [discovered evidence](#architecture-discovery-track) from the application and the provider. Keep provider-specific extraction in adapters. Use runtime tests where static evidence cannot establish enforcement.
 
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
-| POC-IAM01 | Authentication boundary and JWT validation | Critical | Which entry points enforce the expected scheme, signature, issuer, audience and lifetime checks? |
+| [POC-IAM01](research/iam/poc-iam01/README.md) | Authentication boundary and JWT validation | Critical | [Evidence](research/iam/poc-iam01/results/evidence.json) separates configured schemes, signature, issuer, audience and lifetime checks from observed requests. Anonymous and uncovered routes require review. |
 | POC-IAM02 | Endpoint authorization coverage | Critical | Does each route enforce the required policy after group, fallback and anonymous-access rules are applied? |
 | POC-IAM03 | Keycloak configuration and role mapping | Critical | Do realm roles, client roles, composites and claim mappers grant the intended application permissions? |
 | POC-IAM04 | Cross-layer permission consistency | Critical | Can a caller reach the same use case through an API or a message handler with weaker authorization? |
