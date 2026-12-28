@@ -31,12 +31,14 @@ Run each consumer test with its indicated SDK available in isolation. CI uses se
 python3 tests/product/consumer.py ../ch-feed 11
 python3 tests/product/solution.py ../ch-feed 11
 python3 tests/product/baseline.py ../ch-feed 11
+python3 tests/product/gate.py ../ch-feed 11
 python3 research/core/poc-core05/verify.py --feed ../ch-feed
 python3 research/fcis/poc-14b/compare.py --feed ../ch-feed
 # SDK 10 only
 python3 tests/product/consumer.py ../ch-feed 10
 python3 tests/product/solution.py ../ch-feed 10
 python3 tests/product/baseline.py ../ch-feed 10
+python3 tests/product/gate.py ../ch-feed 10
 python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 ```
 
@@ -176,7 +178,36 @@ The versioned `ch.architecture.baseline/1` file stores sorted keys and positive 
 
 Dependency findings use the source and target project paths. For cycles, a baseline records every reference between two projects of the same group, instead of the one example path in `check`. A new cycle therefore always adds a finding, even beside or inside an existing one, and removing a reference never does. Unmatched entity names include the reason. Each unaccepted generator is one review item with a digest of its operations. Accepted generators stay outside the finding set.
 
-Review policy edits alongside changes to the baseline. Changing the rules in place can change which findings appear. Local comparison uses the file in the working tree. Comparing against a trusted pull request base belongs to DEV-07.
+Review policy edits alongside changes to the baseline. Changing the rules in place can change which findings appear. Local comparison uses the file in the working tree. For pull request checks, use the committed comparison below.
+
+## Pull request gate
+
+Run the installed tool from a Git repository root. Choose the exact commits to compare. For a local feature branch, the merge base with an up-to-date main branch isolates the branch's changes.
+
+```bash
+BASE_SHA=$(git merge-base origin/main HEAD)
+ch-arch gate --base "$BASE_SHA"
+ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
+```
+
+For CI, supply full commit IDs from the trusted event. Fetch both commits and their objects before running the gate. A merge result and the contributor's head can differ, so pass the intended head explicitly.
+
+```bash
+ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --format sarif > gate.sarif
+```
+
+The CLI compares those two trees directly. It resolves the default head to the current commit once. It reads Git blobs into fresh directories and runs the same installed checker on each. Local edits, the staging area, untracked files, export filters and allowances in a PR's baseline do not supply the comparison evidence. No baseline file is required or updated. The selected YAML file must have identical bytes in both commits, including comments and line endings. Review policy changes separately before using the revised base.
+
+| Exit | Status | Meaning |
+|---|---|---|
+| 0 | `pass` | No added occurrences, even if old findings remain. |
+| 1 | `block` | Added errors or new warnings covered by `unresolved: block`. |
+| 2 | `check-failed` | Invalid Git input, changed policy, incompatible coverage or incomplete scan. |
+| 3 | `review` | Only new warnings requiring review. |
+
+Text, JSON and SARIF show only additions after a complete comparison. JSON uses `operation: gate` and a `gate` object with `base`, `head`, `baseStatus`, `headStatus` and `total` (existing, added, resolved). SARIF stores that object under `runs[0].properties.gate`. For example, an old error and one new review warning give a head scan of `block` and a gate verdict of `review`. An incomplete comparison returns diagnostics and empty coverage. Use `check` for a full report. The [baseline identity rules](#how-matching-works) apply, including duplicate counts and individual edges in cycles. Locations for identical occurrences are examples, since their exact correspondence is unknowable.
+
+Use a trusted tool installation and a disposable build environment without credentials for executing project code. MSBuild runs for both revisions. Temporary directories separate inputs but provide no process isolation. Allow space for both trees and build outputs. Both commits must work with the installed tool and matching analyzer version. Gate requires ordinary tracked files with UTF-8 paths. Symlinks, submodules, paths with control characters, backslashes or colons, and builds that depend on Git metadata or checkout filters are unsupported. Make package feeds and SDKs available from the temporary builds. `GATE001` identifies a Git input problem. `GATE002` identifies a policy or scope mismatch.
 
 ## Consumer CI
 

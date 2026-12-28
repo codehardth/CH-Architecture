@@ -108,9 +108,34 @@ internal sealed class Baseline
         return key;
     }
 
-    public int Finish(Report report, string policy, bool acceptNew, string format)
+    private static ILookup<Identity, Diagnostic> Group(Report report)
     {
         if (report.Summary != null) throw Invalid($"Too many findings to baseline one by one ({report.Summary.Findings}). Fix some of them first.");
+        return report.Diagnostics.ToLookup(d => Identify(d, report.Covered));
+    }
+
+    private static (Identity[] Keys, Occurrences[] Counts, Comparison Comparison) Compare(
+        Dictionary<Identity, int> before, Dictionary<Identity, int> after, bool acceptNew)
+    {
+        var keys = before.Keys.Union(after.Keys).OrderBy(k => k.File, StringComparer.Ordinal)
+            .ThenBy(k => k.Rule, StringComparer.Ordinal).ThenBy(k => k.Subject, StringComparer.Ordinal)
+            .ThenBy(k => k.Severity, StringComparer.Ordinal).ThenBy(k => k.Detail, StringComparer.Ordinal).ToArray();
+        var counts = keys.Select(k => new Occurrences(before.GetValueOrDefault(k), after.GetValueOrDefault(k))).ToArray();
+        return (keys, counts, Engine.CompareBaseline([.. counts], acceptNew));
+    }
+
+    // Use exactly the same keys and multiplicities as a baseline diff, with fresh evidence on both sides.
+    internal static (Difference Total, Diagnostic[] Added) Additions(Report previous, Report current)
+    {
+        var before = Group(previous).ToDictionary(g => g.Key, g => g.Count());
+        var groups = Group(current);
+        var after = groups.ToDictionary(g => g.Key, g => g.Count());
+        var (keys, _, comparison) = Compare(before, after, false);
+        return (comparison.Total, [.. keys.SelectMany(k => groups[k].Skip(before.GetValueOrDefault(k)))]);
+    }
+
+    public int Finish(Report report, string policy, bool acceptNew, string format)
+    {
         var covered = report.Covered.Order(StringComparer.Ordinal).ToArray();
         if (previous != null)
         {
@@ -126,13 +151,9 @@ internal sealed class Baseline
             Same("rules", string.Join(", ", previous.Covered), string.Join(", ", covered));
         }
         var before = previous?.Findings.ToDictionary(e => e.Key, e => e.Count) ?? [];
-        var groups = report.Diagnostics.ToLookup(d => Identify(d, covered));
+        var groups = Group(report);
         var after = groups.ToDictionary(g => g.Key, g => g.Count());
-        var keys = before.Keys.Union(after.Keys).OrderBy(k => k.File, StringComparer.Ordinal)
-            .ThenBy(k => k.Rule, StringComparer.Ordinal).ThenBy(k => k.Subject, StringComparer.Ordinal)
-            .ThenBy(k => k.Severity, StringComparer.Ordinal).ThenBy(k => k.Detail, StringComparer.Ordinal).ToArray();
-        var counts = keys.Select(k => new Occurrences(before.GetValueOrDefault(k), after.GetValueOrDefault(k))).ToArray();
-        var comparison = Engine.CompareBaseline([.. counts], acceptNew || action == "create");
+        var (keys, counts, comparison) = Compare(before, after, acceptNew || action == "create");
         var changes = keys.Select((key, i) =>
         {
             var delta = Engine.Compare(counts[i]);

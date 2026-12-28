@@ -297,6 +297,24 @@ baseline นับ `AR002` เป็นรายเส้น คือทุก 
 
 ตรวจการแก้ policy ควบคู่กับ diff เสมอ เพราะการเปลี่ยนกฎอาจทำให้รายการหายไปได้ ดู [รายละเอียดการจับคู่และข้อจำกัด](product.md#finding-baselines)
 
+### ตรวจเฉพาะปัญหาที่ PR เพิ่มเข้ามา
+
+รันจาก root ของ Git repo หลัง commit งานแล้ว ตัวอย่างนี้ใช้จุดร่วมล่าสุดของ branch กับ `origin/main` เป็นฐาน ควรอัปเดต `origin/main` ให้ตรงกับ remote ก่อน
+
+```bash
+BASE_SHA=$(git merge-base origin/main HEAD)
+ch-arch gate --base "$BASE_SHA"
+ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
+```
+
+`gate` อ่านไฟล์จากสอง commit แล้วสแกนใหม่ทั้งคู่ จึงใช้ได้โดยไม่ต้องสร้าง baseline การแก้ไฟล์ baseline ใน PR ไม่เปลี่ยนจำนวนปัญหาที่ยอมรับ ส่วนไฟล์ที่ยังไม่ได้ commit จะไม่มีผลต่อคำสั่งนี้
+
+เช่น ถ้าใน Core มีปัญหาเดิม 5 รายการและแก้ไป 2 รายการ จะได้ `3 existing`, `0 added`, `2 resolved` และ exit 0 ถ้าเพิ่มการอ่านนาฬิกาอีกครั้งจะได้ exit 1 แม้จำนวนปัญหารวมจะลดลงก็ตาม ถ้ามีเฉพาะคำเตือนใหม่ที่ต้องรีวิวจะได้ exit 3
+
+ใน CI ให้ส่ง SHA เต็มทั้งสองค่าจาก event ที่เชื่อถือได้ เช่น `ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --format sarif` ถ้าไม่ระบุ `--head` จะใช้ commit ปัจจุบัน ตรวจว่ามีข้อมูล Git ของทั้งคู่ และใช้ runner แยกที่ไม่มีข้อมูลลับเพราะ MSBuild รันโค้ดของโปรเจกต์ได้
+
+ถ้าไฟล์ policy ที่เลือกต่างกันแม้แต่คอมเมนต์ ตรวจข้อมูลไม่ครบ หรือ build ล้มเหลว จะได้ exit 2 ให้ตรวจสาเหตุและรีวิวการแก้ policy แยกก่อน ดู [ข้อจำกัดของ Git และผลลัพธ์ใน CI](product.md#pull-request-gate)
+
 <a id="ci"></a>
 ## 5. เก็บรายงานใน CI
 

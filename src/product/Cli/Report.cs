@@ -10,7 +10,7 @@ internal sealed record Summary(int Findings, int Entries);
 internal sealed record ProjectEdges(string Project, string[] References);
 internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics,
     Generated[]? Generated = null, Purity? Purity = null, Summary? Summary = null, string? Policy = null, string? Operation = null,
-    string? Solution = null, ProjectEdges[]? Projects = null)
+    string? Solution = null, ProjectEdges[]? Projects = null, GateResult? Gate = null)
 {
     public string Schema => "ch.architecture/1";
     public static Report Failure(Diagnostic issue, string? project = null) =>
@@ -24,7 +24,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             new
             {
                 tool = new { driver = new { name = "CH.Architecture", semanticVersion = Configuration.Version } },
-                properties = new { operation = Operation, status = Status, project = Project, solution = Solution, projects = Projects, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary },
+                properties = new { operation = Operation, status = Status, project = Project, solution = Solution, projects = Projects, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary, gate = Gate },
                 invocations = new[] { new { executionSuccessful = Exit != 2, exitCode = Exit } },
                 results = Diagnostics.Select(d => new
                 {
@@ -61,6 +61,11 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
                 Diagnostics = [.. Diagnostics.Select(d => d with { Anchor = null })]
             } : Sarif(), options));
             return;
+        }
+        if (Gate is { } gate)
+        {
+            Console.WriteLine($"base {gate.Base} ({gate.BaseStatus}) · head {gate.Head} ({gate.HeadStatus})");
+            Console.WriteLine($"{gate.Total.Existing} existing · {gate.Total.Added} added · {gate.Total.Resolved} resolved");
         }
         if (Operation == "validate") Console.WriteLine("validate · configuration only · no build or rule checks");
         if (Policy != null) Console.WriteLine($"policy · {Policy}");

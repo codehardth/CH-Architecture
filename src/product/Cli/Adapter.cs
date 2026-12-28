@@ -49,8 +49,8 @@ internal static class Adapter
                     "Remove the reference or review dependencies.allowProjects.", policy.Project, Anchor: new(path));
     }
 
-    private static (string Status, int Exit) Decide(Policy policy, Diagnostic[] findings) =>
-        Engine.DecideFindings(policy.Unresolved, [.. findings.Select(d => new Finding(d.Id, d.Severity))]) switch
+    internal static (string Status, int Exit) Decide(Unresolved mode, Diagnostic[] findings) =>
+        Engine.DecideFindings(mode, [.. findings.Select(d => new Finding(d.Id, d.Severity))]) switch
         {
             Pass => ("pass", 0), Review => ("review", 3), Block => ("block", 1), CheckFailed => ("check-failed", 2)
         };
@@ -76,7 +76,7 @@ internal static class Adapter
                 var (policy, bytes) = Configuration.Read(policyFile);
                 if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
                 var receipt = await Compiler.Build(policy, baseline);
-                var decision = Decide(policy, Findings(policy, receipt));
+                var decision = Decide(policy.Unresolved, Findings(policy, receipt));
                 exit = decision.Exit;
                 reply["status"] = decision.Status;
                 reply["covered"] = receipt.Rules;
@@ -127,7 +127,7 @@ internal static class Adapter
                 value.Diagnostics.All(d => d.Count is null or > 0) &&
                 value.Diagnostics.Sum(d => (long)(d.Count ?? 1)) == value.Findings &&
                 (value.BuildExit != 0) == value.Diagnostics.Any(d => d.Severity == "error") &&
-                Decide(policy, Findings(policy, value)).Status == status, "purity-evidence");
+                Decide(policy.Unresolved, Findings(policy, value)).Status == status, "purity-evidence");
             if (policy.AllowedProjects != null)
                 Protocol.Require(value!.References is { Paths: not null } refs && refs.Count == refs.Paths.Length &&
                     refs.Paths.All(p => !string.IsNullOrWhiteSpace(p)) &&
@@ -147,7 +147,7 @@ internal static class Adapter
         }
         // The adapter proves purity coverage. Only the host applies the project-reference policy.
         Diagnostic[] findings = [.. Findings(policy, receipt), .. Dependencies(policy, receipt)];
-        var decision = Decide(policy, findings);
+        var decision = Decide(policy.Unresolved, findings);
         string[] covered = policy.AllowedProjects == null ? result.Covered : [.. result.Covered, "AR004"];
         return new(decision.Status, decision.Exit, policy.Project, covered, findings,
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
