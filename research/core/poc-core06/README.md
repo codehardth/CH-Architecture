@@ -31,7 +31,7 @@ Read `research/core/poc-core06/.work/report.json` for the current result. The ex
 | Five Shell projects | CORE01 CLI, CORE02 Reader, CORE03 Shell, CORE04 Host and CORE05 CLI may orchestrate I/O. Their project edges, linked C# files, packages and shared frameworks must match the manifest. A shared framework such as ASP.NET Core needs a `frameworks` entry, whether it comes from a reference or from another SDK. |
 | Two analyzer builds and two test projects | The source and packaged analyzers must compile the repository's CH.Purity sources. Roslyn references belong to those analyzer builds. Tests have declared project edges. |
 
-The graph covers 12 projects and 29 distinct repository C# files in this snapshot. The same file may be compiled into more than one assembly. [boundaries.py](boundaries.py) compares the Release items evaluated by MSBuild, including imports, with the declared inventory. It checks local source inclusion independently of the project's Compile list. A reference with OutputItemType=Analyzer must also set ReferenceOutputAssembly=false.
+The graph covers 12 projects and 31 distinct repository C# files in this snapshot. The same file may be compiled into more than one assembly. [boundaries.py](boundaries.py) compares the Release items evaluated by MSBuild, including imports, with the declared inventory. It checks local source inclusion independently of the project's Compile list. A reference with OutputItemType=Analyzer must also set ReferenceOutputAssembly=false.
 
 ### Why the two builds matter
 
