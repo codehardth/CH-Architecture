@@ -62,7 +62,7 @@ public static class Cases
                 "Block", ["ExtraBinding reports/order.#", "ExtraReceiver OrderCreated/reports/analytics"]),
             new("approved patterns leak a second event", [broad, cancelled],
                 [wildcard, new("reports", "order.cancelled")], [order, new("orders", "OrderCancelled", "order.cancelled")],
-                "Block", ["ExtraReceiver OrderCancelled/stock/inventory"]),
+                "Block", ["ExtraReceiver OrderCancelled/stock/inventory", "UnapprovedRoute OrderCancelled/stock/order.*"]),
             new("unused extra binding", [created], [stock, new("reports", "refund.*")], [order],
                 "Block", ["ExtraBinding reports/refund.*"]),
             new("broader pattern, same receipt", [created], [wildcard], [order],
@@ -81,7 +81,11 @@ public static class Cases
                 "Review", [], ["billing+inventory+orders"]),
             new("unapproved return route closes a cycle", [created, reserved],
                 [stock, ledger, new("sales", "stock.*")], [order, reserve],
-                "Block", ["ExtraBinding sales/stock.*", "ExtraReceiver StockReserved/sales/orders"], ["inventory+orders"])
+                "Block", ["ExtraBinding sales/stock.*", "ExtraReceiver StockReserved/sales/orders"], ["inventory+orders"]),
+            // Same rules and bindings as case 14, but the leaking event is never published.
+            new("approved pattern leaks an unsent event", [broad, cancelled],
+                [wildcard, new("reports", "order.cancelled")], [order],
+                "Block", ["NotObserved OrderCancelled", "UnapprovedRoute OrderCancelled/stock/order.*"])
         ];
     }
 }

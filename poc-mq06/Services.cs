@@ -50,14 +50,21 @@ public sealed class Services : IAsyncDisposable
 
     public ValueTask<Arrival> Next(CancellationToken token) => _arrivals.Reader.ReadAsync(token);
 
+    // Call after the last case. Disposal must not check this, or it would hide the error that ended a failed run.
+    public async Task StopAndVerifyDrained()
+    {
+        await DisposeAsync();
+        if (_arrivals.Reader.TryPeek(out _))
+            throw new InvalidOperationException("Late or unattributed handler receipt");
+    }
+
     public async ValueTask DisposeAsync()
     {
-        foreach (var host in _hosts.Values)
+        foreach (var (name, host) in _hosts.ToArray())
         {
+            _hosts.Remove(name);
             await host.StopAsync();
             host.Dispose();
         }
-        if (_arrivals.Reader.TryPeek(out _))
-            throw new InvalidOperationException("Late or unattributed handler receipt");
     }
 }

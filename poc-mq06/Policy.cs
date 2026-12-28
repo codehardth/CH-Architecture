@@ -22,6 +22,13 @@ public static class Policy
         foreach (var b in observed.Bindings.Except(approved))
             issues.Add(new("ExtraBinding", $"{b.Queue}/{b.Pattern}"));
 
+        // An approved pattern can also reach events that other contracts keep away from that queue.
+        // Declared keys reveal this before any such event is published. Extra bindings already block.
+        foreach (var b in observed.Bindings.Where(approved.Contains))
+            foreach (var c in declared)
+                if (Topic.Matches(b.Pattern, c.Key) && c.Subscribers.All(s => s.Queue != b.Queue))
+                    issues.Add(new("UnapprovedRoute", $"{c.Event}/{b.Queue}/{b.Pattern}"));
+
         foreach (var contract in declared)
         {
             var sources = observed.Publications.Where(x => x.Event == contract.Event)

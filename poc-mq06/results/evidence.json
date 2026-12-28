@@ -954,6 +954,10 @@
         {
           "Code": "ExtraReceiver",
           "Subject": "OrderCancelled/stock/inventory"
+        },
+        {
+          "Code": "UnapprovedRoute",
+          "Subject": "OrderCancelled/stock/order.*"
         }
       ],
       "Graph": [
@@ -1594,6 +1598,83 @@
           "orders"
         ]
       ]
+    }
+  },
+  {
+    "Name": "approved pattern leaks an unsent event",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.*"
+          }
+        ]
+      },
+      {
+        "Event": "OrderCancelled",
+        "Owner": "orders",
+        "Key": "order.cancelled",
+        "Subscribers": [
+          {
+            "Queue": "reports",
+            "Service": "analytics",
+            "Pattern": "order.cancelled"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "reports",
+          "Pattern": "order.cancelled"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "NotObserved",
+          "Subject": "OrderCancelled"
+        },
+        {
+          "Code": "UnapprovedRoute",
+          "Subject": "OrderCancelled/stock/order.*"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
     }
   }
 ]

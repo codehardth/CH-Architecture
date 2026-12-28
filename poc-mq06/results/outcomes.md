@@ -21,7 +21,7 @@ Cycle members are sorted by name and do not imply traversal order.
 | 11 | wrong key still delivered | 1 | 1 | 0 | Block | `WrongKey OrderCreated/order.changed` | — |
 | 12 | missing business route | 1 | 0 | 0 | Block | `MissingBinding stock/order.created` · `MissingReceiver OrderCreated/stock/inventory` | — |
 | 13 | unapproved fan-out | 1 | 2 | 0 | Block | `ExtraBinding reports/order.#` · `ExtraReceiver OrderCreated/reports/analytics` | — |
-| 14 | approved patterns leak a second event | 2 | 3 | 0 | Block | `ExtraReceiver OrderCancelled/stock/inventory` | — |
+| 14 | approved patterns leak a second event | 2 | 3 | 0 | Block | `ExtraReceiver OrderCancelled/stock/inventory` · `UnapprovedRoute OrderCancelled/stock/order.*` | — |
 | 15 | unused extra binding | 1 | 1 | 0 | Block | `ExtraBinding reports/refund.*` | — |
 | 16 | broader pattern, same receipt | 1 | 1 | 0 | Block | `ExtraBinding stock/order.*` · `MissingBinding stock/order.created` | — |
 | 17 | queue without a consumer | 1 | 0 | 1 | Block | `MissingReceiver OrderCreated/pending/inventory` · `NoListener OrderCreated/pending` | — |
@@ -30,3 +30,4 @@ Cycle members are sorted by name and do not imply traversal order.
 | 20 | self subscription | 1 | 1 | 0 | Review | — | orders |
 | 21 | three-service cycle with downstream reader | 3 | 4 | 0 | Review | — | billing, inventory, orders |
 | 22 | unapproved return route closes a cycle | 2 | 3 | 0 | Block | `ExtraBinding sales/stock.*` · `ExtraReceiver StockReserved/sales/orders` | inventory, orders |
+| 23 | approved pattern leaks an unsent event | 1 | 1 | 0 | Block | `NotObserved OrderCancelled` · `UnapprovedRoute OrderCancelled/stock/order.*` | — |

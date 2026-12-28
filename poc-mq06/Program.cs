@@ -43,6 +43,7 @@ try
         var observed = await experiment.Run(scenario);
         rows.Add(Evidence.Evaluate(scenario, observed));
     }
+    await services.StopAndVerifyDrained();
 }
 finally
 {

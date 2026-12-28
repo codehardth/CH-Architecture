@@ -36,32 +36,10 @@ public static class Evidence
     {
         if (snapshot.Publications.Length == 0) throw new InvalidOperationException("No publication evidence");
         var expected = snapshot.Publications.SelectMany(p => snapshot.Bindings
-            .Where(b => Matches(b.Pattern, p.Key)).Select(b => (p.Number, b.Queue))).ToHashSet();
+            .Where(b => Topic.Matches(b.Pattern, p.Key)).Select(b => (p.Number, b.Queue))).ToHashSet();
         if (snapshot.Receipts.Length != expected.Count ||
             !expected.SetEquals(snapshot.Receipts.Select(r => (r.Number, r.Queue))))
             throw new InvalidOperationException("Observed routing and message receipts disagree");
-    }
-
-    // Topic words are case-sensitive. A star consumes one word and a hash consumes zero or more.
-    private static bool Matches(string pattern, string key)
-    {
-        var words = key.Split('.');
-        var match = new bool[words.Length + 1];
-        match[0] = true;
-        foreach (var token in pattern.Split('.'))
-        {
-            if (token == "#")
-            {
-                for (var i = 1; i <= words.Length; i++) match[i] |= match[i - 1];
-            }
-            else
-            {
-                for (var i = words.Length; i > 0; i--)
-                    match[i] = match[i - 1] && (token == "*" || token == words[i - 1]);
-                match[0] = false;
-            }
-        }
-        return match[^1];
     }
 
     private static void AssertExpected(Case scenario, Decision actual)
@@ -78,7 +56,7 @@ public static class Evidence
         var passed = rows.Count(r => r.Decision.Verdict == "Pass");
         var blocked = rows.Count(r => r.Decision.Verdict == "Block");
         var review = rows.Count(r => r.Decision.Verdict == "Review");
-        if (passed != 7 || blocked != 12 || review != 3 || rows.Count != passed + blocked + review)
+        if (passed != 7 || blocked != 13 || review != 3 || rows.Count != passed + blocked + review)
             throw new InvalidOperationException("Incomplete ownership matrix");
 
         var report = new StringBuilder("""

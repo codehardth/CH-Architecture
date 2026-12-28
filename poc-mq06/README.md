@@ -4,7 +4,7 @@
 
 **ใครมีสิทธิ์ประกาศ event และใครควรได้รับ?** การทดลองนี้เทียบกติกาที่กำหนดไว้กับข้อความที่ Wolverine ส่งจริง เส้นทางที่ RabbitMQ ผูกไว้ และบริการที่รับข้อความใน handler ครบทั้งสามด้าน
 
-**ข้อค้นพบจากกรณีที่ 14** ทีมกำหนดให้ Inventory รับ `OrderCreated` และ Analytics รับ `OrderCancelled` แต่ queue ของ Inventory ผูกด้วย `order.*` ทำให้ได้รับทั้งสอง event แม้รายการ binding จะตรงกับที่อนุมัติทุกตัว การตรวจผู้รับแยกตาม event จึงเจอ `ExtraReceiver` ที่การเทียบรายการ binding อย่างเดียวมองข้าม
+**ข้อค้นพบจากกรณีที่ 14** ทีมกำหนดให้ Inventory รับ `OrderCreated` และ Analytics รับ `OrderCancelled` แต่ queue ของ Inventory ผูกด้วย `order.*` ทำให้ได้รับทั้งสอง event แม้รายการ binding จะตรงกับที่อนุมัติทุกตัว การตรวจผู้รับแยกตาม event จึงเจอ `ExtraReceiver` ที่การเทียบรายการ binding แบบตรงตัวมองข้าม และเมื่อเทียบ pattern กับ routing key ที่ประกาศไว้ ก็เจอ `UnapprovedRoute` ได้โดยไม่ต้องรอให้มีการส่ง `OrderCancelled` (กรณีที่ 23)
 
 ```mermaid
 flowchart TD
@@ -26,8 +26,10 @@ The [fixture](Cases.cs) supplies a declared owner, exact routing key and approve
 | Decision | When the experiment returns it |
 |---|---|
 | Pass | All exercised events match their declarations, bindings and recipients, with no observed cycle. |
-| Block | A publisher, event, key, binding or recipient is unauthorized or missing. A message retained on a queue with no consumer also blocks. |
+| Block | A publisher, event, key, binding or recipient is unauthorized or missing. An approved pattern that matches the key of an event not approved for that queue also blocks. A message retained on a queue with no consumer also blocks. |
 | Review | An event in the contract was not exercised, or the observed graph contains a cycle with no blocking finding. |
+
+`UnapprovedRoute` compares each approved binding with every declared routing key, so it needs no traffic. Case 23 uses the rules and bindings of case 14 without publishing `OrderCancelled` and still blocks. It covers declared events only. A broad pattern can still match keys that no contract mentions.
 
 An unobserved event leaves the ownership question open. Two messages from one publishing service still have one owner. A second service publishing the same event raises both `MultiplePublishers` and `WrongPublisher`. Findings take precedence over cycle review, and cycle members stay visible in the report.
 
@@ -37,7 +39,7 @@ An unobserved event leaves the ownership question open. Two messages from one pu
 2. [Install each case](Experiment.cs) on a fresh run-specific exchange. Read its queue bindings through the [RabbitMQ HTTP API](https://www.rabbitmq.com/docs/http-api-reference) before and after the probe. A changed snapshot invalidates the run.
 3. Publish with [Wolverine topic routing](https://wolverinefx.net/guide/messaging/broadcast-to-topic). An observation queue bound to `#` captures the source header, routing key, message ID and probe body. This keeps publications visible even with no business route. Its binding and receipts are excluded from business findings.
 4. Match handler calls by message ID, source and body. A marker sent directly to each listener marks the end of the batch. Read retained messages separately from the idle queue. The runner verifies consumer counts and checks for residual messages.
-5. [Check coverage](Evidence.cs) by matching topic patterns against the actual routing keys. A star consumes one word and a hash consumes zero or more. Overlapping bindings to one queue should yield one copy. Missing or duplicate observations fail the experiment before policy evaluation.
+5. [Check coverage](Evidence.cs) by matching topic patterns against the actual routing keys. A star consumes one word and a hash consumes zero or more. Overlapping bindings to one queue should yield one copy. Missing or duplicate observations fail the experiment before policy evaluation. The policy uses the same [matcher](Topic.cs), so these deliveries also test it against the broker.
 6. [Evaluate](Policy.cs) declared rules against observed facts. Compare exact finding codes, subjects and cycle membership with the case expectations. Save stable publication numbers and queue aliases in place of random IDs.
 
 ## Which cycles deserve review?
@@ -76,7 +78,7 @@ dotnet run -c Release --no-build -- --check
 docker compose down -v
 ```
 
-Both checks should print `Verified 22 scenarios. Pass 7, Block 12, Review 3.` CI expects each intentional violation and review to be identified. Use `--write` only to refresh reviewed evidence from a live run. It runs the same case assertions before writing.
+Both checks should print `Verified 23 scenarios. Pass 7, Block 13, Review 3.` CI expects each intentional violation and review to be identified. Use `--write` only to refresh reviewed evidence from a live run. It runs the same case assertions before writing.
 
 ## Scope
 
