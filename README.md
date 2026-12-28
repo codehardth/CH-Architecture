@@ -109,6 +109,7 @@ flowchart LR
 | [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](poc-mq01/results/outcomes.md) |
 | [POC-MQ02 · Message contracts](poc-mq02/README.md) | Which message changes fail during a rolling deployment even when both same-version pairs pass? | Node 24 | [53 scenarios](poc-mq02/results/outcomes.md) |
 | [POC-MQ03 · Outbox and inbox](poc-mq03/README.md) | Which transaction boundaries protect orders and inventory when a worker dies? | Python 3.12 + PostgreSQL 17 + RabbitMQ 4 | [23 scenarios](poc-mq03/results/outcomes.md) |
+| [POC-MQ04 · Consumer idempotency](poc-mq04/README.md) | When can a Wolverine consumer repeat a reservation despite deduplication? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [20 scenarios](poc-mq04/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
@@ -193,6 +194,8 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 
 ### Messaging track
 
+Use Wolverine as the primary .NET messaging framework from MQ04 onward. Keep delivery and business invariants independent of the transport and compare the observed configuration with [Discovery](#architecture-discovery-track).
+
 Keep broker access in Infrastructure. Core returns decisions and event data. Shell coordinates adapters. Use compiler evidence for dependency checks, contract comparisons for compatibility and failure tests for delivery guarantees.
 
 | Stage | Experiment | Priority | Research question |
@@ -200,13 +203,48 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | [POC-MQ01](poc-mq01/README.md) | Messaging dependencies and FCIS boundaries | Critical | Can C# and TypeScript distinguish direct SDK use, forbidden dependencies and unresolved dispatch from data-only events? |
 | [POC-MQ02](poc-mq02/README.md) | Message contracts and schema compatibility | Critical | [53 scenarios](poc-mq02/results/outcomes.md) extend [POC-11](poc-11/README.md). Cross-version checks caught 24 incompatibilities missed by checking the baseline and target pairs alone. |
 | [POC-MQ03](poc-mq03/README.md) | Transactional outbox and inbox | Critical | [23 scenarios](poc-mq03/results/outcomes.md) exercised local commits, publisher confirms and consumer acknowledgements. All six broken controls were detected. POC-DB06 covers the broader transaction study. |
-| POC-MQ04 | Consumer idempotency and deduplication | Critical | Can duplicate or concurrent deliveries repeat a business effect? |
+| [POC-MQ04](poc-mq04/README.md) | Consumer idempotency and deduplication | Critical | [20 scenarios](poc-mq04/results/outcomes.md) detected six broken controls. A receipt committed with the reservation prevented duplicate effects under concurrent delivery and a retry after commit. Wolverine's own SQL transaction also prevented duplicates but did not detect changed units. |
 | POC-MQ05 | Retries, acknowledgements and dead letters | High | When do consumers acknowledge, retry or isolate a message that repeatedly fails? |
 | POC-MQ06 | Event ownership and service topology | High | Do observed publishers, subscribers and routes match declared ownership? Which cycles need review? |
 | POC-MQ07 | Ordering and concurrency | High | Which per-key ordering guarantees survive parallel workers, retries and rebalancing? |
 | POC-MQ08 | Sagas and distributed transactions | High | Do timeouts, late replies and compensations preserve business invariants? |
 | POC-MQ09 | Event-driven architecture drift | High | Which changes to code, routing and permissions introduce undeclared message flows? |
 | POC-MQ10 | Failure injection and recovery | High | What happens to pending, duplicated and in-flight messages during crashes, outages and replay? |
+
+### Identity and access management track
+
+Use Keycloak as the first identity provider. Express required access as conventions and reviewed exceptions. Compare those requirements with [discovered evidence](#architecture-discovery-track) from the application and the provider. Keep provider-specific extraction in adapters. Use runtime tests where static evidence cannot establish enforcement.
+
+| Stage | Experiment | Priority | Research question |
+|---|---|---|---|
+| POC-IAM01 | Authentication boundary and JWT validation | Critical | Which entry points enforce the expected scheme, signature, issuer, audience and lifetime checks? |
+| POC-IAM02 | Endpoint authorization coverage | Critical | Does each route enforce the required policy after group, fallback and anonymous-access rules are applied? |
+| POC-IAM03 | Keycloak configuration and role mapping | Critical | Do realm roles, client roles, composites and claim mappers grant the intended application permissions? |
+| POC-IAM04 | Cross-layer permission consistency | Critical | Can a caller reach the same use case through an API or a message handler with weaker authorization? |
+| POC-IAM05 | Resource ownership and authorization | Critical | Can a user with the right action permission access another owner's resource? |
+| POC-IAM06 | Multi-tenant isolation | Critical | Can a conflicting tenant in a route, token or message cross the storage boundary? |
+| POC-IAM07 | Service-to-service authorization | High | Are service accounts limited to the intended audiences, scopes and operations? |
+| POC-IAM08 | OAuth 2.0 and OIDC client configuration | High | Do grants, redirect URIs, PKCE and client authentication match each client type? |
+| POC-IAM09 | Privilege escalation and permission drift detection | High | Which changes to roles, groups or mappers expand effective access without approval? |
+| POC-IAM10 | Runtime policy validation with Keycloak | High | Do real tokens from an isolated realm produce the expected allow, challenge and forbid outcomes? |
+| POC-IAM11 | Fine-grained authorization and ABAC | High | Do subject, resource and environment attributes enforce the expected decisions, including missing attributes? |
+| POC-IAM12 | Identity provider abstraction | Medium | Can a second provider supply equivalent evidence while keeping unsupported capabilities visible? |
+
+### Architecture discovery track
+
+Collect observed facts separately from the rules that define expected behavior. Start with ASP.NET Core, Keycloak, RabbitMQ and Wolverine. Derive defaults from conventions so teams maintain exceptions without listing every endpoint in YAML. Record provenance and surface unresolved or missing evidence for review.
+
+| Stage | Experiment | Priority | Research question |
+|---|---|---|---|
+| POC-DISC01 | Unified architecture discovery model | Critical | Can a common model represent endpoints, identities, handlers, resources and relationships with source locations and confidence? |
+| POC-DISC02 | ASP.NET Core endpoint discovery | Critical | Can controller and minimal API metadata reveal routes, inherited policies, fallback rules and anonymous overrides? |
+| POC-DISC03 | Keycloak configuration discovery | Critical | Can a redacted realm export or read-only adapter recover clients, roles, scopes and mappings without storing secrets? |
+| POC-DISC04 | RabbitMQ topology discovery | Critical | Can exchanges, queues, bindings and dead-letter routes be reconciled with deployed topology? |
+| POC-DISC05 | Wolverine and MassTransit discovery | High | Which publishers, handlers, routes and durability settings can Wolverine expose? Can a legacy MassTransit adapter supply the same facts? |
+| POC-DISC06 | Convention and exception resolution | Critical | Can defaults plus scoped exceptions with owners and expiry dates resolve requirements and flag ambiguity? |
+| POC-DISC07 | Cross-source architecture matching | Critical | Can we match required permissions to routes and roles, and message contracts to handlers and queues, without silently dropping unmatched facts? |
+| POC-DISC08 | Architecture snapshot and drift detection | High | Can CI distinguish material changes from unstable identifiers and incomplete snapshots? |
+| POC-DISC09 | OPA vs CH policy engine benchmark | Medium | How do identical facts and policies compare on correctness, explainability, execution cost and maintenance? |
 
 ### SonarQube Community Build track
 
