@@ -6,7 +6,7 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 
 | Code or symptom | What to check |
 |---|---|
-| `FC012` | Look at the API or write it points to. Pass the value in, or return a result for the Shell to act on |
+| `FC012` | Review the [clock guidance](#clock-read) or inspect the API or write it points to. Pass the value in, or return a result for the Shell to act on |
 | `FC012U` | For example `f()`, where the caller supplies a `Func<int>`. Find out what the callback does, and pass its result in if you can. `unresolved: block` turns findings that need review into a block |
 | `FC012M` | In Pragmatic, check whether changing the entity affects other users of it or breaks its rules |
 | `FC012G` | Check the name and number of findings of the [source generator](#generated-code) before accepting it |
@@ -28,6 +28,33 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 | `GATE003` | Review the policy diff, including comments and line endings. A changed rule can hide findings or report old ones as added. See [how to read a gate result](ci-cd.md#pull-request-gate) |
 | `DASH001` | The [team manifest](dashboard.md#contract) is unreadable or contradicts itself. Fix it first, because no dashboard is written |
 | `DASH002` | One report is missing, damaged or from another revision. The message names the reason. Generate that report again or correct its manifest entry |
+
+<a id="clock-read"></a>
+## FC012 clock reads
+
+`check` and `gate` can explain a direct clock read in hand-written Core code. For example, if `Order.IsDue` reads `DateTime.UtcNow`, Roslyn identifies the property and the containing member. The decision may change at the cutoff. The analyzer cannot determine whether this path runs or which boundary the business intends.
+
+For an inclusive UTC cutoff, move the read to the caller and pass the instant as data.
+
+```csharp
+// Core
+public static bool IsDue(DateTime cutoff, DateTime nowUtc) => nowUtc >= cutoff;
+
+// Shell, inside the calling method
+var due = Order.IsDue(cutoff, DateTime.UtcNow);
+```
+
+Use fixed instants one tick before, at and after the cutoff. This example should return `false`, `true`, `true`. Check whether your rule includes equality before copying it.
+
+| Property | What to verify with the caller |
+|---|---|
+| `DateTime.UtcNow`, `DateTimeOffset.UtcNow` | Pass the UTC instant once per decision and preserve its type. |
+| `DateTime.Now`, `DateTimeOffset.Now` | Confirm the required zone and offset. Test the same instant under different host zones. |
+| `DateTime.Today` | Pass the intended business date. Test both sides of local midnight when the UTC date differs. |
+
+Read `diagnostics[].guidance` in JSON or `runs[].results[].properties.guidance` in SARIF. The optional fields are `category`, `member`, `operation`, `evidence`, `possibleImpact`, `suggestedFix`, `example` and `suggestedTest`. The existing rule, message, location, severity and exit code still apply. The CLI, HTML, dashboard and VS Code Problems display these suggestions without editing the source. A grouped entry describes the first occurrence only.
+
+The guidance uses resolved symbols. Generated code, unresolved dispatch and references inside `nameof` get no clock advice. A policy finding can still appear for `nameof`. Older reports without guidance remain readable. Baseline identities and allowed exceptions are unchanged.
 
 <a id="large-reports"></a>
 ## Reports with thousands of findings

@@ -41,6 +41,20 @@ function command(tool, action, policy) {
   throw new Error('Select local or global for chArchitecture.tool.')
 }
 
+function validGuidance(d) {
+  return d.guidance == null || (d.id === 'FC012' &&
+    ['category', 'member', 'operation', 'evidence', 'possibleImpact', 'suggestedFix', 'example', 'suggestedTest']
+      .every(key => typeof d.guidance[key] === 'string' && d.guidance[key].trim()))
+}
+
+function guidanceText(guide) {
+  if (!guide) return ''
+  return ['','', [guide.category, guide.member, guide.operation].join(' · '),
+    'Evidence · ' + guide.evidence, 'Possible impact · ' + guide.possibleImpact,
+    'Suggested fix · ' + guide.suggestedFix, 'Example · ' + guide.example,
+    'Suggested test · ' + guide.suggestedTest].join('\n')
+}
+
 function parse(stdout, exit, action, policy) {
   let doc
   try { doc = JSON.parse(stdout) } catch { /* Report the same error for missing and malformed JSON. */ }
@@ -52,7 +66,7 @@ function parse(stdout, exit, action, policy) {
       ? doc.operation === 'validate' && [0, 2].includes(exit) && !doc.covered.length
       : !doc.operation && (exit === 2 || doc.covered.length > 0)) &&
     Array.isArray(doc.diagnostics) && (exit === 0 ? !doc.diagnostics.length : doc.diagnostics.length > 0) &&
-    doc.diagnostics.every(d => d && typeof d.id === 'string' && d.id && typeof d.message === 'string' &&
+    doc.diagnostics.every(d => d && validGuidance(d) && typeof d.id === 'string' && d.id && typeof d.message === 'string' &&
       ['warning', 'error'].includes(d.severity) && (d.file == null || typeof d.file === 'string') &&
       [d.line, d.column].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 2147483647) &&
       (d.count == null || Number.isSafeInteger(d.count) && d.count > 0))
@@ -138,7 +152,7 @@ async function locations(root, policy, diagnostics) {
       line: located && d.line ? d.line - 1 : 0,
       column: located && d.line && d.column ? d.column - 1 : 0,
       id: d.id, severity: d.severity,
-      message: prefix + d.message + (d.count ? ' (' + d.count + ' occurrences, first location)' : '')
+      message: prefix + d.message + (d.count ? ' (' + d.count + ' occurrences, first location)' : '') + guidanceText(d.guidance)
     })
   }
   return entries

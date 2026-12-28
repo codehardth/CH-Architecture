@@ -182,7 +182,8 @@ def exercise(app, feed, major):
     report = gate(base, code=1, counts=(1, 1, 0))
     issue, = report["diagnostics"]
     assert issue["id"] == "FC012" and issue["file"] == "Domain/เวลา.cs" and issue["line"] == 1
-    assert "anchor" not in issue
+    assert "anchor" not in issue and "clock" not in issue
+    assert issue["guidance"]["member"] == "Clock.Day()" and issue["guidance"]["operation"] == "System.DateTime.UtcNow"
     assert git("status", "--porcelain") == state and git("rev-parse", "HEAD") == duplicate
     assert policy.read_text() == "invalid working tree" and source.read_text() == "public class Clean {}"
     assert build_outputs() == outputs and not (app / "obj").exists()
@@ -199,6 +200,7 @@ def exercise(app, feed, major):
     sarif = json.loads(run(tool, "gate", "--base", shifted, "--head", duplicate, "--format", "sarif", code=1))["runs"][0]
     assert sarif["properties"]["gate"]["head"] == duplicate and sarif["properties"]["operation"] == "gate"
     assert [d["ruleId"] for d in sarif["results"]] == ["FC012"]
+    assert sarif["results"][0]["properties"]["guidance"] == issue["guidance"]
     assert sarif["results"][0]["locations"][0]["physicalLocation"]["region"]["startLine"] == 1
     assert sarif["invocations"][0]["exitCode"] == 1
 

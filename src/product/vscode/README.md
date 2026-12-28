@@ -2,6 +2,8 @@
 
 Open a trusted repository folder, run **CH.Architecture: Check Architecture** and select a rule in **Problems** to jump to the source. For example, `FC012` on `DateTime.UtcNow` in Core means the caller should read the clock and pass the value into Core.
 
+With a matching CLI, clock findings include the containing member, evidence, possible impact, a fix, an example and a boundary test in the diagnostic message. Check the caller's time zone and cutoff semantics before applying the example. The extension does not edit the project.
+
 ## Set up
 
 1. Install VS Code 1.92 or later and a .NET SDK supported by the project. Download the **CH-Architecture-vscode** artifact from the [product workflow](https://github.com/codehardth/CH-Architecture/actions/workflows/product.yml). Extract it and run **Extensions: Install from VSIX…** with the included VSIX.

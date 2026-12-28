@@ -80,7 +80,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     }
 
     static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, ISymbol owner, Location? location, string why, string detail,
-        string? selfType = null, string? identity = null)
+        string? selfType = null, string? identity = null, string? clock = null)
     {
         var properties = ImmutableDictionary<string, string?>.Empty;
         if (Option(options, "ChArchBaseline", out var mode) && mode == "true")
@@ -98,6 +98,10 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         }
         if (!generated)
         {
+            // Attach the symbol resolved by Roslyn. Keep the baseline identity and message stable.
+            if (clock != null)
+                properties = properties.Add("chClock", clock)
+                    .Add("chClockMember", owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat));
             if (selfType != null) properties = properties.Add("chSelfType", selfType);
             return Diagnostic.Create(d, location, Option(options, "ChArchAdvisory", out _) ? DiagnosticSeverity.Info : d.DefaultSeverity,
                 null, properties.IsEmpty ? null : properties, why, detail);
@@ -186,6 +190,23 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
     }
 
+    // A reference in nameof does not read the clock. A same-named member in the
+    // application is not evidence of a framework API, even if policy blocks it.
+    static bool IsClockRead(IOperation op, ISymbol member, Compilation compilation)
+    {
+        if (op is not IPropertyReferenceOperation property ||
+            member is not IPropertySymbol { IsStatic: true, Name: "Now" or "UtcNow" or "Today" } ||
+            !SymbolEqualityComparer.Default.Equals(member, property.Property)) return false;
+        for (var parent = op.Parent; parent != null; parent = parent.Parent)
+            if (parent is INameOfOperation) return false;
+
+        var type = member.ContainingType;
+        return type.SpecialType == SpecialType.System_DateTime ||
+            type.ToDisplayString() == "System.DateTimeOffset" &&
+            SymbolEqualityComparer.Default.Equals(type.ContainingAssembly,
+                compilation.GetSpecialType(SpecialType.System_DateTime).ContainingAssembly);
+    }
+
     static void Check(OperationAnalysisContext c)
     {
         var op = c.Operation;
@@ -245,7 +266,11 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (PureApi.IsFailure(member))
             { if (PureApi.Doubt(op,member) is { } custom) Flag(Review,custom,display); return; }
             if (Forbidden(ns,type,member.Name))
-            { Flag(Block,"Restricted API",display); return; }
+            {
+                c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
+                    "Restricted API", display, clock: IsClockRead(op, member, c.Compilation) ? display : null));
+                return;
+            }
             if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
             { Flag(Block,"Mutable global read",display); return; }
             if (op is IPropertyReferenceOperation { Property.Name:"Key" } key && PureApi.IsGrouping(key.Instance)) return;

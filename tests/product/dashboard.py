@@ -26,6 +26,7 @@ def browser_test(path, expected):
         assert rows.count() == 1
         rows.locator("summary").click()
         assert "ProductProbe.cs" in rows.inner_text()
+        assert "Suggested test" in rows.inner_text() and "System.DateTime.UtcNow" in rows.inner_text()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.fill("#query", "no-match")
         assert page.is_visible("#empty")

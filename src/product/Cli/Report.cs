@@ -37,6 +37,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
                     level = d.Severity,
                     message = new { text = d.Message },
                     occurrenceCount = d.Count,
+                    properties = d.Guidance == null ? null : new { guidance = d.Guidance },
                     locations = d.File == null ? null : new[]
                     {
                         new
@@ -81,6 +82,15 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
         {
             var location = d.File == null ? "" : d.Line <= 0 ? $"{d.File}: " : $"{d.File}({d.Line},{d.Column}): ";
             Console.WriteLine($"{location}{d.Severity} {d.Id}: {d.Message}{(d.Count > 1 ? $" (first of {d.Count} in this file)" : "")}");
+            if (d.Guidance is { } guide)
+            {
+                Console.WriteLine($"  {guide.Category} · {guide.Member} · {guide.Operation}");
+                Console.WriteLine($"  Evidence · {guide.Evidence}");
+                Console.WriteLine($"  Possible impact · {guide.PossibleImpact}");
+                Console.WriteLine($"  Suggested fix · {guide.SuggestedFix}");
+                Console.WriteLine($"  Example · {guide.Example}");
+                Console.WriteLine($"  Suggested test · {guide.SuggestedTest}");
+            }
         }
         foreach (var g in Generated ?? [])
             if (g.Accepted) Console.WriteLine($"accepted FC012G: {g.Generator}, {g.Findings} findings, {g.Forbidden} forbidden operations");

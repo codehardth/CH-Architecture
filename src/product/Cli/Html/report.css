@@ -61,6 +61,12 @@ dd{margin:0}
 .counts{justify-content:space-around;flex-wrap:wrap;padding:12px 18px}
 .counts b{margin-left:6px}
 footer{padding:10px 0 30px;font-size:13px}
+.guidance{margin-top:14px;border-left:3px solid var(--accent);background:#f1f8f7;padding:14px 16px;font-size:14px}
+.guidance strong{display:block;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.guidance code{display:block;margin-top:6px;font-size:13px;white-space:pre-wrap}
+.guidance p{margin-top:9px}
+.guidance b{margin-right:5px}
+.guidance .example{background:#142b41;color:#d9fbf5;border-radius:6px;padding:10px 12px}
 @media(max-width:650px){
  .wrap{width:calc(100% - 28px)}.heading{margin-top:24px;flex-direction:column}
  .brand{font-size:15px;gap:6px}#download{padding:7px;font-size:12px}

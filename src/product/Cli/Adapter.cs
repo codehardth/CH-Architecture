@@ -151,7 +151,8 @@ internal static class Adapter
         Diagnostic[] findings = [.. Findings(policy, receipt), .. Dependencies(policy, receipt)];
         var decision = Decide(policy.Unresolved, findings);
         string[] covered = policy.AllowedProjects == null ? result.Covered : [.. result.Covered, "AR004"];
-        return new(decision.Status, decision.Exit, policy.Project, covered, findings,
+        // Expand advice only after deciding and grouping. Keep repeated prose out of the bounded receipt.
+        return new(decision.Status, decision.Exit, policy.Project, covered, [.. findings.Select(Guidance.Enrich)],
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
                 new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))],
             policy.ReviewEntities.Length == 0 ? null : new Purity("pragmatic", receipt.BuildExit),
