@@ -93,6 +93,7 @@ internal static class DashboardHtml
             output.Write($"<div class=\"issue\"><b>{Text(d.Id)}</b> {Text(d.Severity)} &middot; {Text(d.Message)}");
             if (d.Count > 1) output.Write($" &times; {d.Count}");
             if (location.Length > 0) output.Write($"<code>{Text(location)}</code>");
+            WriteGuidance(output, d);
             output.Write("</div>");
         }
         foreach (var e in r.Exceptions ?? []) output.Write($"<div class=\"issue\">Exception &middot; {Text(e.ToString())}</div>");

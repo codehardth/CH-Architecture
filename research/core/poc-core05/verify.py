@@ -547,6 +547,13 @@ def main():
             report.pop(key)
         if args.feed:
             previous["regressions"].remove("build-version")
+            # External feeds can contain the original CLI or the product CLI.
+            # The product consumer test also requires this extension to be present.
+            if "guidance" in block["diagnostics"][0]:
+                expected = HERE.parents[2] / "tests/product/clock-guidance.json"
+                previous["sequence"][1]["diagnostics"][0]["guidance"] = json.loads(
+                    expected.read_text(encoding="utf-8")
+                )
         require(previous == report, "Unexpected change to installation evidence")
 
 

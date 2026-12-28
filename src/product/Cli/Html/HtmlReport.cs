@@ -145,9 +145,27 @@ internal static class HtmlReport
                 """);
             if (d.SelfType != null) output.Write($"<small>Type &middot; <code>{Text(d.SelfType)}</code></small>");
             if (d.Count is { } count) output.Write($"<small>Occurrences &middot; {count}</small>");
+            WriteGuidance(output, d);
             output.Write("</div></article>");
         }
         output.Write("</div></section>");
+    }
+
+    internal static void WriteGuidance(TextWriter output, Diagnostic diagnostic)
+    {
+        if (diagnostic.Guidance is not { } guide) return;
+        var sample = diagnostic.Count > 1 ? "First occurrence · " : "";
+        output.Write($"""
+            <div class="guidance">
+            <strong>{Text(sample)}{Text(guide.Category)}</strong>
+            <code>{Text(guide.Member)} &rarr; {Text(guide.Operation)}</code>
+            <p><b>Evidence</b> {Text(guide.Evidence)}</p>
+            <p><b>Possible impact</b> {Text(guide.PossibleImpact)}</p>
+            <p><b>Suggested fix</b> {Text(guide.SuggestedFix)}</p>
+            <code class="example">{Text(guide.Example)}</code>
+            <p><b>Suggested test</b> {Text(guide.SuggestedTest)}</p>
+            </div>
+            """);
     }
 
     private static void Projects(TextWriter output, ProjectEdges[] projects)

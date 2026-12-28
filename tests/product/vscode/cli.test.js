@@ -33,7 +33,7 @@ test('reject malformed, mismatched and incomplete results instead of reporting a
     assert.throws(() => read({ ...pass, ...change }))
   }
   const block = { ...pass, status: 'block', exit: 1 }
-  for (const change of [{ line: -1 }, { column: 0.1 }, { severity: 'bad' }, { message: {} }]) {
+  for (const change of [{ line: -1 }, { column: 0.1 }, { severity: 'bad' }, { message: {} }, { id: 'FC012', guidance: {} }]) {
     assert.throws(() => read({ ...block, diagnostics: [{ ...issue, ...change }] }, 1))
   }
   assert.throws(() => read(block, 1))
@@ -90,4 +90,29 @@ test('stop the whole process tree on cancellation and timeout, and explain a mis
   await assert.rejects(run(root, 'global', 'check', policy, AbortSignal.abort()), /cancelled/)
   process.env.PATH = path.join(root, 'empty')
   await assert.rejects(run(root, 'global', 'check', policy), /Cannot start ch-arch.*PATH/)
+})
+
+test('clock guidance follows its finding and older reports keep the original message', async () => {
+  const guidance = {
+    category: 'clock-read', operation: 'System.DateTime.Now', member: 'Order.Read()',
+    evidence: 'Static read', possibleImpact: 'Zone drift', suggestedFix: 'Move to Shell',
+    example: 'Read(DateTime now)', suggestedTest: 'Test the cutoff'
+  }
+  const old = { ...issue, id: 'FC012', file: undefined,
+    message: 'Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell' }
+  const report = { ...pass, status: 'block', exit: 1, diagnostics: [{ ...old, guidance }, old] }
+  const parsed = parse(JSON.stringify(report), 1, 'check', policy)
+  for (const invalid of [
+    { ...old, guidance, id: 'FC012U' }, { ...old, clock: {} },
+    { ...old, guidance, severity: 'warning' },
+    { ...old, guidance, message: old.message.replace(guidance.operation, 'System.Guid.NewGuid()') },
+    { ...old, guidance: { ...guidance, operation: 'System.DateTime.UtcNow' } },
+    ...[{ member: ' ' }, { category: 'other' }, { operation: 'System.DateTimeOffset.Today' }]
+      .map(change => ({ ...old, guidance: { ...guidance, ...change } }))
+  ]) {
+    assert.throws(() => parse(JSON.stringify({ ...report, diagnostics: [invalid] }), 1, 'check', policy))
+  }
+  const [first, second] = await locations(tmpdir(), policy, parsed.diagnostics)
+  for (const value of Object.values(guidance)) assert.ok(first.message.includes(value))
+  assert.equal(second.message, old.message)
 })

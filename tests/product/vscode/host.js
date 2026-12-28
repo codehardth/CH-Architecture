@@ -24,6 +24,8 @@ exports.run = async () => {
   await until(() => findings(code).length === 1)
   const [issue] = findings(code)
   assert.equal(issue.code, 'FC012')
+  for (const value of ['clock-read', 'Pricing.Price(int)', 'System.DateTime.UtcNow', 'Roslyn',
+    'Possible impact', 'Suggested fix', 'IsDue(', 'Suggested test']) assert.ok(issue.message.includes(value), value)
   assert.equal(issue.severity, DiagnosticSeverity.Error)
   assert.deepEqual([issue.range.start.line, issue.range.start.character], [1, 36])
   await invoke('openPolicy')

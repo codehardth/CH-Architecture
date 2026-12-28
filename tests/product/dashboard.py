@@ -26,6 +26,7 @@ def browser_test(path, expected):
         assert rows.count() == 1
         rows.locator("summary").click()
         assert "ProductProbe.cs" in rows.inner_text()
+        assert "Suggested test" in rows.inner_text() and "System.DateTime.UtcNow" in rows.inner_text()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.fill("#query", "no-match")
         assert page.is_visible("#empty")
@@ -102,6 +103,25 @@ def exercise(folder, tool, reports):
     gate["gate"]["total"]["existing"] = 2
     save("existing.json", gate)
     assert run([dict(review, file="existing.json")], 0)["added"] == 0
+
+    # Validate optional guidance at import. Old reports have no extension.
+    probe = read(block["file"])
+    clock = next(d for d in probe["diagnostics"] if "guidance" in d)
+    guide = clock.pop("guidance")
+    save(block["file"], probe)
+    assert run([block], 1)["added"] == 2
+    assert guide["operation"] == "System.DateTime.UtcNow"
+    for extra in [dict(clock={}), dict(guidance={}), dict(guidance=guide, id="FC012U"),
+                  dict(guidance=guide, severity="warning"),
+                  dict(guidance=guide, message=clock["message"].replace(guide["operation"], "System.Guid.NewGuid()")),
+                  dict(guidance=dict(guide, operation="System.DateTime.Now")),
+                  dict(guidance=dict(guide, member=" ")), dict(guidance=dict(guide, category="other")),
+                  dict(guidance=dict(guide, operation="System.DateTimeOffset.Today"))]:
+        bad = dict(probe, diagnostics=[dict(d, **extra) if d is clock else d for d in probe["diagnostics"]])
+        save(block["file"], bad)
+        damaged = run([block], 2)["repositories"][0]["reports"][0]["report"]
+        assert damaged["diagnostics"][0]["id"] == "DASH002"
+    save(block["file"], read(block["file"]))
 
     save("duplicate.json", read(core["file"]))
     for bad in [[], [core, core], [core, dict(core, file="duplicate.json")],

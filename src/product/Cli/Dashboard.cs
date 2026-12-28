@@ -38,6 +38,7 @@ internal sealed record TeamResult(string Status, int Exit, RepositoryResult[] Re
 internal static class Dashboard
 {
     private const int MiB = 1024 * 1024;
+    internal const int ReportLimit = 16 * MiB;
     private static readonly JsonSerializerOptions Input = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase, AllowDuplicateProperties = false,
@@ -129,7 +130,7 @@ internal static class Dashboard
     {
         using var stream = File.OpenRead(path);
         var size = stream.Length;
-        if (size <= 0 || size > Math.Min(16 * MiB, remaining)) throw new InvalidDataException("Empty file or input limit exceeded.");
+        if (size <= 0 || size > Math.Min(ReportLimit, remaining)) throw new InvalidDataException("Empty file or input limit exceeded.");
         remaining -= (int)size;
         var data = new byte[size];
         stream.ReadExactly(data);
@@ -192,6 +193,7 @@ internal static class Dashboard
             r.Covered == null || !r.Covered.All(Label) || r.Diagnostics == null ||
             (r.Exit == 0) != (r.Diagnostics.Length == 0) ||
             r.Diagnostics.Any(d => d == null || !Label(d.Id) || string.IsNullOrWhiteSpace(d.Message) ||
+                d.Clock != null || d.Guidance?.ValidFor(d) == false ||
                 d.Severity is not ("error" or "warning") || d.Count <= 0 || d.Line < 0 || d.Column < 0 ||
                 r.Exit == 3 && d.Severity == "error") ||
             r.Exceptions?.Any(e => e == null || e.Key == null || !Label(e.Key.Rule) ||

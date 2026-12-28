@@ -80,7 +80,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     }
 
     static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, ISymbol owner, Location? location, string why, string detail,
-        string? selfType = null, string? identity = null)
+        string? selfType = null, string? identity = null, string? clockMember = null)
     {
         var properties = ImmutableDictionary<string, string?>.Empty;
         if (Option(options, "ChArchBaseline", out var mode) && mode == "true")
@@ -98,6 +98,9 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         }
         if (!generated)
         {
+            // Attach the symbol resolved by Roslyn. Keep the baseline identity and message stable.
+            if (clockMember != null)
+                properties = properties.Add("chClock", detail).Add("chClockMember", clockMember);
             if (selfType != null) properties = properties.Add("chSelfType", selfType);
             return Diagnostic.Create(d, location, Option(options, "ChArchAdvisory", out _) ? DiagnosticSeverity.Info : d.DefaultSeverity,
                 null, properties.IsEmpty ? null : properties, why, detail);
@@ -186,6 +189,34 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
     }
 
+    // Keep the original owner for policy and baseline identity. The guidance also
+    // identifies nested functions, whose bodies can execute long after the caller.
+    static string? ClockMember(OperationAnalysisContext context, ISymbol member)
+    {
+        if (context.Operation is not IPropertyReferenceOperation property ||
+            member is not IPropertySymbol { IsStatic: true, Name: "Now" or "UtcNow" or "Today" } ||
+            !SymbolEqualityComparer.Default.Equals(member, property.Property)) return null;
+        var dateTime = context.Compilation.GetSpecialType(SpecialType.System_DateTime);
+        var type = member.ContainingType;
+        if (!SymbolEqualityComparer.Default.Equals(type, dateTime) &&
+            !SymbolEqualityComparer.Default.Equals(type, dateTime.ContainingAssembly.GetTypeByMetadataName("System.DateTimeOffset")))
+            return null;
+
+        var nested = "";
+        for (var parent = property.Parent; parent != null; parent = parent.Parent)
+        {
+            if (parent is INameOfOperation) return null;
+            // Quoted lambdas describe an expression. A provider may translate the
+            // property instead of invoking the CLR getter at all.
+            if (parent is IConversionOperation { Type: INamedTypeSymbol { MetadataName: "Expression`1" } target } &&
+                SymbolEqualityComparer.Default.Equals(target.OriginalDefinition,
+                    context.Compilation.GetTypeByMetadataName("System.Linq.Expressions.Expression`1"))) return null;
+            if (parent is ILocalFunctionOperation local) nested = " / " + local.Symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) + nested;
+            if (parent is IAnonymousFunctionOperation) nested = " / anonymous function" + nested;
+        }
+        return context.ContainingSymbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) + nested;
+    }
+
     // Only the storage read is transparent. The receiver is visited independently.
     static bool TupleRead(IOperation op)
     {
@@ -272,7 +303,11 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (PureApi.IsFailure(member))
             { if (PureApi.Doubt(op,member) is { } custom) Flag(Review,custom,display); return; }
             if (Forbidden(ns,type,member.Name))
-            { Flag(Block,"Restricted API",display); return; }
+            {
+                c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
+                    "Restricted API", display, clockMember: ClockMember(c, member)));
+                return;
+            }
             if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
             { Flag(Block,"Mutable global read",display); return; }
             if (op is IPropertyReferenceOperation { Property.Name:"Key" } key && PureApi.IsGrouping(key.Instance)) return;

@@ -82,10 +82,20 @@ internal static class Adapter
                 exit = decision.Exit;
                 reply["status"] = decision.Status;
                 reply["covered"] = receipt.Rules;
-                reply["evidence"] = receipt;
                 var limit = baseline ? BaselineLimit : Limit;
-                if (Encode(reply).Length > limit) reply["evidence"] = receipt.Summarize();
-                if (Encode(reply).Length > limit)
+                bool Fits(Receipt candidate)
+                {
+                    reply["evidence"] = candidate;
+                    if (Encode(reply).Length <= limit) return true;
+                    // Optional advice must not force grouping or invalidate a baseline.
+                    if (!candidate.Diagnostics.Any(d => d.Clock != null)) return false;
+                    reply["evidence"] = candidate with
+                    {
+                        Diagnostics = [.. candidate.Diagnostics.Select(d => d with { Clock = null })]
+                    };
+                    return Encode(reply).Length <= limit;
+                }
+                if (!Fits(receipt) && !Fits(receipt.Summarize()))
                     throw new Problem("AR006", "Too many findings to report. " + string.Join(" and ", receipt.Diagnostics.CountBy(d => d.Id)
                         .Select(c => $"{c.Value} {c.Key}")) + $" in {receipt.Diagnostics.Select(d => d.File).Distinct().Count()} files.");
             }

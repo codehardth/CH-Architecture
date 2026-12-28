@@ -8,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
+import clock_guidance
 from html_report import Page
 
 
@@ -79,10 +80,18 @@ def exercise(root, feed, major):
     source.write_text(clean.replace("n * 100", "System.DateTime.UtcNow.Day"))
     blocked = check("block", 1, "FC012")
     issue = blocked["diagnostics"][0]
+    guide = issue["guidance"]
+    fixture = Path(__file__).with_name("clock-guidance.json")
+    expected = json.loads(fixture.read_text(encoding="utf-8"))
+    expect(guide == dict(expected, member="Pricing.Price(int)"), guide)
+    text = cli("check", code=1)
+    expect("block · " in text and "error FC012:" in text, text)
     page = Page(cli("check", "--format", "html", code=1))
     expect(page.doc == blocked and "Pricing.cs:1:" in page.visible, page.doc)
+    expect(all(value in page.visible and value in text for value in guide.values()), guide)
     expect((issue["file"], issue["line"]) == ("Pricing.cs", 1), issue)
     sarif = json.loads(cli("check", "--format", "sarif", code=1))["runs"][0]
+    expect(sarif["results"][0]["properties"]["guidance"] == guide, sarif)
     expect(sarif["results"][0]["ruleId"] == "FC012" and sarif["invocations"][0]["exitCode"] == 1, sarif)
     source.write_text(clean.replace("int n", "System.Func<int> f").replace("n * 100", "f()"))
     review = check("review", 3, "FC012U")
@@ -92,6 +101,8 @@ def exercise(root, feed, major):
     check("check-failed", 2, "AR006")
     project.write_bytes(original[0])
     check("pass", 0)
+    clock_guidance.exercise(source, cli, major)
+    source.write_text(clean)
     unified(app, cli, project, policy, source, clean, major)
     print(f"SDK {sdk}, {version}: init twice, pass, block, SARIF, review, version mismatch, repair and unified policies passed")
 
