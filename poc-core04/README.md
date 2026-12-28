@@ -72,7 +72,7 @@ CI runs the verifier without changing the snapshot. Use `python3 verify.py --rec
 
 Status and process exit must agree. CORE03 prioritizes `check-failed` (2), then `block` (1), `review` (3) and `pass` (0). A plugin failure supplies an empty coverage list and an evidence object. Other verdicts require all declared capabilities and [slot-specific evidence](Host/Coverage.cs). For example, a passing backend must show a successful build, matching policy and expected analyzer rules for all three layers, including FC012 and FC012U in Core. A compiler error may prevent downstream builds on a block. Core evidence remains mandatory and skipped layers must match the omissions. A project cycle (AR002) or inventory mismatch (AR003) blocks before any build, so the host accepts it without layer evidence.
 
-[Transport](Host/Transport.cs) limits stdout to 1 MiB, stderr to 64 KiB and elapsed time to 15 seconds for describe and 270 seconds for check. Malformed responses, duplicate fields, mismatched IDs, timeouts and missing executables produce a failed check. The host continues to the next slot.
+[Transport](Host/Transport.cs) limits stdout to 1 MiB unless the host raises it for a built-in plugin, stderr to 64 KiB and elapsed time to 15 seconds for describe and 270 seconds for check. Malformed responses, duplicate fields, mismatched IDs, timeouts and missing executables produce a failed check. The host continues to the next slot.
 
 ## Scope and trust
 

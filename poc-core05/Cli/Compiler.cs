@@ -5,11 +5,21 @@ namespace ChArch;
 
 internal sealed record Diagnostic(string Id, string Severity, string Message, string? File = null, int Line = 0, int Column = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    string? SelfType = null);
+    string? SelfType = null,
+    // Set only in a summarized report, where one entry stands for this many findings.
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    int? Count = null);
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
 internal sealed record Generator(string Name, int Findings, int Forbidden, Diagnostic First);
 internal sealed record Receipt(string Project, int BuildExit, string[] Rules, Diagnostic[] Diagnostics, Generator[] Generators,
-    Unmatched[] Unmatched);
+    Unmatched[] Unmatched, int Findings)
+{
+    // The first location per file and rule, with a count. Entity types stay apart because the policy treats them differently.
+    public Receipt Summarize() => this with
+    {
+        Diagnostics = [.. Diagnostics.GroupBy(d => (d.File, d.Id, d.Severity, d.SelfType)).Select(g => g.First() with { Count = g.Count() })]
+    };
+}
 // A name in the purity policy that no eligible class carries.
 internal sealed record Unmatched(string Name, string Reason);
 
@@ -227,6 +237,7 @@ internal static class Compiler
         }
         if ((exit != 0) != findings.Any(d => d.Severity == "error"))
             throw new Problem("AR006", "Build exit disagrees with analyzer results. Run dotnet build -c Release.");
-        return new(project, exit, Required, Sort(findings).ToArray(), [], [.. unmatched.OrderBy(u => u.Name, StringComparer.Ordinal)]);
+        return new(project, exit, Required, Sort(findings).ToArray(), [], [.. unmatched.OrderBy(u => u.Name, StringComparer.Ordinal)],
+            findings.Count);
     }
 }

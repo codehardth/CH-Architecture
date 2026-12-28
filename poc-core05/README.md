@@ -73,6 +73,10 @@ ch-arch check --format sarif > architecture.sarif
 
 JSON uses schema `ch.architecture/1`. SARIF 2.1.0 puts the decision in `runs[0].properties.status`, the exit in `invocations[0].exitCode` and findings in `results`. Locations are one-based. A rejected configuration has a SPEC or CLI code. Missing compiler telemetry or a resolved analyzer package version that differs from the CLI produces AR006. A suppression in source also produces AR006 with the file and first line for each rule. FC012G is described under [Generated code](#generated-code). Run `dotnet build -c Release` on the selected project to investigate restore or compiler failures.
 
+### Large reports
+
+A report lists every finding until it reaches 16 MiB. Beyond that it holds one entry per file and rule with a `count`, and a `summary` with the real totals. The decision and exit code stay the same. See [POC-14C](../poc-14c/README.md).
+
 ### Generated code
 
 Source generators write code that nobody in the application can fix. Their findings use FC012G, appear once per generator and leave a native build alone. The first check reports `review` with the generator, the number of findings and the first location.

@@ -11,6 +11,8 @@ def totals(strict, pragmatic):
                 report.get("covered") != ["FC012", "FC012U"] or
                 report.get("status") not in ("pass", "block", "review")):
             raise ValueError("Expected two completed checks")
+        if "summary" in report:
+            raise ValueError("A summarized report lists one entry per file and rule, so locations cannot be compared")
     if ("purity" in strict or pragmatic.get("purity", {}).get("profile") != "pragmatic" or
             strict["project"] != pragmatic["project"] or
             strict.get("generated") != pragmatic.get("generated")):

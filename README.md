@@ -100,7 +100,7 @@ The coordinator distinguishes pass (0), block (1), incomplete check (2) and huma
 | POC-14 | Real-world validation · High | Measure detection rates, false positives, coverage gaps and [installation effort](#five-minute-installation-goal) in existing applications. |
 | [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30) | Generated code and object initialization · Complete | Summarize generator output, retain counts for accepted generators, distinguish construction from mutation and verify physical source identity under `#line`. |
 | [POC-14B](poc-14b/README.md) | Entity mutation and purity profiles · Fixture verified | [24 cases](poc-14b/results/evidence.json) produced 25 findings in each profile. Pragmatic moved four to review and keeps ordinary builds working. Strict remains the default. |
-| POC-14C | Large reports · High | Preserve counts, locations and the strongest decision when reports exceed the process output limit. Test bounded transfer and incomplete results. |
+| [POC-14C](poc-14c/README.md) | Large reports · Fixture verified | [13 cases](poc-14c/results/evidence.json) keep the decision and counts past the old 1 MiB limit. Reports over 16 MiB become a summary per file and rule. Incomplete results never pass. |
 | [POC-14D](poc-14d/README.md) | Central package management and .NET 10 SDK · Verified | [20 cases](poc-14d/results/evidence.json) cover installation, restore and analyzer version checks on a runner with only .NET 10. |
 | POC-15 | AI agent integration | Can Claude Code and Codex use the same policy and diagnostic paths during edits and review? |
 

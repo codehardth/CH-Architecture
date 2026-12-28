@@ -30,7 +30,7 @@ internal static class Transport
         return output.ToArray();
     }
 
-    private static async Task<Response> Send(Plugin plugin, Request request, TimeSpan timeout)
+    private static async Task<Response> Send(Plugin plugin, Request request, TimeSpan timeout, int outputLimit)
     {
         var info = new ProcessStartInfo(plugin.Executable)
         {
@@ -45,7 +45,7 @@ internal static class Transport
         var token = deadline.Token;
         try
         {
-            var output = Read(child, child.StandardOutput.BaseStream, 1024 * 1024, token);
+            var output = Read(child, child.StandardOutput.BaseStream, outputLimit, token);
             var errors = Read(child, child.StandardError.BaseStream, 64 * 1024, token);
             await child.StandardInput.BaseStream.WriteAsync(request.Encode(), token);
             child.StandardInput.Close();
@@ -62,9 +62,9 @@ internal static class Transport
         try
         {
             var hello = Request.Create(job, hash, "describe");
-            Protocol.Describe(job, hello, await Send(job.Plugin, hello, limit ?? TimeSpan.FromSeconds(15)));
+            Protocol.Describe(job, hello, await Send(job.Plugin, hello, limit ?? TimeSpan.FromSeconds(15), job.OutputLimit));
             var check = Request.Create(job, hash, "check");
-            return Protocol.Accept(job, check, await Send(job.Plugin, check, limit ?? TimeSpan.FromSeconds(270)));
+            return Protocol.Accept(job, check, await Send(job.Plugin, check, limit ?? TimeSpan.FromSeconds(270), job.OutputLimit));
         }
         catch (Rejected e) { return Failure(e.Message); }
         catch (OperationCanceledException) { return Failure("timeout"); }

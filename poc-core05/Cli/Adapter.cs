@@ -8,6 +8,8 @@ namespace ChArch;
 internal static class Adapter
 {
     private const string Name = "ch.purity";
+    // Room for about 80,000 findings with short paths. The parent holds the whole reply in memory, so it stays bounded.
+    private const int Limit = 16 * 1024 * 1024;
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     // Validate the original build receipt before projecting it into the CLI policy report.
@@ -40,6 +42,8 @@ internal static class Adapter
             Pass => ("pass", 0), Review => ("review", 3), Block => ("block", 1), CheckFailed => ("check-failed", 2)
         };
 
+    private static byte[] Encode(object reply) => JsonSerializer.SerializeToUtf8Bytes(reply, JsonSerializerOptions.Web);
+
     // Run as a built-in ch.analyzer/1 child. No executable is selected by YAML.
     public static async Task<int> Serve()
     {
@@ -64,6 +68,10 @@ internal static class Adapter
                 reply["status"] = decision.Status;
                 reply["covered"] = receipt.Rules;
                 reply["evidence"] = receipt;
+                if (Encode(reply).Length > Limit) reply["evidence"] = receipt.Summarize();
+                if (Encode(reply).Length > Limit)
+                    throw new Problem("AR006", "Too many findings to report. " + string.Join(" and ", receipt.Diagnostics.CountBy(d => d.Id)
+                        .Select(c => $"{c.Value} {c.Key}")) + $" in {receipt.Diagnostics.Select(d => d.File).Distinct().Count()} files.");
             }
             catch (Exception e)
             {
@@ -78,7 +86,8 @@ internal static class Adapter
             }
         }
         else return 2;
-        Console.WriteLine(JsonSerializer.Serialize(reply, JsonSerializerOptions.Web));
+        using var output = Console.OpenStandardOutput();
+        output.Write(Encode(reply));
         return exit;
     }
 
@@ -99,11 +108,14 @@ internal static class Adapter
                     First: { Id: "FC012G", Severity: "warning", Line: > 0, Column: > 0, File.Length: > 0, Message.Length: > 0 } }) &&
                 value.Unmatched.All(u => u is { Reason.Length: > 0 } && policy.ReviewEntities.Any(e => e.Name == u.Name)) &&
                 value.Unmatched.DistinctBy(u => u.Name).Count() == value.Unmatched.Length &&
+                // Every finding is listed or counted.
+                value.Diagnostics.All(d => d.Count is null or > 0) &&
+                value.Diagnostics.Sum(d => (long)(d.Count ?? 1)) == value.Findings &&
                 (value.BuildExit != 0) == value.Diagnostics.Any(d => d.Severity == "error") &&
                 Decide(policy, value).Status == status, "purity-evidence");
             receipt = value;
         }
-        var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify), Hash(bytes));
+        var result = await Transport.Run(new Job("purity", plugin, Compiler.Required, policy, Verify, Limit), Hash(bytes));
         if (receipt == null)
         {
             if (result.Evidence is { } failure && failure.TryGetProperty("diagnostics", out var list) &&
@@ -116,6 +128,7 @@ internal static class Adapter
         return new(result.Check.Status, result.Check.Exit, policy.Project, result.Covered, Findings(policy, receipt),
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
                 new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))],
-            policy.ReviewEntities.Length == 0 ? null : new Purity("pragmatic", receipt.BuildExit));
+            policy.ReviewEntities.Length == 0 ? null : new Purity("pragmatic", receipt.BuildExit),
+            receipt.Diagnostics.Any(d => d.Count != null) ? new Summary(receipt.Findings, receipt.Diagnostics.Length) : null);
     }
 }
