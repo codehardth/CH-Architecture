@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Drift.Core.csproj" />
+    <ProjectReference Include="../../discovery/poc-disc01/Disc01.csproj" Aliases="DiscoveryLab" />
+    <PackageReference Include="WolverineFx.RabbitMQ" Version="7.4.3" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.3" />
+    <Compile Include="*.cs" />
+    <Compile Include="../poc-mq06/Broker.cs;../poc-mq06/Experiment.cs;../poc-mq06/Cases.cs;../poc-mq06/Services.cs" LinkBase="Lab" />
+  </ItemGroup>
+</Project>

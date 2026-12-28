@@ -1,0 +1,51 @@
+name: POC-MQ09 Wolverine architecture drift
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/messaging/poc-mq09/**'
+      - 'research/messaging/poc-mq06/*.cs'
+      - 'research/discovery/poc-disc01/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-mq09.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      rabbit:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: mq09
+          RABBITMQ_DEFAULT_PASS: mq09
+        ports:
+          - 5672/tcp
+          - 15672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: research/messaging/poc-mq09
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/messaging/poc-mq09/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Replay the policy from captured observations
+        run: dotnet run -c Release --no-build -- --replay
+      - name: Verify Wolverine traffic and RabbitMQ permissions against the drift matrix
+        env:
+          MQ09_MANAGEMENT_PORT: ${{ job.services.rabbit.ports[15672] }}
+          MQ09_AMQP: amqp://mq09:mq09@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+        run: dotnet run -c Release --no-build -- --check

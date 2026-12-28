@@ -59,7 +59,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 5 | [POC-DISC03 · Keycloak configuration](research/discovery/poc-disc03/README.md) | [Keycloak 26.8.4 round trip](research/discovery/poc-disc03/results/keycloak.json) preserved the synthetic application configuration. The wider realm needs review for unsupported mappers. |
 | 6 | [POC-IAM01 · Authentication boundary](research/iam/poc-iam01/README.md) | [132 requests and 47 controls](research/iam/poc-iam01/results/outcomes.md) check scheme selection and JWT validation without YAML. A separate Keycloak run exercises two audiences. |
 | 7 | [POC-IAM02 · Endpoint authorization](research/iam/poc-iam02/README.md) | [297 requests and 42 controls](research/iam/poc-iam02/results/outcomes.md) compare effective requirements with optional conventions and expiring exceptions. |
-| 8 | [POC-MQ09 · Architecture drift](#messaging-track) | Compare publisher, handler and broker observations with declared message flows. |
+| 8 | [POC-MQ09 · Architecture drift](research/messaging/poc-mq09/README.md) | [34 comparisons](research/messaging/poc-mq09/results/outcomes.md) combine Wolverine traffic and RabbitMQ bindings with 72 broker permission probes. |
 | 9 | [POC-MQ10 · Failure injection and recovery](#messaging-track) | Measure pending work and duplicate effects through outages, restarts and replay. |
 
 ### Research status
@@ -141,7 +141,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | [POC-MQ06](research/messaging/poc-mq06/README.md) | Event ownership and service topology | High | [23 scenarios](research/messaging/poc-mq06/results/outcomes.md) found an extra receiver even when all bindings were approved. Matching patterns against declared keys found the same leak without traffic. The policy blocked 13 scenarios and flagged unobserved events and cycles for review. |
 | [POC-MQ07](research/messaging/poc-mq07/README.md) | Ordering and concurrency | High | [24 scenarios](research/messaging/poc-mq07/results/outcomes.md) exposed out-of-order writes, lost future events and duplicate effects. Staging by order and version with a conditional update preserved the tested commit order. A missing predecessor still requires review. |
 | [POC-MQ08](research/messaging/poc-mq08/README.md) | Sagas and distributed transactions | High | [37 scenarios](research/messaging/poc-mq08/results/outcomes.md) caught a cancelled checkout with a retained charge and a stale failure that hid a successful refund. The guarded saga kept unknown outcomes pending and correlated compensation replies with their attempts. A payment reply that collided with the deadline needed a retry policy to survive. |
-| POC-MQ09 | Event-driven architecture drift | High | Which changes to code, routing and permissions introduce undeclared message flows? |
+| [POC-MQ09](research/messaging/poc-mq09/README.md) | Event-driven architecture drift | High | [Seven comparisons](research/messaging/poc-mq09/results/outcomes.md) passed MQ06 but blocked on permissions. Analytics could read the stock queue even when Inventory was the only observed recipient. A missing measurement left revocation unverified. |
 | POC-MQ10 | Failure injection and recovery | High | What happens to pending, duplicated and in-flight messages during crashes, outages and replay? |
 
 ### Identity and access management track
