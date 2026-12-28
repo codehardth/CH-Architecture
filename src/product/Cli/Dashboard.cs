@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Architecture.Policy;
@@ -50,20 +51,29 @@ internal static class Dashboard
 
     public static int Run(string[] args)
     {
-        if (args is not (["dashboard", "--input", _] or ["dashboard", "--input", _, "--format", "html" or "json"]))
+        var (input, format) = args switch
+        {
+            ["dashboard", "--input", var file] => (file, "html"),
+            ["dashboard", "--input", var file, "--format", "html" or "json"] => (file, args[4]),
+            ["dashboard", "--format", "html" or "json", "--input", var file] => (file, args[2]),
+            _ => (null, "")
+        };
+        if (input == null)
         {
             Console.Error.WriteLine("Usage: ch-arch dashboard --input team.json [--format html|json]");
             return 2;
         }
         try
         {
-            var result = Load(Path.GetFullPath(args[2]));
+            var result = Load(Path.GetFullPath(input));
             var json = JsonSerializer.Serialize(result, Report.JsonOptions);
-            if (args.Length == 5 && args[4] == "json") Console.WriteLine(json);
+            if (format == "json") Console.WriteLine(json);
             else DashboardHtml.Write(Console.Out, result, json);
             return result.Exit;
         }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or JsonException)
+        // Half of an escaped surrogate pair in a property name throws InvalidOperationException, not JsonException.
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException
+            or JsonException or InvalidOperationException)
         {
             Console.Error.WriteLine("DASH001 · Cannot read team manifest. " + ex.Message);
             return 2;
@@ -124,7 +134,14 @@ internal static class Dashboard
         var data = new byte[size];
         stream.ReadExactly(data);
         if (stream.ReadByte() != -1) throw new InvalidDataException("File changed while reading.");
-        return data;
+        // Windows PowerShell 5.1 redirects to UTF-16, and some editors add a UTF-8 byte order mark.
+        return data switch
+        {
+            [0xEF, 0xBB, 0xBF, .. var text] => text,
+            [0xFF, 0xFE, .. var text] => Encoding.UTF8.GetBytes(new UnicodeEncoding(false, false, true).GetString(text)),
+            [0xFE, 0xFF, .. var text] => Encoding.UTF8.GetBytes(new UnicodeEncoding(true, false, true).GetString(text)),
+            _ => data
+        };
     }
 
     private static Report Import(string root, TeamInput input, ref int budget)
@@ -153,6 +170,8 @@ internal static class Dashboard
             // Reject missing gate counters rather than letting absent integers default to zero.
             if (rootElement.TryGetProperty("gate", out var gate)) gate.Deserialize<GateResult>(Required);
             var report = rootElement.Deserialize<Report>(Input);
+            if (report?.Gate is { } result && Commit(result.Head) && result.Head != input.Revision)
+                return Missing($"The gate scanned {result.Head}. Use this full SHA as the revision, or supply the report of the listed revision.");
             if (report == null || !Consistent(report, input.Revision))
                 return Missing("Inconsistent check or gate report. Verify status, coverage, diagnostics and gate revision.");
             return report;
@@ -161,7 +180,7 @@ internal static class Dashboard
         {
             return Missing("Report missing, unreadable or outside the file size limits.");
         }
-        catch (JsonException) { return Missing("Invalid JSON report or incompatible fields."); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return Missing("Invalid JSON report or incompatible fields."); }
     }
 
     private static bool Commit(string id) => id.Length is 40 or 64 && id.All(char.IsAsciiHexDigit);

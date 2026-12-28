@@ -29,7 +29,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `validate` | Reads the policy and checks paths and solution members | Runs no MSBuild or restore |
 | `check` | Checks the Core code or the project graph, depending on the profile | Can create build output for a Core. Never changes the policy or baseline |
 | `gate` | Compares findings between the [merge base and the head](ci-cd.md#pull-request-gate) | Uses files from Git in temporary folders. Ignores the baseline and uncommitted changes |
-| [`dashboard`](dashboard.md) | Aggregate saved check and gate reports from the `--input` manifest across repositories | Reads JSON files and prints HTML or JSON |
+| [`dashboard`](dashboard.md) | Combines saved check and gate reports from several repositories, listed in the `--input` file | Only reads the reports and prints HTML or JSON |
 | `baseline create` | Scans and records the current findings, including warnings | Creates a new file and never overwrites one |
 | `baseline diff` | Scans and compares with the recorded findings | Never writes the snapshot |
 | `baseline update` | Scans and removes resolved findings. Any addition refuses the whole update | Writes only when the update is allowed |
@@ -41,7 +41,8 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `--project` | Selects the project for `init --template fcis`, especially in a repository with several Cores |
 | `--solution` | Required after `init --template solution` |
 | `--policy` | Selects one YAML file instead of `architecture.yaml`. Policies are never merged. Works with solution init, validate, check, gate and baseline |
-| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF. Dashboard defaults to HTML and also accepts JSON |
+| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF and HTML. Dashboard defaults to HTML and also accepts JSON |
+| `--input` | Required for dashboard. The JSON file that [lists the repositories and their reports](dashboard.md) |
 | `--base` | Required for gate. The full SHA of a commit on the target branch. The tool finds the merge base |
 | `--head` | The full SHA of the commit to check with gate. HEAD by default |
 | `--baseline` | `architecture.baseline.json` by default. Use a separate `.json` file for each scope |

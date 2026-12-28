@@ -80,7 +80,9 @@ internal static class DashboardHtml
             """);
         if (!failed)
         {
-            output.Write($"<p>{Text(r.Project ?? r.Solution)} &middot; {Text(r.Policy ?? Configuration.FileName)}</p>");
+            // A check can fail before it knows its project.
+            var target = r.Project ?? r.Solution;
+            output.Write($"<p>{(target == null ? "" : Text(target) + " &middot; ")}{Text(r.Policy ?? Configuration.FileName)}</p>");
             if (r.Covered.Length > 0) output.Write($"<p>Rules &nbsp; <code>{Text(string.Join("  ", r.Covered))}</code></p>");
         }
         if (r.Gate is { } gate)

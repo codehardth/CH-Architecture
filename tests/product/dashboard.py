@@ -120,7 +120,25 @@ def exercise(folder, tool, reports):
                    dict(status="block", exit=1), dict(status="review", exit=3), dict(operation="gate")]:
         save("invalid.json", dict(clean, **change))
         run([dict(core, file="invalid.json")], 2)
-    (folder / "invalid.json").write_text('{"exit":1,' + json.dumps(clean)[1:])
+    # PowerShell 5.1 redirects to UTF-16. Editors can add a byte order mark to the manifest.
+    text = json.dumps(clean)
+    team_file = folder / "team.json"
+    for encoding in ["utf-16", "utf-8-sig"]:
+        (folder / "windows.json").write_text(text, encoding=encoding)
+        assert run([dict(core, file="windows.json")], 0)["findings"] == 0
+        team_file.write_text(team_file.read_text(encoding="utf-8"), encoding=encoding)
+        result = subprocess.run([tool, "dashboard", "--format", "json", "--input", "team.json"], cwd=folder,
+                                capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0 and json.loads(result.stdout)["status"] == "pass", result.stderr
+    # One damaged report must not hide the other repositories.
+    (folder / "invalid.json").write_text('{"\\ud800":1,' + text[1:])
+    assert run([block, dict(core, file="invalid.json")], 2)["added"] == 2
+    team_file.write_text('{"\\ud800":1}')
+    result = subprocess.run([tool, "dashboard", "--input", "team.json"], cwd=folder, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 2 and "DASH001" in result.stderr, result.stderr
+    stale = run([dict(review, revision="a" * 40)], 2)
+    assert review["revision"] in stale["repositories"][0]["reports"][0]["report"]["diagnostics"][0]["message"]
+    (folder / "invalid.json").write_text('{"exit":1,' + text[1:])
     run([dict(core, file="invalid.json")], 2)
     del gate["gate"]["total"]["added"]
     save("invalid.json", gate)
