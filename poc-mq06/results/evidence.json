@@ -1,0 +1,1680 @@
+[
+  {
+    "Name": "one owner",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Pass",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "approved fan-out",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          },
+          {
+            "Queue": "reports",
+            "Service": "analytics",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "reports",
+          "Pattern": "order.created"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "reports",
+          "Service": "analytics"
+        },
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Pass",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "analytics"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "repeat publisher",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Pass",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "acyclic chain",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      },
+      {
+        "Event": "StockReserved",
+        "Owner": "inventory",
+        "Key": "stock.reserved",
+        "Subscribers": [
+          {
+            "Queue": "ledger",
+            "Service": "billing",
+            "Pattern": "stock.reserved"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "StockReserved",
+          "Service": "inventory",
+          "Key": "stock.reserved"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "ledger",
+          "Pattern": "stock.reserved"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "ledger",
+          "Service": "billing"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Pass",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "inventory",
+          "Event": "StockReserved",
+          "To": "billing"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "hash matches zero or many words",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.#.created"
+          }
+        ]
+      },
+      {
+        "Event": "RegionalOrder",
+        "Owner": "orders",
+        "Key": "order.eu.vip.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.#.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "RegionalOrder",
+          "Service": "orders",
+          "Key": "order.eu.vip.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.#.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Pass",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        },
+        {
+          "From": "orders",
+          "Event": "RegionalOrder",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "overlapping bindings, one queue",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          },
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.*"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Pass",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "star stops at one word",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.*"
+          }
+        ]
+      },
+      {
+        "Event": "RegionalOrder",
+        "Owner": "orders",
+        "Key": "order.eu.vip.created",
+        "Subscribers": [
+          {
+            "Queue": "reports",
+            "Service": "analytics",
+            "Pattern": "order.eu.vip.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "RegionalOrder",
+          "Service": "orders",
+          "Key": "order.eu.vip.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "reports",
+          "Pattern": "order.eu.vip.created"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "reports",
+          "Service": "analytics"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Pass",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        },
+        {
+          "From": "orders",
+          "Event": "RegionalOrder",
+          "To": "analytics"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "wrong owner",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "billing",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "WrongPublisher",
+          "Subject": "OrderCreated/billing"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "billing",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "two publishers",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "OrderCreated",
+          "Service": "billing",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "MultiplePublishers",
+          "Subject": "OrderCreated"
+        },
+        {
+          "Code": "WrongPublisher",
+          "Subject": "OrderCreated/billing"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "billing",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "undeclared event",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.*"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "OrderCancelled",
+          "Service": "orders",
+          "Key": "order.cancelled"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "UnknownEvent",
+          "Subject": "OrderCancelled"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCancelled",
+          "To": "inventory"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "wrong key still delivered",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.*"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.changed"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "WrongKey",
+          "Subject": "OrderCreated/order.changed"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "missing business route",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [],
+      "Receipts": []
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "MissingBinding",
+          "Subject": "stock/order.created"
+        },
+        {
+          "Code": "MissingReceiver",
+          "Subject": "OrderCreated/stock/inventory"
+        }
+      ],
+      "Graph": [],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "unapproved fan-out",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "reports",
+          "Pattern": "order.#"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "reports",
+          "Service": "analytics"
+        },
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "ExtraBinding",
+          "Subject": "reports/order.#"
+        },
+        {
+          "Code": "ExtraReceiver",
+          "Subject": "OrderCreated/reports/analytics"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "analytics"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "approved patterns leak a second event",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.*"
+          }
+        ]
+      },
+      {
+        "Event": "OrderCancelled",
+        "Owner": "orders",
+        "Key": "order.cancelled",
+        "Subscribers": [
+          {
+            "Queue": "reports",
+            "Service": "analytics",
+            "Pattern": "order.cancelled"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "OrderCancelled",
+          "Service": "orders",
+          "Key": "order.cancelled"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "reports",
+          "Pattern": "order.cancelled"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "reports",
+          "Service": "analytics"
+        },
+        {
+          "Number": 2,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "ExtraReceiver",
+          "Subject": "OrderCancelled/stock/inventory"
+        },
+        {
+          "Code": "UnapprovedRoute",
+          "Subject": "OrderCancelled/stock/order.*"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCancelled",
+          "To": "analytics"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCancelled",
+          "To": "inventory"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "unused extra binding",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "reports",
+          "Pattern": "refund.*"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "ExtraBinding",
+          "Subject": "reports/refund.*"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "broader pattern, same receipt",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "ExtraBinding",
+          "Subject": "stock/order.*"
+        },
+        {
+          "Code": "MissingBinding",
+          "Subject": "stock/order.created"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "queue without a consumer",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "pending",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "pending",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "pending",
+          "Service": null
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "MissingReceiver",
+          "Subject": "OrderCreated/pending/inventory"
+        },
+        {
+          "Code": "NoListener",
+          "Subject": "OrderCreated/pending"
+        }
+      ],
+      "Graph": [],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "wrong service on the approved queue",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "warehouse",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "ExtraReceiver",
+          "Subject": "OrderCreated/stock/inventory"
+        },
+        {
+          "Code": "MissingReceiver",
+          "Subject": "OrderCreated/stock/warehouse"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "owner not exercised",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      },
+      {
+        "Event": "StockReserved",
+        "Owner": "inventory",
+        "Key": "stock.reserved",
+        "Subscribers": [
+          {
+            "Queue": "ledger",
+            "Service": "billing",
+            "Pattern": "stock.reserved"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "ledger",
+          "Pattern": "stock.reserved"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Review",
+      "Findings": [
+        {
+          "Code": "NotObserved",
+          "Subject": "StockReserved"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  },
+  {
+    "Name": "self subscription",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "sales",
+            "Service": "orders",
+            "Pattern": "order.created"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "sales",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "sales",
+          "Service": "orders"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Review",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "orders"
+        }
+      ],
+      "Cycles": [
+        [
+          "orders"
+        ]
+      ]
+    }
+  },
+  {
+    "Name": "three-service cycle with downstream reader",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          },
+          {
+            "Queue": "reports",
+            "Service": "analytics",
+            "Pattern": "order.created"
+          }
+        ]
+      },
+      {
+        "Event": "StockReserved",
+        "Owner": "inventory",
+        "Key": "stock.reserved",
+        "Subscribers": [
+          {
+            "Queue": "ledger",
+            "Service": "billing",
+            "Pattern": "stock.reserved"
+          }
+        ]
+      },
+      {
+        "Event": "PaymentCaptured",
+        "Owner": "billing",
+        "Key": "payment.captured",
+        "Subscribers": [
+          {
+            "Queue": "sales",
+            "Service": "orders",
+            "Pattern": "payment.captured"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "StockReserved",
+          "Service": "inventory",
+          "Key": "stock.reserved"
+        },
+        {
+          "Number": 3,
+          "Event": "PaymentCaptured",
+          "Service": "billing",
+          "Key": "payment.captured"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "ledger",
+          "Pattern": "stock.reserved"
+        },
+        {
+          "Queue": "reports",
+          "Pattern": "order.created"
+        },
+        {
+          "Queue": "sales",
+          "Pattern": "payment.captured"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "reports",
+          "Service": "analytics"
+        },
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "ledger",
+          "Service": "billing"
+        },
+        {
+          "Number": 3,
+          "Queue": "sales",
+          "Service": "orders"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Review",
+      "Findings": [],
+      "Graph": [
+        {
+          "From": "billing",
+          "Event": "PaymentCaptured",
+          "To": "orders"
+        },
+        {
+          "From": "inventory",
+          "Event": "StockReserved",
+          "To": "billing"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "analytics"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": [
+        [
+          "billing",
+          "inventory",
+          "orders"
+        ]
+      ]
+    }
+  },
+  {
+    "Name": "unapproved return route closes a cycle",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.created"
+          }
+        ]
+      },
+      {
+        "Event": "StockReserved",
+        "Owner": "inventory",
+        "Key": "stock.reserved",
+        "Subscribers": [
+          {
+            "Queue": "ledger",
+            "Service": "billing",
+            "Pattern": "stock.reserved"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        },
+        {
+          "Number": 2,
+          "Event": "StockReserved",
+          "Service": "inventory",
+          "Key": "stock.reserved"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "ledger",
+          "Pattern": "stock.reserved"
+        },
+        {
+          "Queue": "sales",
+          "Pattern": "stock.*"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.created"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        },
+        {
+          "Number": 2,
+          "Queue": "ledger",
+          "Service": "billing"
+        },
+        {
+          "Number": 2,
+          "Queue": "sales",
+          "Service": "orders"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "ExtraBinding",
+          "Subject": "sales/stock.*"
+        },
+        {
+          "Code": "ExtraReceiver",
+          "Subject": "StockReserved/sales/orders"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "inventory",
+          "Event": "StockReserved",
+          "To": "billing"
+        },
+        {
+          "From": "inventory",
+          "Event": "StockReserved",
+          "To": "orders"
+        },
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": [
+        [
+          "inventory",
+          "orders"
+        ]
+      ]
+    }
+  },
+  {
+    "Name": "approved pattern leaks an unsent event",
+    "Contracts": [
+      {
+        "Event": "OrderCreated",
+        "Owner": "orders",
+        "Key": "order.created",
+        "Subscribers": [
+          {
+            "Queue": "stock",
+            "Service": "inventory",
+            "Pattern": "order.*"
+          }
+        ]
+      },
+      {
+        "Event": "OrderCancelled",
+        "Owner": "orders",
+        "Key": "order.cancelled",
+        "Subscribers": [
+          {
+            "Queue": "reports",
+            "Service": "analytics",
+            "Pattern": "order.cancelled"
+          }
+        ]
+      }
+    ],
+    "Observation": {
+      "Publications": [
+        {
+          "Number": 1,
+          "Event": "OrderCreated",
+          "Service": "orders",
+          "Key": "order.created"
+        }
+      ],
+      "Bindings": [
+        {
+          "Queue": "reports",
+          "Pattern": "order.cancelled"
+        },
+        {
+          "Queue": "stock",
+          "Pattern": "order.*"
+        }
+      ],
+      "Receipts": [
+        {
+          "Number": 1,
+          "Queue": "stock",
+          "Service": "inventory"
+        }
+      ]
+    },
+    "Decision": {
+      "Verdict": "Block",
+      "Findings": [
+        {
+          "Code": "NotObserved",
+          "Subject": "OrderCancelled"
+        },
+        {
+          "Code": "UnapprovedRoute",
+          "Subject": "OrderCancelled/stock/order.*"
+        }
+      ],
+      "Graph": [
+        {
+          "From": "orders",
+          "Event": "OrderCreated",
+          "To": "inventory"
+        }
+      ],
+      "Cycles": []
+    }
+  }
+]

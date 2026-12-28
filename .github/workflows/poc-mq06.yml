@@ -1,0 +1,47 @@
+name: POC-MQ06 Wolverine event ownership and service topology
+on:
+  pull_request:
+    paths: &inputs
+      - 'poc-mq06/**'
+      - '.github/workflows/poc-mq06.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      rabbit:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: mq06
+          RABBITMQ_DEFAULT_PASS: mq06
+        ports:
+          - 5672/tcp
+          - 15672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: poc-mq06
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: poc-mq06/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Replay the policy from captured observations
+        run: dotnet run -c Release --no-build -- --replay
+      - name: Verify event owners, broker bindings and observed service cycles
+        env:
+          MQ06_MANAGEMENT_PORT: ${{ job.services.rabbit.ports[15672] }}
+          MQ06_AMQP: amqp://mq06:mq06@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+        run: dotnet run -c Release --no-build -- --check
