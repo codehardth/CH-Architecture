@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>ch-arch</ToolCommandName>
+    <Description>Initialize and check a C# Functional Core with CH.Architecture.</Description>
+    <LangVersion>15.0</LangVersion>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/CH.Architecture.Core.csproj" />
+    <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
+  </ItemGroup>
+</Project>

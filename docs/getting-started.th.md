@@ -11,23 +11,24 @@
 <a id="install"></a>
 ## 1. ติดตั้ง CLI และเตรียม analyzer
 
-ตัวอย่างใช้ Bash บน Linux กับ .NET SDK 10 หรือ 11 ตรวจด้วย `dotnet --version` จากโฟลเดอร์ที่จะทำงาน เพราะ `global.json` อาจเลือก SDK ต่างจากที่อื่น ใช้เฉพาะโค้ดและแพ็กเกจที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งในโปรเจกต์และไฟล์ที่ import ได้
+ตัวอย่างใช้ Bash และ Python 3 บน Linux กับ .NET SDK 10 หรือ 11 ตรวจด้วย `dotnet --version` จากโฟลเดอร์ที่จะทำงาน เพราะ `global.json` อาจเลือก SDK ต่างจากที่อื่น ใช้เฉพาะโค้ดและแพ็กเกจที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งในโปรเจกต์และไฟล์ที่ import ได้
 
-1. ลงชื่อเข้าใช้ GitHub แล้วเปิด [POC-CORE05 install and check](https://github.com/codehardth/CH-Architecture/actions/workflows/poc-core05.yml) เลือก run ที่สำเร็จบน `main` และดาวน์โหลด **CH-Architecture-CORE05** ในส่วน Artifacts
-2. แตกไฟล์ให้ `$HOME/ch-core05` มีไฟล์ `.nupkg` สองไฟล์จาก run เดียวกันโดยตรง ได้แก่ `CH.Architecture` สำหรับคำสั่ง CLI และ `CH.Architecture.Purity` สำหรับ Roslyn analyzer ที่ทำงานตอน build ใช้โฟลเดอร์ใหม่ที่เก็บไว้ได้ตลอด เพราะ NuGet ต้องใช้ตอน restore
+1. ลงชื่อเข้าใช้ GitHub แล้วเปิด [CH-Architecture product](https://github.com/codehardth/CH-Architecture/actions/workflows/product.yml) เลือก run ที่สำเร็จบน `main` และดาวน์โหลด **CH-Architecture-product** ในส่วน Artifacts
+2. แตกไฟล์ให้ `$HOME/ch-product` มี `manifest.json` และไฟล์ `.nupkg` สองไฟล์จาก run เดียวกันโดยตรง ได้แก่ `CH.Architecture` สำหรับคำสั่ง CLI และ `CH.Architecture.Purity` สำหรับ Roslyn analyzer ที่ทำงานตอน build ใช้โฟลเดอร์ใหม่ที่เก็บไว้ได้ตลอด เพราะ NuGet ต้องใช้ตอน restore
 3. รันชุดคำสั่งนี้ครั้งแรกเพื่อเพิ่ม NuGet source ระดับผู้ใช้และติดตั้ง CLI แบบ global รุ่น preview นี้ใช้ไฟล์แพ็กเกจในเครื่อง ยังไม่มีรุ่นเผยแพร่บน NuGet.org
 
 ```bash
-feed="$HOME/ch-core05"
-dotnet nuget add source "$feed" --name ch-core05
-dotnet tool install --global CH.Architecture --source "$feed" --prerelease
+feed="$HOME/ch-product"
+version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$feed/manifest.json")
+dotnet nuget add source "$feed" --name ch-product
+dotnet tool install --global CH.Architecture --source "$feed" --version "$version"
 export PATH="$HOME/.dotnet/tools:$PATH"
 ch-arch --version
 ```
 
 เก็บเลขเวอร์ชันที่พิมพ์ออกมาไว้ใช้ใน CI ถ้าเปิด terminal ใหม่แล้วหา `ch-arch` ไม่เจอ ให้รันบรรทัด `export PATH` อีกครั้ง หากติดตั้งไว้แล้ว ให้ตรวจเวอร์ชันก่อนอัปเดต เพราะ CLI และ analyzer ต้องตรงกัน
 
-หาก artifact หมดอายุ ผู้พัฒนาที่มี SDK ทั้งสองรุ่นสามารถ [สร้างและทดสอบแพ็กเกจจากซอร์ส](../poc-core05/README.md#reproduce-the-adoption-test) แล้วใช้ไฟล์จาก `poc-core05/.work/feed` แทน
+หากยังไม่มี artifact บน `main` หรือ artifact หมดอายุ ผู้พัฒนาที่มี SDK ทั้งสองรุ่นสามารถ [สร้างและทดสอบแพ็กเกจจากซอร์ส](product.md#build-and-test) แล้วใช้ไฟล์จาก `../ch-feed` แทน
 
 <a id="demo"></a>
 ## 2. ลองให้ตัวตรวจจับปัญหา แล้วแก้ให้ผ่าน

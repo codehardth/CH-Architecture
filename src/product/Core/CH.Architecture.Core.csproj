@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <LangVersion>15.0</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <!-- Use the same analyzer built with the .NET 10 compiler as the consumer package.
+       A missing DLL fails compilation. The CLI has no runtime dependency on it. -->
+  <ItemGroup>
+    <Analyzer Include="../Purity/bin/$(Configuration)/net10.0/CH.Architecture.Purity.dll" />
+  </ItemGroup>
+</Project>

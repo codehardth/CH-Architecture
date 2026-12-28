@@ -1,0 +1,25 @@
+<Project>
+  <!-- Tell the analyzer where the compiler puts source generator output. -->
+  <PropertyGroup>
+    <ChArchGeneratedPath>$(IntermediateOutputPath)</ChArchGeneratedPath>
+    <ChArchGeneratedPath Condition="'$(EmitCompilerGeneratedFiles)' == 'true' and '$(CompilerGeneratedFilesOutputPath)' != ''">$(CompilerGeneratedFilesOutputPath)</ChArchGeneratedPath>
+    <ChArchGeneratedPath>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(ChArchGeneratedPath)'))</ChArchGeneratedPath>
+    <!-- Under the pragmatic profile ch-arch check decides, so an ordinary build only informs.
+         The scan itself sets ChArchReport and always sees the original severities. -->
+    <ChArchPolicy>$([MSBuild]::GetPathOfFileAbove('architecture.yaml', '$(MSBuildProjectDirectory)'))</ChArchPolicy>
+    <ChArchAdvisory></ChArchAdvisory>
+    <ChArchAdvisory Condition="'$(ChArchReport)' == '' and '$(ChArchPolicy)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(ChArchPolicy)')), '(?m)^[^#\r\n]*\bprofile:\s*.?pragmatic\b'))">true</ChArchAdvisory>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="ChArchGeneratedPath;ChArchAdvisory;ChArchEntities" />
+  </ItemGroup>
+  <!-- Only the selected project may produce the report for this invocation. -->
+  <Target Name="ChArchitectureReport" BeforeTargets="CoreCompile"
+          Condition="'$(ChArchProject)' == '$(MSBuildProjectFullPath)' and '$(ChArchReport)' != ''">
+    <Error Condition="'$(TargetFrameworks)' != ''" Text="ch-arch requires a single target framework." />
+    <PropertyGroup>
+      <ErrorLog>$(ChArchReport),version=2.1</ErrorLog>
+      <ReportAnalyzer>true</ReportAnalyzer>
+    </PropertyGroup>
+  </Target>
+</Project>
