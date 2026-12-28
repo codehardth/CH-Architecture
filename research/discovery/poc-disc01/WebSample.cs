@@ -16,7 +16,23 @@ public static class WebSample
     private static Site Here([CallerLineNumber] int line = 0) => new(line);
     private static Origin At(Site site) => new(Provider.AspNetCore, FileName, $"L{site.Line}", Confidence.Observed);
 
-    public static async Task<Fact[]> Collect()
+    public static Task<Fact[]> Collect() => Read(app =>
+    {
+        var orders = app.MapGroup("/api").WithMetadata(new Resource("orders", Here())).RequireAuthorization("signed-in");
+        orders.MapGet("/orders", ReadOrders).WithMetadata(Here()).RequireAuthorization("order.read");
+        orders.MapPost("/orders", CreateOrder).WithMetadata(Here()).RequireAuthorization("order.write");
+        orders.MapGet("/orders/status", Status).WithMetadata(Here()).AllowAnonymous();
+    });
+
+    // A policy with no name and a route with no authorization metadata. Used by the model checks only.
+    public static Task<Fact[]> CollectUnnamed() => Read(app =>
+    {
+        var jobs = app.MapGroup("/api").WithMetadata(new Resource("jobs", Here()));
+        jobs.MapGet("/jobs", ReadOrders).WithMetadata(Here()).RequireAuthorization();
+        jobs.MapPost("/jobs", CreateOrder).WithMetadata(Here());
+    });
+
+    private static async Task<Fact[]> Read(Action<WebApplication> map)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
@@ -25,10 +41,7 @@ public static class WebSample
             .AddPolicy("order.read", p => p.RequireRole("order.read"))
             .AddPolicy("order.write", p => p.RequireRole("order.write"));
         await using var app = builder.Build();
-        var orders = app.MapGroup("/api").WithMetadata(new Resource("orders", Here())).RequireAuthorization("signed-in");
-        orders.MapGet("/orders", ReadOrders).WithMetadata(Here()).RequireAuthorization("order.read");
-        orders.MapPost("/orders", CreateOrder).WithMetadata(Here()).RequireAuthorization("order.write");
-        orders.MapGet("/orders/status", Status).WithMetadata(Here()).AllowAnonymous();
+        map(app);
 
         var graph = new Capture();
         var routes = (IEndpointRouteBuilder)app;
@@ -38,6 +51,12 @@ public static class WebSample
             var at = At(metadata.GetMetadata<Site>()!);
             var group = metadata.GetMetadata<Resource>()!;
             var method = metadata.GetMetadata<MethodInfo>()!;
+            var rules = metadata.GetOrderedMetadata<IAuthorizeData>();
+            var anonymous = metadata.GetMetadata<IAllowAnonymous>() != null;
+            // Fail instead of recording less than the route requires.
+            if (metadata.GetMetadata<AuthorizationPolicy>() != null || metadata.GetMetadata<IAuthorizationRequirementData>() != null ||
+                rules.Any(r => r.Roles != null || r.AuthenticationSchemes != null))
+                throw new NotSupportedException("Roles, schemes and inline policies are outside this sample");
             var service = graph.Node(Kind.Service, "demo", "orders", at);
             foreach (var verb in metadata.GetMetadata<IHttpMethodMetadata>()!.HttpMethods)
             {
@@ -47,14 +66,19 @@ public static class WebSample
                     graph.Node(Kind.Handler, service.Name, $"{method.DeclaringType!.Name}.{method.Name}", at), at);
                 graph.Add(endpoint, Relation.Targets,
                     graph.Node(Kind.Resource, service.Name, group.Name, At(group.Site)), At(group.Site));
-                foreach (var auth in metadata.GetOrderedMetadata<IAuthorizeData>())
+                foreach (var auth in rules)
                 {
-                    var origin = auth.Policy == "signed-in" ? At(group.Site) : at;
+                    if (auth.Policy is not { } policy)
+                    {
+                        graph.Add(endpoint, Relation.UsesDefaultPolicy, null, at);
+                        continue;
+                    }
+                    var origin = policy == "signed-in" ? At(group.Site) : at;
                     graph.Add(endpoint, Relation.UsesPolicy,
-                        graph.Node(Kind.Policy, service.Name, auth.Policy!, origin), origin);
+                        graph.Node(Kind.Policy, service.Name, policy, origin), origin);
                 }
-                if (metadata.GetMetadata<IAllowAnonymous>() != null)
-                    graph.Add(endpoint, Relation.Anonymous, null, at);
+                if (anonymous) graph.Add(endpoint, Relation.Anonymous, null, at);
+                if (rules.Count == 0 && !anonymous) graph.Add(endpoint, Relation.NoAuthorizationMetadata, null, at);
             }
         }
         return graph.Facts;

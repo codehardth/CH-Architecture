@@ -4,8 +4,9 @@ using static Experiment;
 
 public static class Probes
 {
-    public static Probe[] Run(Graph baseline, string realm, Contract[] contracts)
+    public static Probe[] Run(Graph baseline, Fact[] unnamed, string realm, Example example, Action<Fact[]> verifyLocations)
     {
+        var contracts = example.Contracts;
         var results = new List<Probe>();
         var facts = baseline.Facts;
         var declarations = facts.Where(f => f.Relation == Relation.Exists).Select(f => f.Subject).Distinct().ToArray();
@@ -68,6 +69,11 @@ public static class Probes
         Assert("Anonymous override", facts.Any(f => f.Subject == health && f.Relation == Relation.Anonymous) &&
             facts.Any(f => f.Subject == health && f.Relation == Relation.UsesPolicy && f.Target!.Name == "signed-in"),
             "Both observations retained");
+        verifyLocations(unnamed);
+        Relation[] Stated(string name) => unnamed.Where(f => f.Subject.Name == name && Model.Authorization(f.Relation))
+            .Select(f => f.Relation).ToArray();
+        Assert("Default policy and missing metadata", Stated("GET /api/jobs") is [Relation.UsesDefaultPolicy] &&
+            Stated("POST /api/jobs") is [Relation.NoAuthorizationMetadata], "Unnamed policy and absent metadata stay distinct");
         Assert("Client role scope", declarations.Count(e => e.Kind == Kind.Role && e.Name == "order.read") == 2 &&
             role.Scope == "shop/orders-api" && role.Name == "order.read" && assignment.Subject.Kind == Kind.Principal,
             "Only the orders client role is assigned");
@@ -98,12 +104,17 @@ public static class Probes
         Evaluate("Two handlers for one endpoint", Add(binding with { Target = secondHandler }),
             Quality.Review, "AmbiguousTarget");
         Evaluate("Missing handler mapping", noBinding, Quality.Review, "MissingRelation");
+        Evaluate("Endpoint without authorization evidence", Drop(f => f.Subject == post && Model.Authorization(f.Relation)),
+            Quality.Review, "UnknownAuthorization");
+        Evaluate("Conflicting authorization evidence", Add(binding with { Relation = Relation.NoAuthorizationMetadata, Target = null }),
+            Quality.Review, "ConflictingAuthorization");
         Evaluate("Dangling role assignment", Add(assignment with { Target = role with { Name = "unknown" } }),
             Quality.Review, "UnknownTarget");
         Evaluate("Dangling principal", Drop(f => f.Subject == assignment.Subject && f.Relation == Relation.Exists),
             Quality.Review, "UnknownSubject");
         Evaluate("Missing receiver status", Drop(f => f == recipient), Quality.Review, "UnknownDelivery");
-        Evaluate("Contradictory receipt", Add(recipient with { Relation = Relation.Retained, Target = null }),
+        Evaluate("Contradictory receipt", Add(recipient with { Relation = Relation.Retained, Target = null,
+            Origin = recipient.Origin with { Provider = Provider.RabbitMq } }),
             Quality.Review, "ConflictingDelivery");
         Evaluate("Partial application inventory", ChangeSource(api, Coverage.Partial), Quality.Review, "Partial");
         var noRealm = Drop(f => f.Origin.Provider == kc);
@@ -112,6 +123,13 @@ public static class Probes
             Quality.Review, "Unavailable");
         var withoutKc = baseline.Sources.Where(s => s.Provider != kc).ToArray();
         Evaluate("Missing provider", noRealm with { Sources = withoutKc }, Quality.Review, "MissingSource");
+        var webOnly = new Graph(baseline.Schema, "web-only", [api], [new(api, Coverage.Complete)],
+            facts.Where(f => f.Origin.Provider == api).ToArray());
+        Evaluate("Application with one expected provider", webOnly, Quality.Complete);
+        Evaluate("Provider outside the expected list", baseline with
+            { Expected = baseline.Expected.Where(p => p != kc).ToArray() }, Quality.Review, "UnexpectedSource");
+        Evaluate("Handler reported by RabbitMQ", noBinding with { Facts = [.. noBinding.Facts, binding with
+            { Origin = recipient.Origin with { Provider = Provider.RabbitMq } }] }, Quality.CheckFailed, "ProviderMismatch");
         Evaluate("Unattributed provider", baseline with { Sources = withoutKc }, Quality.CheckFailed, "MissingSource");
         Evaluate("Unavailable provider emits facts", ChangeSource(kc, Coverage.Unavailable),
             Quality.CheckFailed, "UnavailableWithFacts");
@@ -132,6 +150,13 @@ public static class Probes
         Reject("Missing locator", () => Wire.Inspect(Add(binding with { Origin = binding.Origin with { Locator = "" } })));
         Reject("Unsafe source path", () => Wire.Inspect(Add(binding with { Origin = binding.Origin with { File = "../a.cs" } })));
         Reject("Malformed JSON pointer", () => Wire.Inspect(Add(assignment with { Origin = assignment.Origin with { Locator = "/roles/~2" } })));
+        Reject("Empty provider list", () => Wire.Inspect(baseline with { Expected = [] }));
+        var other = facts.Single(f => f.Relation == Relation.Defines && f.Target!.Scope == "shop/reports-api");
+        Reject("Role location under another client", () => verifyLocations([assignment with { Origin = other.Origin }]));
+        var postOrigin = facts.First(f => f.Subject == post && f.Relation == Relation.HandledBy).Origin;
+        Reject("Handler location on another route", () => verifyLocations([binding with { Origin = postOrigin }]));
+        var seen = example.Observation;
+        Reject("Repeated receipt on one queue", () => Messaging.Collect(seen with { Receipts = [.. seen.Receipts, .. seen.Receipts] }, 0));
         var wire = Wire.Write(baseline);
         Reject("Unexpected policy payload", () => Wire.Read<Graph>(wire.Insert(1, "\"expected\":true,")));
         Reject("Duplicate JSON property", () => Wire.Read<Graph>(wire.Insert(1, "\"dataset\":\"other\",")));

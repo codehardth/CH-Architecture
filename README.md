@@ -268,7 +268,7 @@ Collect observed facts separately from the rules that define expected behavior. 
 
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
-| [POC-DISC01](research/discovery/poc-disc01/README.md) | Unified architecture discovery model | Critical | The [versioned graph](research/discovery/poc-disc01/graph.schema.json) records scoped identities, relations, source locations and confidence. [36 model checks](research/discovery/poc-disc01/results/outcomes.md) cover independent policy evaluation, incomplete sources, ambiguous links and malformed input. |
+| [POC-DISC01](research/discovery/poc-disc01/README.md) | Unified architecture discovery model | Critical | The [versioned graph](research/discovery/poc-disc01/graph.schema.json) records scoped identities, relations, source locations and confidence. [46 model checks](research/discovery/poc-disc01/results/outcomes.md) cover independent policy evaluation, incomplete sources, unstated endpoint authorization, ambiguous links and malformed input. |
 | POC-DISC02 | ASP.NET Core endpoint discovery | Critical | Can controller and minimal API metadata reveal routes, inherited policies, fallback rules and anonymous overrides? |
 | POC-DISC03 | Keycloak configuration discovery | Critical | Can a redacted realm export or read-only adapter recover clients, roles, scopes and mappings without storing secrets? |
 | POC-DISC04 | RabbitMQ topology discovery | Critical | Can exchanges, queues, bindings and dead-letter routes be reconciled with deployed topology? |

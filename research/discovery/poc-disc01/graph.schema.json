@@ -9,6 +9,17 @@
     "dataset": {
       "type": "string"
     },
+    "expected": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ]
+      }
+    },
     "sources": {
       "type": "array",
       "items": {
@@ -84,7 +95,9 @@
               "HandledBy",
               "Targets",
               "UsesPolicy",
+              "UsesDefaultPolicy",
               "Anonymous",
+              "NoAuthorizationMetadata",
               "Defines",
               "Assigned",
               "PublishedBy",
@@ -181,6 +194,7 @@
   "required": [
     "schema",
     "dataset",
+    "expected",
     "sources",
     "facts"
   ],

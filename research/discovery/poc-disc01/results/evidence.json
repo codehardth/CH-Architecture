@@ -7,6 +7,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 24,
         "relations": 26,
         "observations": 54,
@@ -21,6 +27,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 27,
         "relations": 30,
         "observations": 63,
@@ -35,6 +47,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 26,
         "relations": 32,
         "observations": 67,
@@ -49,6 +67,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 31,
         "relations": 33,
         "observations": 70,
@@ -63,6 +87,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 28,
         "relations": 32,
         "observations": 67,
@@ -77,6 +107,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 25,
         "relations": 27,
         "observations": 57,
@@ -91,6 +127,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 31,
         "relations": 33,
         "observations": 70,
@@ -105,6 +147,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 25,
         "relations": 26,
         "observations": 54,
@@ -119,6 +167,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 27,
         "relations": 32,
         "observations": 67,
@@ -133,6 +187,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 28,
         "relations": 32,
         "observations": 67,
@@ -147,6 +207,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 24,
         "relations": 26,
         "observations": 54,
@@ -161,6 +227,12 @@
       "receipts": 0,
       "graph": {
         "quality": "Review",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 20,
         "relations": 22,
         "observations": 45,
@@ -183,6 +255,12 @@
       "receipts": 2,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 28,
         "relations": 30,
         "observations": 63,
@@ -197,6 +275,12 @@
       "receipts": 3,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 32,
         "relations": 36,
         "observations": 76,
@@ -211,6 +295,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 26,
         "relations": 27,
         "observations": 57,
@@ -225,6 +315,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 24,
         "relations": 26,
         "observations": 54,
@@ -239,6 +335,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 23,
         "relations": 26,
         "observations": 53,
@@ -253,6 +355,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 24,
         "relations": 26,
         "observations": 54,
@@ -267,6 +375,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 26,
         "relations": 27,
         "observations": 57,
@@ -281,6 +395,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 23,
         "relations": 26,
         "observations": 54,
@@ -295,6 +415,12 @@
       "receipts": 4,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 40,
         "relations": 44,
         "observations": 95,
@@ -309,6 +435,12 @@
       "receipts": 3,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 34,
         "relations": 37,
         "observations": 79,
@@ -323,6 +455,12 @@
       "receipts": 1,
       "graph": {
         "quality": "Complete",
+        "expected": [
+          "AspNetCore",
+          "Keycloak",
+          "RabbitMq",
+          "Wolverine"
+        ],
         "entities": 26,
         "relations": 27,
         "observations": 57,
@@ -346,6 +484,11 @@
       "name": "Anonymous override",
       "quality": "Complete",
       "outcome": "Both observations retained"
+    },
+    {
+      "name": "Default policy and missing metadata",
+      "quality": "Complete",
+      "outcome": "Unnamed policy and absent metadata stay distinct"
     },
     {
       "name": "Client role scope",
@@ -393,6 +536,16 @@
       "outcome": "MissingRelation"
     },
     {
+      "name": "Endpoint without authorization evidence",
+      "quality": "Review",
+      "outcome": "UnknownAuthorization"
+    },
+    {
+      "name": "Conflicting authorization evidence",
+      "quality": "Review",
+      "outcome": "ConflictingAuthorization"
+    },
+    {
       "name": "Dangling role assignment",
       "quality": "Review",
       "outcome": "UnknownTarget"
@@ -431,6 +584,21 @@
       "name": "Missing provider",
       "quality": "Review",
       "outcome": "MissingSource"
+    },
+    {
+      "name": "Application with one expected provider",
+      "quality": "Complete",
+      "outcome": "No issues"
+    },
+    {
+      "name": "Provider outside the expected list",
+      "quality": "Review",
+      "outcome": "UnexpectedSource"
+    },
+    {
+      "name": "Handler reported by RabbitMQ",
+      "quality": "CheckFailed",
+      "outcome": "ProviderMismatch"
     },
     {
       "name": "Unattributed provider",
@@ -484,6 +652,26 @@
     },
     {
       "name": "Malformed JSON pointer",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Empty provider list",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Role location under another client",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Handler location on another route",
+      "quality": "CheckFailed",
+      "outcome": "Rejected input"
+    },
+    {
+      "name": "Repeated receipt on one queue",
       "quality": "CheckFailed",
       "outcome": "Rejected input"
     },

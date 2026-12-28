@@ -1,6 +1,12 @@
 {
   "schema": "ch.discovery/1",
   "dataset": "orders-mq06-01",
+  "expected": [
+    "AspNetCore",
+    "Keycloak",
+    "RabbitMq",
+    "Wolverine"
+  ],
   "sources": [
     {
       "provider": "AspNetCore",
@@ -190,7 +196,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L29",
+        "locator": "L22",
         "confidence": "Observed"
       }
     },
@@ -209,7 +215,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L29",
+        "locator": "L22",
         "confidence": "Observed"
       }
     },
@@ -228,7 +234,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -247,7 +253,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L29",
+        "locator": "L22",
         "confidence": "Observed"
       }
     },
@@ -266,7 +272,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -281,7 +287,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L31",
+        "locator": "L24",
         "confidence": "Observed"
       }
     },
@@ -296,7 +302,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L31",
+        "locator": "L24",
         "confidence": "Observed"
       }
     },
@@ -315,7 +321,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L31",
+        "locator": "L24",
         "confidence": "Observed"
       }
     },
@@ -334,7 +340,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -353,7 +359,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -368,7 +374,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L30",
+        "locator": "L23",
         "confidence": "Observed"
       }
     },
@@ -387,7 +393,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L30",
+        "locator": "L23",
         "confidence": "Observed"
       }
     },
@@ -406,7 +412,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -425,7 +431,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L30",
+        "locator": "L23",
         "confidence": "Observed"
       }
     },
@@ -444,7 +450,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -459,7 +465,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L30",
+        "locator": "L23",
         "confidence": "Observed"
       }
     },
@@ -474,7 +480,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L29",
+        "locator": "L22",
         "confidence": "Observed"
       }
     },
@@ -489,7 +495,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L31",
+        "locator": "L24",
         "confidence": "Observed"
       }
     },
@@ -519,7 +525,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L29",
+        "locator": "L22",
         "confidence": "Observed"
       }
     },
@@ -534,7 +540,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L30",
+        "locator": "L23",
         "confidence": "Observed"
       }
     },
@@ -549,7 +555,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -719,7 +725,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L28",
+        "locator": "L21",
         "confidence": "Observed"
       }
     },
@@ -809,7 +815,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L29",
+        "locator": "L22",
         "confidence": "Observed"
       }
     },
@@ -824,7 +830,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L30",
+        "locator": "L23",
         "confidence": "Observed"
       }
     },
@@ -839,7 +845,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L31",
+        "locator": "L24",
         "confidence": "Observed"
       }
     },
@@ -873,7 +879,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L29",
+        "locator": "L22",
         "confidence": "Observed"
       }
     },
@@ -892,7 +898,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L31",
+        "locator": "L24",
         "confidence": "Observed"
       }
     },
@@ -911,7 +917,7 @@
       "origin": {
         "provider": "AspNetCore",
         "file": "research/discovery/poc-disc01/WebSample.cs",
-        "locator": "L30",
+        "locator": "L23",
         "confidence": "Observed"
       }
     },

@@ -3,8 +3,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-public sealed record Graph(string Schema, string Dataset, Source[] Sources, Fact[] Facts);
-public sealed record Report(Quality Quality, int Entities, int Relations, int Observations, Issue[] Issues);
+public sealed record Graph(string Schema, string Dataset, Provider[] Expected, Source[] Sources, Fact[] Facts);
+public sealed record Report(Quality Quality, Provider[] Expected, int Entities, int Relations, int Observations, Issue[] Issues);
 
 public static class Wire
 {
@@ -45,6 +45,8 @@ public static class Wire
     {
         if (graph.Schema != Model.Schema) throw new InvalidDataException("UnknownSchema");
         if (!Valid(graph.Dataset) || graph.Sources.Any(x => x == null)) throw new InvalidDataException("MissingScope");
+        // The dataset names the providers it should cover. Complete never extends beyond that list.
+        if (graph.Expected.Length == 0) throw new InvalidDataException("MissingScope");
         foreach (var fact in graph.Facts)
         {
             if (fact == null) throw new InvalidDataException("MissingFact");
@@ -64,6 +66,7 @@ public static class Wire
         // Preserve every distinct origin, including disagreements. Only exact duplicates collapse.
         return graph with
         {
+            Expected = graph.Expected.Distinct().Order().ToArray(),
             Sources = graph.Sources.OrderBy(s => s.Provider).ThenBy(s => s.Coverage).ToArray(),
             Facts = graph.Facts.Distinct().OrderBy(x => JsonSerializer.Serialize(x, Options), StringComparer.Ordinal).ToArray()
         };
@@ -72,10 +75,10 @@ public static class Wire
     public static Report Inspect(Graph input)
     {
         var graph = Normalize(input);
-        var issues = Assessment.Check(graph.Sources, graph.Facts);
+        var issues = Assessment.Check(graph.Expected, graph.Sources, graph.Facts);
         var claims = graph.Facts.Select(f => (f.Subject, f.Relation, f.Target)).Distinct().ToArray();
         var entities = claims.Count(x => x.Relation == Relation.Exists);
-        return new(Assessment.Level(issues), entities, claims.Length - entities, graph.Facts.Length, issues);
+        return new(Assessment.Level(issues), graph.Expected, entities, claims.Length - entities, graph.Facts.Length, issues);
     }
 }
 

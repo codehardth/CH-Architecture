@@ -39,6 +39,7 @@ available to a checker. MQ06 independently evaluates that evidence against its c
 | HTTP method in identity | Complete | GET and POST retain distinct handlers |
 | Group and endpoint metadata | Complete | Both named policies and shared resource preserved |
 | Anonymous override | Complete | Both observations retained |
+| Default policy and missing metadata | Complete | Unnamed policy and absent metadata stay distinct |
 | Client role scope | Complete | Only the orders client role is assigned |
 | Policy and role with the same name | Complete | No inferred grant |
 | Shared service | Complete | Both service origins preserved |
@@ -48,6 +49,8 @@ available to a checker. MQ06 independently evaluates that evidence against its c
 | Observed handler corroborates inference | Complete | No issues |
 | Two handlers for one endpoint | Review | AmbiguousTarget |
 | Missing handler mapping | Review | MissingRelation |
+| Endpoint without authorization evidence | Review | UnknownAuthorization |
+| Conflicting authorization evidence | Review | ConflictingAuthorization |
 | Dangling role assignment | Review | UnknownTarget |
 | Dangling principal | Review | UnknownSubject |
 | Missing receiver status | Review | UnknownDelivery |
@@ -56,6 +59,9 @@ available to a checker. MQ06 independently evaluates that evidence against its c
 | Empty realm inventory | Review | EmptySource |
 | Unavailable realm | Review | Unavailable |
 | Missing provider | Review | MissingSource |
+| Application with one expected provider | Complete | No issues |
+| Provider outside the expected list | Review | UnexpectedSource |
+| Handler reported by RabbitMQ | CheckFailed | ProviderMismatch |
 | Unattributed provider | CheckFailed | MissingSource |
 | Unavailable provider emits facts | CheckFailed | UnavailableWithFacts |
 | Duplicate source report | CheckFailed | DuplicateSource |
@@ -67,6 +73,10 @@ available to a checker. MQ06 independently evaluates that evidence against its c
 | Missing locator | CheckFailed | Rejected input |
 | Unsafe source path | CheckFailed | Rejected input |
 | Malformed JSON pointer | CheckFailed | Rejected input |
+| Empty provider list | CheckFailed | Rejected input |
+| Role location under another client | CheckFailed | Rejected input |
+| Handler location on another route | CheckFailed | Rejected input |
+| Repeated receipt on one queue | CheckFailed | Rejected input |
 | Unexpected policy payload | CheckFailed | Rejected input |
 | Duplicate JSON property | CheckFailed | Rejected input |
 | Unknown relation | CheckFailed | Rejected input |

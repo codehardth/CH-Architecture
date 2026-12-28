@@ -1,5 +1,4 @@
 using Discovery;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Schema;
 using System.Text.Json.Nodes;
@@ -23,35 +22,11 @@ public static class Experiment
         return Wire.Write(schema);
     }
 
-    private static void VerifyLocations(Graph graph, JsonElement realm, JsonElement messages, string[] code)
-    {
-        foreach (var origin in graph.Facts.Select(f => f.Origin).Distinct())
-        {
-            if (origin.Provider == Provider.AspNetCore)
-            {
-                var line = int.Parse(origin.Locator[1..], CultureInfo.InvariantCulture);
-                Require(origin.File == WebSample.FileName && line > 0 && line <= code.Length &&
-                    code[line - 1].Contains("Here()", StringComparison.Ordinal), "route source line");
-                continue;
-            }
-            var identity = origin.Provider == Provider.Keycloak;
-            Require(origin.File == (identity ? RealmSample.FileName : Messaging.FileName), "observation document");
-            var cursor = identity ? realm : messages;
-            foreach (var token in origin.Locator[1..].Split('/'))
-            {
-                var word = token.Replace("~1", "/").Replace("~0", "~");
-                cursor = cursor.ValueKind == JsonValueKind.Array
-                    ? cursor[int.Parse(word, CultureInfo.InvariantCulture)] : cursor.GetProperty(word);
-            }
-            Require(cursor.ValueKind is JsonValueKind.String or JsonValueKind.Object, "pointer resolution");
-            if (!identity) Require(origin.Locator.Contains("/Observation/", StringComparison.Ordinal), "policy separation");
-        }
-    }
-
     public static async Task Run(bool write)
     {
         var realmText = File.ReadAllText(Root + RealmSample.FileName);
         var web = await WebSample.Collect();
+        var unnamed = await WebSample.CollectUnnamed();
         var realm = RealmSample.Read(realmText);
         var raw = File.ReadAllText(Root + Messaging.FileName);
         var examples = JsonSerializer.Deserialize<Example[]>(raw)!;
@@ -64,7 +39,7 @@ public static class Experiment
         for (var i = 0; i < examples.Length; i++)
         {
             var sample = examples[i];
-            var input = new Graph(Model.Schema, $"orders-mq06-{i + 1:D2}",
+            var input = new Graph(Model.Schema, $"orders-mq06-{i + 1:D2}", Enum.GetValues<Provider>(),
                 Enum.GetValues<Provider>().Select(p => new Source(p, Coverage.Complete)).ToArray(),
                 [.. web, .. realm, .. Messaging.Collect(sample.Observation, i)]);
             var graph = Wire.Normalize(input);
@@ -73,10 +48,11 @@ public static class Experiment
             Require(Wire.Write(Wire.Normalize(back)) == json, "stable wire format");
             Require(Wire.Write(Wire.Normalize(input with
             {
+                Expected = input.Expected.Reverse().Concat(input.Expected).ToArray(),
                 Sources = input.Sources.Reverse().ToArray(),
                 Facts = input.Facts.Reverse().Concat(input.Facts).ToArray()
             })) == json, "order and exact duplicate invariance");
-            VerifyLocations(back, realmDoc.RootElement, mqDoc.RootElement, code);
+            Locations.Verify(back.Facts, realmDoc.RootElement, mqDoc.RootElement, i, code);
             Messaging.Verify(sample, back);
             var report = Wire.Inspect(back);
             if (sample.Name == "missing business route")
@@ -92,7 +68,8 @@ public static class Experiment
         }
         Require(results.Sum(r => r.Publications) == 33 && results.Sum(r => r.Bindings) == 36 &&
             results.Sum(r => r.Receipts) == 37, "observation inventory");
-        var probes = Probes.Run(first!, realmText, examples[0].Contracts);
+        var probes = Probes.Run(first!, unnamed, realmText, examples[0],
+            facts => Locations.Verify(facts, realmDoc.RootElement, mqDoc.RootElement, 0, code));
         Results.Compare(first!, results.ToArray(), probes, write);
     }
 }

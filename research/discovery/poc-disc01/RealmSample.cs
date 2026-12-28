@@ -13,12 +13,14 @@ public static class RealmSample
     private static string Pointer(string value) => value.Replace("~", "~0").Replace("/", "~1");
     private static Origin At(string pointer) => new(Provider.Keycloak, FileName, pointer, Confidence.Observed);
 
+    public static string Scope(string realm, string client) =>
+        $"{Uri.EscapeDataString(realm)}/{Uri.EscapeDataString(client)}";
+
     public static Fact[] Read(string json)
     {
         var input = Wire.Read<Realm>(json);
         var graph = new Capture();
         var realm = input.RealmName;
-        string Scope(string client) => $"{Uri.EscapeDataString(realm)}/{Uri.EscapeDataString(client)}";
 
         for (var i = 0; i < input.Clients.Length; i++)
             graph.Node(Kind.Client, realm, input.Clients[i].ClientId, At($"/clients/{i}/clientId"));
@@ -28,7 +30,7 @@ public static class RealmSample
             for (var i = 0; i < roles.Length; i++)
             {
                 var at = At($"/roles/client/{Pointer(client)}/{i}/name");
-                var role = graph.Node(Kind.Role, Scope(client), roles[i].Name, at);
+                var role = graph.Node(Kind.Role, Scope(realm, client), roles[i].Name, at);
                 graph.Add(new(Kind.Client, realm, client), Relation.Defines, role, at);
             }
         }
@@ -38,7 +40,7 @@ public static class RealmSample
             var principal = graph.Node(Kind.Principal, realm, user.Username, At($"/users/{i}/username"));
             foreach (var (client, roles) in user.ClientRoles)
                 for (var j = 0; j < roles.Length; j++)
-                    graph.Add(principal, Relation.Assigned, new(Kind.Role, Scope(client), roles[j]),
+                    graph.Add(principal, Relation.Assigned, new(Kind.Role, Scope(realm, client), roles[j]),
                         At($"/users/{i}/clientRoles/{Pointer(client)}/{j}"));
         }
         return graph.Facts;

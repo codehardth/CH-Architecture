@@ -7,13 +7,13 @@ public static class Assessment
         issues.Any(i => i.Level == Quality.CheckFailed) ? Quality.CheckFailed :
         issues.Length > 0 ? Quality.Review : Quality.Complete;
 
-    public static Issue[] Check(Source[] sources, Fact[] facts)
+    public static Issue[] Check(Provider[] expected, Source[] sources, Fact[] facts)
     {
         Provider[] providers = [Provider.AspNetCore, Provider.Keycloak, Provider.RabbitMq, Provider.Wolverine];
         var coverage = providers.Select(provider =>
         {
             var reports = sources.Where(s => s.Provider == provider).ToArray();
-            return Model.CoverageIssue(provider, reports.Length, reports.FirstOrDefault()?.Coverage,
+            return Model.CoverageIssue(provider, expected.Any(p => p == provider), reports.Length, reports.FirstOrDefault()?.Coverage,
                 facts.Count(f => f.Origin.Provider == provider));
         });
         var declared = facts.Where(f => f.Relation == Relation.Exists && f.Target == null)
@@ -29,7 +29,9 @@ public static class Assessment
             !facts.Any(x => x.Subject == f.Subject && x.Relation == f.Relation && x.Target == f.Target
                 && x.Origin.Confidence == Confidence.Observed);
         return [
-            Model.ValidShape(f) ? null : new(Quality.CheckFailed, "InvalidShape", f.Subject, f.Relation, f.Origin.Provider),
+            !Model.ValidShape(f) ? new(Quality.CheckFailed, "InvalidShape", f.Subject, f.Relation, f.Origin.Provider)
+                : Model.CanReport(f.Origin.Provider, f.Subject.Kind, f.Relation) ? null
+                : new(Quality.CheckFailed, "ProviderMismatch", f.Subject, f.Relation, f.Origin.Provider),
             declared.Any(x => x == f.Subject) ? null : new(Quality.Review, "UnknownSubject", f.Subject, f.Relation),
             f.Target is { } target && !declared.Any(x => x == target)
                 ? new(Quality.Review, "UnknownTarget", target, f.Relation) : null,
@@ -53,8 +55,18 @@ public static class Assessment
         });
         var consumed = outgoing.Any(f => f.Relation == Relation.ConsumedBy);
         var retained = outgoing.Any(f => f.Relation == Relation.Retained);
-        return cardinality.Append(node.Kind == Kind.Delivery && consumed == retained
-            ? new Issue(Quality.Review, consumed ? "ConflictingDelivery" : "UnknownDelivery", node)
-            : null).ToArray();
+        var delivery = node.Kind == Kind.Delivery && consumed == retained
+            ? new Issue(Quality.Review, consumed ? "ConflictingDelivery" : "UnknownDelivery", node) : null;
+        return cardinality.Append(delivery).Append(CheckAuthorization(node, outgoing)).ToArray();
+    }
+
+    // An endpoint with no authorization metadata must say so. Silence means it was not collected.
+    private static Issue? CheckAuthorization(Entity node, Fact[] outgoing)
+    {
+        if (node.Kind != Kind.Endpoint) return null;
+        var stated = outgoing.Where(f => Model.Authorization(f.Relation)).Select(f => f.Relation).Distinct().ToArray();
+        if (stated.Length == 0) return new(Quality.Review, "UnknownAuthorization", node);
+        return stated.Length > 1 && stated.Any(x => x == Relation.NoAuthorizationMetadata)
+            ? new(Quality.Review, "ConflictingAuthorization", node) : null;
     }
 }

@@ -12,6 +12,10 @@ public static class Messaging
     {
         Origin At(Provider provider, string item) => new(provider, FileName,
             $"/{index}/Observation/{item}", Confidence.Observed);
+        // A delivery is identified by publication number and queue. A second receipt of the same
+        // publication on one queue would collapse into the first, so refuse it.
+        if (input.Receipts.DistinctBy(r => (r.Number, r.Queue)).Count() != input.Receipts.Length)
+            throw new InvalidDataException("RepeatedReceipt");
         var graph = new Capture();
         for (var i = 0; i < input.Publications.Length; i++)
         {
@@ -34,7 +38,7 @@ public static class Messaging
             var receipt = input.Receipts[i];
             var at = At(receipt.Service == null ? Provider.RabbitMq : Provider.Wolverine, $"Receipts/{i}");
             var number = receipt.Number.ToString(CultureInfo.InvariantCulture);
-            // Distinguish each receipt, including observations of the same event on different queues.
+            // The same publication on different queues gives different deliveries.
             var delivery = graph.Node(Kind.Delivery, number, receipt.Queue, at);
             graph.Add(delivery, Relation.DeliveryOf, new(Kind.Publication, "mq06", number), at);
             graph.Add(delivery, Relation.AtQueue, graph.Node(Kind.Queue, "mq06", receipt.Queue, at), at);

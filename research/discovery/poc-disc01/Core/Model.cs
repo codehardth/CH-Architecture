@@ -11,7 +11,8 @@ public enum Kind
 
 public enum Relation
 {
-    Exists, Exposes, HandledBy, Targets, UsesPolicy, Anonymous,
+    Exists, Exposes, HandledBy, Targets,
+    UsesPolicy, UsesDefaultPolicy, Anonymous, NoAuthorizationMetadata,
     Defines, Assigned, PublishedBy, Carries, RoutedAs, BoundTo,
     DeliveryOf, AtQueue, ConsumedBy, Retained
 }
@@ -37,7 +38,7 @@ public static class Model
         (Kind.Endpoint, Relation.HandledBy, Kind.Handler) => true,
         (Kind.Endpoint, Relation.Targets, Kind.Resource) => true,
         (Kind.Endpoint, Relation.UsesPolicy, Kind.Policy) => true,
-        (Kind.Endpoint, Relation.Anonymous, null) => true,
+        (Kind.Endpoint, Relation.UsesDefaultPolicy or Relation.Anonymous or Relation.NoAuthorizationMetadata, null) => true,
         (Kind.Client, Relation.Defines, Kind.Role) => true,
         (Kind.Principal, Relation.Assigned, Kind.Role) => true,
         (Kind.Publication, Relation.PublishedBy, Kind.Service) => true,
@@ -51,6 +52,27 @@ public static class Model
         _ => false
     };
 
+    // A provider can only report what it is able to see.
+    public static bool CanReport(Provider provider, Kind subject, Relation relation) => (provider, relation) switch
+    {
+        (Provider.AspNetCore, Relation.Exists) =>
+            subject is Kind.Service or Kind.Endpoint or Kind.Handler or Kind.Resource or Kind.Policy,
+        (Provider.Keycloak, Relation.Exists) => subject is Kind.Client or Kind.Role or Kind.Principal,
+        (Provider.RabbitMq, Relation.Exists) => subject is Kind.Queue or Kind.TopicFilter or Kind.Delivery,
+        (Provider.Wolverine, Relation.Exists) => subject is Kind.Service or Kind.Publication or Kind.Message
+            or Kind.RoutingKey or Kind.Queue or Kind.Delivery,
+        (Provider.AspNetCore, Relation.Exposes or Relation.HandledBy or Relation.Targets) => true,
+        (Provider.AspNetCore, _) => Authorization(relation),
+        (Provider.Keycloak, Relation.Defines or Relation.Assigned) => true,
+        (Provider.RabbitMq, Relation.BoundTo or Relation.Retained) => true,
+        (Provider.Wolverine, Relation.PublishedBy or Relation.Carries or Relation.RoutedAs or Relation.ConsumedBy) => true,
+        (Provider.RabbitMq or Provider.Wolverine, Relation.DeliveryOf or Relation.AtQueue) => true,
+        _ => false
+    };
+
+    public static bool Authorization(Relation relation) => relation is Relation.UsesPolicy
+        or Relation.UsesDefaultPolicy or Relation.Anonymous or Relation.NoAuthorizationMetadata;
+
     public static bool Singular(Relation relation) => relation is Relation.HandledBy
         or Relation.PublishedBy or Relation.Carries or Relation.RoutedAs
         or Relation.DeliveryOf or Relation.AtQueue or Relation.ConsumedBy;
@@ -63,13 +85,15 @@ public static class Model
         _ => false
     };
 
-    public static Issue? CoverageIssue(Provider provider, int reports, Coverage? coverage, int facts)
+    public static Issue? CoverageIssue(Provider provider, bool expected, int reports, Coverage? coverage, int facts)
     {
         if (reports == 0)
-            return new(facts == 0 ? Quality.Review : Quality.CheckFailed, "MissingSource", Provider: provider);
+            return facts > 0 ? new(Quality.CheckFailed, "MissingSource", Provider: provider)
+                : expected ? new(Quality.Review, "MissingSource", Provider: provider) : null;
         if (reports > 1) return new(Quality.CheckFailed, "DuplicateSource", Provider: provider);
         if (coverage == Coverage.Unavailable && facts > 0)
             return new(Quality.CheckFailed, "UnavailableWithFacts", Provider: provider);
+        if (!expected) return new(Quality.Review, "UnexpectedSource", Provider: provider);
         return coverage switch
         {
             Coverage.Unavailable => new(Quality.Review, "Unavailable", Provider: provider),

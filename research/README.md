@@ -83,7 +83,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 
 | Experiment | Question | Environment | Evidence |
 |---|---|---|---|
-| [POC-DISC01 · Unified discovery model](discovery/poc-disc01/README.md) | Can a shared graph retain source locations and uncertainty while reproducing existing policy results? | .NET 10.0.405 + Python 3.12 | [Example graph](discovery/poc-disc01/results/graph.json) · [23 MQ06 replays and 36 checks](discovery/poc-disc01/results/outcomes.md) |
+| [POC-DISC01 · Unified discovery model](discovery/poc-disc01/README.md) | Can a shared graph retain source locations and uncertainty while reproducing existing policy results? | .NET 10.0.405 + Python 3.12 | [Example graph](discovery/poc-disc01/results/graph.json) · [23 MQ06 replays and 46 checks](discovery/poc-disc01/results/outcomes.md) |
 
 ## SonarQube
 

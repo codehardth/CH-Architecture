@@ -35,10 +35,15 @@ def check(name, change, expected, schema_valid=True):
 
 check("example", lambda g: None, 0)
 check("partial source", lambda g: g["sources"][0].update(coverage="Partial"), 3)
+check("one expected provider", lambda g: g.update(
+    expected=["AspNetCore"], sources=g["sources"][:1],
+    facts=[f for f in g["facts"] if f["origin"]["provider"] == "AspNetCore"]), 0)
+check("missing authorization evidence", lambda g: g.update(
+    facts=[f for f in g["facts"] if f["relation"] not in ("UsesPolicy", "Anonymous")]), 3)
 check("unattributed facts", lambda g: g["sources"].pop(), 2)
 check("unknown version", lambda g: g.update(schema="ch.discovery/2"), 2, False)
 check("unexpected field", lambda g: g.update(secret="fixture-secret"), 2, False)
 check("null observation", lambda g: g["facts"].append(None), 2, False)
 check("missing location", lambda g: g["facts"][0]["origin"].pop("locator"), 2, False)
 check("unknown confidence", lambda g: g["facts"][0]["origin"].update(confidence="Guess"), 2, False)
-print("Validated the generated schema and eight CLI outcomes.")
+print("Validated the generated schema and ten CLI outcomes.")
