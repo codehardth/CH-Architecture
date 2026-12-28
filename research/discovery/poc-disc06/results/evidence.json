@@ -1,0 +1,1526 @@
+{
+  "asOf": "2027-03-31",
+  "runs": [
+    {
+      "scenario": "IAM02 run 1",
+      "default": "Review",
+      "convention": "Block",
+      "effective": "Block",
+      "exceptions": [
+        {
+          "id": "public-status",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/0/route",
+          "scenario": "IAM02 run 1",
+          "subject": "GET /api/info",
+          "default": {
+            "level": "Review",
+            "code": "NoPolicy"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "info.read",
+          "convention": {
+            "level": "Block",
+            "code": "NoPolicy"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "NoPolicy"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/1/route",
+          "scenario": "IAM02 run 1",
+          "subject": "GET /api/invoices",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "invoices.read",
+          "convention": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/2/route",
+          "scenario": "IAM02 run 1",
+          "subject": "GET /api/notes",
+          "default": {
+            "level": "Review",
+            "code": "PermissionPresenceOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "notes.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/3/route",
+          "scenario": "IAM02 run 1",
+          "subject": "GET /api/orders",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "order-reads",
+            "reads"
+          ],
+          "selected": [
+            "order-reads"
+          ],
+          "expected": "order.read",
+          "convention": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/4/route",
+          "scenario": "IAM02 run 1",
+          "subject": "GET /api/orders/status",
+          "default": {
+            "level": "Review",
+            "code": "AllowAnonymous"
+          },
+          "matching": [
+            "order-reads",
+            "reads"
+          ],
+          "selected": [
+            "order-reads"
+          ],
+          "expected": "order.read",
+          "convention": {
+            "level": "Block",
+            "code": "AllowAnonymous"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "public-status"
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/5/route",
+          "scenario": "IAM02 run 1",
+          "subject": "GET /api/other",
+          "default": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "other.read",
+          "convention": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/6/route",
+          "scenario": "IAM02 run 1",
+          "subject": "GET /api/reports",
+          "default": {
+            "level": "Review",
+            "code": "AuthenticatedOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "reports.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/7/route",
+          "scenario": "IAM02 run 1",
+          "subject": "POST /api/invoices",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "writes"
+          ],
+          "selected": [
+            "writes"
+          ],
+          "expected": "invoices.write",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/0/rows/8/route",
+          "scenario": "IAM02 run 1",
+          "subject": "POST /api/orders",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "order-writes",
+            "writes"
+          ],
+          "selected": [
+            "order-writes"
+          ],
+          "expected": "order.write",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionIsOptional"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionIsOptional"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "IAM02 run 2",
+      "default": "Review",
+      "convention": "Block",
+      "effective": "Block",
+      "exceptions": [
+        {
+          "id": "public-status",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/0/route",
+          "scenario": "IAM02 run 2",
+          "subject": "GET /api/info",
+          "default": {
+            "level": "Review",
+            "code": "AuthenticatedOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "info.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/1/route",
+          "scenario": "IAM02 run 2",
+          "subject": "GET /api/invoices",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "invoices.read",
+          "convention": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/2/route",
+          "scenario": "IAM02 run 2",
+          "subject": "GET /api/notes",
+          "default": {
+            "level": "Review",
+            "code": "PermissionPresenceOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "notes.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/3/route",
+          "scenario": "IAM02 run 2",
+          "subject": "GET /api/orders",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "order-reads",
+            "reads"
+          ],
+          "selected": [
+            "order-reads"
+          ],
+          "expected": "order.read",
+          "convention": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/4/route",
+          "scenario": "IAM02 run 2",
+          "subject": "GET /api/orders/status",
+          "default": {
+            "level": "Review",
+            "code": "AllowAnonymous"
+          },
+          "matching": [
+            "order-reads",
+            "reads"
+          ],
+          "selected": [
+            "order-reads"
+          ],
+          "expected": "order.read",
+          "convention": {
+            "level": "Block",
+            "code": "AllowAnonymous"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "public-status"
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/5/route",
+          "scenario": "IAM02 run 2",
+          "subject": "GET /api/other",
+          "default": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "other.read",
+          "convention": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/6/route",
+          "scenario": "IAM02 run 2",
+          "subject": "GET /api/reports",
+          "default": {
+            "level": "Review",
+            "code": "AuthenticatedOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "reports.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/7/route",
+          "scenario": "IAM02 run 2",
+          "subject": "POST /api/invoices",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "writes"
+          ],
+          "selected": [
+            "writes"
+          ],
+          "expected": "invoices.write",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/1/rows/8/route",
+          "scenario": "IAM02 run 2",
+          "subject": "POST /api/orders",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "order-writes",
+            "writes"
+          ],
+          "selected": [
+            "order-writes"
+          ],
+          "expected": "order.write",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionIsOptional"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionIsOptional"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "IAM02 run 3",
+      "default": "Review",
+      "convention": "Block",
+      "effective": "Block",
+      "exceptions": [
+        {
+          "id": "public-status",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/0/route",
+          "scenario": "IAM02 run 3",
+          "subject": "GET /api/info",
+          "default": {
+            "level": "Review",
+            "code": "AuthenticatedOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "info.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/1/route",
+          "scenario": "IAM02 run 3",
+          "subject": "GET /api/invoices",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "invoices.read",
+          "convention": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/2/route",
+          "scenario": "IAM02 run 3",
+          "subject": "GET /api/notes",
+          "default": {
+            "level": "Review",
+            "code": "PermissionPresenceOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "notes.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/3/route",
+          "scenario": "IAM02 run 3",
+          "subject": "GET /api/orders",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "order-reads",
+            "reads"
+          ],
+          "selected": [
+            "order-reads"
+          ],
+          "expected": "order.read",
+          "convention": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/4/route",
+          "scenario": "IAM02 run 3",
+          "subject": "GET /api/orders/status",
+          "default": {
+            "level": "Review",
+            "code": "AllowAnonymous"
+          },
+          "matching": [
+            "order-reads",
+            "reads"
+          ],
+          "selected": [
+            "order-reads"
+          ],
+          "expected": "order.read",
+          "convention": {
+            "level": "Block",
+            "code": "AllowAnonymous"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "public-status"
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/5/route",
+          "scenario": "IAM02 run 3",
+          "subject": "GET /api/other",
+          "default": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "other.read",
+          "convention": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnmodelledRequirement"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/6/route",
+          "scenario": "IAM02 run 3",
+          "subject": "GET /api/reports",
+          "default": {
+            "level": "Review",
+            "code": "AuthenticatedOnly"
+          },
+          "matching": [
+            "reads"
+          ],
+          "selected": [
+            "reads"
+          ],
+          "expected": "reports.read",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/7/route",
+          "scenario": "IAM02 run 3",
+          "subject": "POST /api/invoices",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "writes"
+          ],
+          "selected": [
+            "writes"
+          ],
+          "expected": "invoices.write",
+          "convention": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "PermissionNotRequired"
+          },
+          "approval": null
+        },
+        {
+          "source": "../../iam/poc-iam02/results/evidence.json",
+          "pointer": "/runs/2/rows/8/route",
+          "scenario": "IAM02 run 3",
+          "subject": "POST /api/orders",
+          "default": {
+            "level": "Pass",
+            "code": "RestrictionObserved"
+          },
+          "matching": [
+            "order-writes",
+            "writes"
+          ],
+          "selected": [
+            "order-writes"
+          ],
+          "expected": "order.write",
+          "convention": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "PermissionRequired"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / baseline",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Pass",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/0/listeners/0",
+          "scenario": "Wolverine / baseline",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "stock-migration"
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / changed publisher",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Pass",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/1/listeners/0",
+          "scenario": "Wolverine / changed publisher",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "stock-migration"
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / moved queue",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Block",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/2/listeners/0",
+          "scenario": "Wolverine / moved queue",
+          "subject": "inventory / warehouse / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / moved exchange",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Pass",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/3/listeners/0",
+          "scenario": "Wolverine / moved exchange",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "stock-migration"
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / replaced handler",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Block",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/4/listeners/0",
+          "scenario": "Wolverine / replaced handler",
+          "subject": "inventory / stock / Shop.ReplacementHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / fanout",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Pass",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/5/listeners/0",
+          "scenario": "Wolverine / fanout",
+          "subject": "accounting / audit / Shop.AuditHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [],
+          "selected": [
+            "default-messaging"
+          ],
+          "expected": null,
+          "convention": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "approval": null
+        },
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/5/listeners/1",
+          "scenario": "Wolverine / fanout",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "stock-migration"
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / temporary queue",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Pass",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/6/listeners/0",
+          "scenario": "Wolverine / temporary queue",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "stock-migration"
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / buffered",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Block",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Mismatch",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/7/listeners/0",
+          "scenario": "Wolverine / buffered",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / persistent inbox",
+      "default": "Pass",
+      "convention": "Pass",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Mismatch",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/8/listeners/0",
+          "scenario": "Wolverine / persistent inbox",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Pass",
+            "code": "ProcessingConfirmed"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ProcessingConfirmed"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "Wolverine / storage without inbox",
+      "default": "Pass",
+      "convention": "Block",
+      "effective": "Pass",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Applied",
+          "level": "Pass"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/9/listeners/0",
+          "scenario": "Wolverine / storage without inbox",
+          "subject": "inventory / stock / Shop.StockHandler",
+          "default": {
+            "level": "Pass",
+            "code": "DeliveryObserved"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Block",
+            "code": "ProcessingMismatch"
+          },
+          "effective": {
+            "level": "Pass",
+            "code": "ApprovedException"
+          },
+          "approval": "stock-migration"
+        }
+      ]
+    },
+    {
+      "scenario": "MassTransit / baseline",
+      "default": "Review",
+      "convention": "Review",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/10/listeners/0",
+          "scenario": "MassTransit / baseline",
+          "subject": "inventory / stock / Shop.StockConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "MassTransit / changed publisher",
+      "default": "Review",
+      "convention": "Review",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/11/listeners/0",
+          "scenario": "MassTransit / changed publisher",
+          "subject": "inventory / stock / Shop.StockConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "MassTransit / moved queue",
+      "default": "Review",
+      "convention": "Review",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/12/listeners/0",
+          "scenario": "MassTransit / moved queue",
+          "subject": "inventory / warehouse / Shop.StockConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "MassTransit / moved exchange",
+      "default": "Review",
+      "convention": "Review",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/13/listeners/0",
+          "scenario": "MassTransit / moved exchange",
+          "subject": "inventory / stock / Shop.StockConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "MassTransit / replaced handler",
+      "default": "Review",
+      "convention": "Review",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/14/listeners/0",
+          "scenario": "MassTransit / replaced handler",
+          "subject": "inventory / stock / Shop.ReplacementConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "MassTransit / fanout",
+      "default": "Review",
+      "convention": "Review",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/15/listeners/0",
+          "scenario": "MassTransit / fanout",
+          "subject": "accounting / audit / Shop.AuditConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [],
+          "selected": [
+            "default-messaging"
+          ],
+          "expected": null,
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        },
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/15/listeners/1",
+          "scenario": "MassTransit / fanout",
+          "subject": "inventory / stock / Shop.StockConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "scenario": "MassTransit / temporary queue",
+      "default": "Review",
+      "convention": "Review",
+      "effective": "Review",
+      "exceptions": [
+        {
+          "id": "stock-migration",
+          "status": "Unused",
+          "level": "Review"
+        }
+      ],
+      "dayAfter": "Block",
+      "rows": [
+        {
+          "source": "../poc-disc05/results/evidence.json",
+          "pointer": "/16/listeners/0",
+          "scenario": "MassTransit / temporary queue",
+          "subject": "inventory / stock / Shop.StockConsumer",
+          "default": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "matching": [
+            "inventory-inbox"
+          ],
+          "selected": [
+            "inventory-inbox"
+          ],
+          "expected": "durable-inbox",
+          "convention": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "effective": {
+            "level": "Review",
+            "code": "UnknownProcessing"
+          },
+          "approval": null
+        }
+      ]
+    }
+  ]
+}

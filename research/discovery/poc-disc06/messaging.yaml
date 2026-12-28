@@ -1,0 +1,18 @@
+version: 1
+kind: messaging
+conventions:
+  - id: inventory-inbox
+    service: inventory
+    require: durable-inbox
+exceptions:
+  - id: stock-migration
+    rule: inventory-inbox
+    service: inventory
+    engine: Wolverine
+    contract: Shop.OrderPlaced
+    queue: stock
+    handler: Shop.StockHandler
+    allow: inline
+    owner: inventory-team
+    reason: Migrate this worker to the PostgreSQL inbox
+    expires: "2027-03-31"
