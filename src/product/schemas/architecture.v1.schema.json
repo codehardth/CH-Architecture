@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CH.Architecture · C# Functional Core policy v1",
+  "description": "Checks one Core project. Run ch-arch validate from the repository root to verify paths and YAML syntax.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "profile", "project", "unresolved"],
+  "properties": {
+    "version": {
+      "description": "Policy format version. Write the unquoted integer 1.",
+      "type": "integer",
+      "enum": [1],
+      "examples": [1]
+    },
+    "profile": {
+      "description": "Select the single-project C# Functional Core rules.",
+      "type": "string",
+      "enum": ["fcis-core"],
+      "examples": ["fcis-core"]
+    },
+    "project": {
+      "description": "Core project relative to the repository root, even for a policy under ci/. Use forward slashes.",
+      "allOf": [{ "$ref": "#/definitions/projectPath" }],
+      "examples": ["src/Shop.Core/Shop.Core.csproj"]
+    },
+    "unresolved": {
+      "description": "Choose review (exit 3) or block (exit 1) for unresolved findings such as an opaque callback.",
+      "type": "string",
+      "enum": ["review", "block"],
+      "examples": ["review"]
+    },
+    "acceptedGenerators": {
+      "description": "Exact assembly names of reviewed source generators. Omit to require review of all generator findings.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+      "examples": [["MyTeam.Contracts.Generator"]]
+    },
+    "purity": {
+      "description": "Control how the CLI treats direct mutation of an entity's own state. Strict is the default.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile"],
+      "properties": {
+        "profile": {
+          "description": "Strict forbids entity exceptions. Pragmatic requires named entities and sends eligible mutations to review.",
+          "type": "string",
+          "enum": ["strict", "pragmatic"],
+          "examples": ["strict", "pragmatic"]
+        },
+        "entities": {
+          "description": "Pragmatic only. List exact C# type names without wildcards. Other purity rules still apply.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" },
+          "examples": [["Shop.Domain.Order"]]
+        }
+      },
+      "if": { "properties": { "profile": { "const": "pragmatic" } } },
+      "then": { "required": ["entities"] },
+      "else": { "properties": { "entities": false } },
+      "examples": [{ "profile": "strict" }, { "profile": "pragmatic", "entities": ["Shop.Domain.Order"] }]
+    },
+    "dependencies": {
+      "description": "Enable AR004 for direct project references. Omit this section for purity checks alone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowProjects"],
+      "properties": {
+        "allowProjects": {
+          "description": "Exact repository-relative projects that Core may reference directly. An empty list forbids all project references.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/projectPath" },
+          "examples": [[], ["src/Contracts/Contracts.csproj"]]
+        }
+      },
+      "examples": [{ "allowProjects": [] }]
+    }
+  },
+  "definitions": {
+    "projectPath": {
+      "type": "string",
+      "pattern": "^(?![-/])(?!.*//)(?!\\.{1,2}/)(?!.*\\/\\.{1,2}/)[^\\u0000-\\u001f\\u007f-\\u009f\\\\:;,=%$*?\"]*\\.csproj$"
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "profile": "fcis-core",
+      "project": "src/Shop.Core/Shop.Core.csproj",
+      "unresolved": "review"
+    },
+    {
+      "version": 1,
+      "profile": "fcis-core",
+      "project": "src/Shop.Core/Shop.Core.csproj",
+      "unresolved": "block",
+      "purity": { "profile": "pragmatic", "entities": ["Shop.Domain.Order"] },
+      "dependencies": { "allowProjects": ["src/Contracts/Contracts.csproj"] }
+    }
+  ]
+}

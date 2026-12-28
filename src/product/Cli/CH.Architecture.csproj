@@ -8,6 +8,8 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="../schemas/architecture.v1.schema.json" Link="schemas/architecture.v1.schema.json"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../Core/CH.Architecture.Core.csproj" />
     <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
   </ItemGroup>

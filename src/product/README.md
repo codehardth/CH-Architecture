@@ -9,8 +9,14 @@ Set `version` to the version on the package page, or to the one in `manifest.jso
 ```bash
 dotnet tool install CH.Architecture --local --version "$version"
 dotnet tool run ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
+dotnet tool run ch-arch validate
 dotnet tool run ch-arch check --format json
 ```
+
+For VS Code with YAML by Red Hat, run `dotnet tool run ch-arch schema > architecture.schema.json`
+and put `# yaml-language-server: $schema=./architecture.schema.json` at the top of `architecture.yaml`.
+Refresh the local schema when upgrading the tool. `validate` checks the policy and referenced paths without a build.
+Run `check` to enforce architecture rules.
 
 The default strict policy blocks forbidden operations (FC012) and requests review for unresolved calls (FC012U).
 Use `ch-arch check --policy ci/core.yaml` to select another complete policy from the repository root.

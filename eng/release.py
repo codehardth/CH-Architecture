@@ -16,9 +16,10 @@ PREFIX = ET.parse(PRODUCT / "Directory.Build.props").findtext(".//VersionPrefix"
 CLI = "CH.Architecture"
 ANALYZER = CLI + ".Purity"
 TOOL = "tools/net10.0/any/"
+SCHEMA = "schemas/architecture.v1.schema.json"
 ASSETS = {
     CLI: {TOOL + name for name in ("CH.Architecture.dll", "CH.Architecture.Core.dll",
-                                    "YamlDotNet.dll", "DotnetToolSettings.xml")},
+                                    "YamlDotNet.dll", "DotnetToolSettings.xml", SCHEMA)},
     ANALYZER: {"analyzers/dotnet/cs/CH.Architecture.Purity.dll", "build/CH.Architecture.Purity.targets"},
 }
 
@@ -54,6 +55,7 @@ def inspect(feed, release):
             if name == ANALYZER:
                 require(not any(p.startswith("lib/") for p in paths), "Analyzer leaked a runtime dependency")
             else:
+                require(package.read(TOOL + SCHEMA) == (PRODUCT / SCHEMA).read_bytes(), "Policy schema mismatch")
                 settings = ET.fromstring(package.read(TOOL + "DotnetToolSettings.xml"))
                 command = settings.find(".//Command")
                 require(command.get("Name") == "ch-arch" and command.get("EntryPoint") == CLI + ".dll",

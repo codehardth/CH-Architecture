@@ -55,6 +55,15 @@ jobs:
             python3 eng/release.py pack dist --build "$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
           fi
       - run: python3 tests/product/test_release.py dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare the packaged CLI with JSON Schema and the YAML language service
+        run: |
+          npm ci --prefix tests/product/policy --ignore-scripts --no-audit --no-fund
+          version=$(python3 -c 'import json; print(json.load(open("dist/manifest.json"))["version"])')
+          dotnet tool install CH.Architecture --tool-path "$RUNNER_TEMP/policy-tools" --version "$version" --source "$PWD/dist"
+          node tests/product/policy/verify.mjs "$RUNNER_TEMP/policy-tools/ch-arch"
       - uses: actions/upload-artifact@v4
         with:
           name: CH-Architecture-product

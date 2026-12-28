@@ -59,6 +59,13 @@ def exercise(root, feed, major):
     expect(f'Version="[{version}]"' in project.read_text(), project.read_text())
     cli("init", "--template", "fcis")
     expect(original == (project.read_bytes(), policy.read_bytes()), "Repeated init changed files")
+    schema = json.loads(cli("schema"))
+    expect(schema["properties"]["profile"]["enum"] == ["fcis-core"], schema)
+    validated = json.loads(cli("validate", "--format", "json"))
+    expect(validated["operation"] == "validate" and validated["status"] == "pass"
+           and validated["project"] == project.name and validated["covered"] == [], validated)
+    expect(not (app / "obj").exists() and not (app / "bin").exists(), "validate triggered a build")
+    expect(original == (project.read_bytes(), policy.read_bytes()), "validate changed files")
     check("pass", 0)
     source.write_text(clean.replace("n * 100", "System.DateTime.UtcNow.Day"))
     issue = check("block", 1, "FC012")["diagnostics"][0]
@@ -94,6 +101,8 @@ def unified(app, cli, project, policy, source, clean, major):
         return data
 
     # An observed empty inventory is valid. A missing policy or bad allowlist cannot fall back to default.
+    validation = cli("validate", "--policy", custom)
+    expect(custom in validation and "configuration only" in validation, validation)
     report("pass", 0)
     target = "Contracts/Contracts.csproj"
     contracts = app / target
@@ -136,11 +145,20 @@ def unified(app, cli, project, policy, source, clean, major):
     report("pass", 0)
     selected.write_text(rule + f"[{target}, {target}]\n")
     error = report("check-failed", 2, "SPEC006")["diagnostics"][0]
+    invalid = json.loads(cli("validate", "--format", "json", "--policy", custom, code=2))
+    expect(invalid["diagnostics"] == [error] and invalid["covered"] == [], invalid)
+    failure = json.loads(cli("validate", "--policy", custom, "--format", "sarif", code=2))["runs"][0]
+    expect(failure["properties"]["operation"] == "validate" and failure["invocations"][0]["exitCode"] == 2, failure)
+    location = failure["results"][0]["locations"][0]["physicalLocation"]
+    expect(location["artifactLocation"]["uri"] == "ci/core%20rules.yaml"
+           and location["region"]["startLine"] == error["line"], location)
     expect(error["file"] == custom and error["line"] > 0, error)
     selected.write_text(rule + "[../Contracts.csproj]\n")
     report("check-failed", 2, "SPEC004")
     selected.unlink()
     report("check-failed", 2, "SPEC000")
+    missing = json.loads(cli("validate", "--policy", custom, "--format", "json", code=2))
+    expect(missing["diagnostics"][0]["id"] == "SPEC000" and missing["policy"] == custom, missing)
     selected.symlink_to(policy)
     report("check-failed", 2, "CLI002")
     for args in (("--policy", "../architecture.yaml"), ("--policy", custom, "--policy", policy.name),

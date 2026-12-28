@@ -152,7 +152,11 @@ internal static class Configuration
                 if (accepted.Contains(name)) throw item.Error("SPEC006", "Duplicate generator");
                 accepted.Add(name);
             }
-        var project = Project(root["project"].Text());
+        var projectNode = root["project"];
+        string project;
+        try { project = Project(projectNode.Text()); }
+        catch (Problem e) { throw projectNode.Error(e.Code, e.Message); }
+        catch (IOException) { throw projectNode.Error("CLI002", "Missing or unreadable project " + projectNode.Text()); }
         var policy = new Policy(project,
             root["unresolved"].Choice(("review", Unresolved.Review), ("block", Unresolved.Block)), [.. accepted],
             ReviewEntities(root), path, AllowedProjects(root, project));
