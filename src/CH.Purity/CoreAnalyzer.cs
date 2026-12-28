@@ -191,6 +191,12 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     {
         if (op is not IFieldReferenceOperation { Field: { IsStatic:false, CorrespondingTupleField:not null,
                 ContainingType.IsTupleType:true } }) return false;
+        // Roslyn represents "return ref" as a return of the field itself.
+        // Inspect the immediate syntax (including parentheses) before treating it as data.
+        var expression = op.Syntax;
+        while (expression.Parent is Microsoft.CodeAnalysis.CSharp.Syntax.ParenthesizedExpressionSyntax parens)
+            expression = parens;
+        if (expression.Parent is Microsoft.CodeAnalysis.CSharp.Syntax.RefExpressionSyntax) return false;
         while (op.Parent is ITupleOperation or IParenthesizedOperation) op = op.Parent;
         return op.Parent switch
         {

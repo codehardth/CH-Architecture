@@ -255,7 +255,9 @@ jobs:
         run: python3 -u research/fcis/poc-14b/compare.py --feed dist
       - name: Replay tuple, BCL and collection ownership controls
         if: matrix.major == 11
-        run: python3 research/fcis/poc-14h/check.py --feed dist
+        run: |
+          python3 -m unittest discover -s research/fcis/poc-14h
+          python3 research/fcis/poc-14h/check.py --feed dist
       - name: Replay central package management regressions
         if: matrix.major == 10
         run: python3 research/fcis/poc-14d/verify.py --feed dist

@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import shutil
@@ -11,7 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
-import psutil
+PROFILES = ("strict", "pragmatic", "pragmatic-plus")
 
 
 def require(ok, message):
@@ -24,7 +25,7 @@ def digest(path):
 
 
 def sites(report, predicate):
-    return Counter((d["file"], d["line"], d["column"], d["id"], d["message"])
+    return Counter((d["file"], d["line"], d["column"], d["id"], d["severity"], d["message"])
                    for d in report["diagnostics"] if predicate(d))
 
 
@@ -32,7 +33,33 @@ def fixed(d):
     return d["id"] in ("FC012", "FC012M")
 
 
+def check_baseline(baseline, freeze, packages, cli):
+    require(isinstance(baseline, dict) and baseline.get("complete") is True and
+            baseline.get("freeze") == freeze, "benchmark drift or incomplete baseline")
+    require(baseline.get("packages", {}).get(cli) == packages[cli], "CLI package changed")
+    for name in PROFILES:
+        record = baseline.get("profiles", {}).get(name, {})
+        samples = record.get("samples", [])
+        require(len(samples) == 3 and all(len(pair) == 2 and all(
+            type(v) in (int, float) and isfinite(v) and v > 0 for v in pair
+        ) for pair in samples), "invalid baseline samples")
+        med = list(map(median, zip(*samples)))
+        require(record.get("median") == med and record.get("limits") == [round(x * 1.5, 2) for x in med],
+                "invalid baseline limits")
+
+
+def check_report(report):
+    require(report["status"] == "block" and report["exit"] == 1 and
+            report["schema"] == "ch.architecture/1" and "summary" not in report and
+            report["covered"] == ["FC012", "FC012U", "AR004"] and report["diagnostics"] and
+            all("count" not in d and (d["id"], d["severity"]) in {
+                ("FC012", "error"), ("FC012M", "warning"), ("FC012U", "warning")
+            } for d in report["diagnostics"]), "incomplete report or unexpected verdict")
+
+
 def scan(root, env, tool):
+    import psutil
+
     with TemporaryDirectory() as tmp:
         output = Path(tmp) / "report"
         start, peak = monotonic(), 0
@@ -54,8 +81,7 @@ def scan(root, env, tool):
         cost = [round(monotonic() - start, 3), round(peak / 1048576, 1)]
         require(process.returncode == 1 and peak > 0, "incomplete or unexpected exit")
         report = json.loads(output.read_bytes())
-        require(report["status"] == "block" and report["exit"] == 1 and
-                report["schema"] == "ch.architecture/1" and "summary" not in report, "incomplete report")
+        check_report(report)
         return report, cost
 
 
@@ -66,25 +92,26 @@ def run(a, work):
     files = sorted(p for p in source.rglob("*") if p.is_file() and p.name != "architecture.yaml")
     require(sum(p.suffix == ".cs" for p in files) == original["files"] == 160, "wrong snapshot")
     pins = {str(p.relative_to(source)): digest(p) for p in files}
-    profiles = ["strict", "pragmatic", "pragmatic-plus"]
-    for profile in profiles:
+    for profile in PROFILES:
         for ext in ["yaml", "json"]:
             path = a.reference / f"{profile}.{ext}"
+            require(path.name not in pins, "reference name collides with source input")
             pins[path.name] = digest(path)
     sdk = original["sdk"]
     freeze = dict(snapshot=original["sha256"], sdk=sdk, product=original["product"], inputs=pins)
-    baseline = json.loads(a.baseline.read_bytes()) if a.baseline else None
-    require(not a.retry or baseline, "a retry requires the original benchmark")
-    if baseline:
-        require(baseline["freeze"] == freeze and baseline["complete"], "benchmark drift")
+    require(not a.retry or a.baseline is not None, "a retry requires the original benchmark")
+    baseline = None
     (source / "global.json").write_text(json.dumps({"sdk": {"version": sdk, "rollForward": "disable"}}))
     (source / "NuGet.Config").write_text(
         '<configuration><packageSources><clear/><add key="local" value="../feed"/></packageSources></configuration>')
     shutil.copytree(a.feed, work / "feed")
-    packages = {p.name: digest(p) for p in a.feed.glob("*.nupkg")}
+    packages = {p.name: digest(p) for p in (work / "feed").glob("*.nupkg")}
     cli, = [p for p in packages if p.startswith("CH.Architecture.") and ".Purity." not in p]
     version = cli.removeprefix("CH.Architecture.").removesuffix(".nupkg")
-    require(f"CH.Architecture.Purity.{version}.nupkg" in packages, "missing analyzer")
+    require(set(packages) == {cli, f"CH.Architecture.Purity.{version}.nupkg"}, "expected one matching package pair")
+    if a.baseline is not None:
+        baseline = json.loads(a.baseline.read_bytes())
+        check_baseline(baseline, freeze, packages, cli)
     project, = source.rglob("*.csproj")
     old = original["product"]["version"]
     require(project.read_text().count(old) == 1, "wrong analyzer pin")
@@ -96,8 +123,9 @@ def run(a, work):
     subprocess.run(["dotnet", "tool", "install", "CH.Architecture", "--version", version,
                     "--tool-path", "../tools"], cwd=source, env=env, check=True)
     result = dict(freeze=freeze, packages=packages, profiles={}, complete=False)
-    for profile in ([a.retry] if a.retry else profiles):
+    for profile in ([a.retry] if a.retry else PROFILES):
         expected = json.loads((a.reference / f"{profile}.json").read_bytes())
+        check_report(expected)
         shutil.copyfile(a.reference / f"{profile}.yaml", source / "architecture.yaml")
         costs = []
         for _ in range(3):
@@ -112,10 +140,10 @@ def run(a, work):
                       if d["id"] == "FC012" and d["message"].startswith("Restricted API:")]
         require(Counter(restricted) == {"System.DateTime.Now": 5, "System.DateTime.UtcNow": 85,
                                         "System.Guid.NewGuid()": 26}, "operation drift")
-        if not baseline:
+        if baseline is None:
             require(sites(actual, lambda d: True) == sites(expected, lambda d: True), "baseline mismatch")
         med = list(map(median, zip(*costs)))
-        limits = baseline["profiles"][profile]["limits"] if baseline else [round(x * 1.5, 2) for x in med]
+        limits = baseline["profiles"][profile]["limits"] if baseline is not None else [round(x * 1.5, 2) for x in med]
         rows = actual["diagnostics"]
         result["profiles"][profile] = dict(samples=costs, median=med, limits=limits,
             withinBudget=all(x <= y for x, y in zip(med, limits)), counts=Counter(d["id"] for d in rows))

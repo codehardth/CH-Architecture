@@ -19,7 +19,8 @@ def require(condition, detail):
 def scan(folder, invalid=False):
     result = subprocess.run(["dotnet", DLL, folder], capture_output=True, timeout=90, text=True)
     if invalid:
-        require(result.returncode != 0 and not result.stdout, "invalid input produced a map")
+        require(result.returncode == 2 and not result.stdout and result.stderr.strip(),
+                ("invalid input must fail cleanly without a map", result.returncode, result.stderr))
         return
     require(result.returncode == 0, result.stderr)
     data = json.loads(result.stdout)
@@ -80,6 +81,50 @@ def verify():
         worker = copy / "Worker/Checkout.cs"
         worker.write_text(worker.read_text().replace("store.Save(order)", "store.Archive(order)"))
         require(project(scan(copy))["aggregates"][order][0] == "uncertain", "missing store")
+        extra = copy / "Modules/Probe.cs"
+        extra.write_text("""namespace Shop.Sales.Domain;
+public sealed class Ticket<T>
+{
+    public int Id { get; }
+    public int Total { get; set; }
+    public Ticket<T> Copy() => new Ticket<T> { Total = Total };
+    public System.Action Later() => () => Total++;
+    public void Ignore() { void Uncalled() { Total = 1; } }
+}
+public interface ITickets { void Save(Ticket<int> item, bool flush); }
+public sealed class Handler {
+    public void Run(ITickets repo, Ticket<int> t) => repo.Save(flush: true, item: t);
+    public void Publish(int[] ids) {}
+    public void Send() => Publish(new int[0]);
+}
+""")
+        key = "Modules/Shop.Sales.Domain.Ticket<T>"
+        result = next(r for r in scan(copy)["aggregates"] if r["type"] == key)
+        require(result["status"] == "uncertain", "initializer or deferred code counted as a write to this")
+        require(any(f["kind"] == "persist" and f["target"] == key for f in result["evidence"]),
+                "first parameter lost on reordered named arguments")
+        extra.write_text(extra.read_text().replace("public int Id", """
+    public void Increment() => Total++;
+    public void Decrement() => --this.Total;
+    public int Id"""))
+        result = next(r for r in scan(copy)["aggregates"] if r["type"] == key)
+        require(result["status"] == "root-candidate", "missed current-instance update")
+        require({f["target"] for f in result["evidence"] if f["kind"] == "transition"} ==
+                {"Increment", "Decrement"}, "wrong transition evidence")
+        extra.write_text("partial class A {} partial class A {}")
+        scan(copy, invalid=True)
+        extra.unlink()
+        project_file = copy / "Worker/Worker.csproj"
+        original = project_file.read_text()
+        for invalid in (
+            original.replace('Include="../Modules/Modules.csproj"', ''),
+            original.replace('<ProjectReference ', '<ProjectReference ReferenceOutputAssembly="false" '),
+            original.replace('<ItemGroup>', '<PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup>'),
+            "<Other />",
+        ):
+            project_file.write_text(invalid)
+            scan(copy, invalid=True)
+        project_file.write_text(original)
         worker.write_text("invalid C#")
         scan(copy, invalid=True)
     print("13 context assignments, 4 lifecycle labels, evidence and mutation controls passed")

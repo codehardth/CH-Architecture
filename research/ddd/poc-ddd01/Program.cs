@@ -10,7 +10,7 @@ try
     Run(Path.GetFullPath(args[0]));
     return 0;
 }
-catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or System.Xml.XmlException)
+catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or System.Xml.XmlException)
 {
     Console.Error.WriteLine(e.Message);
     return 2;
@@ -29,11 +29,12 @@ static void Run(string root)
     var builds = new Dictionary<string, CSharpCompilation>();
     var stack = new HashSet<string>();
     foreach (var project in projects.Keys) Compile(project);
-    var facts = builds.Values.SelectMany(Extract.Read).Distinct().OrderBy(f => f.File, StringComparer.Ordinal)
-        .ThenBy(f => f.Line).ThenBy(f => f.Kind, StringComparer.Ordinal).ThenBy(f => f.Target, StringComparer.Ordinal).ToArray();
+    var facts = builds.Values.SelectMany(Extract.Read).ToArray();
     if (facts.Length == 0) throw new InvalidDataException("No domain evidence");
     if (facts.Where(f => f.Kind == "term").GroupBy(f => f.Type).Any(g => g.Count() != 1))
         throw new InvalidDataException("Split type declarations need an explicit merge");
+    facts = facts.Distinct().OrderBy(f => f.File, StringComparer.Ordinal)
+        .ThenBy(f => f.Line).ThenBy(f => f.Kind, StringComparer.Ordinal).ThenBy(f => f.Target, StringComparer.Ordinal).ToArray();
     Console.WriteLine(JsonSerializer.Serialize(new
     {
         schema = "ch.ddd.discovery/1", mode = "review-only",
@@ -51,10 +52,19 @@ static void Run(string root)
             throw new InvalidDataException("Cyclic or unavailable project reference");
         var folder = Path.GetDirectoryName(project)!;
         var name = Path.GetFileNameWithoutExtension(project);
-        if (xml.Descendants().Any(x => x.Name.LocalName is "PackageReference" or "Compile" or "Import" ||
-                x.Attribute("Condition") != null)) throw new InvalidDataException("Only simple SDK project graphs supported");
+        if (xml.Root?.Name != "Project" || string.IsNullOrWhiteSpace(xml.Root.Attribute("Sdk")?.Value) ||
+            xml.Descendants().Any(x => x.Name.LocalName is "PackageReference" or "Compile" or "Import" ||
+                x.Attribute("Condition") != null || x.Name.Namespace != XNamespace.None ||
+                x.Name.LocalName is "EnableDefaultItems" or "EnableDefaultCompileItems" &&
+                    !x.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Only simple SDK project graphs supported");
         var references = xml.Descendants("ProjectReference").Select(x =>
-            Compile(Path.GetFullPath(x.Attribute("Include")!.Value.Replace('\\', '/'), folder)).ToMetadataReference()).ToArray();
+        {
+            var path = x.Attribute("Include")?.Value;
+            if (string.IsNullOrWhiteSpace(path) || x.HasElements || x.Attributes().Count() != 1)
+                throw new InvalidDataException("Expected a plain ProjectReference with an Include path");
+            return Compile(Path.GetFullPath(path.Replace('\\', '/'), folder)).ToMetadataReference();
+        }).ToArray();
         var trees = Files(folder, "*.cs").Select(p => CSharpSyntaxTree.ParseText(File.ReadAllText(p),
             path: Path.GetRelativePath(root, p).Replace('\\', '/')));
         var compilation = CSharpCompilation.Create(name, trees, [..platform, ..references],

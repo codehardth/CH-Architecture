@@ -163,3 +163,26 @@ public static partial class Cases
     public static object Review_View() { var xs = new List<int>(); xs.Clear(); return xs.AsReadOnly(); }
     public static void Block_ListClock() { var xs = new List<int>(); xs.Add(DateTime.Now.Day); }
 }
+
+public static partial class Cases
+{
+    public static ref int Review_TupleRefReturn(ref (int Id, int Count) input) => ref input.Count;
+    public static ref int Review_TupleRefConditional(ref (int Id, int Count) input, bool b)
+        => ref (b ? ref input.Id : ref input.Count);
+    public static void Block_ConditionalList(List<int>? xs) => xs?.Add(1);
+    public static void Block_ConditionalAlias(List<int>? xs) { var alias = xs; alias?.Clear(); }
+    public static void Block_CastList(List<int> xs) => ((List<int>)xs).Add(2);
+    public static void Pass_ConditionalLocal() { var xs = new List<int>(); xs?.Add(1); }
+    public static void Review_ReboundList(List<int> xs, bool b) { if (b) xs = new(); xs?.Add(1); }
+}
+
+public sealed class Bag { public readonly List<int> Items = new(); }
+public static partial class Cases
+{
+    public static ref int Review_ParenthesizedTuple(ref (int Id, int Count) input) { return ref (input.Id); }
+    public static void Block_ListField(Bag bag) => bag.Items.Add(1);
+    public static void Review_ReboundField(Bag bag, bool b) { if (b) bag = new Bag(); bag.Items.Add(1); }
+    public static List<int> Review_CastEscape() { var a = new List<int>(); var b = (List<int>)a; b.Add(1); return a; }
+    public static void Block_ConditionalClock(List<int>? input) => input?.Add(DateTime.UtcNow.Day);
+    public static void Review_ConditionalCapture() { var a = new List<int>(); void Later() => a?.Clear(); Later(); }
+}

@@ -7,6 +7,7 @@ The public test uses [14 tuple and formatting cases](../poc-14i/Cases.cs) and [2
 Run from the repository root with the two product packages in a local feed, Python 3.12 and SDK 11.0.101. The product workflow builds the analyzer with 10.0.1xx.
 
 ```sh
+python3 -m unittest discover -s research/fcis/poc-14h
 python3 research/fcis/poc-14h/check.py --feed dist
 python3 research/fcis/poc-14b/compare.py --feed dist
 (cd src && dotnet run --project CH.Purity.Tests -c Release)
@@ -46,7 +47,7 @@ The 14I-only run for 27 types exceeded the elapsed-time limit during concurrent 
 
 ### Local protocol
 
-Use trusted copies. The Domain input is the original instrumented single-project directory. Its reference directory contains summary.json, three reports and matching YAML files named strict, pragmatic and pragmatic-plus. Install psutil for local sampling. Supply separate feeds containing exactly one CLI and analyzer pair. Each run creates a new output directory. A failed scan leaves an incomplete marker. Exit 1 from the CLI is the expected architecture verdict.
+Use trusted copies. The Domain input is the original instrumented single-project directory. Its reference directory contains summary.json, three reports and matching YAML files named strict, pragmatic and pragmatic-plus. Install psutil for local sampling. Supply separate feeds containing exactly one CLI and analyzer pair. Use the same CLI package bytes as the baseline and vary only the analyzer. The verifier recomputes both limits from the three original samples for each profile. It rejects incomplete coverage, grouped diagnostics and changes in severity. Each run creates a new output directory. A failed scan leaves an incomplete marker. Exit 1 from the CLI is the expected architecture verdict.
 
 ```sh
 python3 replay.py "$DOMAIN" "$REFERENCE" "$ORIGINAL_FEED" "$PRIVATE/base"

@@ -37,11 +37,29 @@ internal static class ListOwnership
         { Instance: null or IInstanceReferenceOperation { ReferenceKind:InstanceReferenceKind.ContainingTypeInstance }
             or IParameterReferenceOperation };
 
+    // A ?. call uses a placeholder for the receiver. Only unwrap that binding
+    // and identity casts. Conversions that can change the value stay opaque.
+    static IOperation Receiver(IOperation value)
+    {
+        if (value is IConditionalAccessInstanceOperation)
+        {
+            var parent = value.Parent;
+            while (parent != null && parent is not IConditionalAccessOperation) parent = parent.Parent;
+            if (parent is IConditionalAccessOperation access) value = access.Operation;
+        }
+        while (value is IConversionOperation { Conversion.IsIdentity:true } cast) value = cast.Operand;
+        return value;
+    }
+
     internal static Origin Of(IInvocationOperation call, Compilation compilation)
     {
-        if (call.Instance is not { } receiver) return Origin.Unknown;
-        if (Storage(receiver)) return Origin.External;
-        if (receiver is not (ILocalReferenceOperation or IParameterReferenceOperation)) return Origin.Unknown;
+        if (call.Instance == null) return Origin.Unknown;
+        var instance = Receiver(call.Instance);
+        if (instance is not (ILocalReferenceOperation or IParameterReferenceOperation) && !Storage(instance))
+            return Origin.Unknown;
+        if (instance is IFieldReferenceOperation { Instance:null or IInstanceReferenceOperation })
+            return Origin.External;
+        var receiver = instance;
 
         IOperation root = call;
         while (root.Parent != null) root = root.Parent;
@@ -53,9 +71,11 @@ internal static class ListOwnership
             if (local.Local.RefKind != RefKind.None || !visited.Add(local.Local) || visited.Count > 32 ||
                 nodes.OfType<IVariableDeclaratorOperation>().FirstOrDefault(d => Same(d.Symbol, local.Local))
                     ?.GetVariableInitializer()?.Value is not { } value) return Origin.Unknown;
-            receiver = value;
+            receiver = Receiver(value);
         }
         if (receiver is IParameterReferenceOperation parameter) visited.Add(parameter.Parameter);
+        if (receiver is IFieldReferenceOperation { Instance:IParameterReferenceOperation holder })
+            visited.Add(holder.Parameter);
         if (receiver is IParameterReferenceOperation || Storage(receiver))
         {
             // A reassigned parameter or alias need no longer refer to the original list.
@@ -74,20 +94,24 @@ internal static class ListOwnership
         {
             if (node is not ILocalReferenceOperation use || !aliases.Contains(use.Local)) continue;
             if (Scope(use) != Scope(declaration)) return Origin.Unknown;
-            switch (use.Parent)
+            IOperation reference = use;
+            while (reference.Parent is IConversionOperation { Conversion.IsIdentity:true } cast) reference = cast;
+            var parent = reference.Parent is IConditionalAccessOperation access && access.Operation == reference
+                ? access.WhenNotNull : reference.Parent;
+            switch (parent)
             {
                 case IVariableInitializerOperation { Parent: IVariableDeclaratorOperation alias }
                     when alias.Symbol.RefKind == RefKind.None && Same(alias.Symbol.Type, declaration.Symbol.Type):
                     aliases.Add(alias.Symbol);
                     break;
-                case IPropertyReferenceOperation { Property.Name:"Count" } p when p.Instance == use:
+                case IPropertyReferenceOperation { Property.Name:"Count" } p when p.Instance != null && Receiver(p.Instance) == use:
                     break;
-                case IInvocationOperation c when c.Instance == use && IsList(c.TargetMethod, compilation) && Simple(c):
+                case IInvocationOperation c when c.Instance != null && Receiver(c.Instance) == use && IsList(c.TargetMethod, compilation) && Simple(c):
                     break;
                 default: return Origin.Unknown;
             }
         }
-        return aliases.Contains(((ILocalReferenceOperation)call.Instance).Local) ? Origin.Local : Origin.Unknown;
+        return instance is ILocalReferenceOperation item && aliases.Contains(item.Local) ? Origin.Local : Origin.Unknown;
     }
 
     static ISymbol? Reference(IOperation node) => node switch
@@ -99,7 +123,7 @@ internal static class ListOwnership
 
     static bool MayRebind(IOperation node)
     {
-        while (node.Parent is ITupleOperation or IParenthesizedOperation) node = node.Parent;
+        while (node.Parent is ITupleOperation or IParenthesizedOperation or IConditionalOperation { IsRef:true }) node = node.Parent;
         return node.Parent is IAssignmentOperation a && (a.Target == node || a is ISimpleAssignmentOperation { IsRef:true })
             || node.Parent is IArgumentOperation { Parameter.RefKind:RefKind.Ref or RefKind.Out }
                 or IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol.RefKind:not RefKind.None } };

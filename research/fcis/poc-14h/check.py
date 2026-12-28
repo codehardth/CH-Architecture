@@ -16,6 +16,8 @@ from verify import require
 def measure(repo, env, profile):
     report = json.loads(cli.invoke(cli.CHECK, repo, env, 1))
     require(report["status"] == "block" and report["exit"] == 1, report)
+    require(report["schema"] == "ch.architecture/1" and report["covered"] == ["FC012", "FC012U"]
+            and "summary" not in report, "incomplete control report")
     labels, rows = {}, {}
     codes = {"block": "FC012", "review": "FC012U", "self": "FC012M" if profile == "pragmatic" else "FC012"}
     for file in (repo / cli.PRICE).parent.glob("*.cs"):
@@ -28,7 +30,7 @@ def measure(repo, env, profile):
                 rows[name] = {"expected": sorted(codes[t] for t in truth.split("+") if t != "clean"), "actual": []}
     for d in report["diagnostics"]:
         key = d["file"], d["line"]
-        require(key in labels and d["column"] > 0 and d["severity"] ==
+        require("count" not in d and key in labels and d["column"] > 0 and d["severity"] ==
                 ("error" if d["id"] == "FC012" else "warning"), d)
         rows[labels[key]]["actual"].append(d["id"])
     counts = Counter()
