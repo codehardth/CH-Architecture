@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="Core/Discovery.Core.csproj" />
+    <Compile Include="*.cs" />
+    <!-- Replay the original experiment's policy against the reconstructed observations. -->
+    <Compile Include="../../messaging/poc-mq06/Policy.cs" Link="Replay/Policy.cs" />
+    <Compile Include="../../messaging/poc-mq06/Topic.cs" Link="Replay/Topic.cs" />
+  </ItemGroup>
+</Project>

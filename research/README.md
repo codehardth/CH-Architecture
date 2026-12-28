@@ -9,13 +9,25 @@
 | [AI](#ai) | การแก้กฎสถาปัตยกรรมและความสอดคล้องของข้อมูลข้ามชั้น |
 | [Database](#database) | ขอบเขตการเข้าถึงฐานข้อมูล |
 | [Messaging](#messaging) | สัญญาข้อความ การส่งซ้ำ การกู้คืน และสิทธิ์เผยแพร่ event |
+| [Discovery](#discovery) | โมเดลกลางของสิ่งที่ตรวจพบ แหล่งที่มา และข้อมูลที่ยังยืนยันไม่ได้ |
 | [SonarQube](#sonarqube) | การเทียบผล นำเข้า finding และบังคับใช้ Quality Gate |
 
-ดู [ลำดับงานวิจัย](../README.md#research-sequence) สำหรับหัวข้อที่วางแผนไว้ รวมถึง [IAM](../README.md#identity-and-access-management-track) และ [Discovery](../README.md#architecture-discovery-track) หากต้องการนำ CLI ไปใช้กับโปรเจกต์ของทีม ให้เริ่มที่ [คู่มือใช้งาน](../docs/getting-started.th.md)
+ดู [ลำดับงานวิจัย](../ROADMAP.md#research-sequence) สำหรับหัวข้อที่วางแผนไว้ รวมถึง [IAM](../ROADMAP.md#identity-and-access-management-track) และ [Discovery](../ROADMAP.md#architecture-discovery-track) หากต้องการนำ CLI ไปใช้กับโปรเจกต์ของทีม ให้เริ่มที่ [คู่มือใช้งาน](../docs/getting-started.th.md)
+
+## เลือกงานวิจัยจากปัญหา
+
+| ถ้าทีมพบว่า… | เริ่มจาก | สิ่งที่ตรวจเทียบ |
+|---|---|---|
+| build ผ่านแต่โค้ดใช้ type ผิดชั้น | [POC-04](fcis/poc-04/README.md) | reference ที่อนุญาตกับการใช้งานที่ compiler เห็น |
+| client เดิมพังหลังแก้ API | [REST](fcis/poc-09/README.md) · [gRPC](fcis/poc-10/README.md) · [Streaming](fcis/poc-11/README.md) | สัญญาเดิม โค้ดผู้ใช้ และตัวอย่างข้อความ |
+| ผู้บริโภคประมวลผลซ้ำหรือผิดลำดับ | [MQ03–MQ08](#messaging) | สิ่งที่ broker ส่งกับผลที่ฐานข้อมูลบันทึกจริง |
+| แก้ policy แล้วผลตรวจที่เคยพบหายไป | [AI01](ai/poc-ai01/README.md) | ข้อกำหนดเดิมกับการเปลี่ยนแปลงที่ต้องรีวิว |
+
+ผลที่บันทึกไว้ครอบคลุมชุดทดลองของแต่ละ POC เท่านั้น ดู [สิ่งที่ติดตั้งใช้ได้ใน Product](../README.md#capabilities) และ [งานถัดไป](../ROADMAP.md#research-sequence) แยกกัน
 
 ## วิธีรัน
 
-ใช้ checkout เต็มของ repo เพราะบางชุดใช้ analyzer หรือ fixture ร่วมกัน ตรวจเวอร์ชัน SDK และ directory ที่เริ่มรันจาก README ของชุดนั้น ตัวอย่างเช่น [ลองรัน gate ของ POC-04](../README.md#try-the-gate) เริ่มจาก root ของ repo
+ใช้ checkout เต็มของ repo เพราะบางชุดใช้ analyzer หรือ fixture ร่วมกัน ตรวจเวอร์ชัน SDK และ directory ที่เริ่มรันจาก README ของชุดนั้น ตัวอย่างเช่น [ลองรัน gate ของ POC-04](../docs/use-cases.md#try-the-gate) เริ่มจาก root ของ repo
 
 เมื่อเพิ่มการทดลอง ให้เก็บโค้ด README และผลทดสอบไว้ด้วยกันใน `research/<group>/poc-<id>/` เพิ่มลิงก์ในหน้านี้ แล้วตรวจ path ที่ใช้ใน workflow และการทดสอบที่อ้างถึง POC อื่น
 
@@ -77,6 +89,12 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-MQ06 · Event ownership](messaging/poc-mq06/README.md) | Which publishers, bindings and actual receivers violate the event contract? | .NET 10.0.405 + RabbitMQ 4 Management | [23 scenarios](messaging/poc-mq06/results/outcomes.md) |
 | [POC-MQ07 · Ordering and concurrency](messaging/poc-mq07/README.md) | Which per-order effects survive worker overlap, retries and redelivery? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [24 scenarios](messaging/poc-mq07/results/outcomes.md) |
 | [POC-MQ08 · Sagas and distributed transactions](messaging/poc-mq08/README.md) | Do checkout decisions agree with committed stock and payment effects after deadlines, late replies and retries? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [37 scenarios](messaging/poc-mq08/results/outcomes.md) |
+
+## Discovery
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-DISC01 · Unified discovery model](discovery/poc-disc01/README.md) | Can a shared graph retain source locations and uncertainty while reproducing existing policy results? | .NET 10.0.405 + Python 3.12 | [Example graph](discovery/poc-disc01/results/graph.json) · [23 MQ06 replays and 46 checks](discovery/poc-disc01/results/outcomes.md) |
 
 ## SonarQube
 
