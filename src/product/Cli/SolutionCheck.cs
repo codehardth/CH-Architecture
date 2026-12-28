@@ -59,7 +59,7 @@ internal static class SolutionCheck
                 observed.Add(new(rule.Project, paths));
                 foreach (var path in paths)
                     if (!Engine.AllowsProject(rule.Allowed, path))
-                        diagnostics.Add(new("AR004", "error", $"Forbidden direct reference from {rule.Project} to {path}.", rule.Project));
+                        diagnostics.Add(new("AR004", "error", $"Forbidden direct reference from {rule.Project} to {path}.", rule.Project, Anchor: new(path)));
             }
             catch (Exception e) when (e is Problem or IOException or UnauthorizedAccessException or JsonException
                 or KeyNotFoundException or InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -78,7 +78,8 @@ internal static class SolutionCheck
         var cycle = Engine.FindCycle(graph);
         if (!cycle.IsEmpty)
             diagnostics.Add(new("AR002", "error", "Project cycle: " +
-                string.Join(" -> ", cycle.Select(i => projects[i].Project)), projects[cycle[0]].Project));
+                string.Join(" -> ", cycle.Select(i => projects[i].Project)), projects[cycle[0]].Project,
+                Anchor: new("cycle", Baseline.Digest(cycle.Select(i => projects[i].Project).ToArray()))));
         var blocked = diagnostics.Count != 0;
         return new(blocked ? "block" : "pass", blocked ? 1 : 0, null, ["AR002", "AR004"],
             [.. diagnostics], Solution: policy.FileName, Projects: [.. observed]);

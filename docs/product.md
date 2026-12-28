@@ -6,7 +6,7 @@ Choose a C# solution dependency check or a single Core purity check. MSBuild can
 
 | Source | Responsibility |
 |---|---|
-| [Core](../src/product/Core/) | Find project cycles, match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
+| [Core](../src/product/Core/) | Compare finding counts, find project cycles, match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
 | [Cli](../src/product/Cli/) | Initialize the project, read YAML, invoke the compiler and render text, JSON or SARIF. Ships the Core assembly inside the `CH.Architecture` tool. |
 | [Purity](../src/product/Purity/) | Package the [shared analyzer sources](../src/CH.Purity/) and MSBuild targets as `CH.Architecture.Purity`. The analyzer also checks the product Core. |
 
@@ -30,11 +30,13 @@ Run each consumer test with its indicated SDK available in isolation. CI uses se
 # SDK 11
 python3 tests/product/consumer.py ../ch-feed 11
 python3 tests/product/solution.py ../ch-feed 11
+python3 tests/product/baseline.py ../ch-feed 11
 python3 research/core/poc-core05/verify.py --feed ../ch-feed
 python3 research/fcis/poc-14b/compare.py --feed ../ch-feed
 # SDK 10 only
 python3 tests/product/consumer.py ../ch-feed 10
 python3 tests/product/solution.py ../ch-feed 10
+python3 tests/product/baseline.py ../ch-feed 10
 python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 ```
 
@@ -136,6 +138,43 @@ Use exact case-sensitive paths relative to the repository root, including when t
 - AR004 blocks a direct edge outside the source project's allowlist, including edges leaving the solution. An indirect dependency needs no entry.
 - AR002 blocks a cycle even when every edge is permitted. The report shows the first cycle in ordinal path traversal order.
 - A complete scan includes the observed adjacency list in JSON `projects` and SARIF `runs[0].properties.projects`. A violation returns 1. Unsupported members, missing policies and incomplete evaluation return 2 with empty coverage. Multi-target projects require per-framework evaluation and currently fail the scan.
+
+## Finding baselines
+
+Use a baseline to track existing findings while fixing them incrementally. Review the full report before committing a snapshot. Run from a trusted repository root. Each command scans the selected policy again.
+
+```bash
+ch-arch check
+ch-arch baseline create
+ch-arch baseline diff --format json
+# After fixing findings
+ch-arch baseline update
+# Only after reviewing any additions
+ch-arch baseline update --accept-new
+
+# Keep a separate file for the solution policy
+ch-arch baseline create --policy solution.yaml --baseline solution.baseline.json
+ch-arch baseline diff --policy solution.yaml --baseline solution.baseline.json
+```
+
+| Command | Effect | Exit on a complete scan |
+|---|---|---|
+| `create` | Write all current findings, including warnings, to a new file. | 0 |
+| `diff` | Compare without writing. | 1 for additions, otherwise 0 |
+| `update` | Remove resolved occurrences. Any addition prevents the entire update. | 1 if refused, otherwise 0 |
+| `update --accept-new` | Replace the snapshot with the complete current set. | 0 |
+
+The default is `architecture.baseline.json`. A custom path must be a repository-relative `.json` file with existing parents and no symlinks. Write operations use a temporary file in the same directory. An invalid baseline, mismatched policy path, project, solution or rule coverage, incomplete scan or summarized report returns 2 and leaves the snapshot alone. The size limit is 32 MiB. Use separate files for different scopes.
+
+Use `--format text` (default) or `--format json`. A completed comparison returns `ch.architecture.baseline.result/1` with `scanStatus`, command `exit`, `written`, totals and per-key counts for existing, added and resolved occurrences. Creation compares against an empty set. Errors use the usual `ch.architecture/1` check-failed report. A successful write can record a blocking scan. **The baseline never changes the exit code or diagnostics of `ch-arch check`.**
+
+### How matching works
+
+The versioned `ch.architecture.baseline/1` file stores sorted keys and positive counts. A source key includes the rule, severity, physical repository-relative file, containing member and a SHA-256 digest of the file, analyzer reason and detail. Line numbers, columns, compiler display mappings and timestamps do not enter the key. Moving a finding to another member or file, changing its operation detail or renaming its owner can produce a removal and addition. Identical operations inside one member share a count. For example, adding a second clock read leaves one existing and one added. Replacing one identical occurrence with another inside that member is indistinguishable.
+
+Dependency findings use the source and target project paths. A cycle uses the ordered path reported by the checker. Unmatched entity names include the reason. Each unaccepted generator is one review item with a digest of its operations. Accepted generators stay outside the finding set.
+
+Review policy edits alongside changes to the baseline. Changing the rules in place can change which findings appear. Local comparison uses the file in the working tree. Comparing against a trusted pull request base belongs to DEV-07.
 
 ## Consumer CI
 
