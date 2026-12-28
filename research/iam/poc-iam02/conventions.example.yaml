@@ -1,0 +1,15 @@
+authorization:
+  basePath: /api
+  conventions:
+    GET: "{resource}.read"
+    POST: "{resource}.write"
+  resources:
+    - segment: orders
+      name: order
+  exceptions:
+    - method: GET
+      path: /api/orders/status
+      access: anonymous
+      owner: sample-team
+      reason: Public status check
+      expires: "2027-03-31"

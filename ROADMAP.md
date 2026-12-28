@@ -58,7 +58,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 4 | [POC-DISC02 · ASP.NET Core endpoints](research/discovery/poc-disc02/README.md) | [442 requests](research/discovery/poc-disc02/results/outcomes.md) compare inherited, default, fallback and anonymous behavior across controllers and Minimal APIs. |
 | 5 | [POC-DISC03 · Keycloak configuration](research/discovery/poc-disc03/README.md) | [Keycloak 26.8.4 round trip](research/discovery/poc-disc03/results/keycloak.json) preserved the synthetic application configuration. The wider realm needs review for unsupported mappers. |
 | 6 | [POC-IAM01 · Authentication boundary](research/iam/poc-iam01/README.md) | [132 requests and 47 controls](research/iam/poc-iam01/results/outcomes.md) check scheme selection and JWT validation without YAML. A separate Keycloak run exercises two audiences. |
-| 7 | [POC-IAM02 · Endpoint authorization](#identity-and-access-management-track) | Check effective route policies against conventions and reviewed exceptions. |
+| 7 | [POC-IAM02 · Endpoint authorization](research/iam/poc-iam02/README.md) | [297 requests and 31 controls](research/iam/poc-iam02/results/outcomes.md) compare effective requirements with optional conventions and expiring exceptions. |
 | 8 | [POC-MQ09 · Architecture drift](#messaging-track) | Compare publisher, handler and broker observations with declared message flows. |
 | 9 | [POC-MQ10 · Failure injection and recovery](#messaging-track) | Measure pending work and duplicate effects through outages, restarts and replay. |
 
@@ -151,7 +151,7 @@ Use Keycloak as the first identity provider. Start with application registration
 | Stage | Experiment | Priority | Research question |
 |---|---|---|---|
 | [POC-IAM01](research/iam/poc-iam01/README.md) | Authentication boundary and JWT validation | Critical | [Evidence](research/iam/poc-iam01/results/evidence.json) separates configured schemes, signature, issuer, audience and lifetime checks from observed requests. Anonymous and uncovered routes require review. |
-| POC-IAM02 | Endpoint authorization coverage | Critical | Does each route enforce the required policy after group, fallback and anonymous-access rules are applied? |
+| [POC-IAM02](research/iam/poc-iam02/README.md) | Endpoint authorization coverage | Critical | Discovery reports role and permission restrictions without YAML. [Optional rules](research/iam/poc-iam02/conventions.example.yaml) caught a write policy that also admitted readers. [Keycloak tests](research/iam/poc-iam02/keycloak_access.py) verified the correction. |
 | POC-IAM03 | Keycloak configuration and role mapping | Critical | Do realm roles, client roles, composites and claim mappers grant the intended application permissions? |
 | POC-IAM04 | Cross-layer permission consistency | Critical | Can a caller reach the same use case through an API or a message handler with weaker authorization? |
 | POC-IAM05 | Resource ownership and authorization | Critical | Can a user with the right action permission access another owner's resource? |

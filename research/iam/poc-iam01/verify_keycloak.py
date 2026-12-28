@@ -62,8 +62,8 @@ def request(port, path, client=None):
         connection.close()
 
 
-def verify(home, work):
-    web, other = configure(home)
+def verify(home, work, setup, assembly):
+    web, other = setup(home)
     with socket.socket() as sock:
         sock.bind((HOST, 0))
         port = sock.getsockname()[1]
@@ -92,7 +92,7 @@ def verify(home, work):
         packet = {"issuer": metadata["issuer"], "jwks": request(port, protocol + "/certs"),
                   "orders": request(port, protocol + "/token", web)["access_token"],
                   "other": request(port, protocol + "/token", other)["access_token"]}
-        subprocess.run(["dotnet", "bin/Release/net10.0/Iam01.dll", "--keycloak"],
+        subprocess.run(["dotnet", f"bin/Release/net10.0/{assembly}.dll", "--keycloak"],
                        input=json.dumps(packet), text=True, check=True, timeout=45)
     finally:
         server.terminate()
@@ -103,7 +103,7 @@ def verify(home, work):
             server.wait()
 
 
-def main():
+def main(setup=configure, assembly="Iam01"):
     os.umask(0o077)
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp).resolve()
@@ -118,7 +118,7 @@ def main():
                 raise ValueError("Unexpected Keycloak distribution digest")
         with tarfile.open(archive) as tar:
             tar.extractall(work, filter="data")
-        verify(work / f"keycloak-{VERSION}", work)
+        verify(work / f"keycloak-{VERSION}", work, setup, assembly)
 
 
 if __name__ == "__main__":

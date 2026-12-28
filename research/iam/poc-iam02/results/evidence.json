@@ -1,0 +1,1565 @@
+{
+  "requests": 297,
+  "asOf": "2026-12-28",
+  "runs": [
+    {
+      "fallback": false,
+      "corrected": false,
+      "rows": [
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/info",
+            "source": "None",
+            "anonymous": false,
+            "policies": [],
+            "allOf": [],
+            "authentication": "Review",
+            "issues": [
+              "NoPolicy"
+            ],
+            "endpoint": "GET /api/info"
+          },
+          "default": {
+            "endpoint": "GET /api/info",
+            "expected": null,
+            "verdict": "Review",
+            "code": "NoPolicy",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/info",
+            "expected": "info.read",
+            "verdict": "Block",
+            "code": "NoPolicy",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 200,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/invoices",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "invoices.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "invoices.read"
+                ]
+              },
+              {
+                "kind": "Role",
+                "anyOf": [
+                  "auditor",
+                  "manager"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/invoices"
+          },
+          "default": {
+            "endpoint": "GET /api/invoices",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/invoices",
+            "expected": "invoices.read",
+            "verdict": "Configured",
+            "code": "PermissionRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/notes",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "presence"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/notes"
+          },
+          "default": {
+            "endpoint": "GET /api/notes",
+            "expected": null,
+            "verdict": "Review",
+            "code": "PermissionPresenceOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/notes",
+            "expected": "notes.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 403,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 403,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/orders",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "order.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/orders"
+          },
+          "default": {
+            "endpoint": "GET /api/orders",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/orders",
+            "expected": "order.read",
+            "verdict": "Configured",
+            "code": "PermissionRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/orders/status",
+            "source": "Explicit",
+            "anonymous": true,
+            "policies": [
+              "order.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read"
+                ]
+              }
+            ],
+            "authentication": "Review",
+            "issues": [
+              "AllowAnonymous"
+            ],
+            "endpoint": "GET /api/orders/status"
+          },
+          "default": {
+            "endpoint": "GET /api/orders/status",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AllowAnonymous",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/orders/status",
+            "expected": "order.read",
+            "verdict": "Configured",
+            "code": "ReviewedAnonymous",
+            "exception": {
+              "method": "GET",
+              "path": "/api/orders/status",
+              "owner": "sample-team",
+              "reason": "Public status check",
+              "expires": "2027-03-31"
+            }
+          },
+          "status": {
+            "Anonymous": 200,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/other",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "context"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Unknown",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/other"
+          },
+          "default": {
+            "endpoint": "GET /api/other",
+            "expected": null,
+            "verdict": "Review",
+            "code": "UnmodelledRequirement",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/other",
+            "expected": "other.read",
+            "verdict": "Review",
+            "code": "UnmodelledRequirement",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/reports",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "reports.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/reports"
+          },
+          "default": {
+            "endpoint": "GET /api/reports",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AuthenticatedOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/reports",
+            "expected": "reports.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "POST",
+            "path": "/api/invoices",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Role",
+                "anyOf": [
+                  "invoices.write"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "POST /api/invoices"
+          },
+          "default": {
+            "endpoint": "POST /api/invoices",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "POST /api/invoices",
+            "expected": "invoices.write",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 200,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "POST",
+            "path": "/api/orders",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "order.write"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read",
+                  "order.write"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "POST /api/orders"
+          },
+          "default": {
+            "endpoint": "POST /api/orders",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "POST /api/orders",
+            "expected": "order.write",
+            "verdict": "Block",
+            "code": "PermissionIsOptional",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        }
+      ]
+    },
+    {
+      "fallback": true,
+      "corrected": false,
+      "rows": [
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/info",
+            "source": "Fallback",
+            "anonymous": false,
+            "policies": [],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/info"
+          },
+          "default": {
+            "endpoint": "GET /api/info",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AuthenticatedOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/info",
+            "expected": "info.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/invoices",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "invoices.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "invoices.read"
+                ]
+              },
+              {
+                "kind": "Role",
+                "anyOf": [
+                  "auditor",
+                  "manager"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/invoices"
+          },
+          "default": {
+            "endpoint": "GET /api/invoices",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/invoices",
+            "expected": "invoices.read",
+            "verdict": "Configured",
+            "code": "PermissionRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/notes",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "presence"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/notes"
+          },
+          "default": {
+            "endpoint": "GET /api/notes",
+            "expected": null,
+            "verdict": "Review",
+            "code": "PermissionPresenceOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/notes",
+            "expected": "notes.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 403,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 403,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/orders",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "order.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/orders"
+          },
+          "default": {
+            "endpoint": "GET /api/orders",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/orders",
+            "expected": "order.read",
+            "verdict": "Configured",
+            "code": "PermissionRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/orders/status",
+            "source": "Explicit",
+            "anonymous": true,
+            "policies": [
+              "order.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read"
+                ]
+              }
+            ],
+            "authentication": "Review",
+            "issues": [
+              "AllowAnonymous"
+            ],
+            "endpoint": "GET /api/orders/status"
+          },
+          "default": {
+            "endpoint": "GET /api/orders/status",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AllowAnonymous",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/orders/status",
+            "expected": "order.read",
+            "verdict": "Configured",
+            "code": "ReviewedAnonymous",
+            "exception": {
+              "method": "GET",
+              "path": "/api/orders/status",
+              "owner": "sample-team",
+              "reason": "Public status check",
+              "expires": "2027-03-31"
+            }
+          },
+          "status": {
+            "Anonymous": 200,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/other",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "context"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Unknown",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/other"
+          },
+          "default": {
+            "endpoint": "GET /api/other",
+            "expected": null,
+            "verdict": "Review",
+            "code": "UnmodelledRequirement",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/other",
+            "expected": "other.read",
+            "verdict": "Review",
+            "code": "UnmodelledRequirement",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/reports",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "reports.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/reports"
+          },
+          "default": {
+            "endpoint": "GET /api/reports",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AuthenticatedOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/reports",
+            "expected": "reports.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "POST",
+            "path": "/api/invoices",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Role",
+                "anyOf": [
+                  "invoices.write"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "POST /api/invoices"
+          },
+          "default": {
+            "endpoint": "POST /api/invoices",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "POST /api/invoices",
+            "expected": "invoices.write",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 200,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "POST",
+            "path": "/api/orders",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "order.write"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read",
+                  "order.write"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "POST /api/orders"
+          },
+          "default": {
+            "endpoint": "POST /api/orders",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "POST /api/orders",
+            "expected": "order.write",
+            "verdict": "Block",
+            "code": "PermissionIsOptional",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        }
+      ]
+    },
+    {
+      "fallback": true,
+      "corrected": true,
+      "rows": [
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/info",
+            "source": "Fallback",
+            "anonymous": false,
+            "policies": [],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/info"
+          },
+          "default": {
+            "endpoint": "GET /api/info",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AuthenticatedOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/info",
+            "expected": "info.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/invoices",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "invoices.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "invoices.read"
+                ]
+              },
+              {
+                "kind": "Role",
+                "anyOf": [
+                  "auditor",
+                  "manager"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/invoices"
+          },
+          "default": {
+            "endpoint": "GET /api/invoices",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/invoices",
+            "expected": "invoices.read",
+            "verdict": "Configured",
+            "code": "PermissionRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/notes",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "presence"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/notes"
+          },
+          "default": {
+            "endpoint": "GET /api/notes",
+            "expected": null,
+            "verdict": "Review",
+            "code": "PermissionPresenceOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/notes",
+            "expected": "notes.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 403,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 403,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/orders",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "order.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/orders"
+          },
+          "default": {
+            "endpoint": "GET /api/orders",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/orders",
+            "expected": "order.read",
+            "verdict": "Configured",
+            "code": "PermissionRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 200,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/orders/status",
+            "source": "Explicit",
+            "anonymous": true,
+            "policies": [
+              "order.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.read"
+                ]
+              }
+            ],
+            "authentication": "Review",
+            "issues": [
+              "AllowAnonymous"
+            ],
+            "endpoint": "GET /api/orders/status"
+          },
+          "default": {
+            "endpoint": "GET /api/orders/status",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AllowAnonymous",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/orders/status",
+            "expected": "order.read",
+            "verdict": "Configured",
+            "code": "ReviewedAnonymous",
+            "exception": {
+              "method": "GET",
+              "path": "/api/orders/status",
+              "owner": "sample-team",
+              "reason": "Public status check",
+              "expires": "2027-03-31"
+            }
+          },
+          "status": {
+            "Anonymous": 200,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/other",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "context"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Unknown",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/other"
+          },
+          "default": {
+            "endpoint": "GET /api/other",
+            "expected": null,
+            "verdict": "Review",
+            "code": "UnmodelledRequirement",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/other",
+            "expected": "other.read",
+            "verdict": "Review",
+            "code": "UnmodelledRequirement",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "GET",
+            "path": "/api/reports",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "reports.read"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "GET /api/reports"
+          },
+          "default": {
+            "endpoint": "GET /api/reports",
+            "expected": null,
+            "verdict": "Review",
+            "code": "AuthenticatedOnly",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "GET /api/reports",
+            "expected": "reports.read",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 200,
+            "Reader": 200,
+            "Writer": 200,
+            "Invoice": 200,
+            "Manager": 200,
+            "ManagerInvoice": 200,
+            "AuditorInvoice": 200,
+            "RoleOnly": 200,
+            "PermissionOnly": 200,
+            "WrongCase": 200
+          }
+        },
+        {
+          "route": {
+            "method": "POST",
+            "path": "/api/invoices",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Role",
+                "anyOf": [
+                  "invoices.write"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "POST /api/invoices"
+          },
+          "default": {
+            "endpoint": "POST /api/invoices",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "POST /api/invoices",
+            "expected": "invoices.write",
+            "verdict": "Block",
+            "code": "PermissionNotRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 403,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 200,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        },
+        {
+          "route": {
+            "method": "POST",
+            "path": "/api/orders",
+            "source": "Explicit",
+            "anonymous": false,
+            "policies": [
+              "order.write"
+            ],
+            "allOf": [
+              {
+                "kind": "Identity",
+                "anyOf": []
+              },
+              {
+                "kind": "Permission",
+                "anyOf": [
+                  "order.write"
+                ]
+              }
+            ],
+            "authentication": "Configured",
+            "issues": [],
+            "endpoint": "POST /api/orders"
+          },
+          "default": {
+            "endpoint": "POST /api/orders",
+            "expected": null,
+            "verdict": "Configured",
+            "code": "RestrictionObserved",
+            "exception": null
+          },
+          "convention": {
+            "endpoint": "POST /api/orders",
+            "expected": "order.write",
+            "verdict": "Configured",
+            "code": "PermissionRequired",
+            "exception": null
+          },
+          "status": {
+            "Anonymous": 401,
+            "Signed": 403,
+            "Reader": 403,
+            "Writer": 200,
+            "Invoice": 403,
+            "Manager": 403,
+            "ManagerInvoice": 403,
+            "AuditorInvoice": 403,
+            "RoleOnly": 403,
+            "PermissionOnly": 403,
+            "WrongCase": 403
+          }
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "name": "Anonymous override without approval",
+      "outcome": "Block (AllowAnonymous)"
+    },
+    {
+      "name": "Approval valid through its last day",
+      "outcome": "Configured (ReviewedAnonymous)"
+    },
+    {
+      "name": "Expired approval",
+      "outcome": "Block (ExpiredException)"
+    },
+    {
+      "name": "Different method cannot reuse approval",
+      "outcome": "Block (AllowAnonymous)"
+    },
+    {
+      "name": "Different path cannot reuse approval",
+      "outcome": "Block (AllowAnonymous)"
+    },
+    {
+      "name": "Approval cannot hide missing authorization",
+      "outcome": "Block (NoPolicy)"
+    },
+    {
+      "name": "Approval for a protected path",
+      "outcome": "Review (ExceptionMismatch)"
+    },
+    {
+      "name": "Unknown evidence remains unresolved",
+      "outcome": "Review (UnresolvedEvidence)"
+    },
+    {
+      "name": "Unmatched exception",
+      "outcome": "Review"
+    },
+    {
+      "name": "No implicit plural conversion",
+      "outcome": "Block (PermissionNotRequired)"
+    },
+    {
+      "name": "Unknown verb",
+      "outcome": "Review (NoConventionMatch)"
+    },
+    {
+      "name": "Parameterized resource",
+      "outcome": "Review (NoConventionMatch)"
+    },
+    {
+      "name": "Prefix segment boundary",
+      "outcome": "Review (NoConventionMatch)"
+    },
+    {
+      "name": "Authentication block takes precedence",
+      "outcome": "Block (AuthenticationFinding)"
+    },
+    {
+      "name": "Missing policy stays a failure",
+      "outcome": "CheckFailed (AuthenticationFinding)"
+    },
+    {
+      "name": "Single-value clause alongside alternatives",
+      "outcome": "Configured (PermissionRequired)"
+    },
+    {
+      "name": "Two broader clauses can accept different values",
+      "outcome": "Block (PermissionIsOptional)"
+    },
+    {
+      "name": "Permission value case differs",
+      "outcome": "Block (PermissionNotRequired)"
+    },
+    {
+      "name": "Unknown field",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Duplicate convention",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "YAML alias",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Invalid template",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Unbounded exception",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Missing owner",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Missing reason",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Invalid expiry date",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Duplicate exception",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Second document",
+      "outcome": "Rejected"
+    },
+    {
+      "name": "Typed custom handler",
+      "outcome": "Review"
+    },
+    {
+      "name": "Empty app",
+      "outcome": "Review"
+    },
+    {
+      "name": "Same method and template across hosts",
+      "outcome": "Both retained for review"
+    }
+  ]
+}
