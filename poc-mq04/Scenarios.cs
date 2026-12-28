@@ -3,14 +3,16 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 public sealed record Reservation(string Consumer, string Tenant, string Operation, int Units);
-public sealed record KeyedReservation(Reservation Request)
+public abstract record Keyed(Reservation Request)
 {
     // A tuple avoids collisions when a field contains a delimiter.
     [JsonIgnore]
     public string Key => JsonSerializer.Serialize(new[] { Request.Consumer, Request.Tenant, Request.Operation });
 }
+public sealed record KeyedReservation(Reservation Request) : Keyed(Request);
+public sealed record TransactionalReservation(Reservation Request) : Keyed(Request);
 
-public enum Guard { Inbox, WolverineKey, CheckThenInsert, Receipt }
+public enum Guard { Inbox, WolverineKey, CheckThenInsert, Receipt, SqlTransaction }
 public enum Fault { None, BeforeCommit, AfterCommit }
 public enum Violation { None, DuplicateEffect, MissingConflict }
 public record Delivery(Guid Id, Reservation Request);
@@ -31,11 +33,13 @@ public sealed record Scenario(string Name, Guard Guard, Delivery[] Deliveries, R
         yield return new("new envelopes, inbox only", Guard.Inbox, [Send(repeat), Send(repeat)], [repeat], 2,
             Control: Violation.DuplicateEffect);
 
-        foreach (var guard in new[] { Guard.WolverineKey, Guard.Receipt })
+        // Wolverine's logical key stops a repeat before the handler. The receipt stops it inside.
+        static IEnumerable<Scenario> Repeats(Guard guard)
         {
+            var wolverine = guard != Guard.Receipt;
             var first = Reserve($"repeat-{guard}");
             yield return new("new envelopes, same intent", guard, [Send(first), Send(first)], [first],
-                guard == Guard.WolverineKey ? 1 : 2);
+                wolverine ? 1 : 2);
 
             var a = Reserve($"scope-{guard}");
             var b = a with { Tenant = "south" };
@@ -46,9 +50,11 @@ public sealed record Scenario(string Name, Guard Guard, Delivery[] Deliveries, R
 
             var existing = Reserve($"conflict-{guard}");
             yield return new("same key, changed units", guard, [Send(existing), Send(existing with { Units = 7 })],
-                [existing], guard == Guard.WolverineKey ? 1 : 2, Conflicts: 1,
-                Control: guard == Guard.WolverineKey ? Violation.MissingConflict : Violation.None);
+                [existing], wolverine ? 1 : 2, Conflicts: 1,
+                Control: wolverine ? Violation.MissingConflict : Violation.None);
         }
+        foreach (var guard in new[] { Guard.WolverineKey, Guard.Receipt })
+            foreach (var test in Repeats(guard)) yield return test;
 
         var inflight = Reserve("in-flight");
         yield return new("second ID while first transaction is open", Guard.WolverineKey,
@@ -70,6 +76,15 @@ public sealed record Scenario(string Name, Guard Guard, Delivery[] Deliveries, R
             yield return new("retry after commit", guard, [Send(retry)], [retry], 2, Fault: Fault.AfterCommit,
                 Control: guard == Guard.Receipt ? Violation.None : Violation.DuplicateEffect);
         }
+
+        foreach (var test in Repeats(Guard.SqlTransaction)) yield return test;
+        var held = Reserve("in-flight-sql");
+        yield return new("second ID while first transaction is open", Guard.SqlTransaction,
+            [Send(held), Send(held)], [held], 1, InFlight: true);
+        // The handler returns before Wolverine commits, so it has no point at which to fail after the commit.
+        var undone = Reserve("rollback-sql");
+        yield return new("retry before commit", Guard.SqlTransaction, [Send(undone)], [undone], 2,
+            Fault: Fault.BeforeCommit);
     }
 }
 
@@ -77,6 +92,7 @@ public sealed class Probe(Scenario scenario, int number)
 {
     public Scenario Case { get; } = scenario;
     public int Number { get; } = number;
+    public int Received;
     public int Calls;
     public int Conflicts;
     public int Faults;

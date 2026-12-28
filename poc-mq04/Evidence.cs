@@ -15,8 +15,8 @@ public static class Evidence
             All rows use a Wolverine durable inbox. A control must expose exactly the listed violation.
             Effects count committed reservations. Calls include retries.
 
-            | # | Scenario | Guard | Publishes | IDs | Calls | Effects | Receipts | Conflicts | Verdict |
-            |---|---|---|---:|---:|---:|---:|---:|---:|---|
+            | # | Scenario | Guard | Publishes | Received | IDs | Calls | Effects | Receipts | Conflicts | Verdict |
+            |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
 
             """);
 
@@ -24,6 +24,9 @@ public static class Evidence
         var receipts = await ReadRows(db, "receipts");
         if (effects.Keys.Concat(receipts.Keys).Except(probes.Select(p => p.Number)).Any())
             throw new InvalidOperationException("Unattributed database rows");
+
+        await using (var dead = db.CreateCommand("SELECT count(*) FROM wolverine_dead_letters"))
+            if ((long)(await dead.ExecuteScalarAsync())! != 0) throw new InvalidOperationException("Unexpected dead letters");
 
         var controls = 0;
         foreach (var probe in probes)
@@ -33,7 +36,8 @@ public static class Evidence
             var committed = effects.GetValueOrDefault(probe.Number, []);
             var claimed = receipts.GetValueOrDefault(probe.Number, []);
             var label = $"{probe.Number}. {test.Guard} / {test.Name}";
-            if (probe.Calls != test.Calls || probe.Faults != (test.Fault == Fault.None ? 0 : 1)
+            // Without this check a replay that never arrived would look like one stopped at the inbox.
+            if (probe.Received != test.Deliveries.Length || probe.Calls != test.Calls || probe.Faults != (test.Fault == Fault.None ? 0 : 1)
                 || probe.Arrivals.Count != (test.Race ? 2 : 0)
                 || (test.InFlight && !probe.InTransaction.Task.IsCompletedSuccessfully))
                 throw new InvalidOperationException($"Unexpected execution path for {label}");
@@ -46,13 +50,13 @@ public static class Evidence
             if (violation != Violation.None) controls++;
             var verdict = violation == Violation.None ? "Pass" : $"Control · {violation}";
 
-            report.AppendLine($"| {probe.Number} | {test.Name} | {test.Guard} | {test.Deliveries.Length} | {ids.Length} | {probe.Calls} | {committed.Length} | {claimed.Length} | {probe.Conflicts} | {verdict} |");
+            report.AppendLine($"| {probe.Number} | {test.Name} | {test.Guard} | {test.Deliveries.Length} | {probe.Received} | {ids.Length} | {probe.Calls} | {committed.Length} | {claimed.Length} | {probe.Conflicts} | {verdict} |");
             snapshots.Add(new
             {
                 probe.Number, test.Name, Guard = test.Guard.ToString(), Verdict = verdict,
                 // Map random wire IDs to stable ordinals, preserving repeats.
                 Deliveries = test.Deliveries.Select(d => new { Id = Array.IndexOf(ids, d.Id) + 1, d.Request }),
-                probe.Calls, probe.Faults, Participants = probe.Arrivals.Count, test.InFlight,
+                probe.Received, probe.Calls, probe.Faults, Participants = probe.Arrivals.Count, test.InFlight,
                 probe.Conflicts, Effects = committed, Receipts = claimed
             });
         }

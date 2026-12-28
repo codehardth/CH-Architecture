@@ -14,7 +14,7 @@ Reserve once per **(consumer, tenant, operation)**. A new envelope ID does not c
 
 ## What the worker does
 
-All cases use RabbitMQ and a PostgreSQL-backed Wolverine durable inbox. Inbox retention and the logical deduplication window are both ten minutes. The runner publishes persistent JSON with confirms and mandatory routing, sets AMQP `MessageId` and the Wolverine `id` header to the same GUID and checks the IDs against the real inbox. It drains the host before reading committed effects.
+All cases use RabbitMQ and a PostgreSQL-backed Wolverine durable inbox. Inbox retention and the logical deduplication window are both ten minutes. The runner publishes persistent JSON with confirms and mandatory routing, sets AMQP `MessageId` and the Wolverine `id` header to the same GUID and checks the IDs against the real inbox. It counts each broker delivery as it reaches the listener, so a replay that never arrived cannot pass as one stopped at the inbox. It drains the host before reading committed effects.
 
 | Guard | Additional behavior | Observation |
 |---|---|---|
@@ -22,6 +22,7 @@ All cases use RabbitMQ and a PostgreSQL-backed Wolverine durable inbox. Inbox re
 | WolverineKey | Apply `[Deduplicated]` to a key computed from the three scope fields. | Serial and overlapping repeats stopped before a second handler call. Changed units under the same key were silently suppressed. |
 | CheckThenInsert | Read existing effects before inserting, with no unique constraint. | Two workers read an empty state before either inserted. Both committed. |
 | Receipt | Use a unique key and insert the receipt and effect in one local transaction. | Concurrent deliveries and retries committed one effect. A changed quantity was detected. |
+| SqlTransaction | Combine `[Deduplicated]` with `[SqlTransaction]`, available since Wolverine 7.4. Wolverine opens and commits the transaction that the handler writes to. | Repeats, overlapping IDs and a retry before commit left one effect with no receipt table. Changed units under the same key were still silently suppressed. |
 
 ```mermaid
 flowchart TD
@@ -53,11 +54,13 @@ dotnet run -c Release --no-build -- --check
 docker compose down -v
 ```
 
-The expected final line is `Verified 15 scenarios including 5 detected negative controls.` Wolverine logs four injected exceptions during the retry cases. Use `--write` instead of `--check` only to refresh reviewed evidence. Both modes run the same assertions. The JSON replaces random envelope IDs with scenario-local ordinals and sorts database rows for stable comparisons.
+The expected final line is `Verified 20 scenarios including 6 detected negative controls.` Wolverine logs five injected exceptions during the retry cases. Use `--write` instead of `--check` only to refresh reviewed evidence. Both modes run the same assertions. The JSON replaces random envelope IDs with scenario-local ordinals and sorts database rows for stable comparisons.
 
 ## How to interpret the boundaries
 
 - Cases 9–11 force overlap with signals. Case 9 holds the first transaction open until the second ID is handled. Cases 10–11 require two distinct handler executions to meet before either can write. Queue parallelism is four in one Wolverine host.
-- Cases 12–15 throw once before or after the Npgsql commit and let Wolverine retry once. The database transaction in this fixture is independent of Wolverine's logical claim. Case 14 isolates that specific gap. See [Wolverine idempotency](https://wolverinefx.net/guide/durability/idempotency) for other persistence integrations.
+- Cases 12–15 throw once before or after the Npgsql commit and let Wolverine retry once. The database transaction in this fixture is independent of Wolverine's logical claim. Case 14 isolates that specific gap.
+- Cases 16–20 close it with [Wolverine's own SQL transaction](https://wolverinefx.net/guide/durability/postgresql), which commits the claim, the reservation and the inbox mark together. Case 19 holds the first transaction open until PostgreSQL reports the second claim blocked on it. There is no retry-after-commit case because the handler returns before Wolverine commits. The business tables must share a database with Wolverine's message storage. Use a receipt when a changed request under the same key must be detected.
+- Outside that transaction, Wolverine writes the claim on its own connection before the handler runs. According to the [Wolverine documentation](https://wolverinefx.net/guide/durability/idempotency), a process kill can strand that claim, and a new envelope ID with the same key is then refused until the window ends. That would lose a reservation instead of repeating it. This experiment does not test it.
 - The experiment covers local database effects inside the configured window. It does not establish behavior for multiple hosts, expired receipts, external payment calls, a process kill or other transaction middleware. The consumer name models a logical subscriber. The fixture supplies its identity and tenant as trusted test data.
 - This is a runtime experiment. The installed analyzer and CLI are unchanged. [MQ05](../README.md#messaging-track) covers retry, acknowledgement and dead-letter policy.

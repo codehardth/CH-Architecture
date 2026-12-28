@@ -24,6 +24,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 1,
     "Faults": 0,
     "Participants": 0,
@@ -64,6 +65,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 2,
     "Faults": 0,
     "Participants": 0,
@@ -110,6 +112,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 1,
     "Faults": 0,
     "Participants": 0,
@@ -168,6 +171,7 @@
         }
       }
     ],
+    "Received": 4,
     "Calls": 4,
     "Faults": 0,
     "Participants": 0,
@@ -226,6 +230,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 1,
     "Faults": 0,
     "Participants": 0,
@@ -266,6 +271,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 2,
     "Faults": 0,
     "Participants": 0,
@@ -331,6 +337,7 @@
         }
       }
     ],
+    "Received": 4,
     "Calls": 4,
     "Faults": 0,
     "Participants": 0,
@@ -414,6 +421,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 2,
     "Faults": 0,
     "Participants": 0,
@@ -461,6 +469,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 1,
     "Faults": 0,
     "Participants": 0,
@@ -501,6 +510,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 2,
     "Faults": 0,
     "Participants": 2,
@@ -547,6 +557,7 @@
         }
       }
     ],
+    "Received": 2,
     "Calls": 2,
     "Faults": 0,
     "Participants": 2,
@@ -585,6 +596,7 @@
         }
       }
     ],
+    "Received": 1,
     "Calls": 2,
     "Faults": 1,
     "Participants": 0,
@@ -623,6 +635,7 @@
         }
       }
     ],
+    "Received": 1,
     "Calls": 2,
     "Faults": 1,
     "Participants": 0,
@@ -660,6 +673,7 @@
         }
       }
     ],
+    "Received": 1,
     "Calls": 2,
     "Faults": 1,
     "Participants": 0,
@@ -697,6 +711,7 @@
         }
       }
     ],
+    "Received": 1,
     "Calls": 2,
     "Faults": 1,
     "Participants": 0,
@@ -718,5 +733,237 @@
         "Units": 3
       }
     ]
+  },
+  {
+    "Number": 16,
+    "Name": "new envelopes, same intent",
+    "Guard": "SqlTransaction",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "repeat-SqlTransaction",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "repeat-SqlTransaction",
+          "Units": 3
+        }
+      }
+    ],
+    "Received": 2,
+    "Calls": 1,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "repeat-SqlTransaction",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 17,
+    "Name": "distinct tenant, consumer and operation",
+    "Guard": "SqlTransaction",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "scope-SqlTransaction",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "south",
+          "Operation": "scope-SqlTransaction",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 3,
+        "Request": {
+          "Consumer": "audit",
+          "Tenant": "north",
+          "Operation": "scope-SqlTransaction",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 4,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "scope-SqlTransaction-next",
+          "Units": 3
+        }
+      }
+    ],
+    "Received": 4,
+    "Calls": 4,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "audit",
+        "Tenant": "north",
+        "Operation": "scope-SqlTransaction",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-SqlTransaction",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "scope-SqlTransaction-next",
+        "Units": 3
+      },
+      {
+        "Consumer": "stock",
+        "Tenant": "south",
+        "Operation": "scope-SqlTransaction",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 18,
+    "Name": "same key, changed units",
+    "Guard": "SqlTransaction",
+    "Verdict": "Control \u00B7 MissingConflict",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "conflict-SqlTransaction",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "conflict-SqlTransaction",
+          "Units": 7
+        }
+      }
+    ],
+    "Received": 2,
+    "Calls": 1,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "conflict-SqlTransaction",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 19,
+    "Name": "second ID while first transaction is open",
+    "Guard": "SqlTransaction",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "in-flight-sql",
+          "Units": 3
+        }
+      },
+      {
+        "Id": 2,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "in-flight-sql",
+          "Units": 3
+        }
+      }
+    ],
+    "Received": 2,
+    "Calls": 1,
+    "Faults": 0,
+    "Participants": 0,
+    "InFlight": true,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "in-flight-sql",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
+  },
+  {
+    "Number": 20,
+    "Name": "retry before commit",
+    "Guard": "SqlTransaction",
+    "Verdict": "Pass",
+    "Deliveries": [
+      {
+        "Id": 1,
+        "Request": {
+          "Consumer": "stock",
+          "Tenant": "north",
+          "Operation": "rollback-sql",
+          "Units": 3
+        }
+      }
+    ],
+    "Received": 1,
+    "Calls": 2,
+    "Faults": 1,
+    "Participants": 0,
+    "InFlight": false,
+    "Conflicts": 0,
+    "Effects": [
+      {
+        "Consumer": "stock",
+        "Tenant": "north",
+        "Operation": "rollback-sql",
+        "Units": 3
+      }
+    ],
+    "Receipts": []
   }
 ]

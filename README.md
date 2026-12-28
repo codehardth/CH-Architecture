@@ -109,7 +109,7 @@ flowchart LR
 | [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](poc-mq01/results/outcomes.md) |
 | [POC-MQ02 · Message contracts](poc-mq02/README.md) | Which message changes fail during a rolling deployment even when both same-version pairs pass? | Node 24 | [53 scenarios](poc-mq02/results/outcomes.md) |
 | [POC-MQ03 · Outbox and inbox](poc-mq03/README.md) | Which transaction boundaries protect orders and inventory when a worker dies? | Python 3.12 + PostgreSQL 17 + RabbitMQ 4 | [23 scenarios](poc-mq03/results/outcomes.md) |
-| [POC-MQ04 · Consumer idempotency](poc-mq04/README.md) | When can a Wolverine consumer repeat a reservation despite deduplication? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [15 scenarios](poc-mq04/results/outcomes.md) |
+| [POC-MQ04 · Consumer idempotency](poc-mq04/README.md) | When can a Wolverine consumer repeat a reservation despite deduplication? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [20 scenarios](poc-mq04/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
@@ -203,7 +203,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | [POC-MQ01](poc-mq01/README.md) | Messaging dependencies and FCIS boundaries | Critical | Can C# and TypeScript distinguish direct SDK use, forbidden dependencies and unresolved dispatch from data-only events? |
 | [POC-MQ02](poc-mq02/README.md) | Message contracts and schema compatibility | Critical | [53 scenarios](poc-mq02/results/outcomes.md) extend [POC-11](poc-11/README.md). Cross-version checks caught 24 incompatibilities missed by checking the baseline and target pairs alone. |
 | [POC-MQ03](poc-mq03/README.md) | Transactional outbox and inbox | Critical | [23 scenarios](poc-mq03/results/outcomes.md) exercised local commits, publisher confirms and consumer acknowledgements. All six broken controls were detected. POC-DB06 covers the broader transaction study. |
-| [POC-MQ04](poc-mq04/README.md) | Consumer idempotency and deduplication | Critical | [15 scenarios](poc-mq04/results/outcomes.md) detected five broken controls. A receipt committed with the reservation prevented duplicate effects under concurrent delivery and a retry after commit. |
+| [POC-MQ04](poc-mq04/README.md) | Consumer idempotency and deduplication | Critical | [20 scenarios](poc-mq04/results/outcomes.md) detected six broken controls. A receipt committed with the reservation prevented duplicate effects under concurrent delivery and a retry after commit. Wolverine's own SQL transaction also prevented duplicates but did not detect changed units. |
 | POC-MQ05 | Retries, acknowledgements and dead letters | High | When do consumers acknowledge, retry or isolate a message that repeatedly fails? |
 | POC-MQ06 | Event ownership and service topology | High | Do observed publishers, subscribers and routes match declared ownership? Which cycles need review? |
 | POC-MQ07 | Ordering and concurrency | High | Which per-key ordering guarantees survive parallel workers, retries and rebalancing? |

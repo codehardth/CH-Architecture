@@ -1,15 +1,21 @@
 using Npgsql;
 using Wolverine;
 using Wolverine.Attributes;
+using Wolverine.RDBMS;
 
 public sealed class ReservationHandler
 {
     public static Task Handle(Reservation request, Envelope envelope, Consumer consumer) =>
-        consumer.Reserve(envelope.Id, request, keyed: false);
+        consumer.Reserve(envelope.Id, request);
 
     [Deduplicated(ValueSource.InputMember, nameof(KeyedReservation.Key))]
     public static Task Handle(KeyedReservation message, Envelope envelope, Consumer consumer) =>
-        consumer.Reserve(envelope.Id, message.Request, keyed: true);
+        consumer.Reserve(envelope.Id, message.Request, Guard.WolverineKey);
+
+    // Wolverine opens and commits this transaction, so the claim, the effect and the inbox mark share it.
+    [SqlTransaction, Deduplicated(ValueSource.InputMember, nameof(TransactionalReservation.Key))]
+    public static Task Handle(TransactionalReservation message, Envelope envelope, Consumer consumer, NpgsqlTransaction tx) =>
+        consumer.ReserveIn(tx, envelope.Id, message.Request);
 }
 
 public sealed class InjectedFailure(Fault point) : Exception($"MQ04 injected {point}");
@@ -22,25 +28,27 @@ public sealed class Consumer(NpgsqlDataSource db, Probe[] probes)
         .SelectMany(p => p.Case.Deliveries.Distinct().Select(d => (d.Id, Probe: p)))
         .ToDictionary(x => x.Id, x => x.Probe);
 
-    public async Task Reserve(Guid id, Reservation request, bool keyed)
+    public async Task ReserveIn(NpgsqlTransaction tx, Guid id, Reservation request)
     {
-        var probe = _byId[id];
-        var test = probe.Case;
-        if (keyed != (test.Guard == Guard.WolverineKey) ||
-            !test.Deliveries.Contains(new Delivery(id, request)))
-            throw new InvalidOperationException($"Unexpected delivery for {test.Name}");
+        var (probe, attempt) = Begin(id, request, Guard.SqlTransaction);
+        await using var effect = new NpgsqlCommand(InsertEffect, tx.Connection, tx);
+        Bind(effect, request, probe);
+        await effect.ExecuteNonQueryAsync();
+        await HoldOpen(probe, attempt);
+        Inject(probe, attempt, Fault.BeforeCommit);
+    }
 
-        var attempt = Interlocked.Increment(ref probe.Calls);
+    // The handler owns its transaction here. Wolverine's logical claim is written separately.
+    public async Task Reserve(Guid id, Reservation request, Guard? route = null)
+    {
+        var (probe, attempt) = Begin(id, request, route);
+        var test = probe.Case;
         await using var connection = await db.OpenConnectionAsync();
         await using var tx = await connection.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
         NpgsqlCommand Statement(string sql)
         {
             var cmd = new NpgsqlCommand(sql, connection, tx);
-            cmd.Parameters.AddWithValue("consumer", request.Consumer);
-            cmd.Parameters.AddWithValue("tenant", request.Tenant);
-            cmd.Parameters.AddWithValue("operation", request.Operation);
-            cmd.Parameters.AddWithValue("units", request.Units);
-            cmd.Parameters.AddWithValue("probe", probe.Number);
+            Bind(cmd, request, probe);
             return cmd;
         }
 
@@ -76,25 +84,50 @@ public sealed class Consumer(NpgsqlDataSource db, Probe[] probes)
             }
         }
 
-        await using var effect = Statement("""
-            INSERT INTO effects (consumer, tenant, operation, units, probe)
-            VALUES (@consumer, @tenant, @operation, @units, @probe)
-            """);
+        await using var effect = Statement(InsertEffect);
         await effect.ExecuteNonQueryAsync();
-        if (test.InFlight && attempt == 1)
-        {
-            probe.InTransaction.TrySetResult();
-            await probe.AllowCommit.Task.WaitAsync(TimeSpan.FromSeconds(30));
-        }
-        Inject(Fault.BeforeCommit);
+        await HoldOpen(probe, attempt);
+        Inject(probe, attempt, Fault.BeforeCommit);
         await tx.CommitAsync();
-        Inject(Fault.AfterCommit);
+        Inject(probe, attempt, Fault.AfterCommit);
+    }
 
-        void Inject(Fault point)
-        {
-            if (attempt != 1 || test.Fault != point) return;
-            Interlocked.Increment(ref probe.Faults);
-            throw new InjectedFailure(point);
-        }
+    private const string InsertEffect = """
+        INSERT INTO effects (consumer, tenant, operation, units, probe)
+        VALUES (@consumer, @tenant, @operation, @units, @probe)
+        """;
+
+    // A null route is the plain queue shared by the guards that need no Wolverine key.
+    private (Probe Probe, int Attempt) Begin(Guid id, Reservation request, Guard? route)
+    {
+        var probe = _byId[id];
+        var test = probe.Case;
+        Guard? expected = test.Guard is Guard.WolverineKey or Guard.SqlTransaction ? test.Guard : null;
+        if (route != expected || !test.Deliveries.Contains(new Delivery(id, request)))
+            throw new InvalidOperationException($"Unexpected delivery for {test.Name}");
+        return (probe, Interlocked.Increment(ref probe.Calls));
+    }
+
+    private static void Bind(NpgsqlCommand cmd, Reservation request, Probe probe)
+    {
+        cmd.Parameters.AddWithValue("consumer", request.Consumer);
+        cmd.Parameters.AddWithValue("tenant", request.Tenant);
+        cmd.Parameters.AddWithValue("operation", request.Operation);
+        cmd.Parameters.AddWithValue("units", request.Units);
+        cmd.Parameters.AddWithValue("probe", probe.Number);
+    }
+
+    private static async Task HoldOpen(Probe probe, int attempt)
+    {
+        if (!probe.Case.InFlight || attempt != 1) return;
+        probe.InTransaction.TrySetResult();
+        await probe.AllowCommit.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    private static void Inject(Probe probe, int attempt, Fault point)
+    {
+        if (attempt != 1 || probe.Case.Fault != point) return;
+        Interlocked.Increment(ref probe.Faults);
+        throw new InjectedFailure(point);
     }
 }
