@@ -1,0 +1,49 @@
+name: POC-DISC03 Keycloak configuration discovery
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/discovery/poc-disc03/**'
+      - 'research/discovery/poc-disc01/**'
+      - 'research/messaging/poc-mq06/Policy.cs'
+      - 'research/messaging/poc-mq06/Topic.cs'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-disc03.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: research/discovery/poc-disc03
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/discovery/poc-disc03/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: dotnet restore Disc03.csproj
+      - run: dotnet build Disc03.csproj -c Release --no-restore
+      - name: Check the inventory, references and snapshots
+        run: dotnet run -c Release --no-build -- --check
+      - name: Check diagnostic output and detect configuration drift
+        run: python3 verify_cli.py
+      - name: Inspect the client and role graph with DISC01
+        working-directory: research/discovery/poc-disc01
+        run: dotnet run -c Release -- --inspect ../poc-disc03/results/graph.json
+      - name: Import and export the synthetic realm with Keycloak
+        run: bash verify-keycloak.sh

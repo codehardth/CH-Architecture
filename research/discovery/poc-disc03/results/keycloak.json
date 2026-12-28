@@ -1,0 +1,28 @@
+{
+  "applicationMatches": true,
+  "application": {
+    "quality": "Complete",
+    "clients": 3,
+    "realmRoles": 4,
+    "clientRoles": 4,
+    "clientScopes": 2,
+    "links": 13,
+    "mappers": 3,
+    "issues": []
+  },
+  "realm": {
+    "quality": "Review",
+    "clients": 9,
+    "realmRoles": 6,
+    "clientRoles": 35,
+    "clientScopes": 4,
+    "links": 49,
+    "mappers": 6,
+    "issues": [
+      {
+        "code": "UnsupportedMapper",
+        "count": 3
+      }
+    ]
+  }
+}
