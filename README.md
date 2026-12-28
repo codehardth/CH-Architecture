@@ -24,7 +24,7 @@ Can a team check Functional Core, Imperative Shell (FCIS) boundaries automatical
 | [POC-13 · Unified gate](poc-13/README.md) | Can seven checks share one gate and evidence format? | 11.0.101 + Node 24 | [26 scenarios](poc-13/results/evidence.json) |
 | [POC-SQ03 · Quality Gate and CI](poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](poc-sq03/results/main.json) |
 | [POC-DB01 · Database access](poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](poc-db01/results/outcomes.md) |
-| [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [111 probes](poc-mq01/results/outcomes.md) |
+| [POC-MQ01 · Messaging boundaries](poc-mq01/README.md) | Can the gate separate broker SDK access from event data and adapter calls? | 11.0.101 + Node 24 | [147 probes](poc-mq01/results/outcomes.md) |
 
 Use the toolchain specified in each experiment. Enter the relevant directory before running commands. Keep the full checkout because POC-04 and POC-05 reuse the POC-03 analyzer, and POC-05 also reads fixtures from POC-01 and POC-04. POC-01 preserves the historical analyzer snapshot and measurements. Its three candidates all fell short of its strict benchmark thresholds.
 
