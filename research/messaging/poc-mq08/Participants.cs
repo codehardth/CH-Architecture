@@ -37,8 +37,8 @@ public sealed class Participants(NpgsqlDataSource db, Fixtures fixtures)
         {
             Op.Reserve => spec.Fault == Fault.OutOfStock ? Notice.Unavailable : Notice.Reserved,
             Op.Charge => spec.Fault == Fault.Decline ? Notice.Declined : Notice.Charged,
-            Op.Release => attempt == 1 && spec.Fault == Fault.ReleaseOnce ? Notice.ReleaseFailed : Notice.Released,
-            Op.Refund => attempt == 1 && spec.Fault == Fault.RefundOnce ? Notice.RefundFailed : Notice.Refunded,
+            Op.Release => attempt == 1 && spec.Fault is Fault.ReleaseOnce or Fault.BothOnce ? Notice.ReleaseFailed : Notice.Released,
+            Op.Refund => attempt == 1 && spec.Fault is Fault.RefundOnce or Fault.BothOnce ? Notice.RefundFailed : Notice.Refunded,
             _ => throw new InvalidOperationException("Unknown participant command")
         };
 

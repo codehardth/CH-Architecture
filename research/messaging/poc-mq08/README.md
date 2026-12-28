@@ -34,6 +34,7 @@ sequenceDiagram
 | Cancelled checkout | Both balances must be zero. A previously confirmed or cancelled order must stay terminal. |
 | Deadline with unknown result | Preserve uncertainty. Keep the checkout open for compensation until the missing participant answers. |
 | Repeated work | A new transport envelope for the same checkout and operation must preserve the existing effect. |
+| Colliding replies | A reply that loses the saga write must be decided again from the new state. |
 | Failed compensation | Keep the failure visible. An explicit retry can complete it. A stale failure must not supersede a newer attempt. |
 | Foreign payment reply | The subject of the receipt must match the checkout receiving the reply. |
 
@@ -42,11 +43,12 @@ sequenceDiagram
 ## Architecture and controls
 
 - [Checkout.Decide](Policy.cs) takes values and returns a new state and at most one command. [CheckoutSaga](Saga.cs) adapts that decision to Wolverine 7.4.3. Terminal snapshots are retained so late messages can be checked.
-- [Lab.cs](Lab.cs) creates three RabbitMQ queues for checkout, stock and billing. It uses Wolverine lightweight PostgreSQL saga storage, an inline checkout listener and durable outgoing and incoming endpoints for participant commands. Each run has a unique schema and queue prefix.
+- [Lab.cs](Lab.cs) creates three RabbitMQ queues for checkout, stock and billing. It uses Wolverine lightweight PostgreSQL saga storage, two inline checkout consumers and durable outgoing and incoming endpoints for participant commands. Each run has a unique schema and queue prefix.
 - [Participants.cs](Participants.cs) commits a business claim and its journal entry together in a local PostgreSQL transaction. A unique key on checkout and operation protects the business effect across retries. Failure records consume no successful claim. Attempt numbers identify which compensation reply is current. They are excluded from the business claim key.
 - The driver reads committed participant responses and sends them through Wolverine in the order specified by [Scenarios.cs](Scenarios.cs). It can hold, repeat or misroute a reply. The foreign reply comes from another checkout with a real recorded charge. Tests wait for persisted checkpoints with a bounded deadline.
-- One case uses Wolverine `ScheduleAsync` with a one-second delay. The other timers use explicit logical ticks to reproduce boundary cases. The restart case stops and rebuilds the host between the participant commit and the payment reply, then reloads the same saga from PostgreSQL.
-- [Evidence.cs](Evidence.cs) checks each operation sequence, delta, selected fault, decision, replayed claim and checkpoint against the scenario. The controls deliberately skip compensation, reopen cancelled work, accept foreign or stale replies, or repeat effects. Unexpected outcomes fail the run.
+- Two cases make a payment reply and the deadline collide. One handler loads the saga and waits while the other commits. Its own write then fails the saga version check with `SagaConcurrencyException`. The retry policy in [Lab.cs](Lab.cs) reloads the saga and decides again. Remove that policy and both cases time out, because Wolverine discards the losing reply. A lost payment reply would leave the charge without a refund.
+- One case uses Wolverine `ScheduleAsync` with a two-second delay and fails if the message arrives early. The test driver schedules this deadline. The saga does not arm its own timer, so a production saga must also schedule one when it starts. The other timers use explicit logical ticks to reproduce boundary cases. The restart case stops and rebuilds the host between the participant commit and the payment reply, then reloads the same saga from PostgreSQL.
+- [Evidence.cs](Evidence.cs) checks each operation sequence, delta, selected fault, decision, replayed claim and checkpoint against the scenario. Each compensation has a control that accepts a stale failure. The other controls deliberately skip compensation, reopen cancelled work, accept foreign replies, or repeat effects. Unexpected outcomes fail the run.
 
 ## Reproduce
 
@@ -72,4 +74,4 @@ The live check compares normalized JSON and Markdown with the committed files. U
 
 ## Limits
 
-The participants run in one host with separate local commits in one PostgreSQL instance. The payment and stock ledgers are fixtures. The harness controls reply dispatch and explicit retries. It does not measure real payment provider behavior, autonomous recovery of lost replies, cross-database atomicity, arbitrary concurrent interleavings, hard process crashes or network partitions. A missing reply can remain unresolved indefinitely. Production adoption would require a reconciliation process and an operational owner. The checks cover these fixtures and do not add a rule to the installed CLI.
+The participants run in one host with separate local commits in one PostgreSQL instance. The payment and stock ledgers are fixtures. The harness controls reply dispatch and explicit retries. It does not measure real payment provider behavior, autonomous recovery of lost replies, cross-database atomicity, concurrent interleavings beyond the two scheduled collisions, hard process crashes or network partitions. A missing reply can remain unresolved indefinitely. Production adoption would require a reconciliation process and an operational owner. The checks cover these fixtures and do not add a rule to the installed CLI.

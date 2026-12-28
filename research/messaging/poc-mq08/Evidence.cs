@@ -44,7 +44,9 @@ public static class Evidence
             Check(delta == (r.Units, r.Cents), "participant delta");
         }
         Check(trace.Journal.Count(r => r.Notice is Notice.ReleaseFailed or Notice.RefundFailed)
-            == (test.Fault is Fault.RefundOnce or Fault.ReleaseOnce ? 1 : 0), "failed compensation");
+            == (test.Fault switch { Fault.BothOnce => 2, Fault.RefundOnce or Fault.ReleaseOnce => 1, _ => 0 }),
+            "failed compensation");
+        Check(trace.SagaConflicts == (test.Steps.Contains(Step.ResumeHeld) ? 1 : 0), "saga write conflict");
         Check(trace.Journal.Any(r => r.Notice == Notice.Declined) == (test.Fault == Fault.Decline), "decline");
         Check(trace.Journal.Any(r => r.Notice == Notice.Unavailable) == (test.Fault == Fault.OutOfStock), "stock denial");
 
@@ -57,7 +59,7 @@ public static class Evidence
             if (now.Step == Step.Retry)
                 Check(now.Receipts == prior.Receipts + 1 && trace.Journal[now.Receipts - 1].Attempt == 2,
                     "compensation attempt identity");
-            if (now.Step is Step.Restart or Step.EarlyTimer)
+            if (now.Step is Step.Restart or Step.EarlyTimer or Step.HoldPayment or Step.HoldDeadline)
                 Check(now.State == prior.State && now.Receipts == prior.Receipts, "stable state");
             if (now.Step == Step.ForeignPayment && test.Rule != Rule.AcceptForeign)
                 Check(now.State == prior.State with { ForeignRejected = 1 } && now.Receipts == prior.Receipts,
@@ -89,6 +91,7 @@ public static class Evidence
             Commands include failed and repeated attempts. R reserves two units, C charges 1,200 cents,
             L releases the reservation and F refunds the payment. Held and net cents are signed sums of
             committed effects. A positive amount remains charged, a negative amount indicates excess refunds.
+            A held reply loads the saga before a competing reply commits, then loses its write and is retried.
             The verdict checks every recorded checkpoint, including those before a late reply arrives.
 
             | Case | Commands | Final phase | Held | Net cents | Verdict | Reason |

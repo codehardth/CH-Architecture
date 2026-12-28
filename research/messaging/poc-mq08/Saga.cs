@@ -1,9 +1,33 @@
+using System.Collections.Concurrent;
 using Wolverine;
 
 public sealed record OpenCheckout(Guid Id);
 public sealed record Reply(Guid Id, Guid Subject, Notice Notice, int Tick, int Attempt = 1);
 public sealed record StockJob(Guid Id, Op Operation, int Attempt = 1);
 public sealed record PaymentJob(Guid Id, Op Operation, int Attempt = 1);
+
+// Parks one reply after Wolverine has loaded the saga. A competing reply can then
+// commit first, so the parked handler finishes with a stale version.
+public sealed class Hold(Notice notice)
+{
+    public Notice Notice => notice;
+    public int Calls;
+    public TaskCompletionSource Parked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+}
+
+public sealed class Holds
+{
+    public ConcurrentDictionary<Guid, Hold> Active { get; } = new();
+
+    public async Task Enter(Reply reply)
+    {
+        if (!Active.TryGetValue(reply.Id, out var hold) || hold.Notice != reply.Notice) return;
+        if (Interlocked.Increment(ref hold.Calls) > 1) return;
+        hold.Parked.TrySetResult();
+        await hold.Release.Task.WaitAsync(TimeSpan.FromSeconds(90));
+    }
+}
 
 // A stable application key correlates replies across new transport envelopes.
 // Keep terminal snapshots to test duplicates and late deliveries.
@@ -26,8 +50,9 @@ public sealed class CheckoutSaga : Saga
         return (saga, new(open.Id, start.Command!.Value));
     }
 
-    public OutgoingMessages Handle(Reply reply)
+    public async Task<OutgoingMessages> Handle(Reply reply, Holds holds)
     {
+        await holds.Enter(reply);
         var next = Checkout.Decide(Current, reply.Notice, Id == reply.Subject, reply.Tick >= Deadline, reply.Attempt, Rule);
         Current = next.State;
         Handled++;

@@ -4,17 +4,21 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using RabbitMQ.Client;
+using System.Diagnostics;
 using System.Text.Json;
 using Wolverine;
+using Wolverine.ErrorHandling;
 using Wolverine.Postgresql;
 using Wolverine.RabbitMQ;
 
 public sealed record Frame(Step Step, State State, int Receipts);
-public sealed record Trace(string Name, Frame[] Frames, Receipt[] Journal);
+public sealed record Trace(string Name, Frame[] Frames, Receipt[] Journal, int SagaConflicts = 0);
 
 public sealed class Lab(string pg, Uri rabbit, string schema, NpgsqlDataSource db, Fixtures fixtures) : IAsyncDisposable
 {
     private readonly Participants _participants = new(db, fixtures);
+    private readonly Holds _holds = new();
+    private static readonly TimeSpan TimerDelay = TimeSpan.FromSeconds(2);
     private readonly string[] _queues = [schema + "_checkout", schema + "_stock", schema + "_billing"];
     private IHost? _host;
     private IMessageBus Bus => _host!.Services.GetRequiredService<IMessageBus>();
@@ -25,6 +29,7 @@ public sealed class Lab(string pg, Uri rabbit, string schema, NpgsqlDataSource d
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
         builder.Services.AddSingleton(fixtures);
         builder.Services.AddSingleton(_participants);
+        builder.Services.AddSingleton(_holds);
         builder.Services.AddResourceSetupOnStartup();
         builder.UseWolverine(o =>
         {
@@ -34,7 +39,11 @@ public sealed class Lab(string pg, Uri rabbit, string schema, NpgsqlDataSource d
             o.PersistMessagesWithPostgresql(pg, schema);
             o.Durability.Mode = DurabilityMode.Solo;
             o.UseRabbitMq(rabbit).AutoProvision().DisableDeadLetterQueueing();
-            o.ListenToRabbitQueue(_queues[0]).ProcessInline().PreFetchCount(1);
+            // Two consumers can load the same saga. The later write fails its version check.
+            // Without a retry policy Wolverine discards that reply and its effect is never handled.
+            o.Policies.OnException<SagaConcurrencyException>().RetryWithCooldown(
+                TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(250));
+            o.ListenToRabbitQueue(_queues[0]).ProcessInline().PreFetchCount(1).ListenerCount(2);
             foreach (var q in _queues.Skip(1)) o.ListenToRabbitQueue(q).UseDurableInbox().PreFetchCount(1);
             o.PublishMessage<OpenCheckout>().ToRabbitQueue(_queues[0]).SendInline();
             o.PublishMessage<Reply>().ToRabbitQueue(_queues[0]).SendInline();
@@ -101,6 +110,7 @@ public sealed class Lab(string pg, Uri rabbit, string schema, NpgsqlDataSource d
         Console.WriteLine($"Running {test.Name}");
         var handled = 0;
         var repeats = 0;
+        Hold? hold = null;
         await Bus.SendAsync(new OpenCheckout(id));
         var (saga, journal) = await Observe(id, handled, repeats);
         var frames = new List<Frame> { new(Step.Start, saga.Current, journal.Length) };
@@ -122,6 +132,19 @@ public sealed class Lab(string pg, Uri rabbit, string schema, NpgsqlDataSource d
                     else await Bus.SendAsync(new PaymentJob(id, op));
                     repeats++;
                     break;
+                case Step.HoldPayment:
+                case Step.HoldDeadline:
+                    var held = step == Step.HoldPayment ? Result(id, journal, Op.Charge)
+                        : new(id, id, Notice.Deadline, CheckoutSaga.Deadline);
+                    hold = new Hold(held.Notice);
+                    if (!_holds.Active.TryAdd(id, hold)) throw new InvalidOperationException("Repeated hold");
+                    await Bus.SendAsync(held);
+                    await hold.Parked.Task.WaitAsync(TimeSpan.FromSeconds(45));
+                    break;
+                case Step.ResumeHeld:
+                    hold!.Release.SetResult();
+                    handled++;
+                    break;
                 default:
                     // The fixture controls when a participant's committed answer reaches the saga.
                     // A wrong-order reply is a real charge receipt from a different checkout.
@@ -138,16 +161,23 @@ public sealed class Lab(string pg, Uri rabbit, string schema, NpgsqlDataSource d
                         Step.Retry => new(id, id, Notice.Redrive, 0),
                         _ => throw new InvalidOperationException($"Unexpected fixture step {step}")
                     };
-                    if (step == Step.ScheduledTimer)
-                        await Bus.ScheduleAsync(reply, TimeSpan.FromSeconds(1));
-                    else await Bus.SendAsync(reply);
                     handled++;
+                    if (step == Step.ScheduledTimer)
+                    {
+                        var clock = Stopwatch.StartNew();
+                        await Bus.ScheduleAsync(reply, TimerDelay);
+                        await Observe(id, handled, repeats);
+                        // Allow for clock differences. An immediate send arrives far earlier.
+                        if (clock.Elapsed < TimerDelay * 0.75) throw new InvalidOperationException("Timer fired early");
+                    }
+                    else await Bus.SendAsync(reply);
                     break;
             }
             (saga, journal) = await Observe(id, handled, repeats);
             frames.Add(new(step, saga.Current, journal.Length));
         }
-        return new(test.Name, frames.ToArray(), journal);
+        // Only a rejected write sends the held reply through the handler again.
+        return new(test.Name, frames.ToArray(), journal, hold == null ? 0 : hold.Calls - 1);
     }
 
     public async Task<Trace[]> Run()
@@ -181,6 +211,7 @@ public sealed class Lab(string pg, Uri rabbit, string schema, NpgsqlDataSource d
 
     public async ValueTask DisposeAsync()
     {
+        foreach (var hold in _holds.Active.Values) hold.Release.TrySetResult();
         await Stop();
         await using var connection = await new ConnectionFactory { Uri = rabbit }.CreateConnectionAsync();
         await using var channel = await connection.CreateChannelAsync();
