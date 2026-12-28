@@ -7,7 +7,18 @@ namespace ChArch;
 // The CLI renders an existing decision. It never opens a reported path or re-runs the scan.
 internal static class HtmlReport
 {
-    private static string Text(string? value) => WebUtility.HtmlEncode(value) ?? "";
+    // Windows consoles and some locales redirect output in a legacy encoding, while the page declares UTF-8.
+    // Write ASCII only, like the JSON report, so that Thai paths and names survive any of them.
+    private static string Text(string? value)
+    {
+        var text = new StringBuilder();
+        foreach (var rune in (value ?? "").EnumerateRunes())
+            if (Rune.IsControl(rune) && rune.Value is not ('\n' or '\r' or '\t')) text.Append("&#xFFFD;");
+            else if (rune.IsAscii) text.Append(WebUtility.HtmlEncode(rune.ToString()));
+            else text.Append($"&#{rune.Value};");
+        return text.ToString();
+    }
+
     private static string Asset(string name)
     {
         using var reader = new StreamReader(typeof(HtmlReport).Assembly.GetManifestResourceStream(name)!);
@@ -38,19 +49,20 @@ internal static class HtmlReport
             <html lang="en"><head><meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{hash}'; base-uri 'none'; form-action 'none'">
-            <title>{status} · {Text(target)} · CH.Architecture</title>
+            <title>{status} &middot; {Text(target)} &middot; CH.Architecture</title>
             <style>{Asset("report.css")}</style></head>
             <body id="top"><header><div class="wrap bar">
             <strong class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <path d="M14 2 26 9 14 16 2 9Z" fill="#45e0c0"/><path d="m3 15 11 6 11-6M3 20l11 6 11-6" stroke="#45e0c0" stroke-width="2.5"/></svg>CH.Architecture</strong>
-            <button id="download" hidden>↓ Download JSON</button></div></header>
+            <button id="download" hidden>&darr; Download JSON</button></div></header>
             <main class="wrap"><div class="heading"><div><div class="label">{title}</div>
             <h1>{Text(Path.GetFileName(target))}</h1><code>{Text(target)}</code></div>
             <div class="verdict {status}"><strong>{status}</strong> <span>Exit {report.Exit}</span></div></div>
             <p>{explanation}</p>
-            <nav aria-label="Report"><a href="#diagnostics">Diagnostics <b>{issues.Length}</b></a>
+            <nav aria-label="Report">
             """);
         if (report.Gate != null) output.Write("<a href=\"#comparison\">Comparison</a>");
+        output.Write($"<a href=\"#diagnostics\">Diagnostics <b>{issues.Length}</b></a>");
         if (report.Projects != null) output.Write($"<a href=\"#projects\">Projects <b>{report.Projects.Length}</b></a>");
         output.Write("<a href=\"#evidence\">Evidence</a></nav>");
         if (report.Gate is { } gate) Comparison(output, gate);
@@ -59,15 +71,15 @@ internal static class HtmlReport
         output.Write($"""
             <section id="evidence"><h2>Evidence</h2><dl>
             <dt>Policy</dt><dd><code>{Text(policy)}</code></dd>
-            <dt>Rules checked</dt><dd>{(report.Covered.Length == 0 ? "None" : Text(string.Join(" · ", report.Covered)))}</dd>
+            <dt>Rules checked</dt><dd>{(report.Covered.Length == 0 ? "None" : string.Join(" &middot; ", report.Covered.Select(Text)))}</dd>
             <dt>CLI version</dt><dd>{Text(Configuration.Version)}</dd>
             """);
         if (report.Purity is { } purity)
-            output.Write($"<dt>Purity</dt><dd>{Text(purity.Profile)} · scan build exit {purity.ScanBuildExit}</dd>");
+            output.Write($"<dt>Purity</dt><dd>{Text(purity.Profile)} &middot; scan build exit {purity.ScanBuildExit}</dd>");
         foreach (var g in report.Generated ?? [])
-            output.Write($"<dt>Generator</dt><dd>{Text(g.Generator)} · {g.Findings} findings · {g.Forbidden} forbidden · {(g.Accepted ? "accepted" : "unaccepted")}</dd>");
+            output.Write($"<dt>Generator</dt><dd>{Text(g.Generator)} &middot; {g.Findings} findings &middot; {g.Forbidden} forbidden &middot; {(g.Accepted ? "accepted" : "unaccepted")}</dd>");
         output.Write($"""
-            </dl></section><footer>CH.Architecture · {Text(report.Schema)}<a href="#top">Back to top ↑</a></footer></main>
+            </dl></section><footer>CH.Architecture &middot; {Text(report.Schema)}<a href="#top">Back to top &uarr;</a></footer></main>
             <script type="application/json" id="report-data">{publicJson}</script>
             <script>{script}</script></body></html>
             """);
@@ -79,12 +91,12 @@ internal static class HtmlReport
             <section id="comparison"><h2>Comparison</h2>
             <div class="counts"><span>Added <b>{gate.Total.Added}</b></span><span>Existing <b>{gate.Total.Existing}</b></span>
             <span>Resolved <b>{gate.Total.Resolved}</b></span><span>Moved <b>{gate.Moved}</b></span></div>
-            <dl><dt>Merge base</dt><dd><code>{Text(gate.Base)}</code> · {Text(gate.BaseStatus)}</dd>
-            <dt>Head</dt><dd><code>{Text(gate.Head)}</code> · {Text(gate.HeadStatus)}</dd>
+            <dl><dt>Merge base</dt><dd><code>{Text(gate.Base)}</code> &middot; {Text(gate.BaseStatus)}</dd>
+            <dt>Head</dt><dd><code>{Text(gate.Head)}</code> &middot; {Text(gate.HeadStatus)}</dd>
             """);
         if (gate.RequestedBase != gate.Base)
             output.Write($"<dt>Requested base</dt><dd><code>{Text(gate.RequestedBase)}</code></dd>");
-        output.Write($"<dt>Policy</dt><dd>{(gate.PolicyChanged ? "Changed · review required" : "Unchanged")}</dd></dl></section>");
+        output.Write($"<dt>Policy</dt><dd>{(gate.PolicyChanged ? "Changed &middot; review required" : "Unchanged")}</dd></dl></section>");
     }
 
     private static void Diagnostics(TextWriter output, Report report)
@@ -92,7 +104,7 @@ internal static class HtmlReport
         var issues = report.Diagnostics;
         output.Write("<section id=\"diagnostics\"><h2>Diagnostics</h2>");
         if (report.Summary is { } summary)
-            output.Write($"<p class=\"notice\">Summarized · {summary.Findings} source findings in {summary.Entries} entries. Only the first location in each group is shown.</p>");
+            output.Write($"<p class=\"notice\">Summarized &middot; {summary.Findings} source findings in {summary.Entries} entries. Only the first location in each group is shown.</p>");
         if (issues.Length == 0)
         {
             output.Write("<p class=\"empty\">No diagnostic entries.</p></section>");
@@ -119,8 +131,8 @@ internal static class HtmlReport
                 <div class="tags"><strong>{Text(d.Id)}</strong><span>{Text(d.Severity)}</span></div>
                 <div><a href="#d-{i + 1}"><code>{Text(location)}</code></a><p>{Text(d.Message)}</p>
                 """);
-            if (d.SelfType != null) output.Write($"<small>Type · {Text(d.SelfType)}</small>");
-            if (d.Count is { } count) output.Write($"<small>Occurrences · {count}</small>");
+            if (d.SelfType != null) output.Write($"<small>Type &middot; <code>{Text(d.SelfType)}</code></small>");
+            if (d.Count is { } count) output.Write($"<small>Occurrences &middot; {count}</small>");
             output.Write("</div></article>");
         }
         output.Write("</div></section>");
@@ -139,7 +151,7 @@ internal static class HtmlReport
             {
                 var link = index.TryGetValue(reference, out var j)
                     ? $"<a href=\"#project-{j}\">{Text(reference)}</a>" : Text(reference);
-                output.Write($"<div>→ {link}</div>");
+                output.Write($"<div>&rarr; {link}</div>");
             }
             output.Write("</div>");
         }

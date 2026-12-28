@@ -52,6 +52,7 @@ article:target,.project:target{background:#edfdf9;outline:2px solid var(--accent
 .tags span{padding:2px 7px;letter-spacing:.6px;border-radius:5px;font-size:11px}
 article p{white-space:pre-wrap;margin-top:5px}
 small{display:block;color:var(--muted);margin-top:6px;letter-spacing:.4px}
+small code{font-size:13px;font-weight:400;letter-spacing:normal;text-transform:none}
 .project{grid-template-columns:1fr 1fr}
 .project strong{grid-column:1;grid-row:1}
 .project div,.project span{grid-column:2}

@@ -14,7 +14,8 @@ class Page(HTMLParser):
         self.scripts = []
         self.policy = ""
         self.script = False
-        assert html.startswith("<!doctype html>")
+        # Any console code page or shell redirection must leave the page readable.
+        assert html.startswith("<!doctype html>") and html.isascii()
         self.feed(html)
         self.close()
         assert len(self.scripts) == 2 and all(dest in self.ids for dest in self.links)
@@ -29,6 +30,8 @@ class Page(HTMLParser):
             assert issue["id"] in self.visible and issue["message"] in self.visible
             if issue.get("file"):
                 assert issue["file"] in self.visible
+            if issue.get("selfType"):
+                assert issue["selfType"] in self.visible
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)

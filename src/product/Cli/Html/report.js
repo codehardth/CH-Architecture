@@ -43,4 +43,6 @@ if (filters) {
     }
   })
   filter()
+  // Going back restores the typed query after this script has run.
+  window.addEventListener('pageshow', filter)
 }

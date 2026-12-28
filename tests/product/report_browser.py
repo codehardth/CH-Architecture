@@ -31,6 +31,14 @@ def exercise(reports):
         with page.expect_download() as event:
             page.click("#download")
         assert json.loads(event.value.path().read_bytes()) == expected
+        # The browser restores the query on return. The list and the counter must match it.
+        page.click("#clear")
+        page.fill("#query", "AR002")
+        page.goto("about:blank")
+        page.go_back()
+        page.wait_for_function("document.querySelector('#query').value === 'AR002'")
+        assert entries.count() == 1 and page.inner_text("#matches") == "1 of 2 entries"
+        page.click("#clear")
         page.set_viewport_size({"width": 1280, "height": 900})
         page.locator("#projects a").first.click()
         assert "#project-" in page.url and not errors, errors
