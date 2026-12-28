@@ -101,6 +101,13 @@ test('clock guidance follows its finding and older reports keep the original mes
   const old = { ...issue, id: 'FC012', file: undefined, message: 'Restricted API' }
   const report = { ...pass, status: 'block', exit: 1, diagnostics: [{ ...old, guidance }, old] }
   const parsed = parse(JSON.stringify(report), 1, 'check', policy)
+  for (const invalid of [
+    { ...old, guidance, id: 'FC012U' }, { ...old, clock: {} },
+    ...[{ member: ' ' }, { category: 'other' }, { operation: 'System.DateTimeOffset.Today' }]
+      .map(change => ({ ...old, guidance: { ...guidance, ...change } }))
+  ]) {
+    assert.throws(() => parse(JSON.stringify({ ...report, diagnostics: [invalid] }), 1, 'check', policy))
+  }
   const [first, second] = await locations(tmpdir(), policy, parsed.diagnostics)
   for (const value of Object.values(guidance)) assert.ok(first.message.includes(value))
   assert.equal(second.message, old.message)

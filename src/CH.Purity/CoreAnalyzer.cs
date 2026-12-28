@@ -80,7 +80,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     }
 
     static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, ISymbol owner, Location? location, string why, string detail,
-        string? selfType = null, string? identity = null, string? clock = null)
+        string? selfType = null, string? identity = null, string? clockMember = null)
     {
         var properties = ImmutableDictionary<string, string?>.Empty;
         if (Option(options, "ChArchBaseline", out var mode) && mode == "true")
@@ -99,9 +99,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         if (!generated)
         {
             // Attach the symbol resolved by Roslyn. Keep the baseline identity and message stable.
-            if (clock != null)
-                properties = properties.Add("chClock", clock)
-                    .Add("chClockMember", owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat));
+            if (clockMember != null)
+                properties = properties.Add("chClock", detail).Add("chClockMember", clockMember);
             if (selfType != null) properties = properties.Add("chSelfType", selfType);
             return Diagnostic.Create(d, location, Option(options, "ChArchAdvisory", out _) ? DiagnosticSeverity.Info : d.DefaultSeverity,
                 null, properties.IsEmpty ? null : properties, why, detail);
@@ -190,21 +189,32 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
     }
 
-    // A reference in nameof does not read the clock. A same-named member in the
-    // application is not evidence of a framework API, even if policy blocks it.
-    static bool IsClockRead(IOperation op, ISymbol member, Compilation compilation)
+    // Keep the original owner for policy and baseline identity. The guidance also
+    // identifies nested functions, whose bodies can execute long after the caller.
+    static string? ClockMember(OperationAnalysisContext context, ISymbol member)
     {
-        if (op is not IPropertyReferenceOperation property ||
+        if (context.Operation is not IPropertyReferenceOperation property ||
             member is not IPropertySymbol { IsStatic: true, Name: "Now" or "UtcNow" or "Today" } ||
-            !SymbolEqualityComparer.Default.Equals(member, property.Property)) return false;
-        for (var parent = op.Parent; parent != null; parent = parent.Parent)
-            if (parent is INameOfOperation) return false;
-
+            !SymbolEqualityComparer.Default.Equals(member, property.Property)) return null;
+        var dateTime = context.Compilation.GetSpecialType(SpecialType.System_DateTime);
         var type = member.ContainingType;
-        return type.SpecialType == SpecialType.System_DateTime ||
-            type.ToDisplayString() == "System.DateTimeOffset" &&
-            SymbolEqualityComparer.Default.Equals(type.ContainingAssembly,
-                compilation.GetSpecialType(SpecialType.System_DateTime).ContainingAssembly);
+        if (!SymbolEqualityComparer.Default.Equals(type, dateTime) &&
+            !SymbolEqualityComparer.Default.Equals(type, dateTime.ContainingAssembly.GetTypeByMetadataName("System.DateTimeOffset")))
+            return null;
+
+        var nested = "";
+        for (var parent = property.Parent; parent != null; parent = parent.Parent)
+        {
+            if (parent is INameOfOperation) return null;
+            // Quoted lambdas describe an expression. A provider may translate the
+            // property instead of invoking the CLR getter at all.
+            if (parent is IConversionOperation { Type: INamedTypeSymbol { MetadataName: "Expression`1" } target } &&
+                SymbolEqualityComparer.Default.Equals(target.OriginalDefinition,
+                    context.Compilation.GetTypeByMetadataName("System.Linq.Expressions.Expression`1"))) return null;
+            if (parent is ILocalFunctionOperation local) nested = " / " + local.Symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) + nested;
+            if (parent is IAnonymousFunctionOperation) nested = " / anonymous function" + nested;
+        }
+        return context.ContainingSymbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) + nested;
     }
 
     static void Check(OperationAnalysisContext c)
@@ -268,7 +278,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (Forbidden(ns,type,member.Name))
             {
                 c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
-                    "Restricted API", display, clock: IsClockRead(op, member, c.Compilation) ? display : null));
+                    "Restricted API", display, clockMember: ClockMember(c, member)));
                 return;
             }
             if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })

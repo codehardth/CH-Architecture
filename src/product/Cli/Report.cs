@@ -56,13 +56,30 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
 
     public void Print(string format)
     {
+        // Expand only findings left after grouping, exceptions and gate comparison.
+        // All formats use the same selection. Advice must not push a previously
+        // importable JSON report over the dashboard limit.
+        var report = this with { Diagnostics = [.. Diagnostics.Select(d => Guidance.Enrich(d with { Anchor = null }))] };
+        string? json = null;
+        if (report.Diagnostics.Any(d => d.Guidance != null))
+        {
+            json = JsonSerializer.Serialize(report, JsonOptions);
+            if (System.Text.Encoding.UTF8.GetByteCount(json) + Environment.NewLine.Length > Dashboard.ReportLimit)
+            {
+                report = report with { Diagnostics = [.. report.Diagnostics.Select(d => d with { Guidance = null })] };
+                json = null;
+            }
+        }
+        report.Write(format, json);
+    }
+
+    private void Write(string format, string? json)
+    {
         if (format != "text")
         {
             // Keep the default HTML-safe JSON encoder. HTML embeds this same public payload.
-            var json = JsonSerializer.Serialize(format == "sarif" ? Sarif() : this with
-            {
-                Diagnostics = [.. Diagnostics.Select(d => d with { Anchor = null })]
-            }, JsonOptions);
+            if (format == "sarif") json = JsonSerializer.Serialize(Sarif(), JsonOptions);
+            json ??= JsonSerializer.Serialize(this, JsonOptions);
             if (format == "html") HtmlReport.Write(Console.Out, this, json);
             else Console.WriteLine(json);
             return;

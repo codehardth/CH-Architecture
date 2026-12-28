@@ -6,6 +6,15 @@ internal sealed record ClockSite(string Member, string Operation);
 internal sealed record Guidance(string Category, string Member, string Operation, string Evidence,
     string PossibleImpact, string SuggestedFix, string Example, string SuggestedTest)
 {
+    // Reports may predate this optional extension. If present it must be
+    // complete and correspond to a supported clock operation on FC012.
+    public bool ValidFor(string rule) => rule == "FC012" && Category == "clock-read" &&
+        Operation is "System.DateTime.Now" or "System.DateTime.UtcNow" or "System.DateTime.Today"
+            or "System.DateTimeOffset.Now" or "System.DateTimeOffset.UtcNow" &&
+        !string.IsNullOrWhiteSpace(Member) && !string.IsNullOrWhiteSpace(Evidence) &&
+        !string.IsNullOrWhiteSpace(PossibleImpact) && !string.IsNullOrWhiteSpace(SuggestedFix) &&
+        !string.IsNullOrWhiteSpace(Example) && !string.IsNullOrWhiteSpace(SuggestedTest);
+
     public static Diagnostic Enrich(Diagnostic diagnostic)
     {
         if (diagnostic.Clock is not { } site) return diagnostic;

@@ -42,9 +42,13 @@ function command(tool, action, policy) {
 }
 
 function validGuidance(d) {
-  return d.guidance == null || (d.id === 'FC012' &&
-    ['category', 'member', 'operation', 'evidence', 'possibleImpact', 'suggestedFix', 'example', 'suggestedTest']
-      .every(key => typeof d.guidance[key] === 'string' && d.guidance[key].trim()))
+  if (d.clock != null) return false // Internal adapter metadata is never a public finding.
+  const g = d.guidance
+  return g == null || (d.id === 'FC012' && g.category === 'clock-read' &&
+    ['System.DateTime.Now', 'System.DateTime.UtcNow', 'System.DateTime.Today',
+      'System.DateTimeOffset.Now', 'System.DateTimeOffset.UtcNow'].includes(g.operation) &&
+    ['member', 'evidence', 'possibleImpact', 'suggestedFix', 'example', 'suggestedTest']
+      .every(key => typeof g[key] === 'string' && g[key].trim()))
 }
 
 function guidanceText(guide) {

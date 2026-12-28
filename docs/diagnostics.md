@@ -52,9 +52,13 @@ Use fixed instants one tick before, at and after the cutoff. This example should
 | `DateTime.Now`, `DateTimeOffset.Now` | Confirm the required zone and offset. Test the same instant under different host zones. |
 | `DateTime.Today` | Pass the intended business date. Test both sides of local midnight when the UTC date differs. |
 
-Read `diagnostics[].guidance` in JSON or `runs[].results[].properties.guidance` in SARIF. The optional fields are `category`, `member`, `operation`, `evidence`, `possibleImpact`, `suggestedFix`, `example` and `suggestedTest`. The existing rule, message, location, severity and exit code still apply. The CLI, HTML, dashboard and VS Code Problems display these suggestions without editing the source. A grouped entry describes the first occurrence only.
+Read `diagnostics[].guidance` in JSON or `runs[].results[].properties.guidance` in SARIF. When present, the guidance object contains `category`, `member`, `operation`, `evidence`, `possibleImpact`, `suggestedFix`, `example` and `suggestedTest`. The existing rule, message, location, severity and exit code still apply. The CLI, HTML, dashboard and VS Code Problems display these suggestions without editing the source. A grouped entry describes the first occurrence only.
 
-The guidance uses resolved symbols. Generated code, unresolved dispatch and references inside `nameof` get no clock advice. A policy finding can still appear for `nameof`. Older reports without guidance remain readable. Baseline identities and allowed exceptions are unchanged.
+For a nested function, `member` includes the containing member and the local function signature or `anonymous function`. Check when the function runs before deciding where to capture the time. A deferred callback may need a new instant for every invocation.
+
+The guidance uses resolved symbols. Generated code, unresolved dispatch, `nameof` and lambdas quoted into expression trees receive no clock advice. A query provider may translate the expression without invoking the CLR getter. The original policy can still report FC012. Baseline identities and allowed exceptions are unchanged.
+
+The dashboard and VS Code accept older reports without guidance and reject incomplete clock advice or advice attached to a different rule. If optional clock data exceeds the adapter budget or raises the JSON report above the dashboard’s 16 MiB limit, the CLI omits that guidance across formats to preserve findings. The usual [large report limits](#large-reports) still apply.
 
 <a id="large-reports"></a>
 ## Reports with thousands of findings

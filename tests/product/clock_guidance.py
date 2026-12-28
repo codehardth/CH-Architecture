@@ -18,25 +18,35 @@ public static class Order<T>
     public static string Label() => nameof(DateTime.UtcNow);
     public static int Invoke(Func<int> f) => f();
     public static int Read(DateTime now) => now.Day;
+    public static System.Linq.Expressions.Expression<Func<DateTime>> Query() => () => DateTime.Now;
+    public static Func<DateTime> Deferred() => () => Clock.UtcNow;
+    public static DateTime Nested() {
+        static DateTime ReadClock() => DateTime.Now;
+        return ReadClock();
+    }
 }
 """)
     blocked = json.loads(cli("check", "--format", "json", code=1))
     assert blocked["status"] == "block" and blocked["exit"] == 1
     issues = blocked["diagnostics"]
     assert all("clock" not in d and "anchor" not in d for d in issues)
-    assert all("guidance" not in d for d in issues if d["line"] >= 11)
+    assert all("guidance" not in d for d in issues if 11 <= d["line"] <= 15)
+    assert {12, 15} <= {d["line"] for d in issues if d["id"] == "FC012"}  # nameof and quoted lambda
     assert any(d["id"] == "FC012U" for d in issues)
     assert any("NewGuid" in d["message"] for d in issues)
     guides = {d["line"]: d["guidance"] for d in issues if "guidance" in d}
     assert {line: g["operation"] for line, g in guides.items()} == {
         6: "System.DateTime.UtcNow", 7: "System.DateTime.Today", 8: "System.DateTimeOffset.Now",
-        9: "System.DateTimeOffset.UtcNow", 10: "System.DateTime.Now"
+        9: "System.DateTimeOffset.UtcNow", 10: "System.DateTime.Now",
+        16: "System.DateTime.UtcNow", 18: "System.DateTime.Now"
     }, guides
     assert guides[6]["member"] == "Shop.Order<T>.IsDue(System.DateTime)"
     assert "business" in guides[7]["suggestedFix"] and "midnight" in guides[7]["suggestedTest"]
     for line in [8, 10]:
         assert "zone" in guides[line]["possibleImpact"] and "zone" in guides[line]["suggestedFix"]
     assert "offset" in guides[9]["suggestedTest"]
+    assert guides[16]["member"] == "Shop.Order<T>.Deferred() / anonymous function"
+    assert guides[18]["member"] == "Shop.Order<T>.Nested() / ReadClock()"
     assert all(g["category"] == "clock-read" and "Roslyn" in g["evidence"] for g in guides.values())
 
     # Recompile the exact examples and check them with the same policy. Keep test execution
@@ -69,4 +79,24 @@ if (!Example8.Create(1, midnight).CreatedAt.EqualsExact(midnight) ||
     throw new Exception("Offset");
 """ + examples.removeprefix("using System;\n"))
     subprocess.run(["dotnet", "run", "-c", "Release"], cwd=runner, check=True, timeout=120)
+    if major == 11:
+        check_large_report(source, cli)
     print("Clock guidance verified for five APIs, controls and executable examples", flush=True)
+
+
+def check_large_report(source, cli):
+    # A long Unicode signature exercises both byte limits with about 1,000 reads.
+    # At 980 the receipt fits but expanded guidance overflows the dashboard.
+    # At 1,060 even the compact clock metadata would force premature grouping.
+    owner = "ก" * 250
+    parameters = ", ".join(f"{owner} arg{i}" for i in range(10))
+    for count in (980, 1060):
+        source.write_text(f"public class {owner} {{ public void Read({parameters}) {{\n" +
+                          "{ var now = System.DateTime.UtcNow; }\n" * count + "} }\n", encoding="utf-8")
+        raw = cli("check", "--format", "json", code=1)
+        doc = json.loads(raw)
+        assert doc["status"] == "block" and "summary" not in doc
+        assert len(raw.encode()) <= 16 * 1024 * 1024
+        assert len(doc["diagnostics"]) == count
+        assert all(d["id"] == "FC012" and "clock" not in d and "guidance" not in d
+                   for d in doc["diagnostics"])

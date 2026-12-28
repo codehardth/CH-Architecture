@@ -104,6 +104,21 @@ def exercise(folder, tool, reports):
     save("existing.json", gate)
     assert run([dict(review, file="existing.json")], 0)["added"] == 0
 
+    # Validate optional guidance at import. Old reports have no extension.
+    probe = read(block["file"])
+    clock = next(d for d in probe["diagnostics"] if "guidance" in d)
+    guide = clock.pop("guidance")
+    save(block["file"], probe)
+    assert run([block], 1)["added"] == 2
+    for extra in [dict(clock={}), dict(guidance={}), dict(guidance=guide, id="FC012U"),
+                  dict(guidance=dict(guide, member=" ")), dict(guidance=dict(guide, category="other")),
+                  dict(guidance=dict(guide, operation="System.DateTimeOffset.Today"))]:
+        bad = dict(probe, diagnostics=[dict(d, **extra) if d is clock else d for d in probe["diagnostics"]])
+        save(block["file"], bad)
+        damaged = run([block], 2)["repositories"][0]["reports"][0]["report"]
+        assert damaged["diagnostics"][0]["id"] == "DASH002"
+    save(block["file"], read(block["file"]))
+
     save("duplicate.json", read(core["file"]))
     for bad in [[], [core, core], [core, dict(core, file="duplicate.json")],
                 [core, dict(graph, revision="different")], [dict(core, typo="x")]]:
