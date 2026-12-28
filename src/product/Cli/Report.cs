@@ -8,7 +8,7 @@ internal sealed record Purity(string Profile, int ScanBuildExit);
 // Present only when a full list would not fit. Findings is the real number, Entries the number listed.
 internal sealed record Summary(int Findings, int Entries);
 internal sealed record Report(string Status, int Exit, string? Project, string[] Covered, Diagnostic[] Diagnostics,
-    Generated[]? Generated = null, Purity? Purity = null, Summary? Summary = null, string? Policy = null)
+    Generated[]? Generated = null, Purity? Purity = null, Summary? Summary = null, string? Policy = null, string? Operation = null)
 {
     public string Schema => "ch.architecture/1";
     public static Report Failure(Diagnostic issue, string? project = null) =>
@@ -22,7 +22,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             new
             {
                 tool = new { driver = new { name = "CH.Architecture", semanticVersion = Configuration.Version } },
-                properties = new { status = Status, project = Project, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary },
+                properties = new { operation = Operation, status = Status, project = Project, policy = Policy, covered = Covered, generated = Generated, purity = Purity, summary = Summary },
                 invocations = new[] { new { executionSuccessful = Exit != 2, exitCode = Exit } },
                 results = Diagnostics.Select(d => new
                 {
@@ -57,6 +57,7 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             Console.WriteLine(JsonSerializer.Serialize(format == "json" ? this : Sarif(), options));
             return;
         }
+        if (Operation == "validate") Console.WriteLine("validate · configuration only · no build or rule checks");
         if (Policy != null) Console.WriteLine($"policy · {Policy}");
         if (Purity != null) Console.WriteLine($"{Purity.Profile} · scan build exit {Purity.ScanBuildExit} · dotnet build reports findings as information");
         foreach (var d in Diagnostics)

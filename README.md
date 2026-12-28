@@ -4,7 +4,7 @@
 
 รุ่น Preview ใช้ `ch-arch` ตรวจโปรเจกต์ C# ที่เป็น Core ได้ทีละโปรเจกต์ เมื่อพบโค้ดที่อ่านนาฬิกา แก้ข้อมูลที่รับเข้ามา หรือเรียก callback ที่ยังวิเคราะห์ไม่ได้ รายงานจะระบุไฟล์ บรรทัด และเหตุผลให้ทีมแก้โค้ดหรือส่งให้คนรีวิว
 
-[เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [สร้างแพ็กเกจและตั้งค่า CI (English)](docs/product.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
+[เริ่มใช้กับ C# ทีละขั้น](docs/getting-started.th.md) · [ตั้งค่า IntelliSense](docs/getting-started.th.md#editor) · [สร้างแพ็กเกจและตั้งค่า CI (English)](docs/product.md) · [ทดลองตรวจสามเลเยอร์](#try-the-gate) · [แผนงาน](#roadmap)
 
 ## ปัญหาที่แก้
 
@@ -58,10 +58,11 @@ sequenceDiagram
 
 ```bash
 ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
+ch-arch validate
 ch-arch check
 ```
 
-`init` สร้าง `architecture.yaml` และเพิ่มหรือใช้ analyzer ที่เข้ากันได้ ส่วน `check` ตรวจ Release build ของโปรเจกต์ที่เลือก ใช้ exit code เพื่อตัดสินผลใน CI
+`init` สร้าง `architecture.yaml` และเพิ่มหรือใช้ analyzer ที่เข้ากันได้ ใช้ `validate` ตรวจ YAML และ path โดยไม่ build ส่วน `check` ตรวจ Release build ของโปรเจกต์ที่เลือก ใช้ exit code เพื่อตัดสินผลใน CI
 
 ### จากโค้ดใน Core สู่ผลตรวจใน CI
 
@@ -145,7 +146,7 @@ The first preview checks one C# Core project. [Product sources](src/product/) ·
 | DEV-01 | Critical | Separate the pure policy Core, CLI shell and analyzer packaging. Build without POC sources. | Implemented for FCIS |
 | DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | Pipeline implemented, first publication pending |
 | DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | [Purity and project references](docs/product.md#policy-selection) for one Core |
-| DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | Planned |
+| DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | [Schema v1](src/product/schemas/architecture.v1.schema.json), [VS Code and CLI validation](docs/product.md#editor-and-validation) |
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | Planned |
 | DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | Planned |
 | DEV-07 | High | Compare PR findings against the base revision and gate new violations. | Planned |
@@ -157,8 +158,8 @@ The first preview checks one C# Core project. [Product sources](src/product/) ·
 
 | Target | Scope |
 |---|---|
-| v0.1.0 | Product layout, NuGet packages and a single-project FCIS CLI |
-| v0.2.0 | Solution checks, dependency rules and configuration schema |
+| v0.1.0 | Product layout, NuGet packages, a single-project FCIS CLI with direct reference checks and the policy schema |
+| v0.2.0 | Solution checks and dependency rules across projects |
 | v0.3.0 | Baselines, PR gate and consumer CI templates |
 | v0.4.0 | HTML reports and time-limited exceptions |
 | v0.5.0 | Plugin SDK and agent integration after research validation |

@@ -124,6 +124,45 @@ unresolved: review
 
 ค่าเริ่มต้นใช้ **Strict** การละเมิด FC012 ทำให้ `dotnet build` ปกติล้มเหลวได้ ลองบน branch แยกก่อน หากทีมใช้ entity ที่เปลี่ยนสถานะตัวเอง อ่าน [เงื่อนไขของ Pragmatic](../poc-14b/README.md#policy-decision) ก่อนเลือกใช้ โหมดนี้ส่งการเขียนบางชนิดให้คนรีวิว และลดระดับรายงานทั้งหมดของ purity analyzer ใน build ปกติ จึงต้องใช้ `ch-arch check` ใน CI เพื่อบังคับกฎ
 
+<a id="editor"></a>
+### เปิด IntelliSense ใน VS Code และตรวจไฟล์โดยไม่ build
+
+ติดตั้งส่วนขยาย **YAML by Red Hat** (`redhat.vscode-yaml`) แล้วรันจาก root ของ repo เพื่อเก็บ Schema รุ่นเดียวกับ CLI ไว้ในเครื่อง
+
+```bash
+ch-arch schema > architecture.schema.json
+```
+
+เพิ่มบรรทัดนี้ไว้บนสุดของ `architecture.yaml` แล้วเปิดไฟล์ใน VS Code
+
+```yaml
+# yaml-language-server: $schema=./architecture.schema.json
+```
+
+ลองกด Ctrl+Space หลัง `unresolved: ` เพื่อเลือก `review` หรือ `block` วางเมาส์เหนือชื่อ field เพื่อดูคำอธิบายและตัวอย่าง ลองพิมพ์ `ignore` เพื่อดูคำเตือน แล้วแก้กลับเป็น `review` ก่อนบันทึก
+
+เก็บไฟล์ Schema ใน Git และส่งออกใหม่เมื่ออัปเกรด CLI ตำแหน่ง Schema ในคอมเมนต์นับจากไฟล์ YAML ถ้าใช้ `ci/core.yaml` ให้เปลี่ยนเป็น `../architecture.schema.json` ส่วน path ของโปรเจกต์ให้นับจาก root ของ repo เสมอ ทีมที่มีหลาย policy ใช้ [การตั้งค่า VS Code ร่วมกัน](product.md#editor-and-validation) ได้
+
+| Property | ตัวอย่าง | ความหมาย |
+|---|---|---|
+| `version` | `1` | รุ่นของรูปแบบไฟล์ ใช้เลข 1 โดยไม่ใส่เครื่องหมายคำพูด |
+| `profile` | `fcis-core` | ตรวจ C# Core ทีละโปรเจกต์ |
+| `project` | `src/Shop.Core/Shop.Core.csproj` | ไฟล์โปรเจกต์ที่มีอยู่จริง |
+| `unresolved` | `review` หรือ `block` | ส่งให้คนตรวจหรือบล็อกเมื่อยังสรุปไม่ได้ |
+| `acceptedGenerators` | `[MyTeam.Contracts.Generator]` | รายชื่อ generator ที่ทีมตรวจและยอมรับแล้ว |
+| `purity.profile` | `strict` หรือ `pragmatic` | เลือกวิธีจัดการการเปลี่ยนสถานะของ entity |
+| `purity.entities` | `[Shop.Domain.Order]` | ต้องระบุอย่างน้อยหนึ่งชื่อเมื่อใช้ `pragmatic` และห้ามระบุเมื่อใช้ `strict` |
+| `dependencies.allowProjects` | `[]` | เปิด AR004 และห้ามอ้างถึงโปรเจกต์อื่นโดยตรง ถ้าต้องการอนุญาต ให้ใส่ path ในรายการ |
+
+ถ้า path หรือชื่อ generator ขึ้นต้นด้วยตัวเลข ให้ใส่เครื่องหมายคำพูด เช่น `project: "3rdParty.Core/3rdParty.Core.csproj"` เพราะ editor จะไม่เตือน แต่ CLI จะแจ้ง SPEC004
+
+```bash
+ch-arch validate
+ch-arch validate --format json
+```
+
+`validate` คืน exit 0 ถ้าอ่าน policy และตรวจ path ผ่าน หรือ 2 ถ้าไฟล์ไม่ถูกต้อง ใช้ `--policy` เลือกไฟล์ และ `--format sarif` เก็บตำแหน่งข้อผิดพลาดได้ คำสั่งนี้ไม่ restore หรือ build จึงยังต้องรัน `ch-arch check` เพื่อตรวจโค้ดจริง
+
 <a id="dependencies"></a>
 ### ตรวจ ProjectReference พร้อมกับ purity
 
@@ -132,10 +171,12 @@ unresolved: review
 ```bash
 mkdir -p ci
 cp architecture.yaml ci/core.yaml
+sed -i 's|\$schema=\./architecture.schema.json|$schema=../architecture.schema.json|' ci/core.yaml
 cat >> ci/core.yaml <<'YAML'
 dependencies:
   allowProjects: []
 YAML
+ch-arch validate --policy ci/core.yaml
 ch-arch check --policy ci/core.yaml --format json
 ```
 

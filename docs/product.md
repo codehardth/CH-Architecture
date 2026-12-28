@@ -36,6 +36,52 @@ python3 tests/product/consumer.py ../ch-feed 10
 python3 poc-14d/verify.py --feed ../ch-feed
 ```
 
+## Editor and validation
+
+Use the [v1 JSON Schema](../src/product/schemas/architecture.v1.schema.json) bundled with your installed CLI. With a local tool manifest run these commands from the consumer root.
+
+```bash
+dotnet tool run ch-arch schema > architecture.schema.json
+dotnet tool run ch-arch validate
+dotnet tool run ch-arch validate --policy ci/core.yaml --format json
+```
+
+The last command assumes you have a second policy. In VS Code install **YAML by Red Hat** (`redhat.vscode-yaml`). Add this comment at the top of `architecture.yaml` for offline completion, descriptions and diagnostics.
+
+```yaml
+# yaml-language-server: $schema=./architecture.schema.json
+```
+
+The comment resolves relative to the YAML file. For `ci/core.yaml` use `../architecture.schema.json`. Project paths always resolve from the repository root. As an alternative, merge the following association into your workspace's `.vscode/settings.json`. Target just your product policies, since unrelated YAML files may use other formats.
+
+```json
+{
+  "yaml.schemas": {
+    "./architecture.schema.json": ["architecture.yaml", "ci/core.yaml"]
+  }
+}
+```
+
+Commit the exported file with the association and regenerate it on CLI upgrades. Neither `init` nor `validate` edits editor settings.
+
+| Command | What it verifies | Exit codes |
+|---|---|---|
+| `schema` | Exports the installed Draft 7 schema to stdout. No policy is required. | 0 on success |
+| `validate` | Uses the same policy reader as `check`, including YAML syntax, required keys, duplicate entries, project existence, self-references and symlinks. No restore, MSBuild evaluation or compilation. | 0 valid, 2 invalid or unreadable |
+| `check` | Reads the selected policy, builds the project and evaluates rules. | 0 pass, 1 block, 2 incomplete, 3 review |
+
+The editor checks structure. Only the CLI can check the actual files and enforce source-level rules such as unquoted `version: 1`, prohibited aliases and the 64 KiB limit. Quote a path or generator name that starts with a digit, for example `project: "3rdParty.Core/3rdParty.Core.csproj"`. The editor accepts it without quotes, but the CLI reports SPEC004. A valid policy does not guarantee a valid project, analyzer installation or rule compliance. Keep `check` in CI. Both commands accept `--policy` and `--format text|json|sarif`. Validation reports use `operation: validate` and an empty `covered` list.
+
+### Reproduce the editor checks
+
+With Node.js 24 and the feed built above, run the same comparison as CI. The tests install the YAML language service and JSON Schema validator locally. The CLI itself needs neither Node.js nor a network connection for validation.
+
+```bash
+npm ci --prefix tests/product/policy --ignore-scripts --no-audit --no-fund
+dotnet tool install CH.Architecture --tool-path ../policy-tools --version 0.1.0-ci.123.1 --source ../ch-feed
+node tests/product/policy/verify.mjs ../policy-tools/ch-arch
+```
+
 ## Policy selection
 
 Run `ch-arch check` in the repository root to use `architecture.yaml`. To select a complete policy for CI, run `ch-arch check --policy ci/core.yaml --format json`. Options can appear in either order. Paths in both policies start at the repository root. A selected file replaces the default for that invocation. The CLI does not merge policies or write changes during a check. Choose the policy explicitly in trusted CI configuration.

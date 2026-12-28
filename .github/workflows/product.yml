@@ -102,9 +102,35 @@ jobs:
         if: matrix.major == 10
         run: python3 poc-14d/verify.py --feed dist
 
+  # npm code never runs in the job that builds the packages. This job only reads a copy of them.
+  editor:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CH-Architecture-product
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare the packaged CLI with JSON Schema and the YAML language service
+        run: |
+          npm ci --prefix tests/product/policy --ignore-scripts --no-audit --no-fund
+          version=$(python3 -c 'import json; print(json.load(open("dist/manifest.json"))["version"])')
+          dotnet tool install CH.Architecture --tool-path "$RUNNER_TEMP/policy-tools" --version "$version" --source "$PWD/dist"
+          node tests/product/policy/verify.mjs "$RUNNER_TEMP/policy-tools/ch-arch"
+
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_type == 'tag'
-    needs: [pack, consumer]
+    needs: [pack, consumer, editor]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: product-${{ github.ref }}
