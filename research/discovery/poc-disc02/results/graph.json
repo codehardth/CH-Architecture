@@ -1,0 +1,1578 @@
+{
+  "schema": "ch.discovery/1",
+  "dataset": "disc02-declarations",
+  "expected": [
+    "AspNetCore"
+  ],
+  "sources": [
+    {
+      "provider": "AspNetCore",
+      "coverage": "Complete"
+    }
+  ],
+  "facts": [
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/status"
+      },
+      "relation": "Anonymous",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L57",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/status"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L56",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/status"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.InvoicesController.InvoiceStatus"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L56",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/status"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L45",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/{id:int}"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L48",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/{id:int}"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.InvoicesController.ReadInvoice"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L48",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/{id:int}"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "read"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L49",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/{id:int}"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L45",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "Anonymous",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L27",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L27",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.OrderStatus"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L27",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "read"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L24",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/status"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L23",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/{id:int}"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L25",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/{id:int}"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.ReadOrder"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L25",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/{id:int}"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "read"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L24",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/{id:int}"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L23",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L65",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.ProfileController.Profile"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L65",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile"
+      },
+      "relation": "UsesDefaultPolicy",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L66",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile/info"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L69",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile/info"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.ProfileController.ProfileInfo"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L69",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile/info"
+      },
+      "relation": "NoAuthorizationMetadata",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L69",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /info"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /info"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.Info"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /info"
+      },
+      "relation": "NoAuthorizationMetadata",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /me"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /me"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.CurrentUser"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /me"
+      },
+      "relation": "UsesDefaultPolicy",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /ping"
+      },
+      "relation": "Anonymous",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /ping"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /ping"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.Ping"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PATCH /api/orders/batch"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PATCH /api/orders/batch"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.AmendOrders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PATCH /api/orders/batch"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "read"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L24",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PATCH /api/orders/batch"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L23",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PATCH /api/orders/batch"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "write"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /api/invoices"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L52",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /api/invoices"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.InvoicesController.CreateInvoice"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L52",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /api/invoices"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L45",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /api/invoices"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "write"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L53",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /me"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /me"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.SaveUser"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /me"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "write"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PUT /api/orders/batch"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PUT /api/orders/batch"
+      },
+      "relation": "HandledBy",
+      "target": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.AmendOrders"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PUT /api/orders/batch"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "read"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L24",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PUT /api/orders/batch"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L23",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PUT /api/orders/batch"
+      },
+      "relation": "UsesPolicy",
+      "target": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "write"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.AmendOrders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.CurrentUser"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.Info"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.OrderStatus"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L27",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.Ping"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.ReadOrder"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L25",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.AppRoutes.SaveUser"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.InvoicesController.CreateInvoice"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L52",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.InvoicesController.InvoiceStatus"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L56",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.InvoicesController.ReadInvoice"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L48",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.ProfileController.Profile"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L65",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Handler",
+        "scope": "sample",
+        "name": "Sample.ProfileController.ProfileInfo"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L69",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L24",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L49",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L23",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "tenant"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L45",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "write"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "write"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Policy",
+        "scope": "sample",
+        "name": "write"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L53",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L25",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L27",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L48",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L52",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L56",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L65",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L69",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/status"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L56",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/invoices/{id:int}"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L48",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/status"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L27",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/orders/{id:int}"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L25",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L65",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /api/profile/info"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L69",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /info"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L30",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /me"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L28",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "GET /ping"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L31",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PATCH /api/orders/batch"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /api/invoices"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L52",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "POST /me"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L29",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Service",
+        "scope": "demo",
+        "name": "sample"
+      },
+      "relation": "Exposes",
+      "target": {
+        "kind": "Endpoint",
+        "scope": "sample",
+        "name": "PUT /api/orders/batch"
+      },
+      "origin": {
+        "provider": "AspNetCore",
+        "file": "research/discovery/poc-disc02/AppRoutes.cs",
+        "locator": "L26",
+        "confidence": "Observed"
+      }
+    }
+  ]
+}

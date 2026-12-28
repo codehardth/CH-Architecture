@@ -1,0 +1,38 @@
+name: POC-DISC02 ASP.NET Core endpoint discovery
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/discovery/poc-disc02/**'
+      - 'research/discovery/poc-disc01/**'
+      - 'research/messaging/poc-mq06/Policy.cs'
+      - 'research/messaging/poc-mq06/Topic.cs'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-disc02.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/discovery/poc-disc02
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/discovery/poc-disc02/global.json
+      - run: dotnet restore Disc02.csproj
+      - run: dotnet build Disc02.csproj -c Release --no-restore
+      - name: Discover routes and verify HTTP outcomes and snapshots
+        run: dotnet run -c Release --no-build -- --check
+      - name: Inspect the exported graph with the DISC01 executable
+        working-directory: research/discovery/poc-disc01
+        run: dotnet run -c Release -- --inspect ../poc-disc02/results/graph.json

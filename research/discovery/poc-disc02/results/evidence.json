@@ -1,0 +1,1028 @@
+{
+  "provider": "AspNetCore",
+  "source": "research/discovery/poc-disc02/AppRoutes.cs",
+  "profiles": [
+    {
+      "name": "anonymous",
+      "claims": null
+    },
+    {
+      "name": "signed",
+      "claims": []
+    },
+    {
+      "name": "tenant",
+      "claims": [
+        "tenant"
+      ]
+    },
+    {
+      "name": "read",
+      "claims": [
+        "read"
+      ]
+    },
+    {
+      "name": "tenant\u002Bread",
+      "claims": [
+        "tenant",
+        "read"
+      ]
+    },
+    {
+      "name": "write",
+      "claims": [
+        "write"
+      ]
+    },
+    {
+      "name": "tenant\u002Bwrite",
+      "claims": [
+        "tenant",
+        "write"
+      ]
+    },
+    {
+      "name": "read\u002Bwrite",
+      "claims": [
+        "read",
+        "write"
+      ]
+    },
+    {
+      "name": "tenant\u002Bread\u002Bwrite",
+      "claims": [
+        "tenant",
+        "read",
+        "write"
+      ]
+    },
+    {
+      "name": "fallback",
+      "claims": [
+        "fallback"
+      ]
+    },
+    {
+      "name": "tenant\u002Bfallback",
+      "claims": [
+        "tenant",
+        "fallback"
+      ]
+    },
+    {
+      "name": "read\u002Bfallback",
+      "claims": [
+        "read",
+        "fallback"
+      ]
+    },
+    {
+      "name": "tenant\u002Bread\u002Bfallback",
+      "claims": [
+        "tenant",
+        "read",
+        "fallback"
+      ]
+    },
+    {
+      "name": "write\u002Bfallback",
+      "claims": [
+        "write",
+        "fallback"
+      ]
+    },
+    {
+      "name": "tenant\u002Bwrite\u002Bfallback",
+      "claims": [
+        "tenant",
+        "write",
+        "fallback"
+      ]
+    },
+    {
+      "name": "read\u002Bwrite\u002Bfallback",
+      "claims": [
+        "read",
+        "write",
+        "fallback"
+      ]
+    },
+    {
+      "name": "tenant\u002Bread\u002Bwrite\u002Bfallback",
+      "claims": [
+        "tenant",
+        "read",
+        "write",
+        "fallback"
+      ]
+    }
+  ],
+  "total": 442,
+  "differences": 18,
+  "endpoints": [
+    {
+      "key": "GET /api/invoices/status",
+      "handler": "Sample.InvoicesController.InvoiceStatus",
+      "controller": true,
+      "anonymous": true,
+      "source": {
+        "mapping": 56,
+        "rules": [
+          {
+            "layer": "Controller",
+            "policy": "tenant",
+            "line": 45
+          }
+        ],
+        "anonymous": 57
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /api/invoices/{id:int}",
+      "handler": "Sample.InvoicesController.ReadInvoice",
+      "controller": true,
+      "anonymous": false,
+      "source": {
+        "mapping": 48,
+        "rules": [
+          {
+            "layer": "Controller",
+            "policy": "tenant",
+            "line": 45
+          },
+          {
+            "layer": "Action",
+            "policy": "read",
+            "line": 49
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /api/orders/status",
+      "handler": "Sample.AppRoutes.OrderStatus",
+      "controller": false,
+      "anonymous": true,
+      "source": {
+        "mapping": 27,
+        "rules": [
+          {
+            "layer": "Group",
+            "policy": "tenant",
+            "line": 23
+          },
+          {
+            "layer": "Group",
+            "policy": "read",
+            "line": 24
+          }
+        ],
+        "anonymous": 27
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /api/orders/{id:int}",
+      "handler": "Sample.AppRoutes.ReadOrder",
+      "controller": false,
+      "anonymous": false,
+      "source": {
+        "mapping": 25,
+        "rules": [
+          {
+            "layer": "Group",
+            "policy": "tenant",
+            "line": 23
+          },
+          {
+            "layer": "Group",
+            "policy": "read",
+            "line": 24
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /api/profile",
+      "handler": "Sample.ProfileController.Profile",
+      "controller": true,
+      "anonymous": false,
+      "source": {
+        "mapping": 65,
+        "rules": [
+          {
+            "layer": "Action",
+            "policy": null,
+            "line": 66
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Default",
+        "policySettingLine": 15,
+        "status": [
+          401,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Default",
+        "policySettingLine": 15,
+        "status": [
+          401,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /api/profile/info",
+      "handler": "Sample.ProfileController.ProfileInfo",
+      "controller": true,
+      "anonymous": false,
+      "source": {
+        "mapping": 69,
+        "rules": [],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "None",
+        "policySettingLine": null,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Fallback",
+        "policySettingLine": 17,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /info",
+      "handler": "Sample.AppRoutes.Info",
+      "controller": false,
+      "anonymous": false,
+      "source": {
+        "mapping": 30,
+        "rules": [],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "None",
+        "policySettingLine": null,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Fallback",
+        "policySettingLine": 17,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /me",
+      "handler": "Sample.AppRoutes.CurrentUser",
+      "controller": false,
+      "anonymous": false,
+      "source": {
+        "mapping": 28,
+        "rules": [
+          {
+            "layer": "Endpoint",
+            "policy": null,
+            "line": 28
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Default",
+        "policySettingLine": 15,
+        "status": [
+          401,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Default",
+        "policySettingLine": 15,
+        "status": [
+          401,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "GET /ping",
+      "handler": "Sample.AppRoutes.Ping",
+      "controller": false,
+      "anonymous": true,
+      "source": {
+        "mapping": 31,
+        "rules": [],
+        "anonymous": 31
+      },
+      "fallbackOff": {
+        "selected": "None",
+        "policySettingLine": null,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Fallback",
+        "policySettingLine": 17,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "PATCH /api/orders/batch",
+      "handler": "Sample.AppRoutes.AmendOrders",
+      "controller": false,
+      "anonymous": false,
+      "source": {
+        "mapping": 26,
+        "rules": [
+          {
+            "layer": "Group",
+            "policy": "tenant",
+            "line": 23
+          },
+          {
+            "layer": "Group",
+            "policy": "read",
+            "line": 24
+          },
+          {
+            "layer": "Endpoint",
+            "policy": "write",
+            "line": 26
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200
+        ]
+      }
+    },
+    {
+      "key": "POST /api/invoices",
+      "handler": "Sample.InvoicesController.CreateInvoice",
+      "controller": true,
+      "anonymous": false,
+      "source": {
+        "mapping": 52,
+        "rules": [
+          {
+            "layer": "Controller",
+            "policy": "tenant",
+            "line": 45
+          },
+          {
+            "layer": "Action",
+            "policy": "write",
+            "line": 53
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          200,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          200,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          200
+        ]
+      }
+    },
+    {
+      "key": "POST /me",
+      "handler": "Sample.AppRoutes.SaveUser",
+      "controller": false,
+      "anonymous": false,
+      "source": {
+        "mapping": 29,
+        "rules": [
+          {
+            "layer": "Endpoint",
+            "policy": "write",
+            "line": 29
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          200,
+          200,
+          200,
+          200,
+          403,
+          403,
+          403,
+          403,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          200,
+          200,
+          200,
+          200,
+          403,
+          403,
+          403,
+          403,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "key": "PUT /api/orders/batch",
+      "handler": "Sample.AppRoutes.AmendOrders",
+      "controller": false,
+      "anonymous": false,
+      "source": {
+        "mapping": 26,
+        "rules": [
+          {
+            "layer": "Group",
+            "policy": "tenant",
+            "line": 23
+          },
+          {
+            "layer": "Group",
+            "policy": "read",
+            "line": 24
+          },
+          {
+            "layer": "Endpoint",
+            "policy": "write",
+            "line": 26
+          }
+        ],
+        "anonymous": null
+      },
+      "fallbackOff": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200
+        ]
+      },
+      "fallbackOn": {
+        "selected": "Explicit",
+        "policySettingLine": null,
+        "status": [
+          401,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          200
+        ]
+      }
+    }
+  ],
+  "controls": [
+    {
+      "case": "Unknown named policy on anonymous route",
+      "result": "Review (MissingPolicy)"
+    },
+    {
+      "case": "Role list",
+      "result": "Review (Roles)"
+    },
+    {
+      "case": "Scheme with no named policy",
+      "result": "Review (Schemes)"
+    },
+    {
+      "case": "Inline policy",
+      "result": "Review (InlinePolicy)"
+    },
+    {
+      "case": "Custom requirement",
+      "result": "Review (RequirementData)"
+    },
+    {
+      "case": "No HTTP method constraint",
+      "result": "Review (UnboundedMethod)"
+    },
+    {
+      "case": "No handler metadata",
+      "result": "Review (MissingHandler)"
+    },
+    {
+      "case": "Case and parameter names differ",
+      "result": "Review (DuplicateRoute)"
+    },
+    {
+      "case": "Outbound-only route",
+      "result": "Excluded from inbound inventory"
+    },
+    {
+      "case": "Unnamed and named rules",
+      "result": "Retained both inputs"
+    },
+    {
+      "case": "Missing route template",
+      "result": "Rejected"
+    },
+    {
+      "case": "Reversed endpoint order",
+      "result": "Identical inventory"
+    },
+    {
+      "case": "Changed parent group policy",
+      "result": "Rejected stale source"
+    },
+    {
+      "case": "Changed controller prefix",
+      "result": "Rejected stale source"
+    },
+    {
+      "case": "Missing anonymous attribute",
+      "result": "Rejected stale source"
+    }
+  ]
+}
