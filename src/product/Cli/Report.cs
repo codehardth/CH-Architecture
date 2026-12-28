@@ -56,10 +56,13 @@ internal sealed record Report(string Status, int Exit, string? Project, string[]
             {
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
             };
-            Console.WriteLine(JsonSerializer.Serialize(format == "json" ? this with
+            // Keep the default HTML-safe JSON encoder. HTML embeds this same public payload.
+            var json = JsonSerializer.Serialize(format == "sarif" ? Sarif() : this with
             {
                 Diagnostics = [.. Diagnostics.Select(d => d with { Anchor = null })]
-            } : Sarif(), options));
+            }, options);
+            if (format == "html") HtmlReport.Write(Console.Out, this, json);
+            else Console.WriteLine(json);
             return;
         }
         if (Gate is { } gate)

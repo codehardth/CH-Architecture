@@ -162,6 +162,8 @@ def probe(tree, report):
     project.write_text(project.read_text().replace("</Project>",
         '<ItemGroup><ProjectReference Include="../Cli/CH.Architecture.csproj"/></ItemGroup></Project>'))
     code, doc = report("probe-solution", "solution", "check")
+    require(report("probe-solution", "solution", "check", fmt="html") == code,
+            "HTML lost the blocking decision for the forbidden reference or cycle")
     require(code == doc["exit"] == 1 and doc["status"] == "block" and
             {d["id"] for d in doc["diagnostics"]} == {"AR002", "AR004"},
             "Missing forbidden reference or cycle diagnostic")
@@ -208,6 +210,10 @@ def check(repo, feed, out, base, head, temp):
         with path.open("wb") as stream:
             result = subprocess.run(cmd, cwd=tree, env=env, stdout=stream, timeout=600)
         print(f"{path.name} exit {result.returncode}", flush=True)
+        if fmt == "html":
+            with path.open("rb") as stream:
+                require(stream.readline().strip() == b"<!doctype html>", f"Missing HTML report for {label}")
+            return result.returncode
         return result.returncode, json.loads(path.read_bytes())
 
     # Seed the isolated cache exclusively from this pair before any solution restore.
@@ -235,6 +241,8 @@ def check(repo, feed, out, base, head, temp):
             label = f"{scope}-{action}"
             results = [report(label, scope, *args, fmt=fmt) for fmt in ("json", "sarif")]
             show(label, results[0][1])
+            require(report(label, scope, *args, fmt="html") == results[0][0],
+                    f"{label} HTML and JSON exit codes disagree")
             if validate(scope, action, *results, ids):
                 reviews.append(f"The PR changes the {scope} policy. No other finding was added.")
             if action == "check":

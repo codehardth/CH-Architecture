@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from html_report import Page
+
 
 def exercise(app, feed, major):
     version = json.loads((feed / "manifest.json").read_text())["version"]
@@ -97,6 +99,8 @@ def exercise(app, feed, major):
     graph = gate(first, *options, code=1, counts=(1, 3, 0))
     assert sorted(d["id"] for d in graph["diagnostics"]) == ["AR002", "AR002", "AR004"]
     assert graph["policy"] == options[1]
+    page = Page(run(tool, "gate", "--base", first, *options, "--format", "html", code=1))
+    assert page.doc == graph and first in page.visible and loop in page.visible and "comparison" in page.ids
     store.write_text(template)
     fixed = commit("Break cycle")
     assert "3 resolved" in run(tool, "gate", "--base", loop, *options)

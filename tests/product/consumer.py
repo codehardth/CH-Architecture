@@ -8,6 +8,8 @@ import sys
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
+from html_report import Page
+
 
 def expect(ok, detail):
     if not ok:
@@ -64,16 +66,27 @@ def exercise(root, feed, major):
     validated = json.loads(cli("validate", "--format", "json"))
     expect(validated["operation"] == "validate" and validated["status"] == "pass"
            and validated["project"] == project.name and validated["covered"] == [], validated)
+    page = Page(cli("validate", "--format", "html"))
+    expect(page.doc == validated and "Configuration only" in page.visible, page.doc)
+    unsafe = 'ชื่อ</script><img src=x onerror=alert(1)>&".yaml'
+    page = Page(cli("validate", "--policy", unsafe, "--format", "html", code=2))
+    expect(page.doc["policy"] == unsafe and unsafe in page.visible, page.doc)
+    expect("CLI001" in cli("baseline", "create", "--format", "html", code=2), "Unexpected baseline write")
+    expect(not (app / "architecture.baseline.json").exists(), "Baseline was created")
     expect(not (app / "obj").exists() and not (app / "bin").exists(), "validate triggered a build")
     expect(original == (project.read_bytes(), policy.read_bytes()), "validate changed files")
     check("pass", 0)
     source.write_text(clean.replace("n * 100", "System.DateTime.UtcNow.Day"))
-    issue = check("block", 1, "FC012")["diagnostics"][0]
+    blocked = check("block", 1, "FC012")
+    issue = blocked["diagnostics"][0]
+    page = Page(cli("check", "--format", "html", code=1))
+    expect(page.doc == blocked and "Pricing.cs:1:" in page.visible, page.doc)
     expect((issue["file"], issue["line"]) == ("Pricing.cs", 1), issue)
     sarif = json.loads(cli("check", "--format", "sarif", code=1))["runs"][0]
     expect(sarif["results"][0]["ruleId"] == "FC012" and sarif["invocations"][0]["exitCode"] == 1, sarif)
     source.write_text(clean.replace("int n", "System.Func<int> f").replace("n * 100", "f()"))
-    check("review", 3, "FC012U")
+    review = check("review", 3, "FC012U")
+    expect(Page(cli("check", "--format", "html", code=3)).doc == review, review)
     source.write_text(clean)
     project.write_text(project.read_text().replace(f"[{version}]", "[0.0.1]"))
     check("check-failed", 2, "AR006")

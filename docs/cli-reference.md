@@ -14,9 +14,9 @@ ch-arch --version
 ch-arch init --template fcis [--project path/to/Core.csproj]
 ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
 ch-arch schema
-ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
-ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
-ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif]
+ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
 ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
 ```
 
@@ -39,7 +39,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `--project` | Selects the project for `init --template fcis`, especially in a repository with several Cores |
 | `--solution` | Required after `init --template solution` |
 | `--policy` | Selects one YAML file instead of `architecture.yaml`. Policies are never merged. Works with solution init, validate, check, gate and baseline |
-| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Only validate, check and gate support SARIF |
+| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF and HTML |
 | `--base` | Required for gate. The full SHA of a commit on the target branch. The tool finds the merge base |
 | `--head` | The full SHA of the commit to check with gate. HEAD by default |
 | `--baseline` | `architecture.baseline.json` by default. Use a separate `.json` file for each scope |
@@ -71,3 +71,16 @@ ch-arch check --format sarif > core.sarif
 ```
 
 Read `status` before `diagnostics`, and [check whether the report was summarized](diagnostics.md#large-reports). In the JSON of a successful baseline command, read `scanStatus` and `exit` separately.
+
+## HTML reports
+
+```bash
+ch-arch check --format html > architecture.html
+ch-arch gate --base "$BASE_SHA" --format html > changes.html
+```
+
+Set `BASE_SHA` to the full target commit ID. Run each command separately to preserve its exit code. Save the file even when CI reports a block, review or failure.
+
+Open the file offline. Search by path, rule or message, narrow by severity and select a location to link to that entry within this copy of the report. Project references link to the corresponding solution members. **Download JSON** saves the same scan without rebuilding. With JavaScript disabled, all entries remain readable.
+
+For `gate`, the diagnostics list covers additions and policy changes. See Comparison for the status of each snapshot. A passing gate can have a blocked head if those findings already existed. A `validate` report covers configuration only. Summarized entries show the first location and occurrence count. Review paths and messages before sharing the file.

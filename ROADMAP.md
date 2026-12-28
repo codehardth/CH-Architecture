@@ -23,7 +23,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 | DEV-07 | High | Compare PR findings against the base revision and gate new violations. | [PR gate](docs/ci-cd.md#pull-request-gate) for Core and solution commits |
 | DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | [Reusable CI templates](docs/ci-cd.md#reusable-consumer-templates) for PR, merge queue and branch builds |
 | DEV-08B | High | Check Product with its own packaged CLI and analyzer. | [Product self-hosting](docs/product.md#product-self-hosting) with Core and solution baselines, an independent PR gate and JSON/SARIF evidence |
-| DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | Planned |
+| DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | [Offline reports](docs/cli-reference.md#html-reports) for check, gate and validate with filters, location links and JSON export |
 | DEV-10 | High | Require a reason and expiry for policy exceptions and flag expired entries. | Planned |
 | DEV-11 | Medium | Surface diagnostics and configuration help in IDEs, starting with VS Code. | Planned |
 | DEV-12 | Medium | Aggregate versioned results across repositories in a team dashboard. | Planned |

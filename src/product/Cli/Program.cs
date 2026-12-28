@@ -6,9 +6,10 @@ const string help = """
     ch-arch init --template fcis [--project path/to/Core.csproj]
     ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
     ch-arch schema
-    ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
-    ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
-    ch-arch gate --base <commit-sha> [--head <commit-sha>] [--policy path/to/policy.yaml] [--format text|json|sarif]
+    ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+    ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+    ch-arch gate --base <commit-sha> [--head <commit-sha>] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+    Use --format html > report.html to save an offline report with downloadable JSON.
     gate compares the committed HEAD, or --head, with its merge base with --base and reports added findings only.
     gate returns at least 3 when the policy differs between the two commits.
     ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
@@ -34,7 +35,7 @@ string? selectedPolicy = null;
 // Read the format first, so that a usage error is still reported in the requested form.
 var format = "text";
 for (var i = 1; i + 1 < args.Length && args[0] is "check" or "validate" or "baseline" or "gate"; i++)
-    if (args[i] == "--format" && args[i + 1] is "text" or "json" or "sarif") { format = args[i + 1]; break; }
+    if (args[i] == "--format" && args[i + 1] is "text" or "json" or "sarif" or "html") { format = args[i + 1]; break; }
 Report report;
 try
 {
@@ -75,7 +76,7 @@ try
         }
         if (i + 1 == args.Length) throw new Problem("CLI001", help);
         var value = args[i + 1];
-        if (args[i] == "--format" && !formatted && value is "text" or "json" or "sarif")
+        if (args[i] == "--format" && !formatted && value is "text" or "json" or "sarif" or "html")
             formatted = true;
         else if (args[i] == "--policy" && selectedPolicy == null && !value.StartsWith('-'))
             selectedPolicy = value;
@@ -86,7 +87,7 @@ try
         else throw new Problem("CLI001", help);
         i++;
     }
-    if (baseline && format == "sarif") throw new Problem("CLI001", help);
+    if (baseline && format is ("sarif" or "html")) throw new Problem("CLI001", help);
     var fileName = selectedPolicy ?? Configuration.FileName;
     if (gate)
     {

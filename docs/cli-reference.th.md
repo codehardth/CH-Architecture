@@ -14,9 +14,9 @@ ch-arch --version
 ch-arch init --template fcis [--project path/to/Core.csproj]
 ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
 ch-arch schema
-ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
-ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
-ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif]
+ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
 ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
 ```
 
@@ -39,7 +39,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `--project` | ใช้กับ `init --template fcis` เพื่อเลือกโปรเจกต์ให้ชัดเจน โดยเฉพาะ repo ที่มี Core หลายตัว |
 | `--solution` | ต้องระบุหลัง `init --template solution` |
 | `--policy` | เลือก YAML หนึ่งฉบับแทน `architecture.yaml` ไม่มีการ merge ใช้กับ solution init, validate, check, gate และ baseline |
-| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว เฉพาะ validate, check และ gate รองรับ SARIF |
+| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว ใช้ `html` เปิดรายงานออฟไลน์ เฉพาะ validate, check และ gate รองรับ SARIF และ HTML |
 | `--base` | ต้องระบุ SHA เต็มของ commit ฝั่งปลายทางสำหรับ gate เครื่องมือจะหา merge base ให้ |
 | `--head` | SHA เต็มของ commit ที่ต้องการตรวจสำหรับ gate ค่าเริ่มต้นคือ HEAD |
 | `--baseline` | ค่าเริ่มต้น `architecture.baseline.json` ใช้ไฟล์ `.json` คนละไฟล์สำหรับคนละขอบเขต |
@@ -71,3 +71,16 @@ ch-arch check --format sarif > core.sarif
 ```
 
 ดู `status` ก่อนอ่าน `diagnostics` และ [ตรวจว่ารายงานถูกสรุปหรือไม่](diagnostics.th.md#large-reports) สำหรับ JSON จาก baseline ที่สำเร็จ ให้ดู `scanStatus` กับ `exit` แยกกัน
+
+## รายงาน HTML
+
+```bash
+ch-arch check --format html > architecture.html
+ch-arch gate --base "$BASE_SHA" --format html > changes.html
+```
+
+ใช้ SHA เต็มของสาขาปลายทางใน `BASE_SHA` รันแต่ละคำสั่งแยกกันเพื่อรักษา exit code เดิม แม้ผลเป็น block, review หรือ check-failed ก็เปิดไฟล์ดูได้ หากรันใน CI ให้เก็บไฟล์แม้งานไม่ผ่าน
+
+เปิดไฟล์ในเบราว์เซอร์ได้โดยไม่ต้องเชื่อมต่ออินเทอร์เน็ต ค้นหาด้วยชื่อไฟล์ ข้อความ หรือรหัสกฎ กรองความรุนแรง แล้วคลิกตำแหน่งเพื่อสร้างลิงก์ไปยังรายการนั้นภายในรายงาน ลิงก์อ้างอิงรายการในไฟล์ฉบับนี้เท่านั้น รายงาน Solution มีลิงก์ระหว่างโปรเจกต์ด้วย ปุ่ม **Download JSON** บันทึกผลจากการตรวจครั้งเดียวกันได้โดยไม่ต้อง build ใหม่ เมื่อปิด JavaScript ยังอ่านรายการทั้งหมดได้
+
+`gate` แสดงเฉพาะปัญหาที่เพิ่มกับการเปลี่ยน policy ให้ดูผลของแต่ละ commit ใน Comparison ด้วย ส่วน `validate` ตรวจแค่การตั้งค่าและเส้นทาง หากรายงานถูกสรุปจะเห็นจำนวนครั้งและตำแหน่งแรกในแต่ละกลุ่ม ตรวจชื่อไฟล์และข้อความก่อนส่งรายงานออกนอกทีม
