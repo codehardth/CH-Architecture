@@ -1,0 +1,61 @@
+name: POC-MQ10 Wolverine failure injection and recovery
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/messaging/poc-mq10/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-mq10.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mq10
+          POSTGRES_PASSWORD: mq10
+          POSTGRES_DB: mq10
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U mq10 -d mq10"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      rabbit:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: mq10
+          RABBITMQ_DEFAULT_PASS: mq10
+        ports:
+          - 5672/tcp
+          - 15672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: research/messaging/poc-mq10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/messaging/poc-mq10/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet run -c Release --no-build -- --replay
+      - name: Kill the worker, interrupt the disposable broker and verify recovery
+        env:
+          MQ10_PG: Host=127.0.0.1;Port=${{ job.services.postgres.ports[5432] }};Username=mq10;Password=mq10;Database=mq10
+          MQ10_RABBIT_CONTAINER: ${{ job.services.rabbit.id }}
+          MQ10_MANAGEMENT_PORT: ${{ job.services.rabbit.ports[15672] }}
+          MQ10_AMQP: amqp://mq10:mq10@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+        run: dotnet run -c Release --no-build -- --check

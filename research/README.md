@@ -23,6 +23,7 @@
 | client เดิมพังหลังแก้ API | [REST](fcis/poc-09/README.md) · [gRPC](fcis/poc-10/README.md) · [Streaming](fcis/poc-11/README.md) | สัญญาเดิม โค้ดผู้ใช้ และตัวอย่างข้อความ |
 | ผู้บริโภคประมวลผลซ้ำหรือผิดลำดับ | [MQ03–MQ08](#messaging) | สิ่งที่ broker ส่งกับผลที่ฐานข้อมูลบันทึกจริง |
 | ผู้รับข้อความยังเหมือนเดิม แต่สิทธิ์บน broker เปลี่ยนไป | [MQ09](messaging/poc-mq09/README.md) | ผู้ส่งและผู้รับจริง เทียบกับสิทธิ์ส่งและอ่านที่ RabbitMQ อนุญาต |
+| หลัง restart ไม่รู้ว่างานไหนหายหรือทำซ้ำ | [MQ10](messaging/poc-mq10/README.md) | งานค้างใน RabbitMQ, inbox และ outbox เทียบกับยอดจองก่อนและหลัง replay |
 | แก้ policy แล้วผลตรวจที่เคยพบหายไป | [AI01](ai/poc-ai01/README.md) | ข้อกำหนดเดิมกับการเปลี่ยนแปลงที่ต้องรีวิว |
 
 ผลที่บันทึกไว้ครอบคลุมชุดทดลองของแต่ละ POC เท่านั้น ดู [สิ่งที่ติดตั้งใช้ได้ใน Product](../README.md#capabilities) และ [งานถัดไป](../ROADMAP.md#research-sequence) แยกกัน
@@ -92,6 +93,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-MQ07 · Ordering and concurrency](messaging/poc-mq07/README.md) | Which per-order effects survive worker overlap, retries and redelivery? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [24 scenarios](messaging/poc-mq07/results/outcomes.md) |
 | [POC-MQ08 · Sagas and distributed transactions](messaging/poc-mq08/README.md) | Do checkout decisions agree with committed stock and payment effects after deadlines, late replies and retries? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 | [37 scenarios](messaging/poc-mq08/results/outcomes.md) |
 | [POC-MQ09 · Architecture drift](messaging/poc-mq09/README.md) | Which undeclared flows become possible when routing or broker permissions change? | .NET 10.0.405 + RabbitMQ 4 Management | [34 comparisons and 72 permission probes](messaging/poc-mq09/results/outcomes.md) |
+| [POC-MQ10 · Failure injection and recovery](messaging/poc-mq10/README.md) | Which reservations survive a worker crash, a broker outage and replay without a missing or duplicate effect? | .NET 10.0.405 + PostgreSQL 17 + RabbitMQ 4 Management | [21 cases and 35 policy controls](messaging/poc-mq10/results/outcomes.md) |
 
 ## Discovery
 

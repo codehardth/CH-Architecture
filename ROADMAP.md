@@ -60,7 +60,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 6 | [POC-IAM01 · Authentication boundary](research/iam/poc-iam01/README.md) | [132 requests and 47 controls](research/iam/poc-iam01/results/outcomes.md) check scheme selection and JWT validation without YAML. A separate Keycloak run exercises two audiences. |
 | 7 | [POC-IAM02 · Endpoint authorization](research/iam/poc-iam02/README.md) | [297 requests and 42 controls](research/iam/poc-iam02/results/outcomes.md) compare effective requirements with optional conventions and expiring exceptions. |
 | 8 | [POC-MQ09 · Architecture drift](research/messaging/poc-mq09/README.md) | [34 comparisons](research/messaging/poc-mq09/results/outcomes.md) combine Wolverine traffic and RabbitMQ bindings with 72 broker permission probes. |
-| 9 | [POC-MQ10 · Failure injection and recovery](#messaging-track) | Measure pending work and duplicate effects through outages, restarts and replay. |
+| 9 | [POC-MQ10 · Failure injection and recovery](research/messaging/poc-mq10/README.md) | [21 cases](research/messaging/poc-mq10/results/outcomes.md) follow in-flight reservations through a worker kill, a RabbitMQ outage, restart and replay with the same and new message IDs. |
 
 ### Research status
 
@@ -142,7 +142,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | [POC-MQ07](research/messaging/poc-mq07/README.md) | Ordering and concurrency | High | [24 scenarios](research/messaging/poc-mq07/results/outcomes.md) exposed out-of-order writes, lost future events and duplicate effects. Staging by order and version with a conditional update preserved the tested commit order. A missing predecessor still requires review. |
 | [POC-MQ08](research/messaging/poc-mq08/README.md) | Sagas and distributed transactions | High | [37 scenarios](research/messaging/poc-mq08/results/outcomes.md) caught a cancelled checkout with a retained charge and a stale failure that hid a successful refund. The guarded saga kept unknown outcomes pending and correlated compensation replies with their attempts. A payment reply that collided with the deadline needed a retry policy to survive. |
 | [POC-MQ09](research/messaging/poc-mq09/README.md) | Event-driven architecture drift | High | [Seven comparisons](research/messaging/poc-mq09/results/outcomes.md) passed MQ06 but blocked on permissions. Analytics could read the stock queue even when Inventory was the only observed recipient. A missing measurement left revocation unverified. |
-| POC-MQ10 | Failure injection and recovery | High | What happens to pending, duplicated and in-flight messages during crashes, outages and replay? |
+| [POC-MQ10](research/messaging/poc-mq10/README.md) | Failure injection and recovery | High | [21 cases](research/messaging/poc-mq10/results/outcomes.md) recovered all 21 new orders held in the outbox. When the worker died after commit, an unguarded durable consumer repeated the effect. An operation claim committed with the effect survived both replay forms. |
 
 ### Identity and access management track
 

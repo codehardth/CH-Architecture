@@ -1,0 +1,1581 @@
+[
+  {
+    "scenario": {
+      "slot": 1,
+      "listener": "Inline",
+      "boundary": "BeforeCommit",
+      "guard": "None"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 0,
+        "unacked": 1,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 1,
+      "pendingOutbox": 1,
+      "restored": 1,
+      "waiting": 2,
+      "restart": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 0,
+        "effects": 2,
+        "units": 4,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 0,
+        "effects": 3,
+        "units": 6,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 4,
+        "acknowledged": 4,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 1
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Broker",
+      "findings": [
+        "DuplicateOnReplay",
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 2,
+      "listener": "Inline",
+      "boundary": "BeforeCommit",
+      "guard": "Envelope"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 0,
+        "unacked": 1,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 1,
+      "pendingOutbox": 1,
+      "restored": 1,
+      "waiting": 2,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 2,
+        "effects": 2,
+        "units": 4,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 4,
+        "acknowledged": 4,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 1
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Broker",
+      "findings": [
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 3,
+      "listener": "Inline",
+      "boundary": "BeforeCommit",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 0,
+        "unacked": 1,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 1,
+      "pendingOutbox": 1,
+      "restored": 1,
+      "waiting": 2,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 4,
+        "acknowledged": 4,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 1
+      }
+    },
+    "assessment": {
+      "verdict": "Pass",
+      "custody": "Broker",
+      "findings": []
+    }
+  },
+  {
+    "scenario": {
+      "slot": 4,
+      "listener": "Inline",
+      "boundary": "AfterCommit",
+      "guard": "None"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 0,
+        "unacked": 1,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 1,
+      "pendingOutbox": 1,
+      "restored": 1,
+      "waiting": 2,
+      "restart": {
+        "claims": 0,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 0,
+        "effects": 3,
+        "units": 6,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 0,
+        "effects": 4,
+        "units": 8,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 4,
+        "acknowledged": 4,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 1
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Broker",
+      "findings": [
+        "DuplicateOnRestart",
+        "DuplicateOnReplay",
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 5,
+      "listener": "Inline",
+      "boundary": "AfterCommit",
+      "guard": "Envelope"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 0,
+        "unacked": 1,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 1,
+      "pendingOutbox": 1,
+      "restored": 1,
+      "waiting": 2,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 2,
+        "effects": 2,
+        "units": 4,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 4,
+        "acknowledged": 4,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 1
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Broker",
+      "findings": [
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 6,
+      "listener": "Inline",
+      "boundary": "AfterCommit",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 0,
+        "unacked": 1,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 1,
+      "pendingOutbox": 1,
+      "restored": 1,
+      "waiting": 2,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 4,
+        "acknowledged": 4,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 1
+      }
+    },
+    "assessment": {
+      "verdict": "Pass",
+      "custody": "Broker",
+      "findings": []
+    }
+  },
+  {
+    "scenario": {
+      "slot": 7,
+      "listener": "Inline",
+      "boundary": "ClaimOnly",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 0,
+        "unacked": 1,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 1,
+      "pendingOutbox": 1,
+      "restored": 1,
+      "waiting": 2,
+      "restart": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 2,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 4,
+        "acknowledged": 4,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 1
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Broker",
+      "findings": [
+        "ClaimWithoutEffect",
+        "MissingOnRestart"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 8,
+      "listener": "Durable",
+      "boundary": "BeforeCommit",
+      "guard": "None"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "Incoming",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 0,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Inbox",
+      "findings": [
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 9,
+      "listener": "Durable",
+      "boundary": "BeforeCommit",
+      "guard": "Envelope"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "Incoming",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 2,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Inbox",
+      "findings": [
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 10,
+      "listener": "Durable",
+      "boundary": "BeforeCommit",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "Incoming",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Pass",
+      "custody": "Inbox",
+      "findings": []
+    }
+  },
+  {
+    "scenario": {
+      "slot": 11,
+      "listener": "Durable",
+      "boundary": "AfterCommit",
+      "guard": "None"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "Incoming",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 0,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 0,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 0,
+        "effects": 3,
+        "units": 6,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Inbox",
+      "findings": [
+        "DuplicateOnRestart",
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 12,
+      "listener": "Durable",
+      "boundary": "AfterCommit",
+      "guard": "Envelope"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "Incoming",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 2,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Inbox",
+      "findings": [
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 13,
+      "listener": "Durable",
+      "boundary": "AfterCommit",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "Incoming",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Pass",
+      "custody": "Inbox",
+      "findings": []
+    }
+  },
+  {
+    "scenario": {
+      "slot": 14,
+      "listener": "Durable",
+      "boundary": "ClaimOnly",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "Incoming",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 1,
+        "inbox": "Handled",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Inbox",
+      "findings": [
+        "ClaimWithoutEffect",
+        "MissingOnRestart"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 15,
+      "listener": "Buffered",
+      "boundary": "BeforeCommit",
+      "guard": "None"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 0,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "None",
+      "findings": [
+        "NoRecoverableCopy",
+        "MissingOnRestart",
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 16,
+      "listener": "Buffered",
+      "boundary": "BeforeCommit",
+      "guard": "Envelope"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 2,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "None",
+      "findings": [
+        "NoRecoverableCopy",
+        "MissingOnRestart",
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 17,
+      "listener": "Buffered",
+      "boundary": "BeforeCommit",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 0,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "None",
+      "findings": [
+        "NoRecoverableCopy",
+        "MissingOnRestart"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 18,
+      "listener": "Buffered",
+      "boundary": "AfterCommit",
+      "guard": "None"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 0,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 0,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 0,
+        "effects": 3,
+        "units": 6,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Committed",
+      "findings": [
+        "DuplicateOnReplay",
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 19,
+      "listener": "Buffered",
+      "boundary": "AfterCommit",
+      "guard": "Envelope"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 2,
+        "effects": 2,
+        "units": 4,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "Committed",
+      "findings": [
+        "DuplicateOnReissue"
+      ]
+    }
+  },
+  {
+    "scenario": {
+      "slot": 20,
+      "listener": "Buffered",
+      "boundary": "AfterCommit",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 1,
+        "units": 2,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Pass",
+      "custody": "Committed",
+      "findings": []
+    }
+  },
+  {
+    "scenario": {
+      "slot": 21,
+      "listener": "Buffered",
+      "boundary": "ClaimOnly",
+      "guard": "Operation"
+    },
+    "sample": {
+      "parked": {
+        "delivered": 1,
+        "acknowledged": 1,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      },
+      "atKill": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 0,
+        "followUpFinished": 0,
+        "reissuedFinished": 0
+      },
+      "requeued": 0,
+      "pendingOutbox": 1,
+      "restored": 0,
+      "waiting": 1,
+      "restart": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 0,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "sameId": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 0
+      },
+      "freshId": {
+        "claims": 1,
+        "effects": 0,
+        "units": 0,
+        "finished": 1,
+        "inbox": "None",
+        "followUps": 1,
+        "followUpFinished": 1,
+        "reissuedFinished": 1
+      },
+      "drained": {
+        "delivered": 3,
+        "acknowledged": 3,
+        "unacked": 0,
+        "ready": 0,
+        "redelivered": 0
+      }
+    },
+    "assessment": {
+      "verdict": "Block",
+      "custody": "None",
+      "findings": [
+        "NoRecoverableCopy",
+        "ClaimWithoutEffect",
+        "MissingOnRestart"
+      ]
+    }
+  }
+]
