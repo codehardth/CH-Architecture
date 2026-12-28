@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Realm.Core.csproj" />
+    <ProjectReference Include="../poc-disc01/Core/Discovery.Core.csproj" />
+    <Compile Include="*.cs" />
+    <Compile Include="../poc-disc01/Wire.cs" Link="Discovery/Wire.cs" />
+  </ItemGroup>
+</Project>

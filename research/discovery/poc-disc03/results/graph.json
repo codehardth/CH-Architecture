@@ -1,0 +1,241 @@
+{
+  "schema": "ch.discovery/1",
+  "dataset": "disc03-client-and-role-declarations",
+  "expected": [
+    "Keycloak"
+  ],
+  "sources": [
+    {
+      "provider": "Keycloak",
+      "coverage": "Complete"
+    }
+  ],
+  "facts": [
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "ch-disc03",
+        "name": "ch-billing"
+      },
+      "relation": "Defines",
+      "target": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-billing",
+        "name": "order.read"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-billing/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "ch-disc03",
+        "name": "ch-billing"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/clients/2/clientId",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "ch-disc03",
+        "name": "ch-orders"
+      },
+      "relation": "Defines",
+      "target": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-orders",
+        "name": "editor"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-orders/2/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "ch-disc03",
+        "name": "ch-orders"
+      },
+      "relation": "Defines",
+      "target": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-orders",
+        "name": "order.read"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-orders/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "ch-disc03",
+        "name": "ch-orders"
+      },
+      "relation": "Defines",
+      "target": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-orders",
+        "name": "order.write"
+      },
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-orders/1/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "ch-disc03",
+        "name": "ch-orders"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/clients/1/clientId",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Client",
+        "scope": "ch-disc03",
+        "name": "ch-web"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/clients/0/clientId",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03",
+        "name": "order.read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/realm/1/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03",
+        "name": "staff"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/realm/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03",
+        "name": "supervisor"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/realm/2/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-billing",
+        "name": "order.read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-billing/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-orders",
+        "name": "editor"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-orders/2/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-orders",
+        "name": "order.read"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-orders/0/name",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Role",
+        "scope": "ch-disc03/ch-orders",
+        "name": "order.write"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "Keycloak",
+        "file": "research/discovery/poc-disc03/fixtures/realm.json",
+        "locator": "/roles/client/ch-orders/1/name",
+        "confidence": "Observed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "realm": "ch-disc03",
+  "enabled": true,
+  "items": [
+    {
+      "key": {
+        "kind": "Client",
+        "name": "ch-web",
+        "client": null
+      },
+      "pointer": "/clients/0/clientId",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "fullScopeAllowed": false
+    },
+    {
+      "key": {
+        "kind": "Client",
+        "name": "ch-orders",
+        "client": null
+      },
+      "pointer": "/clients/1/clientId",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "fullScopeAllowed": false
+    },
+    {
+      "key": {
+        "kind": "Client",
+        "name": "ch-billing",
+        "client": null
+      },
+      "pointer": "/clients/2/clientId",
+      "protocol": "openid-connect",
+      "enabled": false,
+      "publicClient": true,
+      "fullScopeAllowed": true
+    },
+    {
+      "key": {
+        "kind": "ClientScope",
+        "name": "ch-api",
+        "client": null
+      },
+      "pointer": "/clientScopes/0/name",
+      "protocol": "openid-connect",
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "ClientScope",
+        "name": "ch-extra",
+        "client": null
+      },
+      "pointer": "/clientScopes/1/name",
+      "protocol": "openid-connect",
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "RealmRole",
+        "name": "staff",
+        "client": null
+      },
+      "pointer": "/roles/realm/0/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "RealmRole",
+        "name": "order.read",
+        "client": null
+      },
+      "pointer": "/roles/realm/1/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "RealmRole",
+        "name": "supervisor",
+        "client": null
+      },
+      "pointer": "/roles/realm/2/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "ClientRole",
+        "name": "order.read",
+        "client": "ch-orders"
+      },
+      "pointer": "/roles/client/ch-orders/0/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "ClientRole",
+        "name": "order.write",
+        "client": "ch-orders"
+      },
+      "pointer": "/roles/client/ch-orders/1/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "ClientRole",
+        "name": "editor",
+        "client": "ch-orders"
+      },
+      "pointer": "/roles/client/ch-orders/2/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    },
+    {
+      "key": {
+        "kind": "ClientRole",
+        "name": "order.read",
+        "client": "ch-billing"
+      },
+      "pointer": "/roles/client/ch-billing/0/name",
+      "protocol": null,
+      "enabled": null,
+      "publicClient": null,
+      "fullScopeAllowed": null
+    }
+  ],
+  "links": [
+    {
+      "from": {
+        "kind": "Client",
+        "name": "ch-web",
+        "client": null
+      },
+      "relation": "DefaultScope",
+      "to": {
+        "kind": "ClientScope",
+        "name": "ch-api",
+        "client": null
+      },
+      "pointer": "/clients/0/defaultClientScopes/0"
+    },
+    {
+      "from": {
+        "kind": "Client",
+        "name": "ch-web",
+        "client": null
+      },
+      "relation": "OptionalScope",
+      "to": {
+        "kind": "ClientScope",
+        "name": "ch-extra",
+        "client": null
+      },
+      "pointer": "/clients/0/optionalClientScopes/0"
+    },
+    {
+      "from": {
+        "kind": "Client",
+        "name": "ch-billing",
+        "client": null
+      },
+      "relation": "OptionalScope",
+      "to": {
+        "kind": "ClientScope",
+        "name": "ch-extra",
+        "client": null
+      },
+      "pointer": "/clients/2/optionalClientScopes/0"
+    },
+    {
+      "from": {
+        "kind": "RealmRole",
+        "name": "supervisor",
+        "client": null
+      },
+      "relation": "CompositeMember",
+      "to": {
+        "kind": "RealmRole",
+        "name": "staff",
+        "client": null
+      },
+      "pointer": "/roles/realm/2/composites/realm/0"
+    },
+    {
+      "from": {
+        "kind": "RealmRole",
+        "name": "supervisor",
+        "client": null
+      },
+      "relation": "CompositeMember",
+      "to": {
+        "kind": "ClientRole",
+        "name": "editor",
+        "client": "ch-orders"
+      },
+      "pointer": "/roles/realm/2/composites/client/ch-orders/0"
+    },
+    {
+      "from": {
+        "kind": "ClientRole",
+        "name": "editor",
+        "client": "ch-orders"
+      },
+      "relation": "CompositeMember",
+      "to": {
+        "kind": "ClientRole",
+        "name": "order.read",
+        "client": "ch-orders"
+      },
+      "pointer": "/roles/client/ch-orders/2/composites/client/ch-orders/0"
+    },
+    {
+      "from": {
+        "kind": "ClientRole",
+        "name": "editor",
+        "client": "ch-orders"
+      },
+      "relation": "CompositeMember",
+      "to": {
+        "kind": "ClientRole",
+        "name": "order.write",
+        "client": "ch-orders"
+      },
+      "pointer": "/roles/client/ch-orders/2/composites/client/ch-orders/1"
+    },
+    {
+      "from": {
+        "kind": "ClientScope",
+        "name": "ch-api",
+        "client": null
+      },
+      "relation": "RoleScope",
+      "to": {
+        "kind": "RealmRole",
+        "name": "staff",
+        "client": null
+      },
+      "pointer": "/scopeMappings/0/roles/0"
+    },
+    {
+      "from": {
+        "kind": "Client",
+        "name": "ch-web",
+        "client": null
+      },
+      "relation": "RoleScope",
+      "to": {
+        "kind": "RealmRole",
+        "name": "order.read",
+        "client": null
+      },
+      "pointer": "/scopeMappings/1/roles/0"
+    },
+    {
+      "from": {
+        "kind": "ClientScope",
+        "name": "ch-api",
+        "client": null
+      },
+      "relation": "RoleScope",
+      "to": {
+        "kind": "ClientRole",
+        "name": "order.read",
+        "client": "ch-orders"
+      },
+      "pointer": "/clientScopeMappings/ch-orders/0/roles/0"
+    },
+    {
+      "from": {
+        "kind": "ClientScope",
+        "name": "ch-api",
+        "client": null
+      },
+      "relation": "RoleScope",
+      "to": {
+        "kind": "ClientRole",
+        "name": "order.write",
+        "client": "ch-orders"
+      },
+      "pointer": "/clientScopeMappings/ch-orders/0/roles/1"
+    },
+    {
+      "from": {
+        "kind": "Client",
+        "name": "ch-web",
+        "client": null
+      },
+      "relation": "RoleScope",
+      "to": {
+        "kind": "ClientRole",
+        "name": "order.read",
+        "client": "ch-billing"
+      },
+      "pointer": "/clientScopeMappings/ch-billing/0/roles/0"
+    }
+  ],
+  "mappers": [
+    {
+      "owner": {
+        "kind": "Client",
+        "name": "ch-web",
+        "client": null
+      },
+      "name": "orders-audience",
+      "type": "oidc-audience-mapper",
+      "client": "ch-orders",
+      "claim": null,
+      "accessToken": true,
+      "idToken": false,
+      "multivalued": null,
+      "pointer": "/clients/0/protocolMappers/0/name"
+    },
+    {
+      "owner": {
+        "kind": "ClientScope",
+        "name": "ch-api",
+        "client": null
+      },
+      "name": "order-roles",
+      "type": "oidc-usermodel-client-role-mapper",
+      "client": "ch-orders",
+      "claim": "orders_access.roles",
+      "accessToken": true,
+      "idToken": false,
+      "multivalued": true,
+      "pointer": "/clientScopes/0/protocolMappers/0/name"
+    },
+    {
+      "owner": {
+        "kind": "ClientScope",
+        "name": "ch-extra",
+        "client": null
+      },
+      "name": "realm-roles",
+      "type": "oidc-usermodel-realm-role-mapper",
+      "client": null,
+      "claim": "realm_access.roles",
+      "accessToken": true,
+      "idToken": false,
+      "multivalued": true,
+      "pointer": "/clientScopes/1/protocolMappers/0/name"
+    }
+  ],
+  "gaps": []
+}
