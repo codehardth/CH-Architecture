@@ -272,14 +272,44 @@ The [GitHub reusable workflow](../.github/workflows/ch-architecture.yml) and [Az
 | `product-run` | `productRun` | Required. Numeric GitHub run ID or `current` for an upstream artifact. |
 | `manifest-sha256` | `manifestSha256` | Required. Verifies the manifest before checking both package hashes and installing the CLI. |
 | `policy` | `policy` | `architecture.yaml`. Set `solution.yaml` for a separate solution policy. |
-| `mode` | `mode` | `auto` uses `gate` for PRs and `check` otherwise. Forced `gate` requires PR metadata. |
+| `mode` | `mode` | `auto` uses `gate` for PRs and the GitHub merge queue. Branch builds use `check`, or `baseline` when that input is set. Set `check`, `gate` or `baseline` to force one. |
+| `baseline` | `baseline` | Empty. Path of a committed [baseline](#finding-baselines). Branch builds then run `baseline diff` and fail only for additions. |
+| `allow-review` | `allowReview` | `false`. With `true`, exit 3 passes with a warning. See [results that need a review](#results-that-need-a-review). |
 | `format` | `format` | `json` or `sarif`. A single scan produces the selected report. |
 | `dotnet-version` | `dotnetVersion` | `10.0.x`. Choose an SDK compatible with the consumer. |
 | `artifact-name` | `artifactName` | `architecture-report`. Give every invocation in one run a distinct name. |
+| secret `nuget-credentials` | `setupSteps` | Optional access to [private NuGet feeds](#private-nuget-feeds). |
 
-The scan step preserves the [CLI verdict](#pull-request-gate). A block (1), incomplete scan (2) or review (3) fails the job. Inspect `exit-code.txt`, `manifest.json` and `architecture.json` or `architecture.sarif` in the artifact even on failure. Setup or missing PR metadata can fail before a report exists. Incomplete PR metadata never falls back to a full check. SARIF stays in the artifact. No repository write permissions are needed.
+The scan step preserves the [CLI verdict](#pull-request-gate). A block (1), incomplete scan (2) or, by default, a review (3) fails the job. The log lists up to 20 findings, errors first, and GitHub also shows them in the job summary. The artifact keeps `exit-code.txt`, `manifest.json` and the full `architecture.json` or `architecture.sarif` even on failure. A baseline comparison is always JSON. Setup, a failed solution restore or missing PR metadata can fail before a report exists. Incomplete PR metadata never falls back to a full check. SARIF stays in the artifact. No repository write permissions are needed.
 
-Both templates download the official artifact using GitHub CLI, verify it and populate an isolated NuGet cache before checking out the consumer without persisted credentials. Use a disposable runner. The scan executes project code and requires access to the project's other dependencies. Review CI definition changes independently. Where PRs cannot receive secrets, supply the verified pair from an upstream job in the same pipeline with `product-run: current` or `productRun: current`. Publish the three files at the root of an artifact named `CH-Architecture-product`, keep the trusted digest, omit the product token and declare the producer in GitHub `needs` or Azure `dependsOn`. Mirror an approved artifact before its retention period expires.
+Both templates download the official artifact using GitHub CLI, verify it and populate an isolated NuGet cache before checking out the consumer without persisted credentials. Use a disposable runner. The scan executes project code and requires access to the project's other dependencies. Review CI definition changes independently. For a solution policy, `check` and `baseline` first restore the solution, because MSBuild silently skips references added by packages that are not restored. A failed restore returns 2, unless the scan finds a project cycle, which NuGet cannot restore. `gate` restores both of its snapshots itself.
+
+Where PRs cannot receive secrets, supply the verified pair from an upstream job in the same pipeline with `product-run: current` or `productRun: current`. Publish the three files at the root of an artifact named `CH-Architecture-product`, keep the trusted digest, omit the product token and declare the producer in GitHub `needs` or Azure `dependsOn`. Mirror an approved artifact before its retention period expires.
+
+#### Projects with existing findings
+
+Run `check` locally, review the findings and commit a [baseline](#finding-baselines). Set `baseline: architecture.baseline.json` in the template call. PRs and the merge queue still use `gate`, which ignores the baseline. Builds of `main` then fail only when something was added since the baseline.
+
+#### Results that need a review
+
+`gate` returns 3 when a PR changes the policy or adds a warning. A required job then blocks the merge even after someone has reviewed the change. Set `allow-review: true` on GitHub or `allowReview: true` on Azure to pass with a warning instead. `exit-code.txt` still records 3. The template cannot tell whether anyone looked, so first require an approval for the policy files, with [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) on GitHub or [required reviewers](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies#automatically-include-code-reviewers) on Azure Repos. The option covers every result with exit 3, including `FC012U` findings under `unresolved: review`.
+
+#### Private NuGet feeds
+
+On GitHub, store one line for each source in a secret and pass it as `nuget-credentials`. The name must match the source key in the project's `NuGet.Config` and use only letters, digits and underscores.
+
+```text
+team_feed=Username=ci;Password=<read-only token>
+```
+
+On Azure, pass `setupSteps`. They run after checkout and before the scan.
+
+```yaml
+      setupSteps:
+        - task: NuGetAuthenticate@1
+```
+
+The project's build code can read these credentials, so use a token that can only read packages. GitHub does not pass secrets to PRs from forks.
 
 ### GitHub Actions
 
@@ -289,6 +319,7 @@ Save this caller as `.github/workflows/architecture.yml` after copying the reusa
 name: Architecture
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
 permissions:
@@ -304,7 +335,7 @@ jobs:
       product-token: ${{ secrets.CH_PRODUCT_TOKEN }}
 ```
 
-On [pull_request events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request), the template passes the event's base and head SHAs to `gate` with full history. Keep this caller on `pull_request`. Avoid `pull_request_target` for builds of contributed code. The [product workflow](../.github/workflows/product.yml) demonstrates the same-run artifact path.
+On [pull_request events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request), the template passes the event's base and head SHAs to `gate` with full history. For `merge_group` it uses the merge queue's own SHAs. It also accepts `push`, `schedule` and `workflow_dispatch`, and returns 2 for any other event. For example, `pull_request_target` checks out the base branch, so its result would say nothing about the PR. The [product workflow](../.github/workflows/product.yml) demonstrates the same-run artifact path.
 
 ### Azure DevOps Services
 
@@ -327,7 +358,7 @@ For Azure Repos, add this pipeline to the target branch's **Build validation** p
 
 ### Test the templates
 
-From the product root, install PyYAML 6.0.3 and run `python3 tests/product/ci_templates.py ../ch-feed` against a packed pair. The test runs the Bash from both YAML files against local Git histories. The product workflow also calls the GitHub reusable workflow on a small solution containing the product projects. Azure service orchestration requires an Azure DevOps pipeline.
+From the product root, install PyYAML 6.0.3 and run `python3 tests/product/ci_templates.py ../ch-feed` against a packed pair. The test runs the Bash from both YAML files against local Git histories and a local NuGet feed that requires a login. The product workflow also calls the GitHub reusable workflow on a small solution containing the product projects. Azure service orchestration requires an Azure DevOps pipeline.
 
 ## Generated code
 

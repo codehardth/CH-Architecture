@@ -331,7 +331,15 @@ ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 3. ตรวจว่า Core อ้างถึง analyzer เวอร์ชันเดียวกับใน `manifest.json` ถ้าเป็น PR แรกที่เพิ่ม policy ให้ใช้ `mode: check` ก่อน หลัง merge ค่อยเปลี่ยนเป็น `auto`
 4. ตั้งให้ job นี้ต้องผ่านก่อน merge สำหรับ Azure Repos ให้ผูก pipeline กับ **Build validation** ใน branch policy ด้วย
 
-โหมด `auto` ใช้ `gate` เมื่อเปิด PR และใช้ `check` ในการ build ปกติ ถ้า PR ให้ข้อมูล commit ไม่ครบ งานจะล้มเหลวเพื่อให้ตรวจสาเหตุ เมื่อผลเป็น `review` งานก็ยังไม่ผ่าน ให้เปิด artifact `architecture-report` ดู `exit-code.txt` และรายงาน JSON หรือเลือก `format: sarif` ได้
+โหมด `auto` ใช้ `gate` กับ PR และ merge queue ของ GitHub ส่วนการ build ปกติใช้ `check` ถ้า PR ให้ข้อมูล commit ไม่ครบ หรือใช้ event ที่เทมเพลตไม่รองรับ เช่น `pull_request_target` งานจะล้มเหลวเพื่อให้ตรวจสาเหตุ
+
+log ของงานแสดงปัญหาไม่เกิน 20 รายการแรก โดยขึ้น error ก่อน บน GitHub ดูได้จากหน้า Summary ด้วย รายงานเต็มและ `exit-code.txt` อยู่ใน artifact `architecture-report` เลือก `format: sarif` ได้
+
+| ถ้าทีมพบว่า… | ตั้งค่า |
+|---|---|
+| build ของ `main` ไม่ผ่านเพราะปัญหาเดิม | [commit baseline](product.md#finding-baselines) แล้วกำหนด `baseline: architecture.baseline.json` งานจะไม่ผ่านเฉพาะเมื่อมีปัญหาเพิ่ม |
+| PR ที่แก้ policy ติดที่ผล `review` (exit 3) แม้มีคนตรวจแล้ว | กำหนด `allow-review: true` บน GitHub หรือ `allowReview: true` บน Azure เพื่อให้ผ่านพร้อมคำเตือน และ[บังคับให้มีคนอนุมัติไฟล์ policy ก่อน](product.md#results-that-need-a-review) |
+| restore ไม่ผ่านเพราะใช้ NuGet feed ส่วนตัว | ส่ง secret `nuget-credentials` บน GitHub หรือ `setupSteps` บน Azure ตาม[ตัวอย่าง](product.md#private-nuget-feeds) |
 
 ### เรียก CLI เอง
 

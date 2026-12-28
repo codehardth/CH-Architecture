@@ -10,7 +10,19 @@ parameters:
   - name: mode
     type: string
     default: auto
-    values: [auto, check, gate]
+    values: [auto, check, gate, baseline]
+  # Committed baseline file. When set, auto compares branch builds with it instead of running a full check.
+  - name: baseline
+    type: string
+    default: ''
+  # Pass with a warning when the result needs a review (exit 3).
+  - name: allowReview
+    type: boolean
+    default: false
+  # Steps to run after checkout, such as NuGetAuthenticate@1 for a private feed.
+  - name: setupSteps
+    type: stepList
+    default: []
   - name: format
     type: string
     default: json
@@ -97,6 +109,8 @@ jobs:
       - checkout: self
         fetchDepth: '0'
         persistCredentials: 'false'
+      - ${{ each step in parameters.setupSteps }}:
+          - ${{ step }}
       - bash: |
           set -euo pipefail
           report="$CH_TEMP/reports"
@@ -104,9 +118,11 @@ jobs:
           echo 2 > "$report/exit-code.txt"
           fail() { echo "$1" >&2; exit 2; }
           case "$CH_FORMAT" in json|sarif) ;; *) fail "Expected json or sarif" ;; esac
+          warn() { echo "##vso[task.logissue type=warning]$1"; }
+          summary=
           mode=$CH_MODE
           if [[ "$mode" == auto ]]; then
-            if [[ "$BUILD_REASON" == PullRequest ]]; then mode=gate; else mode=check; fi
+            if [[ "$BUILD_REASON" == PullRequest ]]; then mode=gate; elif [[ -n "$CH_BASELINE" ]]; then mode=baseline; else mode=check; fi
           fi
           if [[ "$mode" == gate ]]; then
             [[ "$BUILD_REASON" == PullRequest ]] || fail "Gate requires a PR validation build"
@@ -116,35 +132,96 @@ jobs:
           fi
           case "$mode" in
             check) args=(check) ;;
+            baseline)
+              [[ -n "$CH_BASELINE" ]] || fail "Set baseline to the path of a committed baseline file"
+              # The CLI has no SARIF form for a baseline comparison.
+              CH_FORMAT=json
+              args=(baseline diff --baseline "$CH_BASELINE") ;;
             gate)
               for id in "$base" "$head"; do
-                [[ "$id" =~ ^([0-9a-fA-F]{40}|[0-9a-fA-F]{64})$ ]] || fail "Missing or invalid PR commit"
+                [[ "$id" =~ ^([0-9a-fA-F]{40}|[0-9a-fA-F]{64})$ ]] || fail "Missing or invalid commit to compare"
               done
               args=(gate --base "$base" --head "$head") ;;
-            *) fail "Expected auto, check or gate" ;;
+            *) fail "Expected auto, check, gate or baseline" ;;
           esac
+          tool="$CH_TEMP/tools/ch-arch"
           out="$report/architecture.$CH_FORMAT"
+          restored=yes
+          if [[ "$mode" != gate ]]; then
+            # Gate restores its own snapshots. The other commands read this checkout, where MSBuild silently
+            # skips references added by packages until they are restored. A Core check restores while building.
+            solution=$("$tool" validate --policy "$CH_POLICY" --format json |
+              python3 -I -c 'import json, sys; print(json.load(sys.stdin).get("solution") or "")') || solution=
+            if [[ -n "$solution" ]]; then
+              dotnet restore "./$solution" -p:Configuration=Release -nodeReuse:false --verbosity quiet || restored=no
+            fi
+          fi
           rc=0
-          "$CH_TEMP/tools/ch-arch" "${args[@]}" --policy "$CH_POLICY" --format "$CH_FORMAT" > "$out" || rc=$?
+          "$tool" "${args[@]}" --policy "$CH_POLICY" --format "$CH_FORMAT" > "$out" || rc=$?
           # Validate the report before trusting a successful process exit.
-          python3 -I - "$out" "$mode" "$rc" <<'PYTHON' || exit 2
-          import json, pathlib, sys
-          path, mode, code = sys.argv[1:]
+          python3 -I - "$out" "$mode" "$rc" "$restored" "$summary" <<'PYTHON' || exit 2
+          import json, pathlib, re, sys
+          from urllib.parse import unquote
+          path, mode, code, restored, summary = sys.argv[1:]
           doc = json.loads(pathlib.Path(path).read_bytes())
-          if path.endswith(".sarif"):
-              run, = doc["runs"]
-              result, = run["invocations"]
-              props, reported, issues = run["properties"], result["exitCode"], run["results"]
+          status = {"0": "pass", "1": "block", "2": "check-failed", "3": "review"}.get(code)
+          def row(severity, rule, message, file=None, line=None, count=None):
+              return severity, rule, message, file, line, count
+          if doc.get("schema") == "ch.architecture.baseline.result/1":
+              # Exit 0 can accompany a blocked scan here, because only additions count.
+              ok = mode == "baseline" and doc["action"] == "diff" and code in ("0", "1") and str(doc["exit"]) == code
+              ok = ok and (doc["total"]["added"] > 0) == (code == "1")
+              issues = [row(c["key"]["severity"], c["key"]["rule"], c["example"], c["file"], c["line"], c["delta"]["added"])
+                        for c in doc["changes"] if c["delta"]["added"]]
+              cycle = any(c["key"]["rule"] == "AR002" and c["delta"]["existing"] + c["delta"]["added"] for c in doc["changes"])
+              comparison = doc["total"]
           else:
-              props, reported, issues = doc, doc["exit"], doc["diagnostics"]
-          status = {"0":"pass", "1":"block", "2":"check-failed", "3":"review"}.get(code)
-          if not status or str(reported) != code or props["status"] != status or (mode == "gate" and props.get("operation") != "gate"):
+              if path.endswith(".sarif"):
+                  run, = doc["runs"]
+                  result, = run["invocations"]
+                  props, reported, issues = run["properties"], result["exitCode"], []
+                  for r in run["results"]:
+                      place = (r.get("locations") or [{}])[0].get("physicalLocation", {})
+                      file = place.get("artifactLocation", {}).get("uri")
+                      issues.append(row(r["level"], r["ruleId"], r["message"]["text"], file and unquote(file),
+                                        place.get("region", {}).get("startLine"), r.get("occurrenceCount")))
+              else:
+                  props, reported = doc, doc["exit"]
+                  issues = [row(d["severity"], d["id"], d["message"], d.get("file"), d.get("line"), d.get("count"))
+                            for d in doc["diagnostics"]]
+              ok = status and str(reported) == code and props["status"] == status
+              ok = ok and (mode == "check" or props.get("operation") == mode) and (mode != "baseline" or code == "2")
+              cycle = any(i[1] == "AR002" for i in issues)
+              gate = props.get("gate")
+              comparison = gate and gate["total"]
+          if not ok:
               sys.exit("Architecture report disagrees with the command")
-          print(f"ch-arch {mode} | {status} | exit {code} | {len(issues)} diagnostic(s)")
-          if gate := props.get("gate"):
-              print("Comparison", gate["base"], gate["head"], gate["total"])
+          # NuGet cannot restore a project cycle, which is still a violation. Any other result would be incomplete.
+          if restored == "no" and code != "2" and not (cycle and code == "1"):
+              pathlib.Path(path).unlink()
+              sys.exit("Package restore failed, so references added by packages are unknown")
+          lines = [f"ch-arch {mode} | {status} | exit {code} | {len(issues)} diagnostic(s)"]
+          if comparison:
+              lines.append("Comparison: " + ", ".join(f"{comparison[k]} {k}" for k in ("existing", "added", "resolved")))
+          shown = sorted(issues, key=lambda i: i[0] != "error")[:20]
+          for severity, rule, message, file, line, count in shown:
+              place = f" {file}" + (f":{line}" if line and line > 0 else "") if file else ""
+              more = f" ({count} occurrences)" if count and count > 1 else ""
+              # Names come from the checked code. Keep each finding on one line and never form a CI logging command.
+              text = re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", f"- {severity} {rule}{place} {message}{more}")
+              lines.append(text.replace("##", "# #"))
+          if len(issues) > len(shown):
+              lines.append(f"{len(issues) - len(shown)} more in the report artifact")
+          print("\n".join(lines))
+          if summary:
+              with open(summary, "a", encoding="utf-8") as f:
+                  f.write("### Architecture\n\n~~~text\n" + "\n".join(lines) + "\n~~~\n")
           PYTHON
           echo "$rc" > "$report/exit-code.txt"
+          if [[ "$rc" == 3 && "${CH_ALLOW_REVIEW,,}" == true ]]; then
+            warn "The architecture result needs a review. allow-review lets this job pass."
+            exit 0
+          fi
           exit "$rc"
         displayName: Run architecture policy
         env:
@@ -152,6 +229,8 @@ jobs:
           NUGET_PACKAGES: $(Agent.TempDirectory)/ch-cache
           CH_POLICY: ${{ parameters.policy }}
           CH_MODE: ${{ parameters.mode }}
+          CH_BASELINE: ${{ parameters.baseline }}
+          CH_ALLOW_REVIEW: ${{ parameters.allowReview }}
           CH_FORMAT: ${{ parameters.format }}
       - task: PublishPipelineArtifact@1
         condition: succeededOrFailed()
