@@ -3,7 +3,9 @@ using System.Text.Json;
 
 namespace ChArch;
 
-internal sealed record Anchor(string Subject, string? Detail = null);
+// Operation is Detail without the file, so that the gate can recognise a finding that moved.
+// File replaces the reported path in the identity when that path is not stable.
+internal sealed record Anchor(string Subject, string? Detail = null, string? Operation = null, string? File = null);
 internal sealed record Diagnostic(string Id, string Severity, string Message, string? File = null, int Line = 0, int Column = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     string? SelfType = null,
@@ -194,7 +196,7 @@ internal static class Compiler
                 // A generator is one review decision. Include every operation, independent of output order.
                 var details = g.Select(f => Baseline.Digest(f.Finding.Anchor!.Subject, f.Finding.Anchor.Detail!,
                     f.Finding.Message.StartsWith("FC012 ", StringComparison.Ordinal) ? "FC012" : "FC012U"));
-                first = first with { File = g.Key, Anchor = new(g.Key, Baseline.Digest(details.Order(StringComparer.Ordinal).ToArray())) };
+                first = first with { Anchor = new(g.Key, Baseline.Digest(details.Order(StringComparer.Ordinal).ToArray()), File: g.Key) };
             }
             return new Generator(g.Key, g.Count(), forbidden.Length, first);
         })];
@@ -216,8 +218,8 @@ internal static class Compiler
     {
         var member = metadata.GetProperty("chMember").GetString();
         if (string.IsNullOrWhiteSpace(member)) throw new Problem("AR006", "Missing baseline member.");
-        return new(member, Baseline.Digest(file, metadata.GetProperty("chReason").GetString()!,
-            metadata.GetProperty("chDetail").GetString()!));
+        var (reason, detail) = (metadata.GetProperty("chReason").GetString()!, metadata.GetProperty("chDetail").GetString()!);
+        return new(member, Baseline.Digest(file, reason, detail), Baseline.Digest(reason, detail));
     }
 
     private static Receipt Read(JsonElement run, string project, int exit, string[] entities, bool baseline)

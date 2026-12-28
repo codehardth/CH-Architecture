@@ -8,6 +8,9 @@ const string help = """
     ch-arch schema
     ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif]
     ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif]
+    ch-arch gate --base <commit-sha> [--head <commit-sha>] [--policy path/to/policy.yaml] [--format text|json|sarif]
+    gate compares the committed HEAD, or --head, with its merge base with --base and reports added findings only.
+    gate returns at least 3 when the policy differs between the two commits.
     ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
     baseline defaults to architecture.baseline.json. Only update accepts --accept-new.
     baseline exits 1 for additions on diff or an update refused because of additions, 2 for failures.
@@ -24,12 +27,13 @@ if (args is ["--adapter", var file] && Console.IsInputRedirected) return await A
 if (args is ["--adapter", var path, "--baseline"] && Console.IsInputRedirected) return await Adapter.Serve(path, true);
 if (args is ["--version"]) { Console.WriteLine(Configuration.Version); return 0; }
 if (args is ["--help"] or ["-h"]) { Console.WriteLine(help); return 0; }
+var gate = args is ["gate", ..];
 var baseline = args is ["baseline", ..];
 var validating = args is ["validate", ..];
 string? selectedPolicy = null;
 // Read the format first, so that a usage error is still reported in the requested form.
 var format = "text";
-for (var i = 1; i + 1 < args.Length && args[0] is "check" or "validate" or "baseline"; i++)
+for (var i = 1; i + 1 < args.Length && args[0] is "check" or "validate" or "baseline" or "gate"; i++)
     if (args[i] == "--format" && args[i + 1] is "text" or "json" or "sarif") { format = args[i + 1]; break; }
 Report report;
 try
@@ -56,8 +60,9 @@ try
         Console.WriteLine($"Configured {project} with architecture.yaml. Run ch-arch check.");
         return 0;
     }
-    if (baseline ? args is not ["baseline", "create" or "diff" or "update", ..] : !validating && args is not ["check", ..])
+    if (baseline ? args is not ["baseline", "create" or "diff" or "update", ..] : !gate && !validating && args is not ["check", ..])
         throw new Problem("CLI001", help);
+    string? basis = null, head = null;
     string? destination = null;
     var acceptNew = false;
     var formatted = false;
@@ -74,6 +79,8 @@ try
             formatted = true;
         else if (args[i] == "--policy" && selectedPolicy == null && !value.StartsWith('-'))
             selectedPolicy = value;
+        else if (gate && args[i] == "--base" && basis == null) basis = value;
+        else if (gate && args[i] == "--head" && head == null) head = value;
         else if (baseline && args[i] == "--baseline" && destination == null && !value.StartsWith('-'))
             destination = value;
         else throw new Problem("CLI001", help);
@@ -81,23 +88,31 @@ try
     }
     if (baseline && format == "sarif") throw new Problem("CLI001", help);
     var fileName = selectedPolicy ?? Configuration.FileName;
-    var (root, bytes) = Configuration.Document(fileName);
-    var snapshot = baseline ? Baseline.Open(destination ?? "architecture.baseline.json", args[1]) : null;
-    if (Configuration.IsSolution(root))
+    if (gate)
     {
-        var solution = await SolutionPolicy.Read(root);
-        report = validating ? new Report("pass", 0, null, [], [], Solution: solution.FileName)
-            : await SolutionCheck.Run(solution, baseline);
+        if (basis == null) throw new Problem("CLI001", help);
+        report = await Gate.Run(basis, head, fileName);
     }
     else
     {
-        var policy = Configuration.Core(root, fileName);
-        report = validating ? new Report("pass", 0, policy.Project, [], []) : await Adapter.Check(policy, bytes, baseline);
-    }
-    if (snapshot != null && report.Exit != 2)
-    {
-        if (!bytes.SequenceEqual(File.ReadAllBytes(fileName))) throw new Problem("AR006", "Policy changed during scan.");
-        return snapshot.Finish(report, fileName, acceptNew, format);
+        var (root, bytes) = Configuration.Document(fileName);
+        var snapshot = baseline ? Baseline.Open(destination ?? "architecture.baseline.json", args[1]) : null;
+        if (Configuration.IsSolution(root))
+        {
+            var solution = await SolutionPolicy.Read(root);
+            report = validating ? new Report("pass", 0, null, [], [], Solution: solution.FileName)
+                : await SolutionCheck.Run(solution, baseline);
+        }
+        else
+        {
+            var policy = Configuration.Core(root, fileName);
+            report = validating ? new Report("pass", 0, policy.Project, [], []) : await Adapter.Check(policy, bytes, baseline);
+        }
+        if (snapshot != null && report.Exit != 2)
+        {
+            if (!bytes.SequenceEqual(File.ReadAllBytes(fileName))) throw new Problem("AR006", "Policy changed during scan.");
+            return snapshot.Finish(report, fileName, acceptNew, format);
+        }
     }
 }
 catch (SpecError e)
@@ -119,6 +134,7 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException or Sys
 if (validating)
     report = report with { Operation = "validate", Policy = selectedPolicy ?? Configuration.FileName };
 else if (selectedPolicy != null) report = report with { Policy = selectedPolicy };
+if (gate) report = report with { Operation = "gate", Policy = selectedPolicy ?? Configuration.FileName };
 if (baseline) report = report with { Operation = "baseline" };
 report.Print(format);
 return report.Exit;

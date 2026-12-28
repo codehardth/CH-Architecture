@@ -96,6 +96,8 @@ jobs:
         run: python3 tests/product/solution.py dist ${{ matrix.major }}
       - name: Verify baseline identity, comparison and guarded updates
         run: python3 tests/product/baseline.py dist ${{ matrix.major }}
+      - name: Compare committed PR and base findings in isolated Git snapshots
+        run: python3 tests/product/gate.py dist ${{ matrix.major }}
       - name: Replay suppression, generated code and policy regressions
         if: matrix.major == 11
         run: python3 -u research/core/poc-core05/verify.py --feed dist
