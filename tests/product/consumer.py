@@ -81,7 +81,9 @@ def exercise(root, feed, major):
     blocked = check("block", 1, "FC012")
     issue = blocked["diagnostics"][0]
     guide = issue["guidance"]
-    expect(guide["member"] == "Pricing.Price(int)" and guide["operation"] == "System.DateTime.UtcNow", guide)
+    fixture = Path(__file__).with_name("clock-guidance.json")
+    expected = json.loads(fixture.read_text(encoding="utf-8"))
+    expect(guide == dict(expected, member="Pricing.Price(int)"), guide)
     text = cli("check", code=1)
     expect("block · " in text and "error FC012:" in text, text)
     page = Page(cli("check", "--format", "html", code=1))

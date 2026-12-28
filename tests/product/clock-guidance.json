@@ -1,0 +1,10 @@
+{
+  "category": "clock-read",
+  "member": "Pricing.Cents(int)",
+  "operation": "System.DateTime.UtcNow",
+  "evidence": "Roslyn resolved a static property read of the system clock in this member.",
+  "possibleImpact": "Identical inputs may produce different results when the UTC instant changes.",
+  "suggestedFix": "Read UTC once in the Shell and pass that instant into Core. Preserve the caller's time type.",
+  "example": "static bool IsDue(DateTime cutoff, DateTime nowUtc) => nowUtc >= cutoff;",
+  "suggestedTest": "Test one tick before, at and one tick after the cutoff. For this inclusive example expect false, true, true."
+}
