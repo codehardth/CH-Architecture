@@ -17,7 +17,7 @@ Save your work first. Open the Command Palette and search for **CH.Architecture*
 - **Check Architecture** runs the CLI rules for a Core project or solution. It can restore packages and run project code through MSBuild. Only run it in a trusted build environment.
 - **Show Output** shows results and the reasons and expiry dates of exceptions. **Policy Help** opens this guide offline. **Clear Diagnostics** cancels pending results and removes the extension's markers in all folders.
 
-A check can pass, block, require review or fail to complete. A successful validation covers configuration only. A finding without a usable local file appears at the policy. Summarized groups show the first location and occurrence count. Each folder shows its latest run. Editing the policy or a checked source in VS Code clears stale markers. Rerun after changes and keep CI checks enabled.
+A check can pass, block, require review or fail to complete. A successful validation covers configuration only. A finding without a usable local file appears at the policy. Summarized groups show the first location and occurrence count. Each folder shows its latest run. Editing the policy or a checked source in VS Code clears stale markers and cancels a check that is still running, including its build. Rerun after changes and keep CI checks enabled.
 
 ## Folder settings
 

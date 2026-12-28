@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const { tmpdir } = require('node:os')
-const { command, parse, locations, localFile } = require('../../../src/product/vscode/cli')
+const { command, parse, run, locations, localFile } = require('../../../src/product/vscode/cli')
 const manifest = require('../../../src/product/vscode/package.json')
 const policy = 'ci/shop app.yaml'
 const pass = { schema: 'ch.architecture/1', status: 'pass', exit: 0, policy, covered: ['AR004'], diagnostics: [] }
@@ -52,4 +52,42 @@ test('map one-based positions and grouped counts, keeping missing and external l
   assert.match(first.message, /7 occurrences/)
   assert.ok(rest.every(d => d.file === policy && !d.line && !d.column))
   assert.match(rest[1].message, /Other.cs:8/)
+})
+
+test('stop the whole process tree on cancellation and timeout, and explain a missing program', async t => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'ch-stop-'))
+  const original = process.env.PATH
+  t.after(() => {
+    process.env.PATH = original
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+  // Stands in for the tool: a parent that waits for its own child, as ch-arch does for dotnet build.
+  const file = path.join(root, 'child')
+  fs.writeFileSync(path.join(root, 'ch-arch'), '#!/bin/sh\nsleep 60 &\necho $! > child.tmp\nmv child.tmp child\nwait\n', { mode: 0o755 })
+  process.env.PATH = root + path.delimiter + original
+  async function until(predicate) {
+    for (let i = 0; i < 100; i++) {
+      if (predicate()) return
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+    assert.fail('Timed out')
+  }
+  function running(pid) {
+    // A stopped orphan can stay in the process table until its new parent collects it.
+    try { return !/^State:\s+Z/m.test(fs.readFileSync('/proc/' + pid + '/status', 'utf8')) } catch { return false }
+  }
+  for (const [timeout, reason] of [[60000, /cancelled/], [1500, /timed out/]]) {
+    fs.rmSync(file, { force: true })
+    const controller = new AbortController()
+    const result = assert.rejects(run(root, 'global', 'check', policy, controller.signal, timeout), reason)
+    await until(() => fs.existsSync(file))
+    const pid = fs.readFileSync(file, 'utf8').trim()
+    assert.ok(running(pid))
+    if (timeout === 60000) controller.abort()
+    await result
+    await until(() => !running(pid))
+  }
+  await assert.rejects(run(root, 'global', 'check', policy, AbortSignal.abort()), /cancelled/)
+  process.env.PATH = path.join(root, 'empty')
+  await assert.rejects(run(root, 'global', 'check', policy), /Cannot start ch-arch.*PATH/)
 })

@@ -79,7 +79,7 @@ function activate(context) {
     }
     const controller = new AbortController()
     const collection = vscode.languages.createDiagnosticCollection()
-    const run = { folder, policy, action, controller, collection }
+    const run = { folder, policy, action, label, controller, collection, pending: true }
     runs.set(folder.uri.toString(), run)
     const { signal } = controller
     try {
@@ -125,6 +125,8 @@ function activate(context) {
         clear(folder)
         failure(error)
       }
+    } finally {
+      run.pending = false
     }
   }
 
@@ -147,7 +149,14 @@ function activate(context) {
     workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
       if (!contentChanges.length) return
       for (const run of runs.values()) {
-        if (affects(run, document.uri)) clear(run.folder)
+        if (!affects(run, document.uri)) continue
+        // Without a note, a check that someone waits for would just disappear.
+        if (run.pending) {
+          const note = run.label + ' · cancelled because ' + relative(run.folder, document.uri) + ' changed. Save and run it again.'
+          output.appendLine(note)
+          window.setStatusBarMessage(note, 10000)
+        }
+        clear(run.folder)
       }
     }),
     workspace.onDidSaveTextDocument(document => {

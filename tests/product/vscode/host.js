@@ -50,7 +50,19 @@ exports.run = async () => {
   await until(() => !findings(policy).length)
   await invoke('validate')
   assert.deepEqual(findings(policy), [])
+  // Typing in a checked source while the check runs cancels it. Its late result must not appear.
+  const source = await workspace.openTextDocument(code)
+  const pending = invoke('check')
+  await new Promise(resolve => setTimeout(resolve, 1000))
+  const typing = new vscode.WorkspaceEdit()
+  typing.insert(code, new vscode.Position(0, 0), ' ')
+  assert.ok(await workspace.applyEdit(typing))
+  await pending
+  assert.deepEqual(findings(code), [])
+  assert.ok(await source.save())
+  await invoke('check')
+  await until(() => findings(code).length === 1)
   await invoke('help')
   assert.match(window.activeTextEditor.document.getText(), /CH.Architecture for VS Code/)
-  console.log('VS Code host verified source positions, policy selection, expiry, clear, save and help')
+  console.log('VS Code host verified source positions, policy selection, expiry, clear, save, cancellation and help')
 }

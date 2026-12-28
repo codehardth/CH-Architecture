@@ -1,5 +1,5 @@
 'use strict'
-const { execFile } = require('node:child_process')
+const { spawn } = require('node:child_process')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 
@@ -60,24 +60,69 @@ function parse(stdout, exit, action, policy) {
   return doc
 }
 
-function run(root, tool, action, policy, signal) {
+// The tool starts dotnet build, which starts processes of its own. Stopping only the first one
+// would leave the build running, and it would share obj with the next check.
+function stop(child) {
+  if (!child.pid) return
+  if (process.platform === 'win32') {
+    const taskkill = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'taskkill.exe')
+    spawn(taskkill, ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' })
+      .on('error', () => child.kill())
+    return
+  }
+  try { process.kill(-child.pid, 'SIGTERM') } catch { /* The group has already exited. */ }
+}
+
+function run(root, tool, action, policy, signal, timeout = 360000) {
   const [program, args] = command(tool, action, policy)
   return new Promise((resolve, reject) => {
-    execFile(program, args, {
-      cwd: root, signal, shell: false, windowsHide: true, timeout: 360000, maxBuffer: 64 * 1024 * 1024,
+    if (signal?.aborted) {
+      reject(new Error('Architecture command was cancelled.'))
+      return
+    }
+    const child = spawn(program, args, {
+      cwd: root, shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+      // Outside Windows this creates the process group that stop ends.
+      detached: process.platform !== 'win32',
       env: { ...process.env, DOTNET_NOLOGO: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1' }
-    }, (error, stdout, stderr) => {
-      if (error && (error.killed || !Number.isInteger(error.code))) {
-        reject(new Error(error.killed ? 'Architecture command timed out or was stopped.' : error.message))
+    })
+    const output = []
+    let size = 0
+    let stderr = ''
+    let stopped
+    function halt(reason) {
+      if (stopped) return
+      stopped = new Error(reason)
+      stop(child)
+    }
+    const cancel = () => halt('Architecture command was cancelled.')
+    const deadline = setTimeout(() => halt('Architecture command timed out.'), timeout)
+    signal?.addEventListener('abort', cancel, { once: true })
+    function finish(settle) {
+      clearTimeout(deadline)
+      signal?.removeEventListener('abort', cancel)
+      settle()
+    }
+    child.stdout.on('data', chunk => {
+      size += chunk.length
+      if (size > 64 * 1024 * 1024) halt('Architecture report exceeds 64 MiB.')
+      else output.push(chunk)
+    })
+    child.stderr.setEncoding('utf8').on('data', text => { stderr = (stderr + text).slice(0, 1000) })
+    child.on('error', error => finish(() => reject(new Error(
+      'Cannot start ' + program + '. Check that VS Code can find it on PATH, then restart VS Code. ' + error.message))))
+    child.on('close', code => finish(() => {
+      if (stopped) {
+        reject(stopped)
         return
       }
       // Block, check-failed and review are legitimate CLI decisions, including on nonzero exit.
-      try { resolve(parse(stdout, error?.code ?? 0, action, policy)) }
+      try { resolve(parse(Buffer.concat(output).toString('utf8'), code, action, policy)) }
       catch (failure) {
         const hint = tool === 'local' ? 'Restore the project tool with dotnet tool restore.' : 'Check ch-arch on PATH.'
-        reject(new Error([failure.message, hint, stderr.trim().slice(0, 1000)].filter(Boolean).join(' ')))
+        reject(new Error([failure.message, hint, stderr.trim()].filter(Boolean).join(' ')))
       }
-    })
+    }))
   })
 }
 
