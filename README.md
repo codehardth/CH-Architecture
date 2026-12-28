@@ -152,7 +152,7 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | Order | Experiment | Evidence to collect |
 |---|---|---|
 | 1 | [POC-MQ07 · Ordering and concurrency](research/messaging/poc-mq07/README.md) | [Fixture results](research/messaging/poc-mq07/results/outcomes.md) cover competing Wolverine consumers, retries, worker changes and redelivery. |
-| 2 | [POC-MQ08 · Sagas and distributed transactions](#messaging-track) | Trace compensation, late replies and timeouts against business invariants. |
+| 2 | [POC-MQ08 · Sagas and distributed transactions](research/messaging/poc-mq08/README.md) | [Fixture results](research/messaging/poc-mq08/results/outcomes.md) compare checkout state against committed stock and payment effects at each checkpoint. |
 | 3 | [POC-DISC01 · Discovery model](#architecture-discovery-track) | Define shared observations with source locations, confidence and missing evidence. |
 | 4 | [POC-DISC02 · ASP.NET Core endpoints](#architecture-discovery-track) | Capture endpoint, group, fallback and anonymous metadata. |
 | 5 | [POC-DISC03 · Keycloak configuration](#architecture-discovery-track) | Map clients, roles and scopes from a redacted realm export or a read-only adapter. |
@@ -239,7 +239,7 @@ Keep broker access in Infrastructure. Core returns decisions and event data. She
 | [POC-MQ05](research/messaging/poc-mq05/README.md) | Retries, acknowledgements and dead letters | High | [20 scenarios](research/messaging/poc-mq05/results/outcomes.md) distinguish handler retries from RabbitMQ redelivery. The durable listener acknowledged before the effect with a stored inbox row. The dead-letter setting, not the listener mode, decided where failures went. Seven broken controls were detected. |
 | [POC-MQ06](research/messaging/poc-mq06/README.md) | Event ownership and service topology | High | [23 scenarios](research/messaging/poc-mq06/results/outcomes.md) found an extra receiver even when all bindings were approved. Matching patterns against declared keys found the same leak without traffic. The policy blocked 13 scenarios and flagged unobserved events and cycles for review. |
 | [POC-MQ07](research/messaging/poc-mq07/README.md) | Ordering and concurrency | High | [24 scenarios](research/messaging/poc-mq07/results/outcomes.md) exposed out-of-order writes, lost future events and duplicate effects. Staging by order and version with a conditional update preserved the tested commit order. A missing predecessor still requires review. |
-| POC-MQ08 | Sagas and distributed transactions | High | Do timeouts, late replies and compensations preserve business invariants? |
+| [POC-MQ08](research/messaging/poc-mq08/README.md) | Sagas and distributed transactions | High | [37 scenarios](research/messaging/poc-mq08/results/outcomes.md) caught a cancelled checkout with a retained charge and a stale failure that hid a successful refund. The guarded saga kept unknown outcomes pending and correlated compensation replies with their attempts. A payment reply that collided with the deadline needed a retry policy to survive. |
 | POC-MQ09 | Event-driven architecture drift | High | Which changes to code, routing and permissions introduce undeclared message flows? |
 | POC-MQ10 | Failure injection and recovery | High | What happens to pending, duplicated and in-flight messages during crashes, outages and replay? |
 
