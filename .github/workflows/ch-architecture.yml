@@ -1,0 +1,168 @@
+name: CH Architecture consumer
+on:
+  workflow_call:
+    inputs:
+      product-run:
+        description: Trusted CH-Architecture product run ID, or current for an upstream artifact
+        type: string
+        required: true
+      manifest-sha256:
+        description: SHA-256 of the trusted manifest.json
+        type: string
+        required: true
+      policy:
+        type: string
+        default: architecture.yaml
+      mode:
+        description: auto, check or gate
+        type: string
+        default: auto
+      format:
+        description: json or sarif
+        type: string
+        default: json
+      dotnet-version:
+        type: string
+        default: '10.0.x'
+      artifact-name:
+        type: string
+        default: architecture-report
+    secrets:
+      product-token:
+        description: Actions read access to codehardth/CH-Architecture for a cross-run download
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+      - uses: actions/download-artifact@v4
+        if: inputs.product-run == 'current'
+        with:
+          name: CH-Architecture-product
+          path: ${{ runner.temp }}/feed
+      - name: Download trusted product
+        if: inputs.product-run != 'current'
+        shell: bash
+        env:
+          CH_TEMP: ${{ runner.temp }}
+          CH_RUN: ${{ inputs.product-run }}
+          GH_TOKEN: ${{ secrets.product-token || github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$CH_RUN" =~ ^[1-9][0-9]*$ ]] || { echo 'Expected a numeric product run ID'; exit 2; }
+          cd "$CH_TEMP"
+          gh run download "$CH_RUN" --repo codehardth/CH-Architecture --name CH-Architecture-product --dir feed
+      - name: Install matched packages
+        shell: bash
+        env:
+          CH_TEMP: ${{ runner.temp }}
+          CH_DIGEST: ${{ inputs.manifest-sha256 }}
+          NUGET_PACKAGES: ${{ runner.temp }}/ch-cache
+        run: |
+          set -euo pipefail
+          cd "$CH_TEMP"
+          mkdir -p reports
+          # Pin the manifest independently of the download. Never evaluate the consumer's tool manifest.
+          version=$(python3 -I - <<'PYTHON'
+          import hashlib, json, os, pathlib, re, sys
+          feed = pathlib.Path("feed")
+          data = (feed / "manifest.json").read_bytes()
+          if hashlib.sha256(data).hexdigest() != os.environ["CH_DIGEST"]:
+              sys.exit("Unexpected product manifest SHA-256")
+          doc = json.loads(data)
+          version = doc["version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-(?:ci\.[0-9]+\.[0-9]+|preview\.[0-9]+))?", version):
+              sys.exit("Invalid product version")
+          names = {f"{name}.{version}.nupkg" for name in ("CH.Architecture", "CH.Architecture.Purity")}
+          if {p.name for p in feed.iterdir()} != names | {"manifest.json"} or any(p.is_symlink() for p in feed.iterdir()):
+              sys.exit("Unexpected product files")
+          if {n: hashlib.sha256((feed / n).read_bytes()).hexdigest() for n in names} != doc["sha256"]:
+              sys.exit("Product package checksum mismatch")
+          print(version)
+          PYTHON
+          )
+          mkdir install
+          cd install
+          echo '<configuration><packageSources><clear/><add key="product" value="../feed"/></packageSources></configuration>' > NuGet.Config
+          dotnet tool install CH.Architecture --version "$version" --tool-path ../tools --configfile NuGet.Config
+          [[ "$(../tools/ch-arch --version)" == "$version" ]] || exit 2
+          # Seed the exact analyzer in the same isolated cache used by both gate snapshots.
+          sdk=$(dotnet --version)
+          echo "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net${sdk%%.*}.0</TargetFramework></PropertyGroup><ItemGroup><PackageDownload Include=\"CH.Architecture.Purity\" Version=\"[$version]\"/></ItemGroup></Project>" > seed.csproj
+          dotnet restore seed.csproj --configfile NuGet.Config --nologo
+          cp ../feed/manifest.json ../reports/manifest.json
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run architecture policy
+        shell: bash
+        env:
+          CH_TEMP: ${{ runner.temp }}
+          NUGET_PACKAGES: ${{ runner.temp }}/ch-cache
+          CH_POLICY: ${{ inputs.policy }}
+          CH_MODE: ${{ inputs.mode }}
+          CH_FORMAT: ${{ inputs.format }}
+          CH_BASE: ${{ github.event.pull_request.base.sha }}
+          CH_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          report="$CH_TEMP/reports"
+          mkdir -p "$report"
+          echo 2 > "$report/exit-code.txt"
+          fail() { echo "$1" >&2; exit 2; }
+          case "$CH_FORMAT" in json|sarif) ;; *) fail "Expected json or sarif" ;; esac
+          mode=$CH_MODE
+          if [[ "$mode" == auto ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then mode=gate; else mode=check; fi
+          fi
+          base=$CH_BASE
+          head=$CH_HEAD
+          if [[ "$mode" == gate && "$GITHUB_EVENT_NAME" != pull_request ]]; then fail "Gate requires a pull_request event"; fi
+          case "$mode" in
+            check) args=(check) ;;
+            gate)
+              for id in "$base" "$head"; do
+                [[ "$id" =~ ^([0-9a-fA-F]{40}|[0-9a-fA-F]{64})$ ]] || fail "Missing or invalid PR commit"
+              done
+              args=(gate --base "$base" --head "$head") ;;
+            *) fail "Expected auto, check or gate" ;;
+          esac
+          out="$report/architecture.$CH_FORMAT"
+          rc=0
+          "$CH_TEMP/tools/ch-arch" "${args[@]}" --policy "$CH_POLICY" --format "$CH_FORMAT" > "$out" || rc=$?
+          # Validate the report before trusting a successful process exit.
+          python3 -I - "$out" "$mode" "$rc" <<'PYTHON' || exit 2
+          import json, pathlib, sys
+          path, mode, code = sys.argv[1:]
+          doc = json.loads(pathlib.Path(path).read_bytes())
+          if path.endswith(".sarif"):
+              run, = doc["runs"]
+              result, = run["invocations"]
+              props, reported, issues = run["properties"], result["exitCode"], run["results"]
+          else:
+              props, reported, issues = doc, doc["exit"], doc["diagnostics"]
+          status = {"0":"pass", "1":"block", "2":"check-failed", "3":"review"}.get(code)
+          if not status or str(reported) != code or props["status"] != status or (mode == "gate" and props.get("operation") != "gate"):
+              sys.exit("Architecture report disagrees with the command")
+          print(f"ch-arch {mode} | {status} | exit {code} | {len(issues)} diagnostic(s)")
+          if gate := props.get("gate"):
+              print("Comparison", gate["base"], gate["head"], gate["total"])
+          PYTHON
+          echo "$rc" > "$report/exit-code.txt"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ runner.temp }}/reports/
+          if-no-files-found: error

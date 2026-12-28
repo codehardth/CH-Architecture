@@ -217,6 +217,8 @@ Use a trusted tool installation and a disposable build environment without crede
 
 ## Consumer CI
 
+Start with the [reusable templates](#reusable-consumer-templates) for GitHub Actions and Azure DevOps Services. The following feed setup also supports local development and custom builds.
+
 Use a successful main build or approved release. Configure the same trusted NuGet feed for tool installation and project restore.
 
 | Feed | Source | `version` |
@@ -257,44 +259,75 @@ dotnet tool restore
 dotnet tool run ch-arch check --format sarif > architecture.sarif
 ```
 
+### Reusable consumer templates
+
+The [GitHub reusable workflow](../.github/workflows/ch-architecture.yml) and [Azure Pipelines job template](../ci/azure-pipelines.yml) install a matched CLI and analyzer from a trusted **CH-Architecture-product** artifact. They work before the first package publication. Both templates are self-contained on hosted Ubuntu. The caller needs a committed policy and a buildable checkout. For Core checks, pin the same analyzer version in the project. Solution checks use the CLI alone.
+
+1. Pick a successful product workflow run on a reviewed `main` commit. Record its numeric run ID and the **Consumer manifest SHA-256** shown in the pack job summary. For an earlier artifact, run `sha256sum manifest.json` on a trusted extracted copy. Use the file hash, not the ZIP digest.
+2. Store the run ID and lowercase digest as trusted CI variables. Keep the pin independent of the download. Set the secret `CH_PRODUCT_TOKEN` to a token with Actions read access to the product repository for cross-repository downloads. Only the download step receives it. Never pass a privileged token to builds of untrusted PRs.
+3. Copy the chosen YAML file to the same path in the consumer repo, or reference a reviewed revision as described below. Configure a required job and retain the report artifact. For the first PR introducing a policy, set `mode: check`. Switch to `auto` once the policy exists on the target branch.
+
+| GitHub input | Azure parameter | Default and effect |
+|---|---|---|
+| `product-run` | `productRun` | Required. Numeric GitHub run ID or `current` for an upstream artifact. |
+| `manifest-sha256` | `manifestSha256` | Required. Verifies the manifest before checking both package hashes and installing the CLI. |
+| `policy` | `policy` | `architecture.yaml`. Set `solution.yaml` for a separate solution policy. |
+| `mode` | `mode` | `auto` uses `gate` for PRs and `check` otherwise. Forced `gate` requires PR metadata. |
+| `format` | `format` | `json` or `sarif`. A single scan produces the selected report. |
+| `dotnet-version` | `dotnetVersion` | `10.0.x`. Choose an SDK compatible with the consumer. |
+| `artifact-name` | `artifactName` | `architecture-report`. Give every invocation in one run a distinct name. |
+
+The scan step preserves the [CLI verdict](#pull-request-gate). A block (1), incomplete scan (2) or review (3) fails the job. Inspect `exit-code.txt`, `manifest.json` and `architecture.json` or `architecture.sarif` in the artifact even on failure. Setup or missing PR metadata can fail before a report exists. Incomplete PR metadata never falls back to a full check. SARIF stays in the artifact. No repository write permissions are needed.
+
+Both templates download the official artifact using GitHub CLI, verify it and populate an isolated NuGet cache before checking out the consumer without persisted credentials. Use a disposable runner. The scan executes project code and requires access to the project's other dependencies. Review CI definition changes independently. Where PRs cannot receive secrets, supply the verified pair from an upstream job in the same pipeline with `product-run: current` or `productRun: current`. Publish the three files at the root of an artifact named `CH-Architecture-product`, keep the trusted digest, omit the product token and declare the producer in GitHub `needs` or Azure `dependsOn`. Mirror an approved artifact before its retention period expires.
+
 ### GitHub Actions
 
-This job collects both reports and keeps the exit code when a check blocks. It assumes the GitHub Packages source above. In another repository, `GITHUB_TOKEN` works only after a package administrator adds that repository under **Manage Actions access** for both packages. Otherwise store a `read:packages` token as a secret and use it instead.
+Save this caller as `.github/workflows/architecture.yml` after copying the reusable workflow. For shared distribution, replace the local `uses` path with `codehardth/CH-Architecture/.github/workflows/ch-architecture.yml@<full-reviewed-commit>` using a literal SHA. Enable [reusable workflow access](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows) for private repositories.
 
 ```yaml
+name: Architecture
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
 jobs:
   architecture:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read
-    env:
-      NuGetPackageSourceCredentials_ch_arch: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - run: dotnet tool restore
-      - name: Check Core
-        shell: bash
-        run: |
-          json=0
-          sarif=0
-          dotnet tool run ch-arch check --format json > architecture.json || json=$?
-          dotnet tool run ch-arch check --format sarif > architecture.sarif || sarif=$?
-          if [ "$json" -ne "$sarif" ]; then exit 2; fi
-          exit "$json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: architecture-reports
-          path: |
-            architecture.json
-            architecture.sarif
+    uses: ./.github/workflows/ch-architecture.yml
+    with:
+      product-run: ${{ vars.CH_PRODUCT_RUN }}
+      manifest-sha256: ${{ vars.CH_MANIFEST_SHA256 }}
+    secrets:
+      product-token: ${{ secrets.CH_PRODUCT_TOKEN }}
 ```
 
-Exit codes are 0 for pass, 1 for block, 2 for an incomplete check and 3 for review. A version mismatch requires repairing the tool and analyzer pair before relying on the result.
+On [pull_request events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request), the template passes the event's base and head SHAs to `gate` with full history. Keep this caller on `pull_request`. Avoid `pull_request_target` for builds of contributed code. The [product workflow](../.github/workflows/product.yml) demonstrates the same-run artifact path.
+
+### Azure DevOps Services
+
+Copy [ci/azure-pipelines.yml](../ci/azure-pipelines.yml) into the consumer and include it as a job template in the root `azure-pipelines.yml`. Define `CH_PRODUCT_RUN`, `CH_MANIFEST_SHA256` and the secret `CH_PRODUCT_TOKEN` in pipeline settings. For a shared template, declare a [repository resource](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates#store-templates-in-other-repositories) pinned to a reviewed revision and use `ci/azure-pipelines.yml@architecture` with that alias.
+
+```yaml
+trigger:
+  branches:
+    include: [main]
+jobs:
+  - template: ci/azure-pipelines.yml
+    parameters:
+      productRun: '$(CH_PRODUCT_RUN)'
+      manifestSha256: '$(CH_MANIFEST_SHA256)'
+      jobName: Architecture
+      format: sarif
+```
+
+For Azure Repos, add this pipeline to the target branch's **Build validation** policy. The job checks that the current commit equals `Build.SourceVersion`, has two parents, and that its second parent equals [System.PullRequest.SourceCommitId](https://learn.microsoft.com/en-us/azure/devops/pipelines/build/variables). The first parent supplies the target SHA. Missing or ambiguous metadata returns 2. On repeated calls, vary both `jobName` and `artifactName`. Use the literal `current` at template expansion time for an upstream pipeline artifact.
+
+### Test the templates
+
+From the product root, install PyYAML 6.0.3 and run `python3 tests/product/ci_templates.py ../ch-feed` against a packed pair. The test runs the Bash from both YAML files against local Git histories. The product workflow also calls the GitHub reusable workflow on a small solution containing the product projects. Azure service orchestration requires an Azure DevOps pipeline.
 
 ## Generated code
 

@@ -127,7 +127,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | [Direct references and cycles](docs/product.md#solution-dependencies) in .sln and .slnx |
 | DEV-06 | Critical | Create and update a baseline of existing findings with stable identities. | [Create, diff and update](docs/product.md#finding-baselines) for Core and solution checks |
 | DEV-07 | High | Compare PR findings against the base revision and gate new violations. | [PR gate](docs/product.md#pull-request-gate) for Core and solution commits |
-| DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | Planned |
+| DEV-08 | High | Ship reusable consumer workflows for GitHub Actions and Azure DevOps. | [Reusable CI templates](docs/product.md#reusable-consumer-templates) for PR and branch builds |
 | DEV-09 | High | Generate a navigable HTML report from the same results as JSON and SARIF. | Planned |
 | DEV-10 | High | Require a reason and expiry for policy exceptions and flag expired entries. | Planned |
 | DEV-11 | Medium | Surface diagnostics and configuration help in IDEs, starting with VS Code. | Planned |

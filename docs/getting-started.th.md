@@ -322,6 +322,19 @@ ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 <a id="ci"></a>
 ## 5. เก็บรายงานใน CI
 
+### ใช้เทมเพลตสำเร็จรูป
+
+เลือก [GitHub Actions](product.md#github-actions) หรือ [Azure DevOps Services](product.md#azure-devops-services) แล้วคัดลอกเทมเพลตและตัวอย่างไฟล์เรียกใช้จากคู่มือ
+
+1. เลือก build ของ Product ที่ผ่านบน `main` แล้วเก็บเลข run เป็น `CH_PRODUCT_RUN` และค่า **Consumer manifest SHA-256** ในหน้า Summary เป็น `CH_MANIFEST_SHA256`
+2. ถ้าดาวน์โหลดข้าม repo ให้ตั้ง `CH_PRODUCT_TOKEN` เป็น secret ที่อ่าน Actions ของ repo ต้นทางได้เท่านั้น ถ้า runner รับ secret ไม่ได้ ให้ใช้ [artifact จาก job ก่อนหน้า](product.md#reusable-consumer-templates) และกำหนด `current`
+3. ตรวจว่า Core อ้างถึง analyzer เวอร์ชันเดียวกับใน `manifest.json` ถ้าเป็น PR แรกที่เพิ่ม policy ให้ใช้ `mode: check` ก่อน หลัง merge ค่อยเปลี่ยนเป็น `auto`
+4. ตั้งให้ job นี้ต้องผ่านก่อน merge สำหรับ Azure Repos ให้ผูก pipeline กับ **Build validation** ใน branch policy ด้วย
+
+โหมด `auto` ใช้ `gate` เมื่อเปิด PR และใช้ `check` ในการ build ปกติ ถ้า PR ให้ข้อมูล commit ไม่ครบ งานจะล้มเหลวเพื่อให้ตรวจสาเหตุ เมื่อผลเป็น `review` งานก็ยังไม่ผ่าน ให้เปิด artifact `architecture-report` ดู `exit-code.txt` และรายงาน JSON หรือเลือก `format: sarif` ได้
+
+### เรียก CLI เอง
+
 Commit policy และการเปลี่ยนแปลงของโปรเจกต์ ให้ runner เข้าถึงแพ็กเกจทั้งคู่ในเวอร์ชันเดียวกับที่ทีมใช้ และติดตั้ง CLI เวอร์ชันนั้นก่อนรัน ไม่ต้อง `init` ซ้ำใน CI
 
 ```bash
@@ -333,6 +346,6 @@ exit "$status"
 
 ชุดคำสั่งนี้ใช้ใน CI step เพราะ `exit` จะจบ shell อ่านผลรวมจาก `status` ตรวจขอบเขตจาก `project` และ `covered` แล้วใช้ `diagnostics` เพื่อดูไฟล์ บรรทัด คอลัมน์ และข้อความของแต่ละรายการ การนับจำนวนรายการอย่างเดียวอาจทำให้ตีความการตรวจที่ไม่สำเร็จผิดไป
 
-ถ้าต้องการแสดงตำแหน่งในเครื่องมือรีวิว ใช้ `ch-arch check --format sarif > architecture.sarif` ดู [ตัวอย่าง GitHub Actions](product.md#github-actions) สำหรับเก็บทั้ง JSON และ SARIF แม้ขั้นตอนตรวจจะไม่ผ่าน
+ถ้าต้องการแสดงตำแหน่งในเครื่องมือรีวิว ใช้ `ch-arch check --format sarif > architecture.sarif` ดู [ตัวอย่าง GitHub Actions](product.md#github-actions) สำหรับเก็บรายงานในรูปแบบที่เลือกแม้ขั้นตอนตรวจจะไม่ผ่าน
 
 [ดูตัวอย่างโค้ดที่ผ่านและต้องรีวิว](../src/README.md#what-passes-and-what-needs-review) · [กลับไปเลือกการทดลองอื่น](../README.md#experiments)
