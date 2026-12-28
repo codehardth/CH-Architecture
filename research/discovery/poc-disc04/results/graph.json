@@ -1,0 +1,109 @@
+{
+  "schema": "ch.discovery/1",
+  "dataset": "disc04-topic-bindings",
+  "expected": [
+    "RabbitMq"
+  ],
+  "sources": [
+    {
+      "provider": "RabbitMq",
+      "coverage": "Complete"
+    }
+  ],
+  "facts": [
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "shop",
+        "name": "audit"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/discovery/poc-disc04/results/inventory.json",
+        "locator": "/queues/0",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "shop",
+        "name": "dead"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/discovery/poc-disc04/results/inventory.json",
+        "locator": "/queues/1",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "shop",
+        "name": "hold"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/discovery/poc-disc04/results/inventory.json",
+        "locator": "/queues/2",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "shop",
+        "name": "stock"
+      },
+      "relation": "BoundTo",
+      "target": {
+        "kind": "TopicFilter",
+        "scope": "shop/orders",
+        "name": "order.*"
+      },
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/discovery/poc-disc04/results/inventory.json",
+        "locator": "/bindings/6",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "Queue",
+        "scope": "shop",
+        "name": "stock"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/discovery/poc-disc04/results/inventory.json",
+        "locator": "/queues/3",
+        "confidence": "Observed"
+      }
+    },
+    {
+      "subject": {
+        "kind": "TopicFilter",
+        "scope": "shop/orders",
+        "name": "order.*"
+      },
+      "relation": "Exists",
+      "target": null,
+      "origin": {
+        "provider": "RabbitMq",
+        "file": "research/discovery/poc-disc04/results/inventory.json",
+        "locator": "/bindings/6",
+        "confidence": "Observed"
+      }
+    }
+  ]
+}

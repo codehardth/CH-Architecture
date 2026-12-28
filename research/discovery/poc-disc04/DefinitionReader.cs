@@ -1,0 +1,78 @@
+using System.Text.Json;
+using Topology;
+
+// RabbitMQ's single-vhost definitions export. Only the topology allowlist survives.
+public static class DefinitionReader
+{
+    public static Inventory Read(string text)
+    {
+        using var doc = JsonDocument.Parse(text, new JsonDocumentOptions { AllowDuplicateProperties = false, MaxDepth = 32 });
+        var root = doc.RootElement;
+        if (Value(root, "rabbitmq_definition_format") != "single_virtual_host" || root.TryGetProperty("vhosts", out _))
+            throw new InvalidDataException("WrongFormat");
+        var scope = Value(root, "original_vhost_name");
+        var gaps = new HashSet<string>();
+        var fallback = Optional(root, "default_queue_type");
+        if (root.TryGetProperty("operator_policies", out var operators) && operators.GetArrayLength() != 0)
+            gaps.Add("OperatorPolicy");
+        JsonElement[] Items(string name)
+        {
+            var items = root.GetProperty(name).EnumerateArray().ToArray();
+            foreach (var item in items)
+                if (item.TryGetProperty("vhost", out _) && Value(item, "vhost") != scope)
+                    throw new InvalidDataException("MixedScope");
+            return items;
+        }
+        void Other(JsonElement args, string gap, params string[] allowed)
+        {
+            if (args.EnumerateObject().Any(p => !allowed.Contains(p.Name))) gaps.Add(gap);
+        }
+
+        var exchanges = Items("exchanges").Select(e =>
+        {
+            Other(e.GetProperty("arguments"), "ExchangeArguments");
+            return new Exchange(Value(e, "name"), Value(e, "type"), Flag(e, "durable"),
+                Flag(e, "auto_delete"), Flag(e, "internal"));
+        }).ToArray();
+        var queues = Items("queues").Select(q =>
+        {
+            var a = q.GetProperty("arguments");
+            Other(a, "QueueArguments", "x-queue-type", "x-dead-letter-exchange", "x-dead-letter-routing-key");
+            var type = Optional(a, "x-queue-type");
+            var explicitType = Optional(q, "type");
+            if (type != null && explicitType != null && type != explicitType) throw new InvalidDataException("QueueType");
+            if (q.TryGetProperty("exclusive", out _) && Flag(q, "exclusive")) gaps.Add("ExclusiveQueue");
+            return new Queue(Value(q, "name"), type ?? explicitType ?? fallback ?? "unknown",
+                Flag(q, "durable"), Flag(q, "auto_delete"), Optional(a, "x-dead-letter-exchange"),
+                Optional(a, "x-dead-letter-routing-key"));
+        }).ToArray();
+        var bindings = Items("bindings").Select(b =>
+        {
+            Other(b.GetProperty("arguments"), "BindingArguments");
+            var kind = Value(b, "destination_type");
+            if (kind is not ("queue" or "exchange")) throw new InvalidDataException("DestinationType");
+            return new Binding(Value(b, "source"), kind, Value(b, "destination"), Value(b, "routing_key", true));
+        }).ToArray();
+        var policies = Items("policies").Select(p =>
+        {
+            if (Value(p, "apply-to") != "queues") gaps.Add("PolicyScope");
+            var d = p.GetProperty("definition");
+            Other(d, "PolicyDefinition", "dead-letter-exchange", "dead-letter-routing-key");
+            return new Policy(Value(p, "name"), Value(p, "pattern", true), p.GetProperty("priority").GetInt32(),
+                Optional(d, "dead-letter-exchange"), Optional(d, "dead-letter-routing-key"));
+        }).ToArray();
+        return new(scope, Sort(exchanges), Sort(queues), Sort(bindings), Sort(policies), gaps.Order(StringComparer.Ordinal).ToArray());
+    }
+
+    private static T[] Sort<T>(T[] rows) => rows.OrderBy(x => Wire.Write(x), StringComparer.Ordinal).ToArray();
+    private static bool Flag(JsonElement row, string property) => row.GetProperty(property).GetBoolean();
+    private static string? Optional(JsonElement row, string property) =>
+        row.TryGetProperty(property, out _) ? Value(row, property, true) : null;
+    private static string Value(JsonElement row, string property, bool allowEmpty = false)
+    {
+        var value = row.GetProperty(property).GetString();
+        if (value == null || !allowEmpty && string.IsNullOrWhiteSpace(value) || value.Any(char.IsControl))
+            throw new InvalidDataException("InvalidValue");
+        return value;
+    }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Topology.Core.csproj" />
+    <ProjectReference Include="../poc-disc01/Core/Discovery.Core.csproj" />
+    <PackageReference Include="RabbitMQ.Client" Version="7.2.2" />
+    <Compile Include="*.cs" />
+    <Compile Include="../poc-disc01/Wire.cs" Link="Discovery/Wire.cs" />
+  </ItemGroup>
+</Project>

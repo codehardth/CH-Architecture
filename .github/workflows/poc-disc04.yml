@@ -1,0 +1,54 @@
+name: POC-DISC04 RabbitMQ topology discovery
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/discovery/poc-disc04/**'
+      - 'research/discovery/poc-disc01/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-disc04.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      rabbit:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: disc04
+          RABBITMQ_DEFAULT_PASS: disc04
+        ports:
+          - 5672/tcp
+          - 15672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: research/discovery/poc-disc04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/discovery/poc-disc04/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Replay the policy from captured observations
+        run: dotnet run -c Release --no-build -- --replay
+      - run: python3 verify_cli.py
+      - name: Compare vhost exports and witness deliveries before and after rejection
+        env:
+          DISC04_MANAGEMENT_PORT: ${{ job.services.rabbit.ports[15672] }}
+          DISC04_AMQP: amqp://disc04:disc04@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+        run: dotnet run -c Release --no-build -- --check
