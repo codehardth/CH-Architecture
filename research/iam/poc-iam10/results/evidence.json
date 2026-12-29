@@ -1,0 +1,338 @@
+[
+  {
+    "input": {
+      "actor": "signed",
+      "action": "read",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "signed",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "reader",
+      "action": "read",
+      "expected": 200
+    },
+    "reply": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "reader",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "writer",
+      "action": "read",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "writer",
+      "action": "write",
+      "expected": 200
+    },
+    "reply": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "approver",
+      "action": "read",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "approver",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "south",
+      "action": "read",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "south",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "missing",
+      "action": "read",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "missing",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "invalid",
+      "action": "read",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "invalid",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "other",
+      "action": "read",
+      "expected": 401
+    },
+    "reply": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "other",
+      "action": "write",
+      "expected": 401
+    },
+    "reply": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "alias",
+      "action": "read",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "alias",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "portal",
+      "action": "read",
+      "expected": 200
+    },
+    "reply": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "portal",
+      "action": "write",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "absent",
+      "action": "read",
+      "expected": 401
+    },
+    "reply": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "absent",
+      "action": "write",
+      "expected": 401
+    },
+    "reply": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "finding": "Aligned"
+  },
+  {
+    "input": {
+      "actor": "reader",
+      "action": "login",
+      "expected": 403
+    },
+    "reply": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "finding": "Excess"
+  },
+  {
+    "input": {
+      "actor": "signed",
+      "action": "login",
+      "expected": 403
+    },
+    "reply": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "finding": "Excess"
+  }
+]

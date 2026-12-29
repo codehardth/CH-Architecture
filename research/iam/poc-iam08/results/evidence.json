@@ -1,0 +1,235 @@
+[
+  {
+    "case": "signed",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "reader",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "writer",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "approver",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "south",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "missing",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "invalid",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "other",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "alias",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "portal",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Browser",
+      "reasons": []
+    }
+  },
+  {
+    "case": "missing PKCE",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "RequireS256"
+      ]
+    }
+  },
+  {
+    "case": "plain PKCE",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "RequireS256"
+      ]
+    }
+  },
+  {
+    "case": "http://portal.example.invalid/callback",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "UntrustedRedirect"
+      ]
+    }
+  },
+  {
+    "case": "https://portal.example.invalid/*",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "UntrustedRedirect"
+      ]
+    }
+  },
+  {
+    "case": "https://portal.example.invalid/callback#fragment",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "UntrustedRedirect"
+      ]
+    }
+  },
+  {
+    "case": "https://other.example.invalid/callback",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "UntrustedRedirect"
+      ]
+    }
+  },
+  {
+    "case": "empty redirect",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "MissingRedirect"
+      ]
+    }
+  },
+  {
+    "case": "unknown redirect inventory",
+    "finding": {
+      "verdict": "Review",
+      "type": "Browser",
+      "reasons": []
+    }
+  },
+  {
+    "case": "implicit",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "ImplicitFlow"
+      ]
+    }
+  },
+  {
+    "case": "password",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "PasswordGrant"
+      ]
+    }
+  },
+  {
+    "case": "public service",
+    "finding": {
+      "verdict": "Block",
+      "type": "Browser",
+      "reasons": [
+        "PublicMachine",
+        "MixedFlows"
+      ]
+    }
+  },
+  {
+    "case": "disabled",
+    "finding": {
+      "verdict": "Review",
+      "type": "Browser",
+      "reasons": []
+    }
+  },
+  {
+    "case": "confidential web",
+    "finding": {
+      "verdict": "Pass",
+      "type": "Web",
+      "reasons": []
+    }
+  },
+  {
+    "case": "unknown secret type",
+    "finding": {
+      "verdict": "Review",
+      "type": "Machine",
+      "reasons": []
+    }
+  },
+  {
+    "case": "no client authentication",
+    "finding": {
+      "verdict": "Block",
+      "type": "Machine",
+      "reasons": [
+        "ClientAuthentication"
+      ]
+    }
+  },
+  {
+    "case": "machine callback",
+    "finding": {
+      "verdict": "Block",
+      "type": "Machine",
+      "reasons": [
+        "MachineRedirect"
+      ]
+    }
+  }
+]

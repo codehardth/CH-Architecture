@@ -63,7 +63,7 @@ def run(packet, args):
                        input=json.dumps(packet), text=True, check=True, timeout=90)
 
 
-def verify(home, work, args, setup, consume):
+def verify(home, work, args, setup, consume, *, startup_timeout=180):
     data, clients = setup()
     packet = {"config": copy.deepcopy(data)}
     for client in clients:
@@ -83,7 +83,7 @@ def verify(home, work, args, setup, consume):
                f"--http-port={port}", f"--hostname={base}", "--cache=local"]
     server = subprocess.Popen(command, cwd=work, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        deadline = time.monotonic() + 180
+        deadline = time.monotonic() + startup_timeout
         while time.monotonic() < deadline:
             if server.poll() is not None:
                 raise RuntimeError("Disposable Keycloak failed to start")
@@ -109,7 +109,7 @@ def verify(home, work, args, setup, consume):
             server.wait()
 
 
-def main(setup=configure, consume=None):
+def main(setup=configure, consume=None, *, startup_timeout=180):
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
@@ -137,7 +137,8 @@ def main(setup=configure, consume=None):
         with tarfile.open(archive) as tar:
             tar.extractall(work, filter="data")
         verify(work / f"keycloak-{VERSION}", work, args, setup,
-               consume or (lambda packet, args, port, protocol: run(packet, args)))
+               consume or (lambda packet, args, port, protocol: run(packet, args)),
+               startup_timeout=startup_timeout)
 
 
 if __name__ == "__main__":

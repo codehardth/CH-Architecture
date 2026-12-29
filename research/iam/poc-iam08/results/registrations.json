@@ -1,0 +1,116 @@
+[
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [
+      "https://portal.example.invalid/callback"
+    ],
+    "clientId": "portal",
+    "publicClient": true,
+    "serviceAccountsEnabled": false,
+    "standardFlowEnabled": true,
+    "attributes": {
+      "pkce.code.challenge.method": "S256"
+    }
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "signed",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "reader",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "writer",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "approver",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "south",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "missing",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "invalid",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "other",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  },
+  {
+    "enabled": true,
+    "directAccessGrantsEnabled": false,
+    "implicitFlowEnabled": false,
+    "redirectUris": [],
+    "clientId": "alias",
+    "publicClient": false,
+    "clientAuthenticatorType": "client-secret",
+    "standardFlowEnabled": false,
+    "serviceAccountsEnabled": true
+  }
+]

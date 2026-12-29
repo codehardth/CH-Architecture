@@ -1,0 +1,548 @@
+[
+  {
+    "input": {
+      "name": "exact-limit",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Allow",
+      "expected": 200
+    },
+    "reply": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    }
+  },
+  {
+    "input": {
+      "name": "last-open-hour",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 1,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 9,
+        "frozen": false
+      },
+      "reason": "Allow",
+      "expected": 200
+    },
+    "reply": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    }
+  },
+  {
+    "input": {
+      "name": "over-limit",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10001,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Amount",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    }
+  },
+  {
+    "input": {
+      "name": "zero",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 0,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Amount",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    }
+  },
+  {
+    "input": {
+      "name": "negative",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": -1,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Amount",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    }
+  },
+  {
+    "input": {
+      "name": "different-currency",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "USD",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Currency",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Currency"
+    }
+  },
+  {
+    "input": {
+      "name": "owner",
+      "caller": "approver",
+      "resource": {
+        "owner": "approver",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "SelfApproval",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "SelfApproval"
+    }
+  },
+  {
+    "input": {
+      "name": "other-tenant",
+      "caller": "south",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Tenant",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Tenant"
+    }
+  },
+  {
+    "input": {
+      "name": "other-department",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "billing",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Department",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Department"
+    }
+  },
+  {
+    "input": {
+      "name": "completed",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Paid"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "State",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "State"
+    }
+  },
+  {
+    "input": {
+      "name": "too-early",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 1,
+        "frozen": false
+      },
+      "reason": "Window",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    }
+  },
+  {
+    "input": {
+      "name": "closing-time",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 10,
+        "frozen": false
+      },
+      "reason": "Window",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    }
+  },
+  {
+    "input": {
+      "name": "freeze",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 5,
+        "frozen": true
+      },
+      "reason": "Window",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    }
+  },
+  {
+    "input": {
+      "name": "unknown-time",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": null,
+        "frozen": false
+      },
+      "reason": "MissingEnvironment",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingEnvironment"
+    }
+  },
+  {
+    "input": {
+      "name": "unknown-freeze",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": null
+      },
+      "reason": "MissingEnvironment",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingEnvironment"
+    }
+  },
+  {
+    "input": {
+      "name": "no-department",
+      "caller": "missing",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "MissingSubject",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingSubject"
+    }
+  },
+  {
+    "input": {
+      "name": "malformed-limit",
+      "caller": "invalid",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "MissingSubject",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingSubject"
+    }
+  },
+  {
+    "input": {
+      "name": "missing-owner",
+      "caller": "approver",
+      "resource": {
+        "owner": null,
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "MissingResource",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    }
+  },
+  {
+    "input": {
+      "name": "missing-amount",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": null,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "MissingResource",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    }
+  },
+  {
+    "input": {
+      "name": "missing-tenant",
+      "caller": "approver",
+      "resource": {
+        "owner": "requester",
+        "tenant": null,
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "MissingResource",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    }
+  },
+  {
+    "input": {
+      "name": "no-grant",
+      "caller": "writer",
+      "resource": {
+        "owner": "requester",
+        "tenant": "north",
+        "department": "shipping",
+        "amount": 10000,
+        "currency": "THB",
+        "state": "Pending"
+      },
+      "environment": {
+        "hourUtc": 2,
+        "frozen": false
+      },
+      "reason": "Permission",
+      "expected": 403
+    },
+    "reply": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    }
+  }
+]
