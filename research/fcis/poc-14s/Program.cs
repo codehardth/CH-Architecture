@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Policy = CH.Architecture;
 using PureContracts;
 
+const int MaxDepth = 1000;
 if (args.Length != 1) { Console.Error.WriteLine("Expected solution.json"); return 2; }
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 {
@@ -19,6 +20,8 @@ try
 {
     var input = JsonSerializer.Deserialize<Solution>(File.ReadAllText(args[0]), json) ?? throw new InvalidDataException("No solution");
     var workspace = new Workspace(Path.GetDirectoryName(Path.GetFullPath(args[0]))!, input.Projects);
+    if (workspace.Sources.SelectMany(c => c.SyntaxTrees).FirstOrDefault(t => Depth(t.GetRoot()) > MaxDepth) is { } deep)
+        throw new InvalidDataException($"{Path.GetRelativePath(workspace.Root, deep.FilePath)}: nested more than {MaxDepth} levels deep");
     var (declarations, problems) = Discovery.Find(workspace, input.Attributes);
     if (problems.Length > 0) throw new InvalidDataException(string.Join("; ", problems));
 
@@ -60,6 +63,8 @@ try
         var walk = new Walk(workspace, bodies, findings);
         // An automatic getter has no operations, so there is nothing to walk.
         if (bodies.TryGetValue(declaration.Member, out var body)) walk.Start(body, [marked]);
+        var open = walk.Gaps.Select(g => new Gap("", "not followed: " + g.Why, g.Site, [])).ToList();
+        if (body == null && Doubt(declaration.Member) is { } doubt) open.Add(new("", "not followed: " + doubt, declaration.Site, []));
         // Shortest path first. The walk visits operations in evaluation order, which breaks ties.
         var effects = walk.Effects.Select((e, i) => (e, i)).OrderBy(x => x.e.Path.Length).ThenBy(x => x.i).Select(x => x.e)
             .DistinctBy(e => (e.Category, e.Path[^1].Site)).ToArray();
@@ -67,7 +72,6 @@ try
         var delegates = walk.DelegateCalls.ToLookup(c => workspace.At(c.Key.Syntax), c => c.Value);
         var lambdas = walk.RanLambdas.Select(workspace.At).ToHashSet();
 
-        var open = new List<Gap>();
         var aside = new List<SetAside>();
         foreach (var issue in graph.Trace(declaration.Member).Issues)
         {
@@ -78,7 +82,7 @@ try
             var reason =
                 sources.Length > 0 && sources.All(d => inert.Contains(d.Location.SourceTree!, d.Location.SourceSpan)) ? "reference never runs"
                 : finding.Detail == "Deferred lambda body" && bodies.Count > 0 && LambdaAt(site) is { } lambda && inert.Contains(lambda) ? "lambda never runs"
-                : !walk.Complete ? null
+                : walk.Gaps.Count > 0 ? null
                 : finding.Detail == "Deferred lambda body" && lambdas.Contains(site) ? "lambda followed at its call"
                 : finding.Id == "FC012U" && finding.Detail.StartsWith("Runtime dispatch", StringComparison.Ordinal) &&
                     delegates[site].Any() && delegates[site].All(known => known) ? "every caller passes a known target" : null;
@@ -87,6 +91,10 @@ try
         }
         return new(declaration.Member, declaration.Marker, declaration.Site, Assessment.Decide(true, effects.Length, open.Count).ToString(), effects, [.. open], [.. aside]);
     }
+
+    // An automatic getter only returns its storage. For a static property that storage is shared.
+    string? Doubt(string member) => workspace.Sources.SelectMany(c => Discovery.Methods(c)).FirstOrDefault(m => Discovery.Key(m) == member)?.AssociatedSymbol
+        is not IPropertySymbol property || !Walk.IsAutomatic(property) ? "no readable body" : Walk.StaticState(property) ? "static property" : null;
 
     SyntaxNode? LambdaAt(Site site) => workspace.Sources.SelectMany(c => c.SyntaxTrees).SelectMany(t => t.GetRoot().DescendantNodes())
         .OfType<AnonymousFunctionExpressionSyntax>().FirstOrDefault(l => workspace.At(l) == site);
@@ -97,9 +105,23 @@ catch (Exception e) when (e is IOException or InvalidDataException or JsonExcept
     return 2;
 }
 
+// The index and the walk are recursive. A stack overflow would end the process without a report.
+static int Depth(SyntaxNode root)
+{
+    var deepest = 0;
+    var pending = new Stack<(SyntaxNode Node, int Depth)>([(root, 1)]);
+    while (pending.TryPop(out var item))
+    {
+        deepest = Math.Max(deepest, item.Depth);
+        foreach (var child in item.Node.ChildNodes()) pending.Push((child, item.Depth + 1));
+    }
+    return deepest;
+}
+
 static Dictionary<string, Body> Bodies(Workspace workspace)
 {
     var bodies = new Dictionary<string, Body>();
+    var shared = new HashSet<string>();
     foreach (var compilation in workspace.Sources)
         foreach (var tree in compilation.SyntaxTrees)
         {
@@ -113,9 +135,11 @@ static Dictionary<string, Body> Bodies(Workspace workspace)
                     _ => null
                 };
                 if (symbol != null && (model.GetOperation(node) ?? (node is ArrowExpressionClauseSyntax e ? model.GetOperation(e.Expression) : null)) is { } operation)
-                    bodies.TryAdd(Discovery.Key(symbol), new(symbol, operation, node));
+                    if (!bodies.TryAdd(Discovery.Key(symbol), new(symbol, operation, node))) shared.Add(Discovery.Key(symbol));
             }
         }
+    // File-local types can share an id. Reading either body could describe the other one.
+    foreach (var key in shared) bodies.Remove(key);
     return bodies;
 }
 

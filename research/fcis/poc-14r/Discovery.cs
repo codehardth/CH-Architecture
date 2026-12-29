@@ -67,7 +67,7 @@ static class Discovery
     static bool Platform(INamedTypeSymbol type) =>
         Markers.IsFramework(type.ContainingAssembly.Identity.Name, Of(type).Token, type.Locations.All(l => l.IsInMetadata));
 
-    static IEnumerable<IMethodSymbol> Methods(CSharpCompilation compilation)
+    public static IEnumerable<IMethodSymbol> Methods(CSharpCompilation compilation)
     {
         var pending = new Stack<INamespaceOrTypeSymbol>([compilation.Assembly.GlobalNamespace]);
         while (pending.TryPop(out var container))

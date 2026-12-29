@@ -10,14 +10,16 @@ Does a method marked `[Pure]` keep its promise? [POC-14R](../poc-14r/README.md) 
 | Verdict | Condition |
 |---|---|
 | Violation | The walk reached a forbidden operation or a write that the caller can observe. The report starts at the marker and lists each call with its source location. The shortest path comes first. |
-| Unverified | Nothing was confirmed, and at least one policy finding remains open. A missing body also ends here. |
-| Verified | Nothing was confirmed, and every policy finding is absent or set aside with a recorded reason. |
+| Unverified | Nothing was confirmed, and a policy finding remains open or some code was not followed. A missing body also ends here. |
+| Verified | Nothing was confirmed, the walk followed all code it reached, and every policy finding is absent or set aside with a recorded reason. |
 
 A finding is set aside in two situations. The reference can never run, as in `nameof(DateTime.UtcNow)` or a method group in a local that nobody reads. Or the walk followed the complete call and knew the target at every visit to a delegate. The policy diagnostic stays in the report either way.
 
+**Silence is not proof.** The policy trace has blind spots, such as static automatic properties, `new T()`, tuple equality and the `Add` calls behind a collection expression. The walk accepts a fixed list of operations. Anything else becomes a gap with a location, and one gap withholds Verified.
+
 ## Results
 
-All 70 labeled contracts match: 15 verified, 32 violations and 23 unverified.
+All 104 labeled contracts match: 17 verified, 37 violations and 50 unverified. Each label names the open findings, the ones set aside, the first effect and every call before it. Many fixtures come from an independent review that looked for wrong verdicts.
 
 | Roadmap case | Verdict | First violation |
 |---|---|---|
@@ -49,10 +51,10 @@ python3 -B verify.py
 An unverified method can still be impure. The walk leaves these cases open rather than guess:
 
 - Code in an iterator or a lazy query, such as a lambda in `Select`. It runs when somebody enumerates the result.
-- Static and instance initializers, overridable calls, delegates in fields, delegates that capture variables and compiler-generated calls such as `Dispose`.
-- A write to an object that the method created itself. Strict policy reports `FC012`, but the caller cannot see the change. The probe keeps the finding and does not call it a violation.
-- Statements the compiler proves unreachable, and calls to a `[Conditional]` method whose symbol is not defined.
+- Initializers that do more than hold plain values, static constructors, overridable calls, delegates in fields, delegates that capture variables and compiler-generated calls such as `Dispose`.
+- A write to an object that the method created itself, or to a copy of a struct. Strict policy reports `FC012`, but the caller cannot see the change. The probe keeps the finding and does not call it a violation.
+- Operands and statements that a constant rules out, and calls to a `[Conditional]` method whose symbol is not defined.
 
-A violation covers every operation that Strict forbids when it executes, including `System.Threading` and `System.Reflection` members that may be harmless in context. A conditional path counts, because some input reaches it. The receiver of an instance method is an input, so reading its state is allowed.
+A violation covers every operation that Strict forbids when it executes, including `System.Threading` and `System.Reflection` members that may be harmless in context. A conditional path counts, because some input reaches it. The receiver of an instance method is an input, so reading its state is allowed. Elements of a mutable argument are inputs too. Verified does not cover exceptions, termination or a second thread that changes an argument during the call.
 
-The private 14H sample with its 682 protected findings was not replayed here. All fixtures are synthetic, so there is no estimate of false positives or missed violations on real code. Overall accuracy, unmarked methods (14U) and markers across DLL builds (14T) remain open. Nothing in the Product changes.
+The private 14H sample with its 682 protected findings was not replayed here. All fixtures are synthetic, so there is no estimate of false positives or missed violations on real code. A source file nested more than 1,000 levels deep stops the run with exit code 2, because the shared call index is recursive. Overall accuracy, unmarked methods (14U) and markers across DLL builds (14T) remain open. Nothing in the Product changes.
