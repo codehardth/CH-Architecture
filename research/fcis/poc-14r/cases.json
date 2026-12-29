@@ -1,0 +1,42 @@
+[
+  { "name": "default", "attributes": [], "projects": [
+    { "name": "Shop", "files": ["fixtures/Default.cs", "fixtures/Usings.cs"] } ] },
+  { "name": "configured", "attributes": ["System.Diagnostics.Contracts.PureAttribute", "JetBrains.Annotations.PureAttribute", "MyCompany.Domain.PureAttribute"], "projects": [
+    { "name": "JetBrains.Annotations", "files": ["fixtures/MarkerAnnotations.cs"] },
+    { "name": "MyCompany.Domain", "files": ["fixtures/MarkerDomain.cs"] },
+    { "name": "Shop", "files": ["fixtures/Custom.cs"], "references": ["JetBrains.Annotations", "MyCompany.Domain"] } ] },
+  { "name": "unconfigured", "attributes": [], "projects": [
+    { "name": "JetBrains.Annotations", "files": ["fixtures/MarkerAnnotations.cs"] },
+    { "name": "MyCompany.Domain", "files": ["fixtures/MarkerDomain.cs"] },
+    { "name": "Shop", "files": ["fixtures/Unconfigured.cs"], "references": ["JetBrains.Annotations", "MyCompany.Domain"] } ] },
+  { "name": "ambiguous", "attributes": ["MyCompany.Domain.PureAttribute"], "projects": [
+    { "name": "Left", "files": ["fixtures/MarkerDomain.cs"] },
+    { "name": "Right", "files": ["fixtures/MarkerDomain.cs"] },
+    { "name": "Shop", "files": ["fixtures/Ambiguous.cs"], "references": ["Left", "Right"], "aliases": { "Left": "left", "Right": "right" } } ] },
+  { "name": "pinned", "attributes": ["MyCompany.Domain.PureAttribute, Left"], "projects": [
+    { "name": "Left", "files": ["fixtures/MarkerDomain.cs"] },
+    { "name": "Right", "files": ["fixtures/MarkerDomain.cs"] },
+    { "name": "Shop", "files": ["fixtures/Pinned.cs"], "references": ["Left", "Right"], "aliases": { "Left": "left", "Right": "right" } } ] },
+  { "name": "ambiguous-across-projects", "attributes": ["MyCompany.Domain.PureAttribute"], "projects": [
+    { "name": "Left", "files": ["fixtures/MarkerDomain.cs"], "opaque": true },
+    { "name": "Right", "files": ["fixtures/MarkerDomain.cs"], "opaque": true },
+    { "name": "Shop.One", "files": ["fixtures/OneSide.cs"], "references": ["Left"] },
+    { "name": "Shop.Other", "files": ["fixtures/OtherSide.cs"], "references": ["Right"] } ] },
+  { "name": "ambiguous-keys", "attributes": ["MyCompany.Domain.PureAttribute, Rules"], "projects": [
+    { "name": "Left", "assemblyName": "Rules", "key": "002400000480000094000000060200000024000052534131000400000100010067c81598862272f4504fcba2c1b9b858ac59b789685f631fd2518b44229f1ee8a83d10910ee8d59aca7a37c991a9dab98ef8e500bb67734b6f16c9f3d93f57c5726d9ef77e8f9734072bebb7e94e5e300c4f82cbbc2aba7e65df8e8e5a59fae12ca37e3bfe1d8dbdc4a5b64f28adac1fd1c8b82d07b9ba9a010ea500c5119ded", "files": ["fixtures/MarkerDomain.cs"], "opaque": true },
+    { "name": "Right", "assemblyName": "Rules", "files": ["fixtures/MarkerDomain.cs"], "opaque": true },
+    { "name": "Shop.One", "files": ["fixtures/OneSide.cs"], "references": ["Left"] },
+    { "name": "Shop.Other", "files": ["fixtures/OtherSide.cs"], "references": ["Right"] } ] },
+  { "name": "hidden-copy", "attributes": ["MyCompany.Domain.PureAttribute"], "projects": [
+    { "name": "Left", "files": ["fixtures/MarkerDomain.cs"], "opaque": true },
+    { "name": "Vendor", "files": ["fixtures/MarkerHidden.cs"], "opaque": true },
+    { "name": "Shop", "files": ["fixtures/Visible.cs"], "references": ["Left", "Vendor"] } ] },
+  { "name": "shadow", "attributes": ["System.Diagnostics.Contracts.PureAttribute"], "projects": [
+    { "name": "Shop", "files": ["fixtures/Shadow.cs", "fixtures/MarkerFramework.cs"] } ] },
+  { "name": "impostor", "attributes": ["System.Diagnostics.Contracts.PureAttribute"], "projects": [
+    { "name": "Copy", "assemblyName": "System.Diagnostics.Contracts", "files": ["fixtures/MarkerFramework.cs"], "opaque": true },
+    { "name": "Shop", "files": ["fixtures/Impostor.cs"], "references": ["Copy"], "aliases": { "Copy": "copy" } } ] },
+  { "name": "pinned-polyfill", "attributes": ["System.Diagnostics.Contracts.PureAttribute, Polyfill"], "projects": [
+    { "name": "Polyfill", "files": ["fixtures/MarkerFramework.cs"], "opaque": true },
+    { "name": "Shop", "files": ["fixtures/Polyfill.cs"], "references": ["Polyfill"], "aliases": { "Polyfill": "copy" } } ] }
+]
