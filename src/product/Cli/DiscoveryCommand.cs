@@ -124,6 +124,8 @@ internal static class DiscoveryCommand
     private static (Relation[], Candidate[]) Rank(Inventory inventory, Policy? policy)
     {
         var owners = inventory.Edges.ToLookup(e => e.Child, e => e.Owner);
+        // A type that holds itself is a cycle, which stays unresolved. It is no second owner.
+        int Others(string type) => owners[type].Where(o => o != type).Distinct().Count();
         var signals = inventory.Types.ToDictionary(t => t.Type, t =>
         {
             var kinds = t.Evidence.Select(f => f.Kind).ToHashSet();
@@ -131,7 +133,7 @@ internal static class DiscoveryCommand
                 kinds.Contains("transition"), kinds.Contains("mapping"), kinds.Contains("value-marker"),
                 kinds.Contains("declared"), kinds.Contains("convention"), kinds.Contains("contract"),
                 kinds.Contains("repository"), kinds.Contains("save"),
-                false, owners[t.Type].Distinct().Count(), false);
+                false, Others(t.Type), false);
         });
         var edges = Relations(inventory.Edges, signals);
         var incoming = edges.ToLookup(e => e.Child);

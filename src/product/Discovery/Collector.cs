@@ -117,21 +117,15 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
             foreach (var syntax in tree.GetRoot(cancel).DescendantNodes())
             {
                 cancel.ThrowIfCancellationRequested();
-                if (syntax is MethodDeclarationSyntax method &&
-                    model.GetDeclaredSymbol(method, cancel) is { ContainingType.TypeKind: TypeKind.Interface } contract)
-                {
-                    Save(contract, "contract", method.Identifier.GetLocation());
-                    // Add is too common to stand alone. Require the repository naming convention on the interface.
-                    if (contract is { Name: "Add" or "AddAsync" or "SaveAsync", ContainingType.Name: ['I', _, ..] name } &&
-                        name.EndsWith("Repository", StringComparison.Ordinal))
-                        Stored(contract, "repository", method.Identifier.GetLocation());
-                }
+                if (syntax is InterfaceDeclarationSyntax store) Contracts(model.GetDeclaredSymbol(store, cancel)!, store);
                 if (fields.Count != 0 && syntax is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax &&
                     model.GetOperation(syntax, cancel) is IFieldReferenceOperation field) Observe(field);
                 if (syntax is InvocationExpressionSyntax invocation &&
                     model.GetOperation(invocation, cancel) is IInvocationOperation call &&
                     call.Arguments.Any(a => a.Parameter?.Ordinal == 0 && !a.IsImplicit && a.Value.ConstantValue is not { HasValue: true, Value: null }))
-                    Save(call.TargetMethod, "save", invocation.GetLocation());
+                    if (call.TargetMethod is { Name: "Save", IsStatic: false, Parameters: [var saved, ..] } &&
+                        types.TryGetValue(saved.Type, out var known))
+                        known.Add(At("save", Name(call.TargetMethod), invocation.GetLocation()));
                 if (syntax is not (AssignmentExpressionSyntax or PostfixUnaryExpressionSyntax or PrefixUnaryExpressionSyntax)) continue;
                 var target = model.GetOperation(syntax, cancel) switch
                 {
@@ -160,14 +154,29 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
             .OrderBy(t => t.Type, StringComparer.Ordinal).ToArray(), Edges(), digest);
     }
 
-    private void Save(IMethodSymbol method, string kind, Location site)
+    // Read the members an interface declares here and those it inherits, such as IOrderRepository : IRepository<Order>.
+    private void Contracts(INamedTypeSymbol store, InterfaceDeclarationSyntax syntax)
     {
-        if (method.Name == "Save") Stored(method, kind, site);
+        foreach (var method in syntax.Members.OfType<MethodDeclarationSyntax>())
+            if (store.GetMembers(method.Identifier.ValueText).OfType<IMethodSymbol>().FirstOrDefault(m =>
+                m.DeclaringSyntaxReferences.Any(r => r.Span == method.Span && r.SyntaxTree == method.SyntaxTree)) is { } own)
+                Contract(own, store, method.Identifier.GetLocation());
+        // A partial interface inherits its members once.
+        if (store.DeclaringSyntaxReferences[0] is var first && (first.SyntaxTree != syntax.SyntaxTree || first.Span != syntax.Span)) return;
+        foreach (var method in store.AllInterfaces.Where(i => i.IsGenericType).SelectMany(i => i.GetMembers()).OfType<IMethodSymbol>())
+            Contract(method, store, syntax.Identifier.GetLocation());
     }
 
-    private void Stored(IMethodSymbol method, string kind, Location site)
+    private void Contract(IMethodSymbol method, INamedTypeSymbol store, Location site)
     {
-        if (method is { IsStatic: false, Parameters: [var first, ..] } &&
-            types.TryGetValue(first.Type, out var facts)) facts.Add(At(kind, Name(method), site));
+        if (Lifecycle(method, store) is { } kind && types.TryGetValue(method.Parameters[0].Type, out var facts))
+            facts.Add(At(kind, Name(method), site));
     }
+
+    // Save stands alone. Add is too common, so it needs the repository naming convention on the interface.
+    private static string? Lifecycle(IMethodSymbol method, INamedTypeSymbol store) => method is not
+        { IsStatic: false, DeclaredAccessibility: Accessibility.Public, Parameters: [{ RefKind: RefKind.None }, ..] } ? null
+        : method.Name == "Save" ? "contract"
+        : method.Name is "Add" or "AddAsync" or "SaveAsync" && store.Name is ['I', >= 'A' and <= 'Z', ..] &&
+            store.Name.EndsWith("Repository", StringComparison.Ordinal) ? "repository" : null;
 }

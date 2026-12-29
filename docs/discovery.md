@@ -32,7 +32,7 @@ ddd:
 
 Roslyn compares original definitions through inherited interfaces and base classes, including referenced assemblies. Specify open generic arity and a simple assembly name when needed. A missing or ambiguous marker prevents selection until resolved. The optional settings supply evidence only. They do not grant a purity exception.
 
-A lifecycle contract also supports a root. `Save` counts on any interface. `Add`, `AddAsync` and `SaveAsync` count only on an interface named `I…Repository`, because those names are too common elsewhere. The type must be the first parameter. Both contracts must be declared in the selected project. A generic `IRepository<T>` does not name the type, so it supplies no evidence.
+A lifecycle contract also supports a root. `Save` counts on any interface. `Add`, `AddAsync` and `SaveAsync` count only on an interface named `I…Repository`, because those names are too common elsewhere. The type must be the first parameter. Both contracts must be declared in the selected project. An interface such as `IOrderRepository : IRepository<Order>` also counts, because it names the type. An open `IRepository<T>` supplies no evidence by itself. A class that implements such a contract and keeps the type in a list is storage, not an owner.
 
 Each kind of evidence appears separately.
 
@@ -41,13 +41,13 @@ Each kind of evidence appears separately.
 | `declared`, `convention` | A configured marker or a conventional one |
 | `inherits` | Each base class. An unrecognized base shows which name to configure as a marker |
 | `identity` | A local or inherited Id property |
-| `transition` | An instance method that changes the current instance |
+| `transition` | An instance method declared in the type itself that changes the current instance. Changes made by a base class do not count |
 | `contract`, `repository` | A Save contract, or a method on an `I…Repository` interface |
 | `save` | A call that passes the type to Save |
 
-`reasons` states what supports the root status and what was not observed. A type with a marker alone stays a Candidate, and its reasons list the missing evidence. Check whether the marker was added for a technical purpose, such as a log or an attachment.
+`reasons` states what supports the root status and what was not observed. A type with a marker alone stays Candidate or Declared, and its reasons list the missing evidence. Check whether the marker was added for a technical purpose, such as a log or an attachment.
 
-`scope.analyzed` names the project that supplied the evidence. `scope.notAnalyzed` lists its direct project references. They can supply marker types, but their classes and repositories are not candidates. Run discovery on each of them separately. Projects that refer to the selected one are not listed.
+`scope.analyzed` names the project that supplied the evidence. `scope.notAnalyzed` lists its direct project references. Marker types can come from any referenced assembly, including an indirect one that is not listed. Classes and repositories in those projects are not read. Run discovery on each of them separately. Projects that refer to the selected one are not listed either.
 
 **C · Ownership.** Follow each private readonly BCL List field to its element type. A fresh field and a fresh child added directly or via a single-use local support a proposed edge. A simple static factory must return a new instance. The report distinguishes AsReadOnly views and shallow array copies. Borrowed elements, aliases, replacement, unknown uses and multiple possible collections stay unresolved. A local allocated outside a loop or callback may be reused on every insertion. The tool leaves that case unresolved too.
 

@@ -42,6 +42,7 @@ public static partial class Engine
             (s.Owners > 0 && marked, held + ", but it has its own root marker."),
             (s.Owners > 0 && (stored || s.Save), held + ", but it is saved on its own."),
             (s.UnresolvedOwnership, "An ownership relationship is unresolved."),
+            (s.ValueMarker, "A value object marker competes with any entity evidence."),
             (s.Declared, "A marker configured in the policy identifies it."),
             (s.Convention && !s.Declared, "A conventional marker identifies it."),
             (s.Identity || s.Transition || stored, "Observed " + Listed(s.Identity, s.Transition, stored) + "."),
@@ -53,7 +54,7 @@ public static partial class Engine
     private static string Listed(bool identity, bool transition, bool contract)
     {
         ImmutableArray<(bool Applies, string Text)> kinds =
-            [(identity, "identity"), (transition, "state transition"), (contract, "save or repository contract")];
+            [(identity, "identity"), (transition, "own state transition"), (contract, "save or repository contract")];
         return string.Join(", ", kinds.Where(k => k.Applies).Select(k => k.Text));
     }
 }

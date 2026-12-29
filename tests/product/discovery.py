@@ -129,6 +129,29 @@ public sealed class AccessLog : IAggregateRoot {}
 public abstract class Keyed<T> { public T Id { get; protected set; } }
 public sealed class Ticket : Keyed<int> { public bool Open { get; private set; } public void Close() => Open = false; }
 public interface ITicketRepository { void Add(Ticket ticket); }
+public interface IStore<T> { Task AddAsync(T item); }
+public sealed class Parcel { public int Id { get; } public bool Sent { get; private set; } public void Send() => Sent = true; }
+public partial interface IParcelRepository : IStore<Parcel> {}
+public partial interface IParcelRepository {}
+public sealed class MemoryParcels : IParcelRepository {
+    private readonly List<Parcel> parcels = new();
+    public Task AddAsync(Parcel item) { parcels.Add(item); return Task.CompletedTask; }
+}
+public sealed class Loose { public int Id { get; } }
+public interface ILooseRepository { private void Add(Loose loose) {} }
+public interface IOutRepository { void Add(out Loose loose); }
+public interface InventoryRepository { void Add(Loose loose); }
+public abstract class Counted { public int Id { get; } public int Total { get; private set; } public void Count() => Total++; }
+public sealed class Tally : Counted {}
+public interface ITallyRepository { void Add(Tally tally); }
+public sealed class Branch {
+    public int Id { get; }
+    private readonly List<Branch> branches = new();
+    public void Grow() => branches.Add(new Branch());
+}
+public interface IBranchRepository { void Add(Branch branch); }
+public sealed class Price : IValueObject { public int Id { get; } public int Total { get; private set; } public void Raise() => Total++; }
+public interface IPriceRepository { void Add(Price price); }
 """
 
 SETTINGS = """ddd:
@@ -241,8 +264,18 @@ public abstract class Base<T,U> {}
     assert "saved on its own" in reasons["Shop.Lifecycle.Answer"] and "own root marker" in reasons["Shop.Item"]
     assert "More than one type" in reasons["Shop.Shared"] and "unresolved" in reasons["Shop.Entry"]
     assert reasons["Shop.Lifecycle.AccessLog"] == ("A conventional marker identifies it. "
-        "Not observed: identity, state transition, save or repository contract.")
-    assert reasons["Shop.Lifecycle.Job"] == "Observed identity, state transition. Not observed: save or repository contract."
+        "Not observed: identity, own state transition, save or repository contract.")
+    assert reasons["Shop.Lifecycle.Job"] == "Observed identity, own state transition. Not observed: save or repository contract."
+    # An inherited generic contract names the type. The class behind it is storage and owns nothing.
+    assert life("Parcel") == ("Inferred", 4, {"identity", "transition", "repository"})
+    assert sum(f["kind"] == "repository" for f in rows["Shop.Lifecycle.Parcel"]["evidence"]) == 1
+    assert not any(e["field"] == "parcels" for e in report["ownership"])
+    assert life("Loose") == ("Uncertain", 2, {"identity"})
+    assert life("Tally")[0] == "Uncertain" and "Not observed: own state transition" in reasons["Shop.Lifecycle.Tally"]
+    branch = rows["Shop.Lifecycle.Branch"]
+    assert branch["rootStatus"] == "Uncertain" and not branch["selectable"] and "Another type" not in " ".join(branch["reasons"])
+    price = rows["Shop.Lifecycle.Price"]
+    assert price["classification"] == "Review" and "value object marker" in reasons["Shop.Lifecycle.Price"]
     assert any(f["kind"] == "inherits" and f["detail"] == "Contracts::Contracts.Base<int>"
                for f in rows["Shop.Payment"]["evidence"])
     assert report["scope"] == {"analyzed": [project], "notAnalyzed": ["Contracts/Contracts.csproj", "Other/Other.csproj"]}
@@ -278,6 +311,11 @@ public abstract class Base<T,U> {}
     assert discover("--entity", "Shop.Money", code=2)["code"] == "DISC002"
     assert policy.read_bytes() == original.encode()
     markup = cli("discover", "--project", project, *select, "--format", "html")
+    visible = markup.split('<script type="application/json"')[0]
+    assert "Referenced but not analyzed <code>Contracts/Contracts.csproj, Other/Other.csproj" in visible
+    assert "it is saved on its own." in visible
+    text = cli("discover", "--project", project)
+    assert "Not analyzed Contracts/Contracts.csproj, Other/Other.csproj" in text and "it is saved on its own." in text
     assert markup.isascii() and "<img" not in markup and markup.count("</script>") == 2
     assert json.loads(markup.split('id="report-data">')[1].split("</script>")[0]) == preview
     if demo:

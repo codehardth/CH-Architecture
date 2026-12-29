@@ -11,13 +11,16 @@ internal sealed partial class Reader
 
     private void Fields(INamedTypeSymbol owner)
     {
+        // An in-memory repository stores aggregates. It does not own them.
+        var stored = owner.AllInterfaces.SelectMany(i => i.AllInterfaces.Prepend(i).SelectMany(p => p.GetMembers())
+            .OfType<IMethodSymbol>().Where(m => Lifecycle(m, i) != null).Select(m => m.Parameters[0].Type)).ToHashSet(SymbolEqualityComparer.Default);
         foreach (var field in owner.GetMembers().OfType<IFieldSymbol>())
         {
             if (field is not { IsReadOnly: true, IsStatic: false, DeclaredAccessibility: Accessibility.Private,
                     Type: INamedTypeSymbol { TypeArguments: [INamedTypeSymbol child] } list } ||
                 !Same(list.OriginalDefinition, compilation.GetTypeByMetadataName("System.Collections.Generic.List`1")) ||
                 list.ContainingAssembly.Name is not ("System.Collections" or "System.Private.CoreLib" or "mscorlib") ||
-                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class ||
+                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class || stored.Contains(child) ||
                 field.DeclaringSyntaxReferences.SingleOrDefault()?.GetSyntax(cancel) is not VariableDeclaratorSyntax v) continue;
             var fresh = v.Initializer?.Value is { } value && compilation.GetSemanticModel(v.SyntaxTree)
                 .GetOperation(value, cancel) is IObjectCreationOperation { Initializer: null, Arguments: [] }
