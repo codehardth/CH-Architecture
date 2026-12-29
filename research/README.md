@@ -167,6 +167,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DISC06 · Conventions and exceptions](discovery/poc-disc06/README.md) | Can defaults and scoped approvals resolve HTTP and messaging requirements without relying on file order? | .NET 10.0.405 + YamlDotNet 18.1.2 + Python 3.12 | [20 snapshots](discovery/poc-disc06/results/outcomes.md) · [Decision traces](discovery/poc-disc06/results/evidence.json) |
 | [POC-DISC07 · Cross-source architecture matching](discovery/poc-disc07/README.md) | Can matching preserve missing facts and distinguish same-name roles or unreachable queues? | .NET 10.0.405 + Python 3.12 + YamlDotNet 18.1.2 | [24 comparisons](discovery/poc-disc07/results/outcomes.md) · [Evidence](discovery/poc-disc07/results/evidence.json) |
 | [POC-DISC08 · Architecture snapshot and drift detection](discovery/poc-disc08/README.md) | Can an incomplete inventory avoid reporting a false removal? | .NET 10.0.405 + Python 3.12 | [19 comparisons](discovery/poc-disc08/results/outcomes.md) · [Evidence](discovery/poc-disc08/results/evidence.json) |
+| [POC-DISC09 · OPA comparison](discovery/poc-disc09/README.md) | Do OPA and the CH resolver agree, and which mistakes does each one catch? | .NET 10.0.405 + OPA 1.23.3 + Python 3.12 | [4,080 cases](discovery/poc-disc09/results/agreement.md) · [Same mistakes](discovery/poc-disc09/results/faults.md) |
 
 ## IAM
 
