@@ -38,7 +38,7 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 |---|---|
 | `self-write` | A field or automatic property that the class declares, on its own instance |
 | `inherited-write` | The same kind of storage in a base class of the same project, on its own instance |
-| `own-member-write` | The same instance, but not proven to be plain storage: a virtual or custom setter, a partial or `ref` property, a member of a struct field, a captured constructor parameter, a base class in another project, a lambda that can run later, or `+=` with an operator from another project |
+| `own-member-write` | The same instance, but not proven to be plain storage: a virtual or custom setter, a partial or `ref` property, a member of a struct field, a captured constructor parameter, a base class in another project, a lambda that can run later, or `+=` or `++` with an operator or conversion from another project |
 | `member-object-write` | An object that this instance refers to. It can be a child or another aggregate. A C# 14 instance operator such as `wallet += 1` also changes that object |
 | `other-object-write` | A parameter, a local object or another instance |
 | `static-write` | Static state, or an object reached through it |
@@ -46,7 +46,7 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 The category describes the target and changes no verdict. Naming a base class in the policy does not cover classes that inherit from it. Under Pragmatic, some writes change after an upgrade from v0.1.0-preview.1. A baseline shows each as one resolved and one added finding:
 
 - An `inherited-write` moves from `FC012` to `FC012M`.
-- A write to the entity's own partial property, and `+=` or `++` with an instance operator or with an operator from an unanalyzed project, move from `FC012M` to `FC012`. They could change more than the entity, so they block again.
+- `+=` or `++` with a C# 14 instance operator, or with an operator or implicit conversion from an unanalyzed project, moves from `FC012M` to `FC012`. It could change more than the entity, so it blocks again. Operators on framework value types such as `DateTimeOffset` are not affected.
 
 <a id="clock-read"></a>
 ## FC012 clock reads
