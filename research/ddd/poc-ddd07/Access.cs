@@ -23,7 +23,7 @@ internal sealed partial class Collections
                 while (parent != null && parent is not IConditionalAccessOperation) parent = parent.Parent;
                 return parent is IConditionalAccessOperation conditional ? Follow(conditional.Operation) : null;
             case ILocalReferenceOperation local:
-                var origin = Follow(Initializer(local, false, out var unstable));
+                var origin = Follow(Initializer(local, out var unstable));
                 return unstable && origin != null ? origin with { Unstable = true } : origin;
             case IFieldReferenceOperation field when fields.TryGetValue(field.Field, out var link):
                 return new(link, "live-list", Current(field.Instance));

@@ -40,6 +40,8 @@ def score(report, labels):
             else:
                 yield "miss" if row["role"] == "root" else "trueNegative"
 
+    # The runner accepts a reviewed boundary only for an owner that discovery proposes as a root.
+    known = {r["type"] for r in report["rootReviews"] if r["status"] != "Uncertain"}
     approved = []
 
     def ownership():
@@ -53,7 +55,7 @@ def score(report, labels):
             if row["role"] == "unknown":
                 yield "unlabeled"
             elif edge["role"] == "Child":
-                if owned:
+                if owned and link["owner"] in known:
                     approved.append(link)
                 yield "correct" if owned else "falsePositive"
             else:

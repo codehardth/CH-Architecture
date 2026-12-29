@@ -19,7 +19,7 @@ public static class Boundaries
         var shared = sites.Any(s => s.Kind == "collection" && s.Link.Child == link.Child &&
             s.Link != link);
         var owned = !shared && link.Owner != link.Child && Has("allocated") && Has("created") &&
-            Has("added") && !Has("unknown-origin") && !Has("unknown-storage");
+            (Has("added") || Has("populated")) && !Has("unknown-origin") && !Has("unknown-storage");
         var path = owned && Has("mapping") && Has("root-save") && !Has("child-save") &&
             !Has("child-contract") ? "Cascade" : "Unknown";
         return new(link, owned ? "Child" : "Unresolved", path, evidence);
@@ -27,7 +27,7 @@ public static class Boundaries
 
     // Feed proven creation + insertion pairs back into the existing lifecycle and ranking rules.
     public static Fact[] Relations(Edge[] edges, Observation[] sites, Fact[] facts) =>
-        sites.Where(s => s.Kind == "added" && edges.Any(e => e.Role == "Child" && e.Link == s.Link))
+        sites.Where(s => s.Kind is "added" or "populated" && edges.Any(e => e.Role == "Child" && e.Link == s.Link))
             .Select(s => facts.First(f => f.Kind == "term" && f.Type == s.Link.Owner) with
                 { Kind = "owns", Target = s.Link.Child, File = s.File, Line = s.Line }).ToArray();
 

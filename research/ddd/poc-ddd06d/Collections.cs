@@ -86,7 +86,8 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
                     if (call.TargetMethod.Name is "Add" or "Insert" or "AddRange" or "InsertRange" &&
                         Trace(call.Instance) is { Kind:"live-list" } path && InsideType(path.Link, model, node))
                     {
-                        if (call.Instance is IFieldReferenceOperation f && Current(f.Instance) && !Deferred(node))
+                        if (call.Instance is IFieldReferenceOperation f && !Deferred(node) &&
+                            (Current(f.Instance) || NewOwner(f.Instance, f.Field)))
                             Insertion(path.Link, call, model);
                         else
                             sites.Add(At(path.Link, "unknown-origin", call.TargetMethod.Name, node));
@@ -147,31 +148,26 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
     void Insertion(Link link, IInvocationOperation call, SemanticModel model)
     {
         var value = call.Arguments.First(a => a.Parameter?.Ordinal == call.TargetMethod.Parameters.Length - 1).Value;
-        if (value is ILocalReferenceOperation local) value = Initializer(local, true, out _);
-        var created = Fresh(value, link.Child);
-        if (created == null)
+        var origins = Origins(value, link.Child, new(SymbolEqualityComparer.Default));
+        if (origins.Length == 0)
         {
             sites.Add(At(link, "unknown-origin", call.TargetMethod.Name, call.Syntax));
             return;
         }
         if (model.GetEnclosingSymbol(call.Syntax.SpanStart) is not IMethodSymbol method) return;
-        sites.Add(At(link, "created", link.Child, created.Syntax));
-        if (value is IInvocationOperation factory)
-            sites.Add(At(link, "factory", factory.TargetMethod.Name, value.Syntax));
-        sites.Add(At(link, "added", method.Name, call.Syntax));
+        foreach (var origin in origins)
+        {
+            sites.AddRange(origin.Created.Select(c => At(link, "created", link.Child, c.Syntax)));
+            if (origin.Value is IInvocationOperation factory)
+                sites.Add(At(link, "factory", factory.TargetMethod.Name, origin.Value.Syntax));
+            sites.AddRange(origin.Returned.Select(r => At(link, "returned", link.Child, r.Syntax)));
+        }
+        // Filling a new owner proves ownership. It is no transition of an existing one.
+        var existing = call.Instance is IFieldReferenceOperation { Instance:{ } owner } && Current(owner);
+        sites.Add(At(link, existing ? "added" : "populated", method.Name, call.Syntax));
     }
 
-    IObjectCreationOperation? Fresh(IOperation? value, string child)
-    {
-        if (value is IInvocationOperation { TargetMethod: { IsStatic:true, IsAbstract:false, IsVirtual:false } method })
-            value = Result(method);
-        if (value is IConversionOperation { OperatorMethod:null, IsImplicit:true } convert)
-            value = convert.Operand;
-        return value is IObjectCreationOperation { Type:INamedTypeSymbol type } creation &&
-            Extract.Key(type) == child ? creation : null;
-    }
-
-    // Limit factory/getter summaries to one source expression with no branches or dispatch.
+    // Limit getter summaries to one source expression with no branches or dispatch.
     IOperation? Result(ISymbol symbol)
     {
         if (symbol.IsVirtual || symbol.IsOverride || symbol.IsAbstract ||
@@ -191,7 +187,7 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
             block?.Statements is [ReturnStatementSyntax r] ? r.Expression : null;
     }
 
-    static IOperation? Initializer(ILocalReferenceOperation local, bool singleUse, out bool unstable)
+    static IOperation? Initializer(ILocalReferenceOperation local, out bool unstable)
     {
         unstable = false;
         if (local.Local.RefKind != RefKind.None) return null;
@@ -203,7 +199,6 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
             IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out } ||
             u.Parent is IAssignmentOperation a && a.Target == u ||
             u.Syntax.Ancestors().Any(n => n is RefExpressionSyntax) || Deferred(u.Syntax));
-        if (singleUse && (uses.Length != 1 || unstable)) return null;
         return nodes.OfType<IVariableDeclaratorOperation>().FirstOrDefault(d => Same(d.Symbol, local.Local))
             ?.GetVariableInitializer()?.Value;
     }
