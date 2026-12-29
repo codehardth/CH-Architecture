@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Access.Core.csproj" />
+    <Compile Include="*.cs;../poc-iam05/Cases.cs;../poc-iam06/Cases.cs;../poc-iam07/Cases.cs" />
+    <Compile Include="../../../src/product/Cli/Document.cs" Link="Document.cs" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="WolverineFx.RabbitMQ" Version="7.4.3" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.3" />
+  </ItemGroup>
+</Project>
