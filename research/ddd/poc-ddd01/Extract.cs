@@ -21,6 +21,10 @@ static class Extract
             .FirstOrDefault(s => s is not ("Domain" or "Application" or "Infrastructure" or "Contracts"))
             is { } part && part != "Shared" && t.ContainingNamespace.ToDisplayString().Contains('.') ? part : "";
 
+    // Add is too common to stand alone. Require the repository naming convention on the interface.
+    static bool Repository(INamedTypeSymbol type) => type.TypeKind == TypeKind.Interface &&
+        type.Name is ['I', _, ..] && type.Name.EndsWith("Repository", StringComparison.Ordinal);
+
     public static IEnumerable<Fact> Read(CSharpCompilation project)
     {
         foreach (var tree in project.SyntaxTrees)
@@ -55,6 +59,8 @@ static class Extract
                             _ => "uses"
                         };
                         yield return At(member.ParameterList.Parameters[parameter.Ordinal], relation, Key(parameterType));
+                        if (method.Name is "SaveAsync" or "Add" or "AddAsync" && Repository(type) && parameter.Ordinal == 0)
+                            yield return At(member.ParameterList.Parameters[0], "repository", Key(parameterType));
                     }
                     foreach (var call in member.DescendantNodes(InBody).OfType<InvocationExpressionSyntax>())
                     {
