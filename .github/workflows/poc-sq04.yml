@@ -1,0 +1,32 @@
+name: POC-SQ04 combined analysis
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/sonarqube/poc-sq04/**'
+      - 'research/fcis/poc-01/cases.json'
+      - 'research/fcis/poc-06/cases.yaml'
+      - '.github/workflows/poc-sq04.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: research/sonarqube/poc-sq04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install PyYAML==6.0.3
+      - name: Match the saved findings again
+        run: python3 match.py
+      - run: python3 -m unittest -v
