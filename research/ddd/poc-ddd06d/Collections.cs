@@ -57,16 +57,31 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
                 { Name:"Save", ContainingType.TypeKind:TypeKind.Interface, IsStatic:false,
                     Parameters:[{ Type:INamedTypeSymbol target }, ..] })
                 Store(target, method, "contract");
+            var byRef = node switch
+            {
+                RefExpressionSyntax r => r.Expression,
+                ArgumentSyntax a when a.RefKindKeyword.Kind() is SyntaxKind.OutKeyword or SyntaxKind.RefKeyword =>
+                    a.Expression,
+                _ => null
+            };
+            if (byRef != null && model.GetSymbolInfo(byRef).Symbol is IFieldSymbol exposed &&
+                fields.TryGetValue(exposed, out var escaped))
+                sites.Add(At(escaped, "unknown-storage", "by-reference", node));
             if (node is not (InvocationExpressionSyntax or AssignmentExpressionSyntax or
                 PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax)) continue;
             var operation = model.GetOperation(node);
             if (operation is IInvocationOperation call)
             {
-                if (call.TargetMethod is { Name:"Save", ContainingType.TypeKind:TypeKind.Interface, IsStatic:false,
+                if (call.TargetMethod is { Name:"Save", IsStatic:false,
                     Parameters:[{ Type:INamedTypeSymbol type }, ..] } &&
-                    call.Arguments.Any(a => a.Parameter?.Ordinal == 0 && !a.IsImplicit) && !Deferred(node))
-                    Store(type, node, "save");
-                if (ListOwnership.IsList(call.TargetMethod, model.Compilation) && ListOwnership.Mutates(call.TargetMethod))
+                    call.Arguments.Any(a => a.Parameter?.Ordinal == 0 && !a.IsImplicit &&
+                        a.Value.ConstantValue is not { HasValue:true, Value:null }) && !Deferred(node))
+                    Store(type, node, "save", call.TargetMethod.ContainingType.TypeKind == TypeKind.Interface);
+                if (ListOwnership.Mutates(call.TargetMethod) &&
+                    (ListOwnership.IsList(call.TargetMethod, model.Compilation) ||
+                     call.TargetMethod.ContainingType.OriginalDefinition.SpecialType is
+                         SpecialType.System_Collections_Generic_ICollection_T or SpecialType.System_Collections_Generic_IList_T &&
+                     Trace(call.Instance) is { Kind:"live-list" }))
                 {
                     if (call.TargetMethod.Name is "Add" or "Insert" or "AddRange" or "InsertRange" &&
                         Trace(call.Instance) is { Kind:"live-list" } path && InsideType(path.Link, model, node))
@@ -83,31 +98,45 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
                     Write(call.Instance, node, call.TargetMethod.Name, model);
                 continue;
             }
-            var write = operation switch
+            foreach (var write in Targets(operation))
             {
-                IAssignmentOperation a => a.Target,
-                IIncrementOrDecrementOperation i => i.Target,
-                _ => null
-            };
-            if (write is IFieldReferenceOperation storage && fields.TryGetValue(storage.Field, out var id))
-                sites.Add(At(id, "unknown-storage", "reassigned", node));
-            if (write is IPropertyReferenceOperation { Property.IsIndexer:true } slot &&
-                Trace(slot.Instance) is { Kind:"live-list" } list && InsideType(list.Link, model, node))
-                sites.Add(At(list.Link, "unknown-origin", "indexer", node));
-            if (write is IMemberReferenceOperation member)
-                Write(member.Instance, node, member.Member.Name, model);
-            if (write is IArrayElementReferenceOperation index)
-                Write(index.ArrayReference, node, "element", model);
+                var site = operation is IDeconstructionAssignmentOperation ? write.Syntax : node;
+                if (write is IFieldReferenceOperation storage && fields.TryGetValue(storage.Field, out var id))
+                    sites.Add(At(id, "unknown-storage", "reassigned", site));
+                if (write is IPropertyReferenceOperation { Property.IsIndexer:true } slot &&
+                    Trace(slot.Instance) is { Kind:"live-list" } list && InsideType(list.Link, model, site))
+                    sites.Add(At(list.Link, "unknown-origin", "indexer", site));
+                if (write is IMemberReferenceOperation member)
+                    Write(member.Instance, site, member.Member.Name, model);
+                if (write is IArrayElementReferenceOperation index)
+                    Write(index.ArrayReference, site, "element", model);
+            }
         }
         return sites.Distinct().ToArray();
     }
 
-    void Store(INamedTypeSymbol target, SyntaxNode node, string kind)
+    static IEnumerable<IOperation> Targets(IOperation? operation)
+    {
+        var target = operation switch
+        {
+            IAssignmentOperation a => a.Target,
+            IIncrementOrDecrementOperation i => i.Target,
+            _ => null
+        };
+        return target == null ? [] : Leaves(target);
+
+        static IEnumerable<IOperation> Leaves(IOperation node) =>
+            node is ITupleOperation tuple ? tuple.Elements.SelectMany(Leaves) : [node];
+    }
+
+    // Concrete Save calls can contradict ownership. Only an interface contract
+    // supplies positive evidence for the reviewed root cascade.
+    void Store(INamedTypeSymbol target, SyntaxNode node, string kind, bool rootEvidence = true)
     {
         var name = Extract.Key(target);
         foreach (var link in fields.Values)
         {
-            if (name == link.Owner) sites.Add(At(link, "root-" + kind, name, node));
+            if (rootEvidence && name == link.Owner) sites.Add(At(link, "root-" + kind, name, node));
             if (name == link.Child) sites.Add(At(link, "child-" + kind, name, node));
         }
     }
@@ -118,7 +147,7 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
     void Insertion(Link link, IInvocationOperation call, SemanticModel model)
     {
         var value = call.Arguments.First(a => a.Parameter?.Ordinal == call.TargetMethod.Parameters.Length - 1).Value;
-        if (value is ILocalReferenceOperation local) value = Initializer(local, true);
+        if (value is ILocalReferenceOperation local) value = Initializer(local, true, out _);
         var created = Fresh(value, link.Child);
         if (created == null)
         {
@@ -162,16 +191,19 @@ internal sealed partial class Collections(CSharpCompilation[] projects)
             block?.Statements is [ReturnStatementSyntax r] ? r.Expression : null;
     }
 
-    static IOperation? Initializer(ILocalReferenceOperation local, bool singleUse)
+    static IOperation? Initializer(ILocalReferenceOperation local, bool singleUse, out bool unstable)
     {
+        unstable = false;
         if (local.Local.RefKind != RefKind.None) return null;
         IOperation root = local;
         while (root.Parent != null) root = root.Parent;
         var nodes = root.DescendantsAndSelf().ToArray();
         var uses = nodes.OfType<ILocalReferenceOperation>().Where(u => Same(u.Local, local.Local)).ToArray();
-        if (singleUse && uses.Length != 1 || uses.Any(u =>
-            u.Parent is ITupleOperation or IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out } ||
-            u.Parent is IAssignmentOperation a && a.Target == u || Deferred(u.Syntax))) return null;
+        unstable = uses.Any(u => u.Parent is ITupleOperation or
+            IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out } ||
+            u.Parent is IAssignmentOperation a && a.Target == u ||
+            u.Syntax.Ancestors().Any(n => n is RefExpressionSyntax) || Deferred(u.Syntax));
+        if (singleUse && (uses.Length != 1 || unstable)) return null;
         return nodes.OfType<IVariableDeclaratorOperation>().FirstOrDefault(d => Same(d.Symbol, local.Local))
             ?.GetVariableInitializer()?.Value;
     }

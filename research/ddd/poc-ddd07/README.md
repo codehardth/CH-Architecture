@@ -29,7 +29,7 @@ A complete report exits 0 and includes `boundaries` decisions for inspection. No
 
 All ten decisions matched. Without the review the nine writes go to Review and the reference is Unrestricted. The checks cover exact typed instance fields and properties across roots. The scalar ID, a read-only child method and a temporary local list produce no violation. A conflicting or unresolved edge cannot authorize a write. Removing just the reference rule restores Unrestricted.
 
-The tracer follows simple property and method returns, list and array indexers, selected BCL calls and stable local aliases. A child method must have a source-visible direct self-write. Unknown dispatch, arbitrary helper chains, custom collections, reassignments and paths exceeding the traversal limit may produce no finding. Absence of findings gives no proof of safety.
+The tracer follows simple property and method returns, list and array indexers, selected BCL calls and stable local aliases. Additional controls cover writes through generic `IList<T>` and `ICollection<T>` aliases of a traced live list, null-conditional access and individual deconstruction targets. When the initial receiver is known but the local may have been rebound, the write requires review. A child method must have a source-visible direct self-write. Unknown dispatch, arbitrary helper chains, custom collections, reassignments and paths exceeding the traversal limit may produce no finding. Absence of findings gives no proof of safety.
 
 ## Private Domain check
 

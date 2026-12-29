@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 internal sealed partial class Collections
 {
-    sealed record Access(Link Link, string Kind, bool ThroughOwner);
+    sealed record Access(Link Link, string Kind, bool ThroughOwner, bool Unstable = false);
 
     Access? Trace(IOperation? value, int depth = 0)
     {
@@ -16,12 +16,15 @@ internal sealed partial class Collections
         {
             case IConversionOperation { OperatorMethod:null } cast when cast.Conversion.IsIdentity || cast.Conversion.IsReference:
                 return Follow(cast.Operand);
+            case IConditionalAccessOperation access:
+                return Follow(access.WhenNotNull);
             case IConditionalAccessInstanceOperation instance:
                 var parent = instance.Parent;
                 while (parent != null && parent is not IConditionalAccessOperation) parent = parent.Parent;
                 return parent is IConditionalAccessOperation conditional ? Follow(conditional.Operation) : null;
             case ILocalReferenceOperation local:
-                return Follow(Initializer(local, false));
+                var origin = Follow(Initializer(local, false, out var unstable));
+                return unstable && origin != null ? origin with { Unstable = true } : origin;
             case IFieldReferenceOperation field when fields.TryGetValue(field.Field, out var link):
                 return new(link, "live-list", Current(field.Instance));
             case IPropertyReferenceOperation { Property.IsIndexer:true } index:
@@ -60,7 +63,8 @@ internal sealed partial class Collections
         var inside = path.ThroughOwner && !Deferred(node) &&
             model.GetEnclosingSymbol(node.SpanStart) is IMethodSymbol { IsStatic:false } method &&
             Extract.Key(method.ContainingType) == path.Link.Owner;
-        var kind = path.Kind == "snapshot" ? "snapshot-write" : inside ? "root-write" :
+        var kind = path.Unstable ? "indirect-write" :
+            path.Kind == "snapshot" ? "snapshot-write" : inside ? "root-write" :
             InsideType(path.Link, model, node) ? "indirect-write" :
             path.Kind == "child-reference" ? "child-write" : "list-write";
         sites.Add(At(path.Link, kind, detail, node));
@@ -73,12 +77,8 @@ internal sealed partial class Collections
             !models.TryGetValue(reference.SyntaxTree, out var model)) return false;
         return reference.GetSyntax().DescendantNodes().OfType<ExpressionSyntax>()
             .Where(n => !Deferred(n) && n is AssignmentExpressionSyntax or PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax)
-            .Select(n => model.GetOperation(n) switch
-            {
-                IAssignmentOperation a => a.Target,
-                IIncrementOrDecrementOperation i => i.Target,
-                _ => null
-            }).OfType<IMemberReferenceOperation>().Any(m => Current(m.Instance));
+            .SelectMany(n => Targets(model.GetOperation(n)))
+            .OfType<IMemberReferenceOperation>().Any(m => Current(m.Instance));
     }
 
     public IEnumerable<Observation> References(RootReview[] reviews)

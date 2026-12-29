@@ -11,9 +11,11 @@ The research CLI emits one `ownership` entry per supported private readonly List
 | Factory call without insertion, shared type, cached result, uncertain insertion or replaced field | Unresolved |
 | Save contract alone, a root save alone or a mapping alone | Unknown persistence |
 | Bound interface Save call with reviewed cascade mapping for the exact field and child | Cascade path with both sites |
-| Independent child Save contract | Unknown persistence and a conflict for an owned child |
+| Independent child Save contract or a direct instance Save call for the child | Unknown persistence and a conflict for an owned child |
 
 The reader reuses [14J](../../fcis/poc-14j/README.md) for the concrete BCL list, constructor, mutator and local-origin checks. It distinguishes a live list, its read-only wrapper, a detached array and the mutable elements shared with that array. The ownership relation feeds the earlier lifecycle and entity rules. Uncertain edges remain visible in the graph.
+
+A constructor can replace a readonly list. A deconstruction target or a by-reference use of that field invalidates its allocation evidence. Replacing a slot through deconstruction or inserting a borrowed element through an interface alias also leaves ownership unresolved. Unknown ownership prevents both cascade inference and boundary enforcement for that edge.
 
 ## Mapping evidence
 

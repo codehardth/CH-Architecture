@@ -96,6 +96,10 @@ def verify(tmp):
             ["Unrestricted"], "undeclared restriction")
     application.write_text(checkout.replace("repo.Save(order);", ""))
     require(edge(scan(MODEL))["persistence"] == "Unknown", "mapping alone")
+    application.write_text(checkout.replace("repo.Save(order);", "repo.Save(default(Order));"))
+    null_save = scan(MODEL)
+    require("root-save" not in evidence(null_save) and edge(null_save)["persistence"] == "Unknown",
+            "null argument counted as a root save")
     application.write_text(checkout)
 
     xml = mapping.read_bytes()
@@ -153,6 +157,51 @@ public sealed class Shared {
         order.write_text(mutation)
         require(edge(scan(MODEL))["role"] == "Unresolved", "unproven creation or insertion")
     order.write_text(original)
+    # A constructor may legally replace a readonly field, including via an out argument.
+    # Insertion through an alias or deconstruction can introduce borrowed elements.
+    for code, reason in [
+        ("public Order(List<Line> x) { (lines, _) = (x, 0); }", "unknown-storage"),
+        ("public Order(List<Line> x) { ref var dst = ref lines; dst = x; }", "unknown-storage"),
+        ("public Order(List<Line> x) { Copy(x, out lines); } "
+         "static void Copy(List<Line> x, out List<Line> dst) => dst = x;", "unknown-storage"),
+        ("public void Mix(Line x) { (lines[0], _) = (x, 0); }", "unknown-origin"),
+        ("public void Mix(Line x) { IList<Line> alias = lines; alias.Add(x); }", "unknown-origin"),
+        ("public void Mix(Line x) { var alias = lines; alias.Add(x); alias = new(); }", "unknown-origin"),
+    ]:
+        order.write_text(original.replace("public void Add", code + "\n    public void Add"))
+        uncertain = scan(MODEL)
+        require(reason in evidence(uncertain) and edge(uncertain)["role"] == "Unresolved" and
+                edge(uncertain)["persistence"] == "Unknown", ("stale ownership", code))
+        require(all(b["decision"] == "Review" for b in uncertain["boundaries"]
+                    if b["site"]["kind"] != "reference"), ("enforced uncertain edge", code))
+    order.write_text(original)
+    application.write_text(checkout.replace("order.First.Read();", """
+        System.Collections.Generic.IList<Line> view = order.Leaked;
+        view.Clear(); // interface-clear
+        view.Insert(0, order.First); // interface-insert
+        (order.First.Units, _) = (7, 0); // tuple-write
+        var rebound = order.Leaked;
+        ref var target = ref rebound;
+        target = new();
+        rebound.Clear(); // rebound
+        var conditional = order?.Leaked;
+        conditional?.RemoveAt(0); // conditional
+    """))
+    checks = {"interface-clear": "Violation", "interface-insert": "Violation",
+              "tuple-write": "Violation", "rebound": "Review", "conditional": "Violation"}
+    lines = application.read_text().splitlines()
+    observed = [(lines[b["site"]["line"] - 1].split("// ")[-1], b["decision"])
+                for b in scan(MODEL)["boundaries"] if b["site"]["file"] == "App/Checkout.cs"]
+    require(sorted((k, v) for k, v in observed if k in checks) == sorted(checks.items()), observed)
+    application.write_text(checkout)
+    # A concrete repository can save a child without implementing an interface.
+    order.write_text(original + "\npublic class Lines { public void Save(Line line) {} }")
+    application.write_text(checkout.replace("repo.Save(order);", "repo.Save(order); new Lines().Save(order.First);"))
+    independent = scan(MODEL)
+    require("child-save" in evidence(independent) and review(independent, LINE)["status"] == "Conflict" and
+            edge(independent)["persistence"] == "Unknown", "concrete child save")
+    order.write_text(original)
+    application.write_text(checkout)
     scan(dict(MODEL, reviewedBy=""), invalid=True)
     scan(dict(MODEL, boundaries=[dict(MODEL["boundaries"][0], collection="wrong")]), invalid=True)
     scan(dict(MODEL, forbiddenReferences=[{"from": ORDER, "to": LINE}]), invalid=True)
