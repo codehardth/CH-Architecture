@@ -15,7 +15,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) �
 | ID | Priority | Deliverable | Status |
 |---|---|---|---|
 | DEV-01 | Critical | Separate the pure policy Core, CLI shell and analyzer packaging. Build without POC sources. | Implemented for FCIS |
-| DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | [Internal Preview 1 published](https://github.com/codehardth/CH-Architecture/actions/runs/52493775715) · CLI and analyzer on GitHub Packages |
+| DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | [Internal Preview 2 published](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) · CLI and analyzer on GitHub Packages |
 | DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | [Purity and project references](docs/policy-reference.md#policy-selection) for one Core |
 | DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | [Schema v1](src/product/schemas/architecture.v1.schema.json), [VS Code and CLI validation](docs/policy-reference.md#editor-and-validation) |
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | [Direct references and cycles](docs/policy-reference.md#solution-dependencies) in .sln and .slnx |
@@ -45,15 +45,16 @@ The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC
 | ID | Priority | Deliverable | Acceptance criteria |
 |---|---|---|---|
 | DEV-17 | Critical | [AI coding agent integration and guardrails](docs/agents.md) | A · bounded deterministic LLM output. B · baseline additions and PR comparisons. C · protected files and suppression review. D · local hooks and at most three repair attempts. E · [packaged regression and workflow tests](tests/product/agent.py). |
-| DEV-18 | Critical | [Research integration and real-world validation](#dev-18-research-integration-and-real-world-validation) | Planned · integrate DDD discovery evidence, compare policies and validate the packaged experience in two pilot repositories. |
+| DEV-18 | Critical | [Research integration and real-world validation](#dev-18-research-integration-and-real-world-validation) | DEV-18A–E shipped in [Preview 2](https://github.com/codehardth/CH-Architecture/releases/tag/v0.1.0-preview.2). The two-repository pilot and independent labels are still open. |
 | DEV-19 | High | Performance and incremental analysis | Use pilot timings to select bottlenecks. Compare cold and warm scans on one runner. Require parity with full scans after source, policy, reference and toolchain changes. |
 | DEV-20 | High | Architecture Graph Explorer | Read-only navigation from project dependencies and calls to effect evidence. Show unresolved edges and coverage. Validate graph contracts before adoption. |
 | DEV-21 | High | DDD boundary enforcement | Validate ownership and cross-aggregate writes on reviewed cases before enabling opt-in rules. Keep uncertain ownership visible and Strict defaults intact. |
 | DEV-22 | High | Public release and community adoption | English and Thai quick starts, reviewed public NuGet distribution, verified upgrade and rollback, example agent repair and an approved pilot case study. |
+| DEV-23 | High | [Preview 3 adoption friction](#dev-23-preview-3-adoption-friction) | Planned · remove the friction found in the first guided Preview 2 adoption without hiding a finding that blocks today. |
 
 ### DEV-18 research integration and real-world validation
 
-**Planned for the next internal preview.** Compare the installed CLI and analyzer with the [Preview 1 release](https://github.com/codehardth/CH-Architecture/releases/tag/v0.1.0-preview.1). Use research results to select regression cases. Measure the shipping packages independently.
+**Shipped in Preview 2. The pilot is open.** Compare the installed CLI and analyzer with the [Preview 1 release](https://github.com/codehardth/CH-Architecture/releases/tag/v0.1.0-preview.1). Use research results to select regression cases. Measure the shipping packages independently.
 
 | Work | Research inputs | Acceptance criteria |
 |---|---|---|
@@ -72,6 +73,40 @@ Replay both private solutions against Preview 1 and the candidate on the same ru
 **Proposed DEV-18 pilot criteria** over 4–8 weeks, at least 50 PRs across two repositories and 30 agent repair cases. Target less than 10% false alarms among reviewed findings, zero missed required blocks on labeled critical cases, all seeded control changes detected, at least 70% verified repairs within three attempts without weakening controls, at least 99% complete scans and setup within 10 minutes. Measure p95 fast and deep checks against 2 and 30 seconds on the same runner. Record sample sizes, team willingness to adopt again and exceptions. Missing evidence stays unknown. These are targets, not measured results.
 
 Keep IAM, messaging, database and external integrations in R&D. Defer additional editor, dashboard and MCP features until pilot feedback supports them.
+
+### DEV-23 Preview 3 adoption friction
+
+**Planned for `v0.1.0-preview.3`.** The first guided adoption of Preview 2 ran on one private Domain project. Its counts match the sample frozen in [POC-14H](research/fcis/poc-14h/README.md), so this is new evidence about usability and not a second accuracy sample.
+
+| Step | Observed |
+|---|---|
+| First scan, Strict | 713 blocking and 107 unresolved findings |
+| Pragmatic with six approved entities | 393 blocking, 320 in review, 107 unresolved. Nothing added or removed. |
+| First agent repair | Three clock reads removed. `gate` reported 0 added, 3 resolved and 9 moved. |
+| Same repair in `baseline diff` | The nine moved findings appeared as additions and asked for a human review. |
+
+#### Preview 3 scope
+
+Each item is a separate pull request.
+
+| Work | Problem | Acceptance criteria |
+|---|---|---|
+| DEV-23A · Moved findings in baselines | Adding a parameter renames the member in the baseline key. `baseline diff` then reports old findings as new, and `update` needs `--accept-new`, which would also accept a real addition. | Pair findings with the same rule, severity, file and digest when only the member changed, and show them as moved. Accept a moved-only `update` without `--accept-new`. Keep the snapshot format. A renamed file stays an addition, because the digest includes the path. Test a signature change together with a real addition, repeated occurrences and an identical violation that replaces an old one. |
+| DEV-23B · Agent instructions | The text in the [agent guide](docs/agents.md) says that only `FIX_CODE` permits an edit. An agent given similar text refused a change that the owner had asked for. | Separate a requested change from an automatic repair. A review result never stops a requested change, and the agent reports it at the end. Keep the ban on editing policy, baseline, suppressions and CI, and the limit of three repairs. Ship one text for `AGENTS.md` that `CLAUDE.md` can import. Run a requested edit and an attempt to weaken a control with at least two agents and record both results. |
+| DEV-23C · Read-only views of owned lists | 24 of the 107 unresolved findings are `List<T>.AsReadOnly()` calls. All 24 are getters over a private list field. | Accept the call only where a member returns a view of a private list field of its own object. The view is live, so keep the review when a method returns a view of a local list that it also changes, as in the `View` case of [POC-14J](research/fcis/poc-14j/README.md). Later writes to the field keep their own finding. Record the reason for each review that disappears. |
+| DEV-23D · Implicit base constructors | A class can run an impure base constructor that its source does not name. | Finish [PR 107](https://github.com/codehardth/CH-Architecture/pull/107). It adds findings, so describe the baseline change in the release notes. |
+
+#### Research before a later preview
+
+These items move a finding from block to review or change what may run without the installed package. None of them ships in Preview 3.
+
+| Work | Question | Evidence needed |
+|---|---|---|
+| DEV-23E · Changes to an owned list | Pragmatic blocks an entity that adds to its own private list. The sample has 31 list changes. Can the ownership evidence from [DEV-18B](#dev-18-research-integration-and-real-world-validation) support a review instead? | POC-14J blocks these on purpose. Show that an approved entity owns the list and its elements. Borrowed elements, a list received from a caller, an escaped reference and an unresolved owner must still block. Strict does not change. |
+| DEV-23F · Setters that only store a value | A hand-written setter such as `private set => _total = value;` blocks, while an automatic property goes to review. In the sample this affects 13 writes through such members and nine setter bodies in the six entities. | Treat the setter as storage only when its whole body assigns `value` to a field of the same object. Validation, events, virtual or partial members, conversions from unanalyzed code and any second statement must still block. |
+| DEV-23G · Trial without repository changes | `init` adds a package reference and a policy. A team that did not choose the tool then sees both. Can one developer use a baseline and compare commits without them? | `adopt` already scans with the bundled analyzer, and that analyzer is deliberately kept out of `check`, `gate` and `baseline`. Decide where trial files live, label every trial result and make sure it can never satisfy a CI gate. Require the same findings as the installed package and an unchanged `git status`. |
+
+**Release checks.** Apply the [DEV-18 release checks](#dev-18-research-integration-and-real-world-validation). Compare Preview 2 and the candidate on the POC-14H sample under Strict and the same Pragmatic selection. No blocking finding may disappear. Among reviews, only the read-only views described in DEV-23C may disappear. Upgrade a Preview 2 baseline with the installed package pair on .NET 10 and 11, and list every added, resolved and moved finding. Publish through the [DEV-02 release process](docs/product.md#release-procedure) after a separate approval.
 
 ### Release targets
 
