@@ -36,4 +36,5 @@ jobs:
       - run: dotnet build -c Release --no-restore
       - run: python3 verify.py
       - run: python3 phase1.py
+      - run: python3 phase2.py
       - run: python3 -m unittest discover -s ../../fcis/poc-14f

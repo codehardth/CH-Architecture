@@ -1,0 +1,9 @@
+<hibernate-mapping xmlns="urn:nhibernate-mapping-2.2" assembly="Domain">
+  <class name="Sales.Order">
+    <id name="Id" />
+    <bag name="lines" access="field" cascade="all-delete-orphan">
+      <key column="OrderId" />
+      <one-to-many class="Sales.Line" />
+    </bag>
+  </class>
+</hibernate-mapping>
