@@ -95,13 +95,15 @@ internal static class AdoptionHtml
         output.Write("</section><section id=entities><h2>Entity review</h2><div class=panel>");
         foreach (var marker in discovery.Markers)
             output.Write($"<p>{Text(marker.Marker.Type)} &middot; {Text(marker.Status)}</p>");
+        output.Write($"<p>Analyzed {Text(string.Join(", ", discovery.Scope.Analyzed))}{(discovery.Scope.NotAnalyzed.Length == 0 ? ""
+            : " &middot; Referenced but not analyzed " + Text(string.Join(", ", discovery.Scope.NotAnalyzed)))}</p>");
         if (discovery.Entities.Length == 0) output.Write("<p>No supported classes found.</p>");
         var relationships = discovery.Ownership.SelectMany(e => new[] { e.Owner, e.Child }.Distinct()
             .Select(type => (type, edge: e))).ToLookup(p => p.type, p => p.edge);
         foreach (var t in discovery.Entities)
         {
             var note = t.Configured ? "Configured" : t.Selectable ? "Selectable" : "Evidence only";
-            output.Write($"<details class=evidence><summary><b>{Text(t.Type)}</b>{t.Classification}<small>{t.RootStatus} &middot; {note}</small></summary><ul>");
+            output.Write($"<details class=evidence><summary><b>{Text(t.Type)}</b>{t.Classification}<small>{t.RootStatus} &middot; {note}</small></summary><p>{Text(string.Join(" ", t.Reasons))}</p><ul>");
             foreach (var f in t.Evidence)
                 output.Write($"<li>{Text(f.Kind)} &middot; {Text(f.Detail)} <code>{Text(f.Site.File)}:{f.Site.Line}</code></li>");
             foreach (var edge in relationships[t.Type])
