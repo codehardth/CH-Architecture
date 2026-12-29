@@ -29,7 +29,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `validate` | Reads the policy and checks paths and solution members | Runs no MSBuild or restore |
 | `check` | Checks the Core code or the project graph, depending on the profile | Can create build output for a Core. Never changes the policy or baseline |
 | `gate` | Compares findings between the [merge base and the head](ci-cd.md#pull-request-gate) | Uses files from Git in temporary folders. Ignores the baseline and uncommitted changes |
-| [`dashboard`](dashboard.md) | Combines saved check and gate reports from several repositories, listed in the `--input` file | Only reads the reports and prints HTML or JSON |
+| [`dashboard`](dashboard.md) | Combines saved check and gate reports or [compares analyzer benchmarks](dashboard.md#accuracy) | Only reads the reports and prints HTML or JSON |
 | `baseline create` | Scans and records the current findings, including warnings | Creates a new file and never overwrites one |
 | `baseline diff` | Scans and compares with the recorded findings | Never writes the snapshot |
 | `baseline update` | Scans and removes resolved findings. Any addition refuses the whole update | Writes only when the update is allowed |
@@ -55,7 +55,8 @@ Write paths from the repository root with `/`. Avoid symlinks, absolute paths an
 | Command | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
 | `validate` | Valid file | — | Invalid or unreadable | — |
-| `check`, `dashboard` | pass | block | check-failed | review |
+| `check`, team dashboard | pass | block | check-failed | review |
+| Standalone accuracy dashboard | rendered | — | invalid input | — |
 | `gate` | No additions and the same policy | New blocking findings | Cannot compare | New warnings to review, or a changed policy without a block |
 | `baseline create` | Created | — | Cannot create | — |
 | `baseline diff` | No additions | Additions | Cannot compare | — |

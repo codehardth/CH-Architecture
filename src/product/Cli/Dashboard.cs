@@ -6,7 +6,7 @@ using Architecture.Policy;
 namespace ChArch;
 
 internal sealed record TeamInput(string Repository, string Revision, string File);
-internal sealed record TeamManifest(string Schema, TeamInput[] Reports);
+internal sealed record TeamManifest(string Schema, TeamInput[] Reports, Benchmark[]? Accuracy = null);
 internal sealed record SourceReport(string File, Report Report);
 internal sealed record RepositoryResult(string Repository, string Revision, string Status, int Exit, SourceReport[] Reports)
 {
@@ -27,7 +27,7 @@ internal sealed record RepositoryResult(string Repository, string Revision, stri
     }
 }
 
-internal sealed record TeamResult(string Status, int Exit, RepositoryResult[] Repositories)
+internal sealed record TeamResult(string Status, int Exit, RepositoryResult[] Repositories, Series[]? Accuracy = null)
 {
     public string Schema => "ch.architecture.dashboard/1";
     public long? Findings => Repositories.Any(r => r.Findings != null) ? Repositories.Sum(r => r.Findings) : null;
@@ -66,7 +66,22 @@ internal static class Dashboard
         }
         try
         {
-            var result = Load(Path.GetFullPath(input));
+            var budget = MiB;
+            var path = Path.GetFullPath(input);
+            using var document = JsonDocument.Parse(Read(path, ref budget), new JsonDocumentOptions { AllowDuplicateProperties = false });
+            var root = document.RootElement;
+            if (root.TryGetProperty("accuracy", out var groups) && groups.ValueKind != JsonValueKind.Array)
+                throw new InvalidDataException("Expected an accuracy array.");
+            if (root.TryGetProperty("schema", out var schema) && schema.ValueEquals("ch.architecture.accuracy/1"))
+            {
+                var data = root.Deserialize<BenchmarkManifest>(Manifest)!;
+                var accuracy = new AccuracyReport(Accuracy.Compare(data.Accuracy));
+                var payload = JsonSerializer.Serialize(accuracy, Report.JsonOptions);
+                if (format == "json") Console.WriteLine(payload);
+                else AccuracyHtml.Write(Console.Out, accuracy, payload);
+                return 0; // Rendered evidence. No architecture verdict.
+            }
+            var result = Load(path, root.Deserialize<TeamManifest>(Manifest));
             var json = JsonSerializer.Serialize(result, Report.JsonOptions);
             if (format == "json") Console.WriteLine(json);
             else DashboardHtml.Write(Console.Out, result, json);
@@ -76,12 +91,12 @@ internal static class Dashboard
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException
             or JsonException or InvalidOperationException)
         {
-            Console.Error.WriteLine("DASH001 · Cannot read team manifest. " + ex.Message);
+            Console.Error.WriteLine("DASH001 · Cannot read dashboard manifest. " + ex.Message);
             return 2;
         }
     }
 
-    private static bool Label(string? value) => !string.IsNullOrWhiteSpace(value) &&
+    internal static bool Label(string? value) => !string.IsNullOrWhiteSpace(value) &&
         value.Length <= 256 && value.Trim() == value && !value.Any(char.IsControl);
 
     private static (string Status, int Exit) Combine(IEnumerable<int> exits)
@@ -94,17 +109,16 @@ internal static class Dashboard
         return Adapter.Describe(Engine.Combine([.. exits.Select(FromExit)]));
     }
 
-    private static TeamResult Load(string path)
+    private static TeamResult Load(string path, TeamManifest? team)
     {
-        var budget = MiB;
-        var team = JsonSerializer.Deserialize<TeamManifest>(Read(path, ref budget), Manifest);
         if (team is not { Schema: "ch.architecture.team/1", Reports.Length: > 0 and <= 200 } ||
             team.Reports.Any(r => r == null || !Label(r.Repository) || !Label(r.Revision) || !Label(r.File)))
             throw new InvalidDataException("Expected ch.architecture.team/1 with 1 to 200 repository, revision and file entries.");
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var repositories = new List<RepositoryResult>();
-        budget = 64 * MiB;
+        var accuracy = team.Accuracy == null ? null : Accuracy.Compare(team.Accuracy);
+        var budget = 64 * MiB;
         foreach (var group in team.Reports.GroupBy(r => r.Repository, StringComparer.OrdinalIgnoreCase))
         {
             var revision = group.First().Revision;
@@ -123,7 +137,7 @@ internal static class Dashboard
             repositories.Add(new(group.Key, revision, decision.Status, decision.Exit, [.. reports]));
         }
         var overall = Combine(repositories.Select(r => r.Exit));
-        return new(overall.Status, overall.Exit, [.. repositories]);
+        return new(overall.Status, overall.Exit, [.. repositories], accuracy);
     }
 
     private static byte[] Read(string path, ref int remaining)

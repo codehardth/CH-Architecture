@@ -1,0 +1,166 @@
+{
+  "schema": "ch.architecture.accuracy/1",
+  "accuracy": [
+    {
+      "fixture": "Synthetic controls",
+      "revision": "POC-14H @ 08eefa2",
+      "policy": "Strict",
+      "runs": [
+        {
+          "analyzer": "c67f7f8",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 13,
+            "exact": 11,
+            "falsePositives": 9,
+            "missedViolations": 5
+          }
+        },
+        {
+          "analyzer": "After 14I",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 13,
+            "exact": 18,
+            "falsePositives": 5,
+            "missedViolations": 5
+          }
+        },
+        {
+          "analyzer": "After 14J",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 13,
+            "exact": 40,
+            "falsePositives": 0,
+            "missedViolations": 0
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Synthetic controls",
+      "revision": "POC-14H @ 08eefa2",
+      "policy": "Pragmatic",
+      "runs": [
+        {
+          "analyzer": "c67f7f8",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 12,
+            "exact": 11,
+            "falsePositives": 9,
+            "missedViolations": 5
+          }
+        },
+        {
+          "analyzer": "After 14I",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 12,
+            "exact": 18,
+            "falsePositives": 5,
+            "missedViolations": 5
+          }
+        },
+        {
+          "analyzer": "After 14J",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 12,
+            "exact": 40,
+            "falsePositives": 0,
+            "missedViolations": 0
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Domain replay",
+      "revision": "POC-14H · Frozen domain",
+      "policy": "Strict",
+      "runs": [
+        {
+          "analyzer": "c67f7f8",
+          "unresolved": 182,
+          "performance": {
+            "runner": "Phase 1",
+            "samples": 3,
+            "medianMs": 10918,
+            "medianPeakMiB": 484.3
+          }
+        },
+        {
+          "analyzer": "fc71a8d",
+          "unresolved": 107,
+          "performance": {
+            "runner": "Phase 1",
+            "samples": 3,
+            "medianMs": 12996,
+            "medianPeakMiB": 492.6
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Domain replay",
+      "revision": "POC-14H · Frozen domain",
+      "policy": "Pragmatic · 26 entities",
+      "runs": [
+        {
+          "analyzer": "c67f7f8",
+          "unresolved": 182,
+          "performance": {
+            "runner": "Phase 1",
+            "samples": 3,
+            "medianMs": 11954,
+            "medianPeakMiB": 493.0
+          }
+        },
+        {
+          "analyzer": "fc71a8d",
+          "unresolved": 107,
+          "performance": {
+            "runner": "Phase 1",
+            "samples": 3,
+            "medianMs": 11560,
+            "medianPeakMiB": 484.1
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Domain replay",
+      "revision": "POC-14H · Frozen domain",
+      "policy": "Pragmatic · 27 entities",
+      "runs": [
+        {
+          "analyzer": "c67f7f8",
+          "unresolved": 182,
+          "performance": {
+            "runner": "Phase 1",
+            "samples": 3,
+            "medianMs": 10933,
+            "medianPeakMiB": 484.0
+          }
+        },
+        {
+          "analyzer": "fc71a8d",
+          "unresolved": 107,
+          "performance": {
+            "runner": "Phase 1",
+            "samples": 3,
+            "medianMs": 13378,
+            "medianPeakMiB": 490.7
+          }
+        }
+      ]
+    }
+  ]
+}
