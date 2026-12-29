@@ -6,4 +6,6 @@ The synthetic Billing aggregate owns the amount rule. It accepts integer minor u
 
 The independent oracle submits -1, 0, 1, 50, 100,000 and 100,001 on each route, in both host zones. The API and batch import accept three and reject three each. Every rejection makes only a load call and preserves both tables. A deliberately unsafe writer skips the aggregate and commits all three invalid amounts. The verifier requires these bypasses to be visible in the database. The [lifecycle replay](../poc-ddd08/README.md) also checks rejected updates against nonempty state.
 
+Creation and reload use the same six-digit `YYYYMM` range with months 01 through 12. On both routes, January 0999 must leave the invoice and outbox tables empty. January 1000 must commit period 100001 and one event.
+
 This tests application enforcement with no database amount constraint. A database constraint or additional entry points would need their own controls.

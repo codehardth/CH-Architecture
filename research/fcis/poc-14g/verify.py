@@ -90,6 +90,9 @@ def temporal(host, decide, folder):
                                              events=[dict(key=name, invoice=41, revision=1)]), "commit")
             result, repeat = observations
             expect(repeat, result, "repeat command")
+            if route in ("api", "import"):
+                local = at.astimezone(BILLING).isoformat()
+                expect(decide(None, command(name), route, local, AFTER), result, "same instant with offset")
             expect(result["auditDay"], str(at.astimezone(timezone.utc).date()), "audit")
             expect(result["booked"], str(day), "booking")
             expect(result["reason"], "accepted", "creation")
@@ -107,15 +110,20 @@ def temporal(host, decide, folder):
 
 
 def values_control():
+    # The intentional failure below builds a different target. Refresh the DLL we actually probe.
+    build = ["dotnet", "build", "-c", "Release", "--no-restore"]
+    subprocess.run(build + ["-p:InvalidUse=false"], cwd=HERE, timeout=180, check=True)
     generated = list((HERE / "obj/Release/net10.0/generated/Vogen").rglob("*GeneratedId.g.cs"))
     expect(len(generated), 1, "generated typed ID")
-    result = subprocess.run(["dotnet", "build", "-c", "Release", "--no-restore",
-                             "-p:InvalidUse=true"],
+    result = subprocess.run(build + ["-p:InvalidUse=true"],
                             cwd=HERE, capture_output=True, text=True, timeout=180,
                             env={**os.environ, "DOTNET_CLI_UI_LANGUAGE": "en"})
-    errors = set(re.findall(r".*?: error ([A-Z]+[0-9]+):", result.stdout))
-    if result.returncode != 1 or errors != {"VOG009"} or not re.search(
-            r"InvalidUse\.cs\(\d+,\d+\): error VOG009:", result.stdout):
+    # MSBuild repeats diagnostics in the summary. Preserve distinct source sites.
+    errors = set(re.findall(r"^(.+?): error ([A-Z]+[0-9]+):", result.stdout + result.stderr, re.M))
+    if result.returncode != 1 or len(errors) != 1:
+        raise AssertionError(result.stdout + result.stderr)
+    (location, code), = errors
+    if code != "VOG009" or not re.search(r"(?:^|/)InvalidUse\.cs\(\d+,\d+\)$", location):
         raise AssertionError(result.stdout + result.stderr)
     return "VOG009"
 
@@ -166,6 +174,40 @@ def replay(folder, decide, route):
     return trace
 
 
+def write_limits(folder, decide, route):
+    # The same period range must apply to new and reloaded rows.
+    repo = Repository(folder / f"{route}-period.db")
+    empty = repo.snapshot()
+    for year, reason in (("0999", "period"), ("1000", "accepted")):
+        at = f"{year}-01-15T00:00:00Z"
+        result = repo.execute(lambda row, c: decide(row, c, route, at), command(year))
+        expect(result, reason, (route, year))
+        if reason == "period":
+            expect(repo.calls, ["load"], "invalid period calls")
+            expect(repo.snapshot(), empty, "invalid period state")
+    expect(repo.snapshot(), dict(invoices=[invoice(period=100001)],
+                                 events=[dict(key="1000", invoice=41, revision=1)]), "first valid period")
+
+    def apply(row, c):
+        return decide(row, c, route)
+
+    limit = 2**31 - 1
+    for action in ("edit", "issue", "close"):
+        repo = Repository(folder / f"{route}-limit-{action}.db")
+        # Seed a draft, then reach the last representable revision via a real command.
+        repo.execute(lambda row, c: dict(key=c["key"], reason="accepted", save=invoice(revision=limit - 1)),
+                     command("seed"))
+        advance = "issue" if action == "close" else "edit"
+        expect(repo.execute(apply, command("last", advance)), "accepted", (route, action, "last revision"))
+        before = repo.snapshot()
+        expect(before, dict(invoices=[invoice(stage="issued" if advance == "issue" else "draft", revision=limit)],
+                            events=[dict(key="seed", invoice=41, revision=limit - 1),
+                                    dict(key="last", invoice=41, revision=limit)]), "last commit")
+        expect(repo.execute(apply, command("overflow", action)), "revision", (route, action, "overflow"))
+        expect(repo.calls, ["load"], "overflow calls")
+        expect(repo.snapshot(), before, "overflow state")
+
+
 def invariants(folder, decide):
     checks = {}
     for route in ("api", "import", "unsafe"):
@@ -197,6 +239,7 @@ def run():
             evidence["14Q"][host] = temporal(host, decide, Path(temp))
             shared = {"DDD09": values(hello["values"]), "DDD13": invariants(Path(temp), decide)}
             for route in ("api", "import"):
+                write_limits(Path(temp), decide, route)
                 trace = replay(Path(temp), decide, route)
                 expect(trace, shared.setdefault("DDD08", trace), "same lifecycle across routes")
             for key, result in shared.items():

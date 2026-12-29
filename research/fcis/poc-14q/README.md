@@ -14,3 +14,5 @@ Replay one microsecond before, exactly at and one microsecond after March 31, 20
 | Use the host calendar | Two wrong months | No visible drift |
 
 Counts are per three distinct instants. The snapshot records anomalies once per host and route. Equal dates alone would miss the extra read at and after midnight. Matching host and business zones can also hide a dependency. The fixture does not infer a business calendar for arbitrary code.
+
+Separately, each host sends the same three instants to the API and import handlers with a `+07:00` offset. The full decision must match the UTC input, including the UTC audit date even when the supplied local date has advanced to April. These handler checks do not add database runs.

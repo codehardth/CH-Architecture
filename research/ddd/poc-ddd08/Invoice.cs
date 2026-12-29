@@ -12,20 +12,23 @@ public static class Lifecycle
         {
             if (command.Action != "create") return new("missing", null);
             if (command.Id <= 0) return new("identity", null);
+            if (!Rules.ValidPeriod(period)) return new("period", null);
             return Rules.Price(new(command.Id, period, command.Amount, "draft", 1));
         }
 
         if (!Rules.CanReload(current)) return new("corrupt", null);
         if (current.Id != command.Id) return new("identity", null);
 
-        var next = current with { Revision = current.Revision + 1 };
-        return (current.Stage, command.Action) switch
+        Decision decision = (current.Stage, command.Action) switch
         {
             ("draft", "edit") when current.Period != period => new("period", null),
-            ("draft", "edit") => Rules.Price(next with { Amount = command.Amount }),
-            ("draft", "issue") when current.Period == period => new("accepted", next with { Stage = "issued" }),
-            ("issued", "close") => new("accepted", next with { Stage = "closed" }),
+            ("draft", "edit") => Rules.Price(current with { Amount = command.Amount }),
+            ("draft", "issue") when current.Period == period => new("accepted", current with { Stage = "issued" }),
+            ("issued", "close") => new("accepted", current with { Stage = "closed" }),
             _ => new("transition", null)
         };
+        if (decision.Save is not { } next) return decision;
+        if (current.Revision == int.MaxValue) return new("revision", null);
+        return decision with { Save = next with { Revision = current.Revision + 1 } };
     }
 }

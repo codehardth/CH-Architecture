@@ -8,11 +8,10 @@ From this directory on Linux with tzdata, .NET SDK 10.0.1xx and Python 3.12, run
 
 ```sh
 dotnet restore --locked-mode
-dotnet build -c Release --no-restore
 python3 -B verify.py
 ```
 
-The runner starts a new process for each host zone and verifies its actual zone ID. It uses a scripted clock, fixed invoice and command IDs, and temporary databases. It requires one intentional consumer compilation failure and checks its source and diagnostic. Use `--write` only to refresh synthetic evidence after the assertions pass. The [14O solution replay](../poc-14o/README.md) runs separately on a private checkout.
+The runner builds the Release executable from the restored project before compiling the intentionally invalid consumer separately. Only one distinct error site in `InvalidUse.cs` may report `VOG009`. The runner starts a new process for each host zone and verifies its actual zone ID. It uses a scripted clock, fixed invoice and command IDs, and temporary databases. Use `--write` only to refresh synthetic evidence after the assertions pass. The [14O solution replay](../poc-14o/README.md) runs separately on a private checkout.
 
 ## March UTC interval
 
