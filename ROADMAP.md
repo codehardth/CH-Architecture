@@ -79,6 +79,9 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 13 | [POC-DISC07 · Cross-source architecture matching](research/discovery/poc-disc07/README.md) | [24 comparisons](research/discovery/poc-disc07/results/outcomes.md) retain unmatched route, role, listener and queue evidence. |
 | 14 | [POC-IAM03 · Keycloak configuration and role mapping](research/iam/poc-iam03/README.md) | [14 service accounts](research/iam/poc-iam03/results/outcomes.md) test real tokens against projected grants and intended permissions. |
 | 15 | [POC-IAM04 · Cross-layer permission consistency](research/iam/poc-iam04/README.md) | [150 paired calls](research/iam/poc-iam04/results/outcomes.md) compare ASP.NET Core and Wolverine authorization, including controls where both paths are too permissive. |
+| 16 | [POC-IAM05 · Resource ownership and authorization](research/iam/poc-iam05/README.md) | [12 pairs](research/iam/poc-iam05/results/outcomes.md) compare HTTP and broker-backed observations. |
+| 17 | [POC-IAM06 · Multi-tenant isolation](research/iam/poc-iam06/README.md) | [18 pairs](research/iam/poc-iam06/results/outcomes.md) compare HTTP and broker-backed observations. |
+| 18 | [POC-IAM07 · Service-to-service authorization](research/iam/poc-iam07/README.md) | [11 pairs](research/iam/poc-iam07/results/outcomes.md) compare HTTP and broker-backed observations. |
 
 ### Research status
 
@@ -333,9 +336,9 @@ Use Keycloak as the first identity provider. Start with application registration
 | [POC-IAM02](research/iam/poc-iam02/README.md) | Endpoint authorization coverage | Critical | Discovery reports role and permission restrictions without YAML. [Optional rules](research/iam/poc-iam02/conventions.example.yaml) caught a write policy that also admitted readers. [Keycloak tests](research/iam/poc-iam02/keycloak_access.py) verified the correction. |
 | [POC-IAM03](research/iam/poc-iam03/README.md) | Keycloak configuration and role mapping | Critical | [14 service accounts](research/iam/poc-iam03/results/outcomes.md) reproduced the projected token grants. Two permissions were missing and one came from the wrong client. One audience was rejected. |
 | [POC-IAM04](research/iam/poc-iam04/README.md) | Cross-layer permission consistency | Critical | [150 paired calls](research/iam/poc-iam04/results/outcomes.md) exposed 15 extra operations when only the handler checked login instead of the required permission. Three mapping differences persisted under equal guards. |
-| POC-IAM05 | Resource ownership and authorization | Critical | Can a user with the right action permission access another owner's resource? |
-| POC-IAM06 | Multi-tenant isolation | Critical | Can a conflicting tenant in a route, token or message cross the storage boundary? |
-| POC-IAM07 | Service-to-service authorization | High | Are service accounts limited to the intended audiences, scopes and operations? |
+| [POC-IAM05](research/iam/poc-iam05/README.md) | Resource ownership and authorization | Critical | [12 pairs](research/iam/poc-iam05/results/outcomes.md) verify owner checks using signed subjects. Two controls exposed a foreign read and write. |
+| [POC-IAM06](research/iam/poc-iam06/README.md) | Multi-tenant isolation | Critical | [18 pairs](research/iam/poc-iam06/results/outcomes.md) compare tenant claims, routes, commands and stored orders. Even identical subjects and order IDs need tenant checks. |
+| [POC-IAM07](research/iam/poc-iam07/README.md) | Service-to-service authorization | High | [11 pairs](research/iam/poc-iam07/results/outcomes.md) test client, scope and operation restrictions with real RabbitMQ deliveries. Ten invalid ticket deliveries committed no changes. |
 | POC-IAM08 | OAuth 2.0 and OIDC client configuration | High | Do grants, redirect URIs, PKCE and client authentication match each client type? |
 | POC-IAM09 | Privilege escalation and permission drift detection | High | Which changes to roles, groups or mappers expand effective access without approval? |
 | POC-IAM10 | Runtime policy validation with Keycloak | High | Do real tokens from an isolated realm produce the expected allow, challenge and forbid outcomes? |

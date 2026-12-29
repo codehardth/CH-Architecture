@@ -1,0 +1,7 @@
+tenant: north
+order: 7
+owner: alice
+reader: bob
+approvedBy: orders-team
+reason: Review a disputed shipment
+through: 2027-03-31

@@ -1,0 +1,72 @@
+name: POC-IAM05–07 authorization and isolation
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/iam/authorization/**'
+      - 'research/iam/poc-iam0[5-7]/**'
+      - 'research/iam/poc-iam03/live.py'
+      - 'research/iam/poc-iam03/ForgedTokens.cs'
+      - 'research/iam/poc-iam01/verify_keycloak.py'
+      - 'research/discovery/poc-disc03/fixtures/realm.json'
+      - 'src/product/Cli/Document.cs'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/iam-isolation.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: accesslab
+          POSTGRES_PASSWORD: accesslab
+          POSTGRES_DB: accesslab
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U accesslab -d accesslab"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      rabbit:
+        image: rabbitmq:4
+        env:
+          RABBITMQ_DEFAULT_USER: accesslab
+          RABBITMQ_DEFAULT_PASS: accesslab
+        ports:
+          - 5672/tcp
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: research/iam/authorization
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/iam/authorization/global.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Check saved pairs and negative controls
+        run: dotnet run -c Release --no-build -- --check
+      - name: Issue fresh credentials and compare API, RabbitMQ and committed order changes
+        env:
+          ACCESS_PG: Host=127.0.0.1;Port=${{ job.services.postgres.ports[5432] }};Username=accesslab;Password=accesslab;Database=accesslab
+          ACCESS_AMQP: amqp://accesslab:accesslab@127.0.0.1:${{ job.services.rabbit.ports[5672] }}/%2F
+        run: python3 live.py --example
