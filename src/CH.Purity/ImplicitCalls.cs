@@ -64,6 +64,10 @@ public static class ImplicitCalls
             : candidates.FirstOrDefault(c => c.Parameters.IsEmpty);
     }
 
+    /// <summary>params Items items creates an Items even when the call passes nothing. An array or a span runs no code.</summary>
+    public static bool BuildsCollection(IMethodSymbol ctor) => ctor.Parameters is [.., { IsParams: true, Type: not IArrayTypeSymbol } last] &&
+        !(last.Type.Name is "Span" or "ReadOnlySpan" && last.Type.ContainingNamespace.ToDisplayString() == "System");
+
     public static bool IsCopy(IMethodSymbol ctor) => ctor is { IsImplicitlyDeclared: true, ContainingType.IsRecord: true, Parameters: [var other] } &&
         SymbolEqualityComparer.Default.Equals(other.Type, ctor.ContainingType);
 

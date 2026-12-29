@@ -75,6 +75,8 @@ Dashboard และ VS Code ยังอ่านรายงานเก่า�
 
 การพบ FC012U ยังไม่ยืนยันว่ามีผลข้างเคียง คำแนะนำนี้ใช้ได้ทั้ง `unresolved: review` และ `unresolved: block` หาก `Price` เป็นเมธอด virtual กฎเดิมอาจรายงานทั้ง `base.Price()` และ `source.Price()` แต่เฉพาะการเรียกแบบ virtual ผ่าน `source` จะได้คำแนะนำเรื่องการเลือก implementation ส่วน `base.Price()` และการเรียกเมธอด static ที่มี implementation บน interface โดยตรงมีเป้าหมายแน่นอนอยู่แล้ว
 
+คลาสจะเรียก constructor ของคลาสแม่เสมอ แม้ในโค้ดไม่ได้เขียน `: base()` กฎจะรายงานการเรียกนี้ที่ชื่อ constructor หรือที่ชื่อคลาสถ้าไม่ได้เขียน constructor เช่น `class Dice : Random { }` จะได้ FC012 ส่วนคลาสแม่จากโปรเจกต์อื่นหรือ library ที่กฎไม่รู้จักจะได้ FC012U เหมือนตอนเขียน `: base()` เอง
+
 การเก็บ `Guid.NewGuid` ไว้ใน delegate กับการเรียก `Guid.NewGuid()` อาจได้ FC012 เหมือนกัน แต่เฉพาะการเรียกจริงจะได้คำแนะนำเรื่อง ID โค้ดจาก generator, `nameof` และ lambda ใน expression tree จะไม่มีคำแนะนำเรื่องการเรียกเมธอด
 
 ใช้ Dashboard รุ่นที่ตรงกับ CLI และ VS Code extension ตั้งแต่ 0.1.2 เพื่ออ่านคำแนะนำใหม่ ทั้งคู่ยังอ่านรายงานเดิมที่ไม่มีคำแนะนำได้ ดู[การทดสอบตัวอย่างจากแพ็กเกจ](../tests/product/effect_guidance.py)

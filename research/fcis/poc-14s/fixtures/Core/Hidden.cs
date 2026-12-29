@@ -268,3 +268,8 @@ public class Level16 : Level15
 {
     [Pure] public Level16() { } // Verified
 }
+public class Jar { public Jar(params System.Net.CookieCollection cookies) { } }
+public class CookieJar : Jar
+{
+    [Pure] public CookieJar() { } // Unverified FC012U
+}

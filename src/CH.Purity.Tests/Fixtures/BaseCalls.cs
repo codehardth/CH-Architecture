@@ -1,6 +1,8 @@
 // The comment after a line lists every finding on it. A line without a comment has none.
 using System.Collections.ObjectModel;
 
+using Dice = System.Random;
+
 namespace BaseCalls;
 
 public class Written : Random { public Written() { } } // FC012 System.Random.Random()
@@ -39,6 +41,13 @@ public class WrittenItems : List<int> { public WrittenItems() { } }
 public class NamedItems : List<int> { public NamedItems() : base() { } }
 public partial class Later : IComparable { public int CompareTo(object? other) => 0; }
 public partial class Later : Random { } // FC012 System.Random.Random()
+public class Cookies { public Cookies(params System.Net.CookieCollection all) { } }
+public class CookiesBody : Cookies { public CookiesBody() { } } // FC012U BaseCalls.Cookies.Cookies(params System.Net.CookieCollection)
+public class CookiesOmitted : Cookies { } // FC012U BaseCalls.Cookies.Cookies(params System.Net.CookieCollection)
+public class Words { public Words(params string[] all) { } public Words(int x, params ReadOnlySpan<int> all) { } }
+public class WordsBody : Words { public WordsBody() { } }
+public partial class Aliased { }
+public partial class Aliased : Dice { } // FC012 System.Random.Random()
 public class Outer<T> { public class Inner : TimeProvider { public Inner() => _ = 1; } } // FC012 System.TimeProvider.TimeProvider()
 public class Plain { public Plain() { } }
 public record Quote(int Price) { protected Quote() : this(1) { } }

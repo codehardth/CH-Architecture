@@ -135,13 +135,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (!ctor.IsImplicitlyDeclared && !ctor.DeclaringSyntaxReferences.Any(r => r.GetSyntax() is CS.TypeDeclarationSyntax) ||
                 declarations.Any(d => d.BaseList?.Types.FirstOrDefault() is CS.PrimaryConstructorBaseTypeSyntax)) continue;
             // A generator can add the base class in its own part.
-            var named = declarations.FirstOrDefault(d => d.BaseList?.Types.FirstOrDefault()?.Type switch
-            {
-                CS.SimpleNameSyntax n => n,
-                CS.QualifiedNameSyntax q => q.Right,
-                CS.AliasQualifiedNameSyntax a => a.Name,
-                _ => null
-            } is { } name && name.Identifier.ValueText == parent.Name);
+            var named = declarations.FirstOrDefault(d => d.BaseList?.Types.FirstOrDefault() is { } first &&
+                SymbolEqualityComparer.Default.Equals(c.Compilation.GetSemanticModel(d.SyntaxTree).GetTypeInfo(first.Type).Type, parent));
             Report(c.Compilation, c.Options, c.ReportDiagnostic, ctor, ImplicitCalls.SynthesizedBase(ctor, c.Compilation),
                 named?.Identifier.GetLocation() ?? type.Locations.FirstOrDefault());
         }
@@ -150,6 +145,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     static void Report(Compilation compilation, AnalyzerOptions options, Action<Diagnostic> report, IMethodSymbol ctor, IMethodSymbol? target, Location? at)
     {
         var parent = ctor.ContainingType.BaseType!;
+        if (target != null && ImplicitCalls.BuildsCollection(target))
+            report(Describe(Review, options, ctor, at, "Collection created for a base constructor", target.ToDisplayString()));
         if (target != null && PureApi.IsSafeBase(target, compilation)) return;
         var forbidden = Forbidden(parent.ContainingNamespace.ToDisplayString(), parent.OriginalDefinition.ToDisplayString(), ".ctor");
         // A base class in this project is analyzed where it is declared.

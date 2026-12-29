@@ -13,13 +13,15 @@ Does a method marked `[Pure]` keep its promise? [POC-14R](../poc-14r/README.md) 
 | Unverified | Nothing was confirmed, and a policy finding remains open or some code was not followed. A missing body also ends here. |
 | Verified | Nothing was confirmed, the walk followed all code it reached, and every policy finding is absent or set aside with a recorded reason. |
 
+A constructor without `: base()` still runs a base constructor. The analyzer judges that call at the constructor name, and the walk follows it into source.
+
 A finding is set aside in two situations. The reference can never run, as in `nameof(DateTime.UtcNow)` or a method group in a local that nobody reads. Or the walk followed the complete call and knew the target at every visit to a delegate. The policy diagnostic stays in the report either way.
 
 **Silence is not proof.** The policy trace has blind spots, such as static automatic properties, `new T()`, `dynamic` values, tuple conversions and the `Add` calls behind a collection expression. The walk accepts a fixed list of operations. Anything else becomes a gap with a location, and one gap withholds Verified. A `#pragma` or `[SuppressMessage]` that hides `FC012` does not hide the effect.
 
 ## Results
 
-All 135 labeled contracts match: 24 verified, 40 violations and 71 unverified. Each label names the open findings, the ones set aside, the first effect and every call before it. Many fixtures come from an independent review that looked for wrong verdicts.
+All 147 labeled contracts match: 28 verified, 45 violations and 74 unverified. Each label names the open findings, the ones set aside, the first effect and every call before it. Many fixtures come from an independent review that looked for wrong verdicts.
 
 | Roadmap case | Verdict | First violation |
 |---|---|---|

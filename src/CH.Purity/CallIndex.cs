@@ -191,7 +191,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
         var site = At(declaration.Identifier.GetLocation());
         var target = ImplicitCalls.SynthesizedBase(ctor, compilation);
         if (target != null && PureApi.IsSafeBase(target, compilation)) return; // class DomainError : Exception
-        if (target == null || !sources.Contains(parent.ContainingAssembly.Identity.Name))
+        if (target == null || ImplicitCalls.BuildsCollection(target) || !sources.Contains(parent.ContainingAssembly.Identity.Name))
         {
             findings.Add(new Finding(key, "FC012U", "Unresolved base constructor: " + parent, site, false));
             return;

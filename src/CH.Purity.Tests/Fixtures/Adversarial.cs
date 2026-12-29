@@ -21,6 +21,10 @@ public class Ranked { public Ranked() { } [System.Runtime.CompilerServices.Overl
 public sealed class RankedBody : Ranked { public RankedBody() { } }
 public sealed class RankedOmitted : Ranked { }
 public class Either { public Either(int x = 1) { } public Either(params string[] s) => Console.WriteLine(1); }
+public class Sack : List<int> { public Sack() => Console.WriteLine(1); }
+public class Packed { public Packed(params Sack all) { } }
+public sealed class PackedBody : Packed { public PackedBody() { } }
+public sealed class PackedOmitted : Packed { }
 public sealed class EitherBody : Either { public EitherBody() { } }
 public class ParentArg(int value) { public int Value => value; }
 public sealed class Primary() : ParentArg(DateTime.UtcNow.Second) { }
@@ -46,6 +50,8 @@ public static partial class Cases
     public static StoresOmitted Pass_InaccessibleEffectWithoutBody() => new();
     public static RankedBody Block_OverloadPriority() => new();
     public static RankedOmitted Review_OverloadPriorityWithoutBody() => new();
+    public static PackedBody Block_CollectionForBase() => new();
+    public static PackedOmitted Review_CollectionForBaseWithoutBody() => new();
     public static EitherBody Pass_CompilerChoosesOverload() => new();
     public static Primary Block_PrimaryBaseArgument() => new();
     public static Flag Block_ConditionalAnd(Flag a, Flag b) => a && b;

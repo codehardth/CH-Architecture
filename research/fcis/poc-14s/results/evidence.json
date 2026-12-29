@@ -5058,6 +5058,30 @@
    "effects": [],
    "open": [],
    "setAside": []
+  },
+  {
+   "member": "Core::M:Core.CookieJar.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 274,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012U",
+     "detail": "Collection created for a base constructor: Core.Jar.Jar(params System.Net.CookieCollection). Inspect the implementation or move the boundary to Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 274,
+      "column": 19
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
   }
  ],
  "ignored": [],
@@ -6059,6 +6083,16 @@
     "file": "fixtures/Core/Hidden.cs",
     "line": 249,
     "column": 20
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Collection created for a base constructor: Core.Jar.Jar(params System.Net.CookieCollection). Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 274,
+    "column": 19
    },
    "suppressed": false
   },
