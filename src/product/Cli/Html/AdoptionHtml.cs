@@ -28,7 +28,9 @@ internal static class AdoptionHtml
             @media(max-width:700px){th,td,thead th{font-size:12px;padding-right:6px}.stats{grid-template-columns:1fr 1fr;gap:8px}.tiles{grid-template-columns:1fr}
                 .meter{grid-template-columns:minmax(0,1fr) auto}.meter progress{grid-area:2/1/auto/span 2}
                 .panel,.stats div{padding:12px}.evidence summary b{flex-basis:80%}.evidence small{margin-left:24px}}
-            @media(max-width:360px){th,td,thead th{font-size:11px;padding-right:4px}}
+            @media(max-width:480px){thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+                th,td{padding:0;border:0;font-size:14px}th{grid-column:span 2;font-weight:650}
+                td:before{content:attr(data-label) " ";color:var(--muted);font-size:12px}}
             """;
         var a = report.Assessment;
         var b = report.Baseline;
@@ -131,7 +133,8 @@ internal static class AdoptionHtml
             output.Write("<h3 id=impact>Effect on this revision</h3><table><thead><tr><th scope=col>Policy</th><th scope=col>Verdict</th>" +
                 "<th scope=col>Blocking</th><th scope=col>Review</th><th scope=col>Unresolved</th></tr></thead><tbody>");
             foreach (var (name, v) in new[] { ("Current", i.Current), ("Proposed", i.Proposed) })
-                output.Write($"<tr><th scope=row>{name} &middot; {v.Profile}</th><td>{v.Status}</td><td>{v.Blocking}</td><td>{v.Review}</td><td>{v.Unresolved}</td></tr>");
+                output.Write($"<tr><th scope=row>{name} &middot; {v.Profile}</th><td data-label=Verdict>{v.Status}</td>" +
+                    $"<td data-label=Blocking>{v.Blocking}</td><td data-label=Review>{v.Review}</td><td data-label=Unresolved>{v.Unresolved}</td></tr>");
             output.Write($"</tbody></table><p>{i.Changes.Length} changed severity &middot; {i.Added.Length} added &middot; {i.Removed.Length} removed &middot; {i.Unchanged} unchanged</p>");
             foreach (var e in i.Entities)
             {

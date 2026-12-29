@@ -166,6 +166,8 @@ def exercise(folder, tool, reports, feed):
             view.fill("#query", "FC012 \u00b7 clock-read")
             assert view.locator("article:visible").count() == 1 and view.inner_text("#matches").startswith("1 of ")
             view.goto(preview.as_uri())
+            # Runners differ in their default font. The wide one must fit too.
+            view.evaluate("document.body.style.fontFamily = 'DejaVu Sans, Verdana, monospace'")
             assert view.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             assert view.evaluate("""() => [...document.querySelectorAll('table th, table td')].every(cell =>
                 cell.scrollWidth <= cell.clientWidth + 1 && getComputedStyle(cell).overflowWrap === 'normal')"""), width
