@@ -1,0 +1,44 @@
+name: POC-DB04 Redis key ownership
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/database/poc-db04/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-db04.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      redis:
+        image: redis:8.12.2
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 2s --health-retries 20
+    defaults:
+      run:
+        working-directory: research/database/poc-db04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/database/poc-db04/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Replay the policy from captured observations
+        run: dotnet run -c Release --no-build -- --replay
+      - name: Compare the declaration with a live server
+        env:
+          DB04_REDIS: 127.0.0.1:${{ job.services.redis.ports[6379] }}
+        run: dotnet run -c Release --no-build -- --check

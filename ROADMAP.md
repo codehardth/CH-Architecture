@@ -417,7 +417,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 |---|---|---|
 | POC-DB02 | RDBMS schema and migration compatibility | Can PostgreSQL and other relational migrations preserve constraints and support old and new readers and writers? |
 | [POC-DB03](research/database/poc-db03/README.md) · Fixture verified on MongoDB 8 | NoSQL document and schema validation | Do MongoDB collection validators, stored documents and writers agree across versions? |
-| POC-DB04 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
+| [POC-DB04](research/database/poc-db04/README.md) · Fixture verified on Redis 8 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
 | [POC-DB05](research/database/poc-db05/README.md) · SQLite fixture verified | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
 | POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
 
@@ -473,7 +473,7 @@ Collect observed facts separately from the rules that define expected behavior. 
 | [POC-DISC06](research/discovery/poc-disc06/README.md) | Convention and exception resolution | Critical | [Replay](research/discovery/poc-disc06/results/outcomes.md) retained IAM02 and DISC05 defaults without YAML. Conflicting scopes require review. Exact exceptions name an owner, reason, rule and last valid UTC day. A replacement handler lost the old exception. |
 | [POC-DISC07](research/discovery/poc-disc07/README.md) | Cross-source architecture matching | Critical | [24 comparisons](research/discovery/poc-disc07/results/outcomes.md) connect route requirements to scoped role candidates and publications to reachable queues. All 85 needs and unused definitions remain visible. |
 | [POC-DISC08](research/discovery/poc-disc08/README.md) | Architecture snapshot and drift detection | High | [19 comparisons](research/discovery/poc-disc08/results/outcomes.md) · Incomplete captures preserve unknowns and known changes. |
-| POC-DISC09 | OPA vs CH policy engine benchmark | Medium | How do identical facts and policies compare on correctness, explainability, execution cost and maintenance? |
+| [POC-DISC09](research/discovery/poc-disc09/README.md) | OPA vs CH policy engine benchmark | Medium | [Same report on 4,080 cases](research/discovery/poc-disc09/results/agreement.md). The C# build caught five of [nine seeded mistakes](research/discovery/poc-disc09/results/faults.md). `opa check` caught one, or three with a schema and restricted built-ins. Another Rego style would raise that to five. |
 
 ### SonarQube Community Build track
 
@@ -481,4 +481,4 @@ Keep CH verdicts available locally and on pull requests. Compare native detectio
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-SQ04 | Combined analysis | What extra coverage remains after matching native and imported findings by cause and location? Retain both sources for audit. |
+| [POC-SQ04](research/sonarqube/poc-sq04/README.md) | Combined analysis | [Seven scans](research/sonarqube/poc-sq04/results/outcomes.md) of 51 seeded violations. SonarQube found none with its default profile and 10 with all rules. SARIF import kept all 102 ch-arch findings, one without its location. |
