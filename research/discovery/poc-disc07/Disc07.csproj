@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Disc07.Core.csproj" />
+    <Compile Include="*.cs" />
+    <ProjectReference Include="../poc-disc01/Core/Discovery.Core.csproj" />
+    <ProjectReference Include="../poc-disc03/Core/Realm.Core.csproj" />
+    <ProjectReference Include="../poc-disc04/Core/Topology.Core.csproj" />
+    <ProjectReference Include="../poc-disc05/Core/Adapters.Core.csproj" />
+    <ProjectReference Include="../poc-disc06/Core/Resolution.Core.csproj" />
+    <ProjectReference Include="../../iam/poc-iam02/Core/Coverage.Core.csproj" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <Compile Include="../poc-disc01/Wire.cs;../poc-disc03/RealmReader.cs;../poc-disc04/DefinitionReader.cs;../poc-disc06/Capture.cs;../poc-disc06/PolicyFile.cs;../../../src/product/Cli/Document.cs" LinkBase="Inputs" />
+  </ItemGroup>
+</Project>
