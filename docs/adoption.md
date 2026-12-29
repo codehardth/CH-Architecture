@@ -1,6 +1,6 @@
 # Adopt CH.Architecture in an existing project
 
-[ภาษาไทย](adoption.th.md) · [CLI](cli-reference.md) · [Packaged regression test](../tests/product/adoption.py)
+[ภาษาไทย](adoption.th.md) · [Worked example](examples.md) · [CLI](cli-reference.md) · [Packaged regression test](../tests/product/adoption.py)
 
 Start in a trusted repository root with the installed CLI and a single-target SDK-style C# project. MSBuild can run project code, restore packages and write build outputs. With a local tool manifest, use `dotnet tool run ch-arch` for each command.
 

@@ -41,11 +41,32 @@ flowchart TD
 
 เมื่อข้อมูลครบ ตัวตรวจเปรียบเทียบแต่ละเส้นกับ allowlist แล้วหากลุ่มโปรเจกต์ที่อ้างถึงกันวนกลับได้ หากประเมินโปรเจกต์ใดไม่สำเร็จ ผลรวมเป็น `check-failed` และ `covered` ว่าง ดู [ตัวอย่างวงจร](use-cases.md#solution)
 
+## สำรวจระบบเดิมและอนุมัติการเปลี่ยนแปลง
+
+```mermaid
+flowchart TD
+    Project["โปรเจกต์ C#"] --> Discovery["discover"]
+    Project --> Scan["adopt"]
+    Discovery --> Evidence["Entity และ Ownership"]
+    Scan --> Evidence
+    Scan --> Impact["เทียบผลสอง policy ในรอบเดียว"]
+    Evidence --> Review["คนตรวจหลักฐานและ diff"]
+    Impact --> Review
+    Review --> Policy["discover --approve เขียน policy"]
+    Review --> Baseline["adopt --approve-baseline สร้าง baseline ครั้งแรก"]
+```
+
+[Discovery](../src/product/Discovery/) อ่านหลักฐานจาก Roslyn ทั้งใน [discover](../src/product/Cli/DiscoveryCommand.cs) และ [adopt](../src/product/Cli/Adoption.cs) ส่วน [Core](../src/product/Core/Discovery.cs) จัดประเภทจากหลักฐานที่ได้รับ `impact` ใช้ผลสแกนเดียวกันคำนวณข้อเสนอ จึงไม่เปลี่ยนผลตาม policy ปัจจุบัน
+
+การอนุมัติทั้งสองแบบใช้รหัสจากคนละ preview หากเปลี่ยน policy ให้สแกนใหม่ก่อนพิจารณา baseline ขั้นตอนสร้าง baseline จะตรวจซ้ำด้วยเส้นทางปกติก่อนเขียน ดู [ตัวอย่างการตัดสินใจ](ddd-guide.md)
+
 ## การตัดสินและการเก็บผล
 
-[Report](../src/product/Cli/Report.cs) แปลงผลเดียวกันเป็น text, JSON หรือ SARIF ส่วน [Baseline](../src/product/Cli/Baseline.cs) สแกนใหม่เพื่อเก็บตัวระบุและจำนวนที่เปรียบเทียบได้ แม้ตำแหน่งบรรทัดเปลี่ยนไป ผลการสแกนเต็มกับผลเปรียบเทียบจึงอาจต่างกัน [ดูตัวอย่าง](baseline.th.md)
+[Report](../src/product/Cli/Report.cs) แปลงผลเป็น text, JSON, SARIF หรือ HTML ตามคำสั่งที่ใช้ ส่วน [Baseline](../src/product/Cli/Baseline.cs) สแกนใหม่เพื่อเก็บตัวระบุและจำนวนที่เปรียบเทียบได้ แม้ตำแหน่งบรรทัดเปลี่ยนไป ผลการสแกนเต็มกับผลเปรียบเทียบจึงอาจต่างกัน [ดูตัวอย่าง](baseline.th.md)
 
 [Gate](../src/product/Cli/Gate.cs) ใช้ [GitSnapshot](../src/product/Cli/GitSnapshot.cs) อ่านไฟล์จาก merge base และ head ลงในโฟลเดอร์ชั่วคราวคนละชุด แล้วสแกนทั้งสองด้วย CLI ตัวเดียวกัน ผลตัดสินของ [PR](ci-cd.th.md#pull-request-gate) ขึ้นกับปัญหาที่เพิ่มและการเปลี่ยน policy
+
+เมื่อเปิด `--guardrails` [Guardrails](../src/product/Cli/Guardrails.cs) ตรวจไฟล์ควบคุมและสัญญาณการปิดคำเตือนแยกจากจำนวน finding ที่เพิ่ม [AgentReport](../src/product/Cli/AgentReport.cs) จำกัดจำนวนรายการสำหรับ `--format llm` ส่วน [Dashboard](../src/product/Cli/Dashboard.cs) อ่านรายงานที่บันทึกไว้ หรือแสดง [ข้อมูลเปรียบเทียบรุ่น](dashboard.th.md#accuracy) โดยไม่ build แอปอีกครั้ง
 
 | เปลี่ยนอะไร | การทดสอบที่เกี่ยวข้อง |
 |---|---|
@@ -53,5 +74,9 @@ flowchart TD
 | ทิศทาง reference และวงจร | [solution.py](../tests/product/solution.py) |
 | การจับคู่ปัญหาเดิมกับปัญหาใหม่ | [baseline.py](../tests/product/baseline.py) |
 | การเปรียบเทียบ commit และการเปลี่ยน policy | [gate.py](../tests/product/gate.py) |
+| Entity, นโยบายและการเขียนค่า | [discovery.py](../tests/product/discovery.py) · [mutation.py](../tests/product/mutation.py) |
+| การรับโปรเจกต์เดิมและรายงาน | [adoption.py](../tests/product/adoption.py) · [adoption_report.py](../tests/product/adoption_report.py) |
+| Guardrails และผลสำหรับ Agent | [agent.py](../tests/product/agent.py) |
+| Dashboard และการเปรียบเทียบรุ่น | [dashboard.py](../tests/product/dashboard.py) · [versions.py](../tests/product/versions.py) |
 
 ตัวทดลองใน [research](../research/README.md) มี implementation และชุดข้อมูลของตัวเอง การเพิ่มกฎใน POC จะไม่เพิ่มคำสั่งในแพ็กเกจโดยอัตโนมัติ

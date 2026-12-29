@@ -1,5 +1,7 @@
 # CH-Architecture
 
+**[Internal Preview 2](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235)** · `0.1.0-preview.2` · [English quick start](docs/getting-started.md) · [ตารางความสามารถและงานวิจัย](docs/capability-matrix.md)
+
 **CH-Architecture** ช่วยทีมกำหนดกฎสถาปัตยกรรมซอฟต์แวร์เป็นไฟล์ YAML ใน Git แล้วตรวจโค้ด C# ด้วยกฎเดียวกันทั้งบนเครื่องนักพัฒนาและใน CI/CD แนวทางนี้เรียกว่า **Architecture as Code**
 
 ตัวอย่างเช่น ทีมกำหนดให้ Core ตัดสินกฎธุรกิจจากข้อมูลที่รับมา และห้ามอ้างถึงโปรเจกต์ฐานข้อมูล เมื่อมีคนเพิ่ม `DateTime.UtcNow` ใน Core หรือเพิ่ม `ProjectReference` ผิดทิศทาง เครื่องมือจะรายงานจุดที่ควรแก้ ทีมที่มีปัญหาเดิมสะสมไว้สามารถใช้ Baseline ติดตามรายการใหม่ระหว่างทยอยปรับโค้ดได้
@@ -15,6 +17,8 @@
 | Core อ้างถึงโปรเจกต์ที่ไม่ได้รับอนุญาต | [เพิ่ม dependencies.allowProjects](docs/getting-started.th.md#dependencies) | `AR004` ระบุ reference ที่ผิดกฎ แม้ยังไม่มีโค้ดเรียกใช้ |
 | ต้องการให้ทุกโปรเจกต์มีทิศทางการอ้างอิงที่ชัดเจน | [ตรวจ Solution](docs/use-cases.md#solution) | `AR004` ระบุเส้นที่ผิดกฎ และ `AR002` แสดงเส้นทางที่วนกลับมา |
 | ต้องเริ่มใช้กับโปรเจกต์เดิม | [สำรวจด้วย adopt](docs/adoption.th.md) | ตรวจครั้งแรก รีวิว Entity และดูหนี้เดิมก่อนอนุมัติ baseline |
+| คลาสไหนเป็น Entity หรือ Aggregate Root ได้บ้าง | [ค้นหาด้วย discover](docs/discovery.th.md) | เห็นหลักฐานจาก marker, repository และเจ้าของ collection พร้อมสิ่งที่ยังต้องตัดสินใจ |
+| ถ้าอนุมัติ Entity แล้วจะเหลืออะไรที่บล็อก | [ดูผลล่วงหน้าด้วย adopt --entity](docs/examples.md) | เปรียบเทียบสอง policy จากการสแกนครั้งเดียว แยกการเขียนค่าออกจากการอ่านเวลา |
 | ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.th.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
 | อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.th.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
 | ต้องเทียบ Analyzer หลายรุ่น | [ดูความแม่นยำของ Analyzer](docs/dashboard.th.md#accuracy) | เทียบคำตอบกับเคสที่ตรวจแล้ว ดูจุดที่พลาด เวลา และหน่วยความจำแยกตาม policy |
@@ -37,11 +41,21 @@ flowchart TD
 
 ## ใช้กับ AI Coding Agent
 
-หลังสร้าง baseline แล้ว ใช้ `ch-arch baseline diff --format llm --include-warnings` ระหว่างแก้โค้ด และใช้ `gate --guardrails` ตรวจ commit ใน CI ดู [คำสั่งสำหรับ Agent, hook และตัวอย่างการจำกัดรอบแก้ไข](docs/agents.md)
+สำหรับงานที่ยังไม่ commit ให้สร้างและทบทวน baseline ก่อน แล้วใช้ `ch-arch baseline diff --format llm --include-warnings` ระหว่างแก้โค้ด และใช้ `gate --guardrails` ตรวจ commit ใน CI ดู [คู่มือ Agent ภาษาไทย](docs/agents.th.md) และ [hook พร้อมตัวอย่างการจำกัดรอบแก้ไข](docs/agents.md)
 
 ## เริ่มใช้งาน
 
-ใช้ .NET SDK 10 หรือ 11 กับโปรเจกต์ C# แบบ target เดียวที่เชื่อถือได้ [ติดตั้งแพ็กเกจ Preview](docs/getting-started.th.md#install) จาก artifact **CH-Architecture-product** ของ [workflow บน main](https://github.com/codehardth/CH-Architecture/actions/workflows/product.yml) แล้วรันจาก root ของแอป เปลี่ยน path ให้ตรงกับไฟล์จริง
+ใช้ .NET SDK 10 หรือ 11 กับโปรเจกต์ C# แบบ target เดียวที่เชื่อถือได้ [ติดตั้ง CLI และ analyzer รุ่นเดียวกัน](docs/getting-started.th.md#install) จาก GitHub Packages หรือ artifact ของรุ่นที่เลือก แล้วรันจาก root ของแอป
+
+**โปรเจกต์เดิม** เริ่มจากรายงานออฟไลน์ได้ทันทีโดยแทนพาธด้วยโปรเจกต์ที่เก็บกฎธุรกิจ
+
+```bash
+ch-arch adopt --project src/Shop.Domain/Shop.Domain.csproj --format html > adoption.html
+```
+
+เปิดรายงานแม้ได้ exit 1 หรือ 3 เพราะคำสั่งรายงานตามผลสแกนจริง ขั้นนี้ไม่แก้ policy, baseline หรือไฟล์โปรเจกต์ แต่ MSBuild อาจสร้างไฟล์ระหว่าง build ดู [วิธีทบทวน Entity และสร้าง baseline](docs/adoption.th.md)
+
+**ตั้งค่ากฎสำหรับ Core** เมื่อพร้อมเพิ่ม analyzer และยังไม่มี policy ให้เปลี่ยนพาธให้ตรงกับแอป
 
 ```bash
 ch-arch init --template fcis --project src/Shop.Core/Shop.Core.csproj
@@ -58,7 +72,7 @@ ch-arch check
 | 2 · check-failed | ได้ข้อมูลไม่ครบ | ตรวจ policy, restore, build และ analyzer |
 | 3 · review | ต้องให้คนตรวจเพิ่ม | ตามดู callback, entity หรือ generator ที่รายงาน |
 
-รายงานมีทั้ง text, JSON และ SARIF ดู [วิธีอ่านผล](docs/diagnostics.th.md) และ [ใช้ผลตรวจใน CI](docs/ci-cd.th.md) คำสั่ง `baseline diff` มี [เกณฑ์คืน exit แยกจาก check](docs/baseline.th.md)
+`check` ส่งออก text, JSON, SARIF, HTML และข้อความสำหรับ Agent ด้วย `--format llm` ดู [วิธีอ่านผล](docs/diagnostics.th.md) และ [ใช้ผลตรวจใน CI](docs/ci-cd.th.md) คำสั่ง `baseline diff` มี [เกณฑ์คืน exit แยกจาก check](docs/baseline.th.md)
 
 ## สถานะและเอกสาร
 
@@ -72,7 +86,7 @@ ch-arch check
 <a id="roadmap"></a>
 <a id="product-development"></a>
 
-**Product Preview** รองรับการตรวจ Core, กราฟ Solution, Baseline และ PR gate ดู [สถานะตามรุ่นเป้าหมาย](CHANGELOG.md) และ [งานที่กำลังพัฒนา](ROADMAP.md#product-development) แพ็กเกจจาก CI มีเวอร์ชันอยู่ใน `manifest.json` ใช้ CLI และ analyzer จากชุดเดียวกัน
+**Preview 2** เพิ่มหลักฐาน DDD และการเปรียบเทียบผลก่อนอนุมัติ Pragmatic ดู [สิ่งที่เปลี่ยนจาก Preview 1](CHANGELOG.md) และ [สถานะการทดลองใช้](ROADMAP.md#dev-18-pilot) แพ็กเกจจาก CI มีเวอร์ชันอยู่ใน `manifest.json` ใช้ CLI และ analyzer จากชุดเดียวกัน
 
 <a id="rd"></a>
 <a id="research"></a>

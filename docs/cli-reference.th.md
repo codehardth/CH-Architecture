@@ -8,7 +8,7 @@
 
 วงเล็บเหลี่ยมคือส่วนที่เลือกใส่ได้ เครื่องหมาย `|` แยกตัวเลือก ดู [ตัวรับคำสั่งของรุ่นนี้](../src/product/Cli/Program.cs) หรือรัน `ch-arch --help` จากเครื่องที่ติดตั้ง
 
-[คู่มือ Agent](agents.md) · ใช้ `--max-items 1..100` (ค่าเริ่มต้น 15) และ `--include-warnings` กับ `--format llm` เท่านั้น เพิ่ม `--protect` แยกตามไฟล์เมื่อใช้ `gate --guardrails`
+[คู่มือ Agent](agents.th.md) · ใช้ `--max-items 1..100` (ค่าเริ่มต้น 15) และ `--include-warnings` กับ `--format llm` เท่านั้น เพิ่ม `--protect` แยกตามไฟล์เมื่อใช้ `gate --guardrails`
 
 ```text
 ch-arch --help
@@ -50,7 +50,7 @@ ch-arch baseline diff [--policy path/to/policy.yaml] [--baseline path.json] [--f
 | `--project` | จำเป็นสำหรับ `discover` และ `adopt` ใช้กับ `init --template fcis` เพื่อเลือกโปรเจกต์ให้ชัดเจน โดยเฉพาะ repo ที่มี Core หลายตัว |
 | `--solution` | ต้องระบุหลัง `init --template solution` |
 | `--policy` | เลือก YAML หนึ่งฉบับแทน `architecture.yaml` ไม่มีการ merge ใช้กับ solution init, discover, adopt, validate, check, gate และ baseline |
-| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว ใช้ `html` เปิดรายงานออฟไลน์ เฉพาะ validate, check และ gate รองรับ SARIF ส่วน discover และ adopt รองรับ HTML ด้วย ส่วน dashboard ใช้ HTML เป็นค่าเริ่มต้นและรองรับ JSON |
+| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว ใช้ `html` เปิดรายงานออฟไลน์ เฉพาะ validate, check และ gate รองรับ SARIF ส่วน discover และ adopt รองรับ HTML ด้วย ส่วน dashboard ใช้ HTML เป็นค่าเริ่มต้นและรองรับ JSON ใช้ `llm` กับ check, baseline diff หรือ gate ได้ |
 | `--input` | ต้องระบุสำหรับ dashboard เป็นไฟล์ JSON ที่[ระบุ repo และรายงาน](dashboard.th.md) |
 | `--base` | ต้องระบุ SHA เต็มของ commit ฝั่งปลายทางสำหรับ gate เครื่องมือจะหา merge base ให้ |
 | `--head` | SHA เต็มของ commit ที่ต้องการตรวจสำหรับ gate ค่าเริ่มต้นคือ HEAD |
@@ -68,7 +68,7 @@ ch-arch baseline diff [--policy path/to/policy.yaml] [--baseline path.json] [--f
 | `validate` | ไฟล์ถูกต้อง | — | ตรวจไม่ได้หรือไฟล์ผิด | — |
 | `check`, Team Dashboard | pass | block | check-failed | review |
 | รายงานความแม่นยำแบบเดี่ยว | สร้างรายงานสำเร็จ | — | ข้อมูลไม่ถูกต้อง | — |
-| `gate` | ไม่มีปัญหาเพิ่มและ policy เดิม | มีปัญหาใหม่ที่บล็อก | เทียบไม่ได้ | มีคำเตือนใหม่ที่ต้องรีวิวหรือ policy เปลี่ยนโดยไม่มีผลบล็อก |
+| `gate` | ไม่มีปัญหาเพิ่ม ไม่เปลี่ยน policy และไม่มีคำเตือนจาก guardrails | มีปัญหาใหม่ที่บล็อก | เทียบไม่ได้ | มีคำเตือนใหม่ เปลี่ยน policy หรือมีคำเตือนจาก guardrails โดยไม่มีผลบล็อก |
 | `baseline create` | สร้างสำเร็จ | — | สร้างไม่ได้ | — |
 | `baseline diff` | ไม่มีรายการเพิ่ม | มีรายการเพิ่ม | เทียบไม่ได้ | — |
 | `baseline update` | อัปเดตสำเร็จ | มีรายการเพิ่มที่ยังไม่ได้ยอมรับ | อัปเดตไม่ได้ | — |
@@ -98,10 +98,12 @@ ch-arch gate --base "$BASE_SHA" --format html > changes.html
 
 เปิดไฟล์ในเบราว์เซอร์ได้โดยไม่ต้องเชื่อมต่ออินเทอร์เน็ต ค้นหาด้วยชื่อไฟล์ ข้อความ หรือรหัสกฎ กรองความรุนแรง แล้วคลิกตำแหน่งเพื่อสร้างลิงก์ไปยังรายการนั้นภายในรายงาน ลิงก์อ้างอิงรายการในไฟล์ฉบับนี้เท่านั้น รายงาน Solution มีลิงก์ระหว่างโปรเจกต์ด้วย ปุ่ม **Download JSON** บันทึกผลจากการตรวจครั้งเดียวกันได้โดยไม่ต้อง build ใหม่ เมื่อปิด JavaScript ยังอ่านรายการทั้งหมดได้
 
-`gate` แสดงเฉพาะปัญหาที่เพิ่มกับการเปลี่ยน policy ให้ดูผลของแต่ละ commit ใน Comparison ด้วย ส่วน `validate` ตรวจแค่การตั้งค่าและเส้นทาง หากรายงานถูกสรุปจะเห็นจำนวนครั้งและตำแหน่งแรกในแต่ละกลุ่ม ตรวจชื่อไฟล์และข้อความก่อนส่งรายงานออกนอกทีม
+`gate` แสดงปัญหาที่เพิ่ม การเปลี่ยน policy และคำเตือนเมื่อเปิด [guardrails](ci-cd.th.md#guardrails) ให้ดูผลของแต่ละ commit ใน Comparison ด้วย ส่วน `validate` ตรวจแค่การตั้งค่าและเส้นทาง หากรายงานถูกสรุปจะเห็นจำนวนครั้งและตำแหน่งแรกในแต่ละกลุ่ม ตรวจชื่อไฟล์และข้อความก่อนส่งรายงานออกนอกทีม
 
 <a id="discovery"></a>
 ## ค้นหา Entity และ Aggregate Root
+
+[คู่มือ Discovery](discovery.th.md) · [ตัวอย่างการเทียบสอง policy](examples.md)
 
 รันจาก root ของ repo ที่เชื่อถือได้ เพราะคำสั่งนี้ build แบบ Release และอาจเขียนไฟล์ build ได้ เริ่มค้นหาได้โดยยังไม่ต้องติดตั้ง analyzer ในโปรเจกต์ ระบบตรวจคลาสระดับบนสุดที่เป็น concrete และไม่เป็น generic ในโปรเจกต์เดียว รวมถึงตาม marker จาก assembly ที่อ้างอิง
 

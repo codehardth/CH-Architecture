@@ -1,5 +1,7 @@
 # เริ่มใช้ CH-Architecture กับโปรเจกต์ C#
 
+[English quick start](getting-started.md) · [เลือกความสามารถตามงาน](capability-matrix.md)
+
 [ภาพรวม](../README.md) · [ติดตั้ง](#install) · [ลองกับแอปตัวอย่าง](#demo) · [ใช้กับแอปของทีม](#adopt) · [ตรวจ solution](#solution) · [อ่านผล](#results) · [ปัญหาเดิม](#baseline) · [ตรวจ PR](#gate) · [ใช้ใน CI](#ci)
 
 สมมติร้านมีโปรส่งฟรีทุกวันที่ 1 ตามเวลา UTC ทีมต้องการทดสอบทั้งวันที่ได้และไม่ได้สิทธิ์ โดยไม่ต้องรอให้วันที่เปลี่ยน ถ้าโค้ดตัดสินสิทธิ์อ่านนาฬิกาเอง เวลาจะกลายเป็นข้อมูลที่มีผลต่อคำตอบแต่ผู้เรียกกำหนดไม่ได้
@@ -13,7 +15,21 @@
 
 ตัวอย่างใช้ Bash และ Python 3 บน Linux กับ .NET SDK 10 หรือ 11 ตรวจด้วย `dotnet --version` จากโฟลเดอร์ที่จะทำงาน เพราะ `global.json` อาจเลือก SDK ต่างจากที่อื่น ใช้เฉพาะโค้ดและแพ็กเกจที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งในโปรเจกต์และไฟล์ที่ import ได้
 
-1. ลงชื่อเข้าใช้ GitHub แล้วเปิด [CH-Architecture product](https://github.com/codehardth/CH-Architecture/actions/workflows/product.yml) เลือก run ที่สำเร็จบน `main` และดาวน์โหลด **CH-Architecture-product** ในส่วน Artifacts
+### ทางเลือก A · ติดตั้ง Preview 2 จาก GitHub Packages
+
+[รุ่นที่เผยแพร่แล้ว](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) ใช้ `CH.Architecture` และ `CH.Architecture.Purity` เวอร์ชัน `0.1.0-preview.2` ทั้งคู่ [ตั้งค่า feed และสิทธิ์อ่านแพ็กเกจ](ci-cd.md#github-packages-access) ก่อน แล้วรันจากโฟลเดอร์ที่ใช้การตั้งค่านั้น เก็บ token แยกจากไฟล์ที่ commit
+
+```bash
+dotnet tool install --global CH.Architecture --version 0.1.0-preview.2
+export PATH="$HOME/.dotnet/tools:$PATH"
+ch-arch --version
+```
+
+หากติดตั้งแบบ global อยู่แล้วให้ใช้ `dotnet tool update --global CH.Architecture --version 0.1.0-preview.2` จากนั้น [ตรวจเวอร์ชัน analyzer และ baseline](#upgrade) หากต้องการใช้ไฟล์จาก CI ให้ใช้ทางเลือก B แทน
+
+### ทางเลือก B · ติดตั้งจาก artifact
+
+1. ลงชื่อเข้าใช้ GitHub แล้วเปิด [CH-Architecture product](https://github.com/codehardth/CH-Architecture/actions/workflows/product.yml) เลือก [run ของ Preview 2](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) หรือ run ที่ทีมตรวจแล้วบน `main` และดาวน์โหลด **CH-Architecture-product** ในส่วน Artifacts
 2. แตกไฟล์ให้ `$HOME/ch-product` มี `manifest.json` และไฟล์ `.nupkg` สองไฟล์จาก run เดียวกันโดยตรง ได้แก่ `CH.Architecture` สำหรับคำสั่ง CLI และ `CH.Architecture.Purity` สำหรับ Roslyn analyzer ที่ทำงานตอน build ใช้โฟลเดอร์ใหม่ที่เก็บไว้ได้ตลอด เพราะ NuGet ต้องใช้ตอน restore
 3. รันชุดคำสั่งนี้ครั้งแรกเพื่อเพิ่ม NuGet source ระดับผู้ใช้และติดตั้ง CLI แบบ global รุ่น preview นี้ใช้ไฟล์แพ็กเกจในเครื่อง ยังไม่มีรุ่นเผยแพร่บน NuGet.org
 
@@ -32,6 +48,10 @@ ch-arch --version
 
 <a id="upgrade"></a>
 ### อัปเกรดจากรุ่นเดิม
+
+ก่อนย้ายจาก Preview 1 ให้เก็บผลตรวจบน commit เดิมไว้เทียบ หลังปรับทั้ง CLI และ analyzer แล้วรัน `ch-arch baseline diff --format json` โดยเปลี่ยนเฉพาะเวอร์ชันแพ็กเกจ ตรวจ [FC012 และ FC012M ที่เปลี่ยนหลังอัปเกรด](baseline.th.md#preview-2) ก่อนยอมรับรายการใหม่
+
+สำหรับผู้ติดตั้งด้วย artifact ให้ทำตามขั้นตอนนี้
 
 เก็บ feed เดิมไว้ระหว่างทดสอบ แตก artifact ใหม่ในโฟลเดอร์ใหม่ อ่าน `version` จาก manifest แล้วเพิ่ม source ชื่อใหม่ตามขั้นตอนด้านบน หากใช้ global tool ที่ติดตั้งแล้ว ให้ใช้ `dotnet tool update --global CH.Architecture --source "$feed" --version "$version"` แทน install ถ้าทีมใช้ [local tool manifest](ci-cd.md#install-and-initialize) ให้ปรับเวอร์ชันใน manifest ของ repo แทน
 
@@ -102,6 +122,16 @@ var freeShipping = Shipping.IsFree(now.Day);
 ## 3. ใช้กับแอปของทีม
 
 กลับไปที่ root ของ repo แอป เลือกโปรเจกต์ที่เก็บกฎธุรกิจ เช่น `Shop.Domain` หรือ `Shop.Core` เลือกไฟล์ UTF-8 แบบ SDK-style ที่มี target framework เดียว ถ้าเริ่มจาก Web API ที่รวมการอ่านเวลา ฐานข้อมูล และกฎธุรกิจไว้ด้วยกัน การตรวจจะครอบคลุมโค้ดทั้งหมดในโปรเจกต์นั้นด้วย
+
+หากยังไม่ต้องการแก้ไฟล์โปรเจกต์ ให้เริ่มด้วย [adopt](adoption.th.md) หรือ [discover](discovery.th.md) ใช้พาธจริงของ Domain ในระบบเดิม
+
+```bash
+ch-arch adopt --project src/Shop.Domain/Shop.Domain.csproj --format html > adoption.html
+```
+
+เปิดรายงานดูรายการที่บล็อก หมวดปัญหา และ Entity ที่ต้องตัดสินใจ หากได้ exit 2 ให้แก้ปัญหาการตรวจตาม [รหัสในรายงาน](diagnostics.th.md) ก่อน เมื่อตั้งค่าแล้วลอง [เทียบผล Strict กับ Pragmatic](examples.md) ก่อนอนุมัติ YAML
+
+### เปิดการตรวจด้วย policy
 
 ตรวจว่า Release build เดิมผ่าน จากนั้นแทน path ตัวอย่างด้วย path จริงที่สัมพันธ์กับ root ใช้ `/` และไม่ต้องนำหน้าด้วย `./`
 
@@ -342,6 +372,8 @@ ch-arch gate --base "$BASE_SHA" --policy solution.yaml --format json
 ถ้า PR แก้ policy ด้วย แม้แต่คอมเมนต์ `gate` จะสแกนแต่ละ commit ด้วย policy ของตัวเองและคืน exit 3 เมื่อไม่มีปัญหาใหม่ที่ต้องบล็อก พร้อม `GATE003` เพื่อให้คนรีวิวการแก้นั้น ถ้ามี error ใหม่จะยังได้ exit 1 จึงเพิ่มโปรเจกต์พร้อม policy ใน commit เดียวกันได้
 
 ถ้าไม่มีไฟล์ policy ใน commit ใด commit หนึ่ง ตรวจข้อมูลไม่ครบ restore ไม่ผ่าน หรือ build ล้มเหลว จะได้ exit 2 ยกเว้นกรณีที่พบวงจรใหม่จน restore ไม่ผ่าน ซึ่งยังบล็อกด้วย exit 1 สำหรับ PR ที่เพิ่ม policy ครั้งแรกให้ใช้ `ch-arch check` แทน ดู [ข้อจำกัดของ Git และผลลัพธ์ใน CI](ci-cd.md#pull-request-gate)
+
+หากต้องการให้ทีมตรวจการเปลี่ยนไฟล์ควบคุมหรือการปิดคำเตือน ให้เพิ่ม `--guardrails` ในคำสั่ง `gate` ดู [การอ่านผล GATE004 และ GATE005](ci-cd.th.md#guardrails)
 
 <a id="ci"></a>
 ## 5. เก็บรายงานใน CI

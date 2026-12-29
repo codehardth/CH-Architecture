@@ -1,8 +1,8 @@
 # Review entities before changing policy
 
-[CLI](cli-reference.md) · [ภาษาไทย](cli-reference.th.md#discovery) · [Packaged tests](../tests/product/discovery.py)
+[CLI](cli-reference.md) · [ภาษาไทย](discovery.th.md) · [Decision guide](ddd-guide.md) · [Packaged tests](../tests/product/discovery.py)
 
-Run in a trusted repository root. The installed CLI builds one single-target C# project in Release. MSBuild can run arbitrary project code, restore packages and write build outputs. The discovery analyzer ships inside the tool and runs only for this command. You can start without an analyzer reference or a policy.
+Run in a trusted repository root. The installed CLI builds one single-target C# project in Release. MSBuild can run arbitrary project code, restore packages and write build outputs. The discovery analyzer ships inside the tool and also runs during [adoption](adoption.md) to provide entity evidence. You can start without an analyzer reference or a policy.
 
 ```sh
 ch-arch discover --project Shop.Domain/Shop.Domain.csproj
@@ -81,6 +81,8 @@ Root status uses the first applicable result.
 | Uncertain | Insufficient evidence |
 
 ## Preview and approve
+
+Use [the Stock example](examples.md) to see how `adopt --entity` previews the effect on counts before you apply a selection. A successful `discover` result only describes the evidence and proposal.
 
 **D · Explicit selection.** If the project is unconfigured, first review what [init](cli-reference.md) will change and run it separately. Repeat `--entity` to include several exact names. Omit any you reject.
 
