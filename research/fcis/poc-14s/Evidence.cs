@@ -121,7 +121,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
             case IInvocationOperation { TargetMethod.MethodKind: MethodKind.DelegateInvoke } call: InvokeDelegate(call, frame, path); break;
             case IInvocationOperation call:
                 foreach (var argument in call.Arguments) RunInline(call, argument, frame, path);
-                Follow(call.TargetMethod, call, call.Instance, call.Arguments, "call", call.IsVirtual, frame, path);
+                Follow(call.TargetMethod, call, call.Instance, call.Arguments, CH.Architecture.ImplicitCalls.IsBase(call) ? "base" : "call", call.IsVirtual, frame, path);
                 break;
             case IObjectCreationOperation { Constructor: { } ctor } creation:
                 Follow(ctor, creation, null, creation.Arguments, "new", false, frame, path);
@@ -403,7 +403,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
 
     // ---- Effects ----
 
-    IEnumerable<Diagnostic> Findings(IOperation op) => findings[(op.Syntax.SyntaxTree, op.Syntax.Span)];
+    IEnumerable<Diagnostic> Findings(IOperation op) => findings[(op.Syntax.SyntaxTree, CH.Architecture.ImplicitCalls.At(op).SourceSpan)];
 
     void Record(IOperation op, Frame frame, Step[] path)
     {
@@ -436,7 +436,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
             if (about == "" && symbol == null && write != null) continue;
             // A compiler-generated call can share the span of its argument. The finding names the member it is about.
             if (about != "write" && symbol != null && !text.Contains(": " + symbol.ToDisplayString() + ".", StringComparison.Ordinal)) continue;
-            Add(finding, symbol, path, workspace.At(op.Syntax));
+            Add(finding, symbol, path, workspace.At(CH.Architecture.ImplicitCalls.At(op)));
         }
     }
 
@@ -444,9 +444,10 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     {
         Confirmed.Add(finding);
         var text = finding.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
-        var category = finding.Properties.GetValueOrDefault("chCategory") ??
-            (text.StartsWith("Non-local write", StringComparison.Ordinal) ? "external-write" :
-             text.StartsWith("Mutable global", StringComparison.Ordinal) ? "mutable-global-state" : "restricted-operation");
+        // The analyzer names what each write reaches. This experiment reports every one as external-write.
+        var category = text.StartsWith("Non-local write", StringComparison.Ordinal) ? "external-write" :
+            finding.Properties.GetValueOrDefault("chCategory") ??
+            (text.StartsWith("Mutable global", StringComparison.Ordinal) ? "mutable-global-state" : "restricted-operation");
         // A method group names the member and its category is decided by the call that runs it.
         if (category == "restricted-operation" && symbol is IMethodSymbol { Name: "NewGuid" or "CreateVersion7" } && symbol.ContainingType.ToDisplayString() == "System.Guid")
             category = "id-generation";

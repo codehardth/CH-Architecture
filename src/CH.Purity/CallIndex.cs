@@ -66,7 +66,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                             {
                                 nodes.Add(key);
                                 if (type.TypeKind == TypeKind.Class && type.BaseType is { SpecialType: not SpecialType.System_Object } parent)
-                                    BaseConstructor(t, type, ctor, parent, key, spans);
+                                    BaseConstructor(compilation, t, ctor, parent, key, spans);
                             }
                             triggers.Add(new Link(key, Init(type,false), "instance-init", At(t.Identifier.GetLocation())));
                         }
@@ -176,12 +176,10 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
     }
 
     // Explicit constructors have operation bodies. Synthesized ones need a base edge.
-    void BaseConstructor(TypeDeclarationSyntax declaration, INamedTypeSymbol type, IMethodSymbol ctor,
+    void BaseConstructor(CSharpCompilation compilation, TypeDeclarationSyntax declaration, IMethodSymbol ctor,
         INamedTypeSymbol parent, string key, List<(SyntaxNode Node, string Owner)> spans)
     {
-        bool copy = type.IsRecord && ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
-            SymbolEqualityComparer.Default.Equals(ctor.Parameters[0].Type, type);
-        if (!copy && !ctor.IsImplicitlyDeclared)
+        if (!ctor.IsImplicitlyDeclared)
         {
             if (!ctor.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == declaration.SyntaxTree && r.Span == declaration.Span)) return;
             if (declaration.BaseList?.Types.FirstOrDefault() is PrimaryConstructorBaseTypeSyntax initializer)
@@ -191,16 +189,14 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
             }
         }
         var site = At(declaration.Identifier.GetLocation());
-        var candidates = parent.InstanceConstructors.Where(c => copy
-            ? c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, parent)
-            : c.Parameters.All(p => p.IsOptional || p.IsParams)).ToArray();
-        if (candidates.Length == 1 && PureApi.IsFailure(candidates[0])) return; // class DomainError : Exception
-        if (candidates.Length != 1 || !sources.Contains(parent.ContainingAssembly.Identity.Name))
+        var target = ImplicitCalls.SynthesizedBase(ctor, compilation);
+        if (target != null && PureApi.IsSafeBase(target, compilation)) return; // class DomainError : Exception
+        if (target == null || ImplicitCalls.BuildsCollection(target) || !sources.Contains(parent.ContainingAssembly.Identity.Name))
         {
             findings.Add(new Finding(key, "FC012U", "Unresolved base constructor: " + parent, site, false));
             return;
         }
-        calls.Add(new Link(key, Key(candidates[0]), "base", site));
+        calls.Add(new Link(key, Key(target), "base", site));
         triggers.Add(new Link(key, Init(parent, true), "type-init", site));
     }
 
@@ -209,7 +205,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
     {
         if (op != body && op is ILocalFunctionOperation) return;
         var loc = At(op.Syntax.GetLocation());
-        var span = op.Syntax.Span;
+        var span = ImplicitCalls.At(op).SourceSpan;
         var baseline = direct.GetValueOrDefault((owner,span.Start,span.Length)) ?? [];
         void Unknown(string reason) => findings.Add(new Finding(owner,"FC012U",reason,loc,false));
         void Follow(IMethodSymbol? target, string kind)

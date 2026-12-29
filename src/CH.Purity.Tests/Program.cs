@@ -32,6 +32,7 @@ var failures = adversarial.Where(t => t.Expected != t.Trace.Verdict)
     .Select(t => $"Adversarial {t.Name}: expected {t.Expected}, got {t.Trace.Verdict} " +
         string.Join(" | ", t.Trace.Issues.Select(i => i.Finding.Detail))).ToList();
 Console.WriteLine($"Adversarial checks: {adversarial.Count}");
+failures.AddRange(await BaseCalls());
 var recorded = File.ReadAllLines(snapshot);
 failures.AddRange(lines.Except(recorded).Select(l => "Unexpected verdict: " + l));
 failures.AddRange(recorded.Except(lines).Select(l => "Recorded verdict missing: " + l));
@@ -117,10 +118,26 @@ async Task<List<(string Name, Verdict Expected, Trace Trace)>> Adversarial()
     return tests;
 }
 
+// A class without a constructor has no body to trace, so compare the findings of the analyzer line by line.
+async Task<string[]> BaseCalls()
+{
+    var file = Path.Combine(here, "Fixtures", "BaseCalls.cs");
+    var source = File.ReadAllLines(file);
+    var compilation = Compile("BaseCalls", [(file, string.Join('\n', source)), ("src/CH.Purity.Tests/Fixtures/Usings.cs", Usings)], []);
+    var found = (await compilation.WithAnalyzers([new CoreAnalyzer()]).GetAnalyzerDiagnosticsAsync()).Select(d =>
+        $"{d.Location.GetLineSpan().StartLinePosition.Line + 1}: {d.Id} {d.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Split(": ", 2)[1].Split(". ")[0]}").Order().ToArray();
+    var expected = source.Select((line, i) => (Label: line.Split(" // FC012", 2), i)).Where(x => x.Label.Length == 2)
+        .Select(x => $"{x.i + 1}: FC012{x.Label[1]}").Order().ToArray();
+    if (expected.Length == 0) throw new InvalidDataException("Empty base call suite");
+    Console.WriteLine($"Base calls: {expected.Length}");
+    return [.. expected.Except(found).Select(e => "Base call missing: " + e), .. found.Except(expected).Select(f => "Base call unexpected: " + f),
+        .. found.GroupBy(f => f).Where(g => g.Count() > 1).Select(g => "Base call reported twice: " + g.Key)];
+}
+
 // Every public static method of Pure, Effects and Unknown is an entry point. Add a method to add a case.
 async Task<IEnumerable<Row>> Fixtures()
 {
-    var files = Directory.GetFiles(Path.Combine(here, "Fixtures"), "*.cs").Where(f => Path.GetFileName(f) != "Adversarial.cs").Order(StringComparer.Ordinal)
+    var files = Directory.GetFiles(Path.Combine(here, "Fixtures"), "*.cs").Where(f => Path.GetFileName(f) is not ("Adversarial.cs" or "BaseCalls.cs")).Order(StringComparer.Ordinal)
         .Select(f => ("src/CH.Purity.Tests/Fixtures/" + Path.GetFileName(f), File.ReadAllText(f))).Append(("src/CH.Purity.Tests/Fixtures/Usings.cs", Usings));
     var compilation = Compile("Dp.Core", files, []);
     var graph = await Index([compilation], []);

@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
+using CS = Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace CH.Architecture;
 
@@ -48,6 +49,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                     "Mutable static or external declaration", c.Symbol.ToDisplayString(),
                     category: c.Symbol is IFieldSymbol or IPropertySymbol ? "mutable-static-declaration" : null));
         }, SymbolKind.Property, SymbolKind.Field, SymbolKind.Method);
+        context.RegisterSyntaxNodeAction(CheckBase, Microsoft.CodeAnalysis.CSharp.SyntaxKind.ConstructorDeclaration);
+        context.RegisterSymbolAction(CheckBase, SymbolKind.NamedType);
         context.RegisterCompilationAction(c =>
         {
             if (!Option(c.Options, "ChArchEntities", out var names)) return;
@@ -108,6 +111,48 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 null, properties.IsEmpty ? null : properties, why, detail);
         }
         return Diagnostic.Create(Generated, location, properties, d.Id, why + ": " + detail);
+    }
+
+    // class Dice : Random { public Dice() { } } seeds itself, but the source does not say so.
+    // Judge the call like an explicit : base().
+    static void CheckBase(SyntaxNodeAnalysisContext c)
+    {
+        if (c.SemanticModel.GetDeclaredSymbol(c.Node) is IMethodSymbol { ContainingType.TypeKind: TypeKind.Class } ctor &&
+            c.SemanticModel.GetOperation(c.Node) is IConstructorBodyOperation { Initializer: { } body } &&
+            body.DescendantsAndSelf().FirstOrDefault(ImplicitCalls.IsBase) is IInvocationOperation call)
+            Report(c.Compilation, c.Options, c.ReportDiagnostic, ctor, call.TargetMethod, ImplicitCalls.At(call));
+    }
+
+    // class Dice : Random { } and class Dice(int sides) : Random { } have no constructor body.
+    static void CheckBase(SymbolAnalysisContext c)
+    {
+        if (c.Symbol is not INamedTypeSymbol { TypeKind: TypeKind.Class, BaseType: { TypeKind: not TypeKind.Error } parent } type) return;
+        var declarations = type.DeclaringSyntaxReferences.Select(r => r.GetSyntax()).OfType<CS.TypeDeclarationSyntax>().ToArray();
+        foreach (var ctor in type.InstanceConstructors)
+        {
+            // Another constructor of the record already reports the same base class.
+            if (ImplicitCalls.IsCopy(ctor)) continue;
+            if (!ctor.IsImplicitlyDeclared && !ctor.DeclaringSyntaxReferences.Any(r => r.GetSyntax() is CS.TypeDeclarationSyntax) ||
+                declarations.Any(d => d.BaseList?.Types.FirstOrDefault() is CS.PrimaryConstructorBaseTypeSyntax)) continue;
+            // A generator can add the base class in its own part.
+            var named = declarations.FirstOrDefault(d => d.BaseList?.Types.FirstOrDefault() is { } first &&
+                SymbolEqualityComparer.Default.Equals(c.Compilation.GetSemanticModel(d.SyntaxTree).GetTypeInfo(first.Type).Type, parent));
+            Report(c.Compilation, c.Options, c.ReportDiagnostic, ctor, ImplicitCalls.SynthesizedBase(ctor, c.Compilation),
+                named?.Identifier.GetLocation() ?? type.Locations.FirstOrDefault());
+        }
+    }
+
+    static void Report(Compilation compilation, AnalyzerOptions options, Action<Diagnostic> report, IMethodSymbol ctor, IMethodSymbol? target, Location? at)
+    {
+        var parent = ctor.ContainingType.BaseType!;
+        if (target != null && ImplicitCalls.BuildsCollection(target))
+            report(Describe(Review, options, ctor, at, "Collection created for a base constructor", target.ToDisplayString()));
+        if (target != null && PureApi.IsSafeBase(target, compilation)) return;
+        var forbidden = Forbidden(parent.ContainingNamespace.ToDisplayString(), parent.OriginalDefinition.ToDisplayString(), ".ctor");
+        // A base class in this project is analyzed where it is declared.
+        if (!forbidden && SymbolEqualityComparer.Default.Equals(parent.ContainingAssembly, compilation.Assembly)) return;
+        report(Describe(forbidden ? Block : Review, options, ctor, at, forbidden ? "Restricted API" : "Outside analyzed source",
+            (target ?? (ISymbol)parent).ToDisplayString()));
     }
 
     static bool Under(string ns, string root) => ns == root || ns.StartsWith(root + ".", StringComparison.Ordinal);
@@ -445,7 +490,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             }
             if (member is IMethodSymbol list && ListOwnership.IsList(list, c.Compilation))
             {
-                if (ListOwnership.Fresh(list) && op is IObjectCreationOperation or ICollectionExpressionOperation { Elements.Length:0 }) return;
+                if (ListOwnership.Fresh(list) && op is IObjectCreationOperation or IInvocationOperation or
+                    ICollectionExpressionOperation { Elements.Length:0 }) return;
                 if (op is IInvocationOperation call && ListOwnership.Mutates(list))
                 {
                     var origin = ListOwnership.Of(call, c.Compilation);
@@ -469,7 +515,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly))
             {
                 if (type is "System.Math" or "System.MathF" ||
-                    owner.SpecialType == SpecialType.System_Object && member.Name == ".ctor") return;
+                    member is IMethodSymbol made && PureApi.IsEmptyBase(made, c.Compilation)) return;
             }
             Flag(Review,"Outside analyzed source",display);
         }

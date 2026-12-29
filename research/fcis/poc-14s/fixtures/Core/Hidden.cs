@@ -205,3 +205,71 @@ public static class K11 { public static readonly int X = K12.X + K12.Y; public s
 public static class K12 { public static readonly int X = K13.X + K13.Y; public static readonly int Y = K13.X + K13.Y; }
 public static class K13 { public static readonly int X = K14.X + K14.Y; public static readonly int Y = K14.X + K14.Y; }
 public static class K14 { public static readonly int X = 1; public static readonly int Y = 2; }
+
+// The compiler adds the call to a base constructor. No operation in the body shows it.
+public class Dice : Random
+{
+    [Pure] public Dice() { } // Violation restricted-operation@here
+}
+public class SeededDice : Random { public SeededDice() { } } // @dice-base
+public class ParameterlessDice : Random { }
+public class Stamped { public int Year; public Stamped() { Year = DateTime.UtcNow.Year; } } // @base-clock
+public class Receipt : Stamped
+{
+    [Pure] public Receipt() { } // Violation clock-read@base-clock base:Stamped
+}
+public class Numbered { public int Id; public Numbered() { Id = 1; } public Numbered(int id = 2) { Id = DateTime.UtcNow.Day; } }
+public class Tag : Attribute { public Tag() { } }
+public static class BaseCalls
+{
+    [Pure] public static object Library() => new SeededDice(); // Violation restricted-operation@dice-base new:SeededDice
+    [Pure] public static object NoConstructor() => new ParameterlessDice(); // Unverified gap FC012U
+    [Pure] public static object Framework() => new Tag(); // Verified
+}
+public class Invoice : Numbered
+{
+    [Pure] public Invoice() { } // Verified
+}
+public class Batch : System.Collections.ObjectModel.Collection<int>
+{
+    [Pure] public Batch() { } // Unverified FC012U
+}
+public class Shipped : Domain.Dated
+{
+    [Pure] public Shipped() { } // Violation clock-read@dated-in-domain base:Dated
+}
+public class Ledger { public int Day; private Ledger() { Day = DateTime.UtcNow.Day; } public Ledger(int day = 1) { Day = day; } }
+public class Journal : Ledger
+{
+    [Pure] public Journal() { } // Verified
+}
+public partial class Split : Random
+{
+    [Pure] public partial Split(); // Violation FC012U restricted-operation@split-body
+    public partial Split() { } // @split-body
+}
+public class Level0 { public int Value; public Level0() { Value = 1; } }
+public class Level1 : Level0 { public Level1() { } }
+public class Level2 : Level1 { public Level2() { } }
+public class Level3 : Level2 { public Level3() { } }
+public class Level4 : Level3 { public Level4() { } }
+public class Level5 : Level4 { public Level5() { } }
+public class Level6 : Level5 { public Level6() { } }
+public class Level7 : Level6 { public Level7() { } }
+public class Level8 : Level7 { public Level8() { } }
+public class Level9 : Level8 { public Level9() { } }
+public class Level10 : Level9 { public Level10() { } }
+public class Level11 : Level10 { public Level11() { } }
+public class Level12 : Level11 { public Level12() { } }
+public class Level13 : Level12 { public Level13() { } }
+public class Level14 : Level13 { public Level14() { } }
+public class Level15 : Level14 { public Level15() { } }
+public class Level16 : Level15
+{
+    [Pure] public Level16() { } // Verified
+}
+public class Jar { public Jar(params System.Net.CookieCollection cookies) { } }
+public class CookieJar : Jar
+{
+    [Pure] public CookieJar() { } // Unverified FC012U
+}

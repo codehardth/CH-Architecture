@@ -5,6 +5,27 @@ namespace Adversarial;
 public class Parent { public Parent() => Console.WriteLine(1); }
 public sealed class ImplicitChild : Parent { }
 public sealed class ExplicitChild : Parent { public ExplicitChild() { } }
+public sealed class SeededChild : Random { public SeededChild() { } }
+public class Two { public Two() { } public Two(int x = 1) => Console.WriteLine(x); }
+public sealed class TwoChild : Two { public TwoChild() { } }
+public sealed class Tag : Attribute { public Tag() { } }
+// The private overload is out of reach, so the compiler picks the one with a default value.
+public class Reads { private Reads() { } public Reads(int x = 1) => Console.WriteLine(x); }
+public sealed class ReadsBody : Reads { public ReadsBody() { } }
+public sealed class ReadsOmitted : Reads { }
+public sealed class ReadsPrimary(int y) : Reads { public int Y => y; }
+public class Stores { private Stores() => Console.WriteLine(1); public Stores(int x = 1) { } }
+public sealed class StoresBody : Stores { public StoresBody() { } }
+public sealed class StoresOmitted : Stores { }
+public class Ranked { public Ranked() { } [System.Runtime.CompilerServices.OverloadResolutionPriority(1)] public Ranked(int x = 1) => Console.WriteLine(x); }
+public sealed class RankedBody : Ranked { public RankedBody() { } }
+public sealed class RankedOmitted : Ranked { }
+public class Either { public Either(int x = 1) { } public Either(params string[] s) => Console.WriteLine(1); }
+public class Sack : List<int> { public Sack() => Console.WriteLine(1); }
+public class Packed { public Packed(params Sack all) { } }
+public sealed class PackedBody : Packed { public PackedBody() { } }
+public sealed class PackedOmitted : Packed { }
+public sealed class EitherBody : Either { public EitherBody() { } }
 public class ParentArg(int value) { public int Value => value; }
 public sealed class Primary() : ParentArg(DateTime.UtcNow.Second) { }
 public sealed class Flag
@@ -19,6 +40,19 @@ public static partial class Cases
 {
     public static ImplicitChild Block_ImplicitBase() => new();
     public static ExplicitChild Block_ExplicitBase() => new();
+    public static SeededChild Block_LibraryBase() => new();
+    public static TwoChild Pass_OverloadWithoutParameters() => new();
+    public static Tag Pass_AttributeBase() => new();
+    public static ReadsBody Block_AccessibleOverload() => new();
+    public static ReadsOmitted Block_AccessibleOverloadWithoutBody() => new();
+    public static ReadsPrimary Block_AccessibleOverloadPrimary() => new(1);
+    public static StoresBody Pass_InaccessibleEffect() => new();
+    public static StoresOmitted Pass_InaccessibleEffectWithoutBody() => new();
+    public static RankedBody Block_OverloadPriority() => new();
+    public static RankedOmitted Review_OverloadPriorityWithoutBody() => new();
+    public static PackedBody Block_CollectionForBase() => new();
+    public static PackedOmitted Review_CollectionForBaseWithoutBody() => new();
+    public static EitherBody Pass_CompilerChoosesOverload() => new();
     public static Primary Block_PrimaryBaseArgument() => new();
     public static Flag Block_ConditionalAnd(Flag a, Flag b) => a && b;
     public static Flag Block_ConditionalOr(Flag a, Flag b) => a || b;

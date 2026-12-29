@@ -79,7 +79,9 @@ def compare(root, projects, data):
                 site = step["site"]
                 file = text.setdefault(site["file"], (root / site["file"]).read_text().splitlines() if (root / site["file"]).is_file() else [])
                 line = file[site["line"] - 1][site["column"] - 1:] if len(file) >= site["line"] else ""
-                shown = {"delegate": r"\w+\(", "lambda": r"[\w(].*=>"}.get(step["kind"], r".*\b" + re.escape(name(step["member"])) + r"\b")
+                shown = {"delegate": r"\w+\(", "lambda": r"[\w(].*=>",
+                         # Nothing in the source names an implicit base call. It points at the constructor.
+                         "base": r".*\w+\(.*\)"}.get(step["kind"], r".*\b" + re.escape(name(step["member"])) + r"\b")
                 check(re.match(shown, line), ("step does not match its source", step, line))
     check(not wrong, "\n".join(map(str, wrong)))
     return Counter(c["verdict"] for c in data["contracts"])
