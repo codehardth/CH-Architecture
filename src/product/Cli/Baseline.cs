@@ -164,17 +164,14 @@ internal sealed class Baseline
         var covered = report.Covered.Order(StringComparer.Ordinal).ToArray();
         if (previous != null)
         {
-            void Same(string what, string? was, string? now)
-            {
-                if (was != now)
-                    throw Invalid($"{path} was created for {what} {was ?? "none"}, and this scan uses {now ?? "none"}. " +
-                        "Select another file with --baseline, or delete this one and run baseline create after reviewing the full check.");
-            }
-            Same("policy", previous.Policy, policy);
-            Same("project", previous.Project, report.Project);
-            Same("solution", previous.Solution, report.Solution);
+            Problem Mismatch(string what, string? was, string? now) =>
+                Invalid($"{path} was created for {what} {was ?? "none"}, and this scan uses {now ?? "none"}. " +
+                    "Select another file with --baseline, or delete this one and run baseline create after reviewing the full check.");
+            if (previous.Policy != policy) throw Mismatch("policy", previous.Policy, policy);
+            if (previous.Project != report.Project) throw Mismatch("project", previous.Project, report.Project);
+            if (previous.Solution != report.Solution) throw Mismatch("solution", previous.Solution, report.Solution);
             if (!previous.Covered.SequenceEqual(covered))
-                throw Invalid($"{path} was created for a different rule set. Select a matching baseline.");
+                throw Mismatch("rule set", JsonSerializer.Serialize(previous.Covered), string.Join(", ", covered));
         }
         var before = previous?.Findings.ToDictionary(e => e.Key, e => e.Count) ?? [];
         var groups = Group(report);
