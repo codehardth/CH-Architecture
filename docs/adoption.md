@@ -13,7 +13,9 @@ ch-arch adopt --project Shop.Domain.csproj --format json > adoption.json
 
 Open the offline HTML to inspect the framework, direct Release project references, analyzer version, policy, groups of findings and entity evidence. The report downloads the same `ch.architecture/adoption/1` JSON. The tool runs both analyzers in a single compilation. The selected project needs an available MSBuild import slot (`CustomAfterMicrosoftCSharpTargets` or `CustomAfterMicrosoftCommonTargets`). If both are occupied, the command stops. A missing default policy means Strict with unresolved findings sent to review. Before installation, the CLI loads a temporary copy of the matching purity analyzer. It does not add a reference to the project.
 
-The command returns the full scan decision even after an approved write. Exit 0 means pass, 1 block, 2 incomplete or refused, 3 review. For exit 2, inspect the error report. For a completed scan check `baseline.written` to see whether the tool created a file. A full scan can legitimately block on existing debt.
+The import applies to the selected project. Referenced projects can keep their own custom targets. If a scan fails, inspect the diagnostics for source locations and expired exceptions.
+
+The command returns the full scan decision even after an approved write. Exit 0 means pass, 1 block, 2 incomplete or refused, 3 review. For a completed scan check `baseline.written` to see whether the tool created a file. A full scan can legitimately block on existing debt.
 
 ## 2. Review the policy
 
@@ -48,7 +50,11 @@ ch-arch adopt --project Shop.Domain.csproj --approve-baseline REVIEWED_BASELINE_
 ch-arch baseline diff
 ```
 
-Approval also runs the ordinary baseline scan to verify the same identities and counts. It checks the CLI version, project and policy bytes, compiler source digest, assessment, destination and exact snapshot. A stale digest refuses the write. Approval identifies a preview and does not replace repository access controls. An existing file always uses comparison mode. Use the separate baseline workflow to review removals. Adoption never updates an existing snapshot.
+The CLI checks the approval against the tool version, project and policy bytes, compiler source digest, assessment, destination and exact snapshot. A stale approval stops before the ordinary baseline scan.
+
+For a matching approval, the ordinary baseline scan must reproduce the same findings and counts. Both builds must also agree on the target framework, assembly name, compilation constants, direct project reference paths and the paths and contents of MSBuild `Compile` items. A conditional target that excludes a file from only one build will prevent creation even if both scans report zero findings.
+
+Repository permissions and code review still govern approval. An existing file always uses comparison mode. Use the separate baseline workflow to review removals. Adoption never updates an existing snapshot.
 
 ## 4. Gate changes in CI
 

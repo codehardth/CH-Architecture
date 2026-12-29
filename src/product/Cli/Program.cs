@@ -34,6 +34,8 @@ const string help = """
 
 if (args is ["--adapter", var file] && Console.IsInputRedirected) return await Adapter.Serve(file, false);
 if (args is ["--adapter", var path, "--baseline"] && Console.IsInputRedirected) return await Adapter.Serve(path, true);
+if (args is ["--adapter", var source, "--baseline", "--verify-inputs", var digest] && Console.IsInputRedirected)
+    return await Adapter.Serve(source, true, digest);
 if (args is ["--version"]) { Console.WriteLine(Configuration.Version); return 0; }
 if (args is ["--help"] or ["-h"]) { Console.WriteLine(help); return 0; }
 if (args is ["adopt", ..]) return await Adoption.Run(args);

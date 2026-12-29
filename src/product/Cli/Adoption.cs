@@ -69,14 +69,14 @@ internal static class Adoption
             or ExpiredPermissions or JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException
             or System.Xml.XmlException or System.ComponentModel.Win32Exception or NotSupportedException)
         {
-            var code = e switch { Problem p => p.Code, SpecError s => s.Code, ExpiredPermissions => "SPEC008", _ => "ADOPT001" };
-            var message = e switch
+            Diagnostic[] issues = e switch
             {
-                SpecError error => $"{error.Path} line {error.At.Line} · {error.Message}",
-                ExpiredPermissions expired => expired.Issues[0].Message,
-                _ => e.Message
+                Problem { Diagnostics.Length: > 0 } p => p.Diagnostics,
+                ExpiredPermissions expired => expired.Issues,
+                SpecError error => [new(error.Code, "error", $"{error.Path} line {error.At.Line} · {error.Message}")],
+                _ => [new(e is Problem p ? p.Code : "ADOPT001", "error", e.Message)]
             };
-            var errorReport = Report.Failure(new(code, "error", message)) with { Operation = "adopt" };
+            var errorReport = new Report("check-failed", 2, null, [], issues, Operation: "adopt");
             errorReport.Print(format);
             return 2;
         }
@@ -112,7 +112,8 @@ internal static class Adoption
         if (approve != null && (!ready || exists))
             throw new Problem("ADOPT002", "Approval requires an initialized project and a new baseline path.");
 
-        var build = await Compiler.Assess(policy, root == null ? [] : DiscoveryPolicy.Markers(root), !installed);
+        var canCreate = ready && !exists && selected.Length == 0;
+        var build = await Compiler.Assess(policy, root == null ? [] : DiscoveryPolicy.Markers(root), !installed, canCreate);
         var inventory = build.Inventory!;
         var scan = Adapter.Evaluate(policy, build.Receipt, build.Receipt.Rules);
         scan = Exceptions.Apply(scan, policy.Permissions, policy.Unresolved);
@@ -120,22 +121,26 @@ internal static class Adoption
         var discovery = DiscoveryCommand.Review(project, present ? policyFile : null, root, policy, bytes, selected, inventory, null);
         var assessment = new Readiness(build.Framework, inventory.Assembly, build.Receipt.References!.Paths,
             present, installed, Configuration.Version, scan.Purity?.Profile ?? "strict", policy.Unresolved == Unresolved.Block ? "block" : "review");
-        var context = ready && selected.Length == 0 ? Baseline.Digest(Configuration.Version,
+        var context = canCreate ? Baseline.Digest(Configuration.Version,
             Convert.ToHexStringLower(SHA256.HashData(original)), Convert.ToHexStringLower(SHA256.HashData(bytes)),
-            JsonSerializer.Serialize(assessment), inventory.SourceDigest) : null;
+            JsonSerializer.Serialize(assessment), inventory.SourceDigest, build.Inputs!) : null;
+        var preview = snapshot.Review(scan, policyFile, context);
+        Report? verified = null;
         if (approve != null)
         {
+            if (preview.Approval != approve)
+                throw new Problem("ADOPT002", "Stale baseline approval. Review the current preview again.");
             // A consumer may customize its normal build differently from the discovery build.
             // Never persist a snapshot that the ordinary baseline command would not reproduce.
-            var verified = await Adapter.Check(policy, bytes, baseline: true);
-            if (verified.Exit == 2) throw new Problem("ADOPT002", "The ordinary baseline scan failed. Run ch-arch check.");
+            verified = await Adapter.Check(policy, bytes, baseline: true, expectedInputs: build.Inputs);
+            if (verified.Exit == 2)
+                throw new Problem("ADOPT002", "The ordinary baseline scan failed. Run ch-arch check.", verified.Diagnostics);
             verified = Exceptions.Apply(verified, policy.Permissions, policy.Unresolved);
-            snapshot.RequireSameFindings(policyFile, scan, verified);
         }
         if (!original.SequenceEqual(File.ReadAllBytes(Configuration.Project(project))) ||
             (present ? !bytes.SequenceEqual(Configuration.Document(policyFile).Bytes) : File.Exists(policyFile)))
             throw new Problem("ADOPT001", "Project or policy changed during adoption. Scan again.");
-        var preview = snapshot.Review(scan, policyFile, context, approve);
+        if (verified != null) preview = snapshot.CreateVerified(policyFile, scan, verified, preview);
         var groups = preview.Changes.Where(c => c.Pending + c.Existing + c.Added > 0)
             .GroupBy(c => (c.Key.Rule, c.Key.Severity, Category: c.Guidance?.Category ?? c.Key.Rule))
             .Select(g => new FindingGroup(g.Key.Rule, g.Key.Severity, g.Key.Category, g.Sum(c => c.Pending + c.Existing + c.Added)))

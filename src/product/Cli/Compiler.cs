@@ -1,5 +1,6 @@
 using Architecture.Discovery;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace ChArch;
@@ -40,7 +41,7 @@ internal static class Compiler
 
     // Consumers (including our own self-check) may already import a custom target.
     // Replacing it can silently change references or the set of files under review.
-    internal static async Task<string> ExtensionArgument(string project, string targets)
+    internal static async Task AddExtension(ProcessStartInfo build, string project, string targets)
     {
         string[] hooks = ["CustomAfterMicrosoftCSharpTargets", "CustomAfterMicrosoftCommonTargets"];
         using var child = Process.Start(new ProcessStartInfo("dotnet")
@@ -58,28 +59,52 @@ internal static class Compiler
         foreach (var hook in hooks)
         {
             var current = doc.RootElement.GetProperty("Properties").GetProperty(hook).GetString();
-            if (string.IsNullOrEmpty(current) || !File.Exists(Path.Combine(directory, current)))
-                return "-p:" + hook + "=" + targets;
+            if (!string.IsNullOrEmpty(current) && File.Exists(Path.Combine(directory, current.Replace('\\', '/'))))
+                continue;
+            // An MSBuild command-line property is global and would override a referenced
+            // project's own import. An environment default lets each project set its hook.
+            build.Environment[hook] = targets;
+            return;
         }
         throw new Problem("AR006", "Both custom MSBuild imports are in use. Cannot inject discovery without replacing one.");
     }
 
-    internal sealed record Assessment(Receipt Receipt, Inventory? Inventory, string Framework);
+    internal sealed record Assessment(Receipt Receipt, Inventory? Inventory, string Framework, string? Inputs);
 
-    public static async Task<Receipt> Build(Policy policy, bool baseline)
+    public static async Task<Receipt> Build(Policy policy, bool baseline, string? expectedInputs)
     {
         await Configuration.RequireReference(policy);
-        return (await Compile(policy, baseline, null, false)).Receipt;
+        var build = await Compile(policy, baseline, null, false, expectedInputs != null);
+        if (build.Inputs != expectedInputs)
+            throw new Problem("ADOPT002", "Adoption and baseline build inputs disagree. Review the build configuration.");
+        return build.Receipt;
     }
 
     // Adoption is observational. Never use its bundled analyzer for check, gate or baseline.
-    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled) =>
-        Compile(policy, true, markers, bundled);
+    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled, bool compareInputs) =>
+        Compile(policy, true, markers, bundled, compareInputs);
 
-    private static async Task<Assessment> Compile(Policy policy, bool baseline, Marker[]? markers, bool bundled)
+    // Compare the selected project's Release inputs even if a conditional import changes
+    // only files with no findings. The ordinary recheck does not load discovery.
+    private static string Inputs(JsonElement properties, JsonElement items, ProjectInventory references)
+    {
+        var sources = items.GetProperty("Compile").EnumerateArray()
+            .Select(i => i.GetProperty("FullPath").GetString()!).Order(StringComparer.Ordinal)
+            .Select(path =>
+            {
+                using var file = File.OpenRead(path);
+                return new { path, hash = Convert.ToHexStringLower(SHA256.HashData(file)) };
+            });
+        return Baseline.Digest(properties.GetProperty("TargetFramework").GetString()!,
+            properties.GetProperty("AssemblyName").GetString()!, properties.GetProperty("DefineConstants").GetString()!,
+            JsonSerializer.Serialize(references.Paths), JsonSerializer.Serialize(sources));
+    }
+
+    private static async Task<Assessment> Compile(Policy policy, bool baseline, Marker[]? markers, bool bundled,
+        bool compareInputs)
     {
         var (project, entities) = (policy.Project, policy.ReviewEntities);
-        var checkReferences = policy.AllowedProjects != null || markers != null;
+        var checkReferences = policy.AllowedProjects != null || markers != null || compareInputs;
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
         try
         {
@@ -92,7 +117,8 @@ internal static class Compiler
                     "--nologo", "--verbosity", "quiet", "-m:1", "-p:UseSharedCompilation=false",
                     "-p:ChArchProject=" + Path.GetFullPath(project), "-p:ChArchReport=" + report,
                     "-p:ChArchEntities=" + string.Join('|', entities.Select(e => e.Name)),
-                    "-getProperty:ChArchGeneratedPath,TargetFramework",
+                    compareInputs ? "-getProperty:ChArchGeneratedPath,TargetFramework,AssemblyName,DefineConstants"
+                        : "-getProperty:ChArchGeneratedPath,TargetFramework",
                     checkReferences ? "-getItem:Compile,Analyzer,ProjectReference" : "-getItem:Compile,Analyzer",
                     "-getResultOutputFile:" + evaluated }
             };
@@ -100,8 +126,7 @@ internal static class Compiler
             if (markers != null)
             {
                 File.WriteAllText(Path.Combine(temp.FullName, "ch-arch-markers.json"), JsonSerializer.Serialize(markers));
-                info.ArgumentList.Add(await ExtensionArgument(project,
-                    Path.Combine(AppContext.BaseDirectory, "adoption", "Adoption.targets")));
+                await AddExtension(info, project, Path.Combine(AppContext.BaseDirectory, "adoption", "Adoption.targets"));
                 info.ArgumentList.Add("-p:ChDiscoveryDir=" + temp.FullName);
                 info.ArgumentList.Add("-p:ChAdoptBundled=" + (bundled ? "true" : "false"));
             }
@@ -122,12 +147,14 @@ internal static class Compiler
             RequireAnalyzer(items.GetProperty("Analyzer"), bundled);
             var discovery = markers == null ? null : DiscoveryCommand.ReadInventory(
                 run.GetProperty("results").EnumerateArray(), new Problem("ADOPT001", "Missing discovery evidence."));
-            var framework = inventory.RootElement.GetProperty("Properties").GetProperty("TargetFramework").GetString();
+            var properties = inventory.RootElement.GetProperty("Properties");
+            var framework = properties.GetProperty("TargetFramework").GetString();
+            var references = checkReferences ? References(items) : null;
             return new(receipt with
             {
                 Generators = Generators(run, inventory.RootElement, baseline),
-                References = checkReferences ? References(items) : null
-            }, discovery, framework ?? "");
+                References = references
+            }, discovery, framework ?? "", compareInputs ? Inputs(properties, items, references!) : null);
         }
         finally { temp.Delete(recursive: true); }
     }

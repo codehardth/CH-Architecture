@@ -12,7 +12,7 @@ ch-arch adopt --project Shop.Domain.csproj --format html > adoption.html
 
 เปิดรายงานดู framework, project references, เวอร์ชัน analyzer, กลุ่มปัญหา และหลักฐานของ Entity ดาวน์โหลด JSON ได้จากหน้าเดียวกัน หากยังไม่ได้ตั้งค่า CLI จะใช้ analyzer ที่มากับเครื่องมือชั่วคราวและใช้ Strict เป็นค่าเริ่มต้น คำสั่ง preview ไม่แก้ไฟล์โปรเจกต์ policy หรือ baseline แต่ MSBuild สามารถรันโค้ดโปรเจกต์ restore แพ็กเกจและสร้างไฟล์ build ได้
 
-หากโปรเจกต์ใช้ทั้ง `CustomAfterMicrosoftCSharpTargets` และ `CustomAfterMicrosoftCommonTargets` อยู่แล้ว คำสั่งจะหยุดเพื่อรักษาการตั้งค่า build เดิม
+หากโปรเจกต์ใช้ทั้ง `CustomAfterMicrosoftCSharpTargets` และ `CustomAfterMicrosoftCommonTargets` อยู่แล้ว คำสั่งจะหยุดเพื่อรักษาการตั้งค่า build เดิม โปรเจกต์ที่อ้างอิงยังใช้ targets ของตัวเองได้ หากสแกนไม่สำเร็จ ให้ดูตำแหน่งไฟล์และรายการข้อยกเว้นที่หมดอายุใน diagnostics
 
 Exit code สะท้อนผลตรวจเต็มเสมอ รวมถึงหลังบันทึก baseline สำเร็จ โดย 0 ผ่าน, 1 บล็อก, 2 ตรวจไม่สำเร็จหรือปฏิเสธคำสั่ง และ 3 รอรีวิว ตรวจ `baseline.written` เพื่อดูว่ามีการสร้างไฟล์จริงหรือไม่
 
@@ -44,7 +44,9 @@ ch-arch adopt --project Shop.Domain.csproj --approve-baseline REVIEWED_BASELINE_
 ch-arch baseline diff
 ```
 
-เครื่องมือสแกนซ้ำและตรวจว่าผลตรงกับคำสั่ง baseline ปกติก่อนบันทึก หากโค้ด policy หรือ snapshot เปลี่ยนจะปฏิเสธรหัสเดิม หากมีไฟล์อยู่แล้วจะแสดงผลเปรียบเทียบเท่านั้น แยกหนี้เดิม รายการเพิ่ม และรายการที่แก้แล้ว ดูวิธี[จัดการ baseline](baseline.th.md)
+หากโค้ด policy หรือ snapshot เปลี่ยน เครื่องมือจะปฏิเสธรหัสเดิมก่อนเรียกคำสั่ง baseline ปกติ เมื่อรหัสตรงกัน ระบบจะตรวจซ้ำว่าทั้งสองรอบได้รายการปัญหาและจำนวนครั้งตรงกัน รวมถึง target framework ชื่อ assembly ค่าคงที่ที่ใช้คอมไพล์ พาธของโปรเจกต์ที่อ้างอิงโดยตรง และพาธกับเนื้อหาของไฟล์ในรายการ `Compile` ของ MSBuild หากรอบใดรอบหนึ่งตัดไฟล์ออก ระบบจะไม่สร้าง baseline แม้ทั้งสองรอบจะพบปัญหา 0 รายการ
+
+หากมีไฟล์อยู่แล้วจะแสดงผลเปรียบเทียบเท่านั้น แยกหนี้เดิม รายการเพิ่ม และรายการที่แก้แล้ว ดูวิธี[จัดการ baseline](baseline.th.md)
 
 ## 4. บล็อกปัญหาใหม่ใน PR
 

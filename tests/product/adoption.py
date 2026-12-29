@@ -38,8 +38,8 @@ def exercise(root, feed, demo=None):
     ET.ElementTree(config).write(app / "NuGet.Config", encoding="utf-8")
     tool = root / "tools/ch-arch"
 
-    def run(*args, code=0):
-        result = subprocess.run(args, cwd=app, capture_output=True, text=True, timeout=300)
+    def run(*args, code=0, cwd=app):
+        result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=300)
         assert result.returncode == code, (args, result.returncode, result.stdout[-1100:], result.stderr[-500:])
         return result.stdout
 
@@ -155,6 +155,11 @@ def exercise(root, feed, demo=None):
     adopt("--baseline", "../outside.json", code=2)
     adopt("--baseline", "alias.json", "--approve-baseline", accept[1], code=2)
     assert not (app / "alias.json").exists()
+    # A comma inside one rule name must not impersonate two covered rules.
+    malformed = json.loads(frozen)
+    malformed.update(covered=[", ".join(malformed["covered"])], findings=[])
+    baseline.write_text(json.dumps(malformed))
+    assert "rule set" in adopt(code=2)["diagnostics"][0]["message"]
     baseline.write_text("{}")
     adopt(code=2)
     assert baseline.read_text() == "{}"
@@ -171,4 +176,41 @@ def exercise(root, feed, demo=None):
     conditional = adopt(*alternate)
     failed = adopt(*alternate, "--approve-baseline", conditional["baseline"]["approval"], code=2)
     assert "disagree" in failed["diagnostics"][0]["message"] and not (app / "separate.json").exists()
+    # A file with no findings still changes the compilation the user reviewed.
+    (app / "OnlyForCheck.cs").write_text("class Hidden { public int Days => 7; }")
+    source.write_text("namespace Shop; public class Stock { }")
+    clean = adopt(*alternate, code=0)
+    assert clean["baseline"]["pending"] == 0
+    failed = adopt(*alternate, "--approve-baseline", clean["baseline"]["approval"], code=2)
+    assert "inputs disagree" in failed["diagnostics"][0]["message"] and not (app / "separate.json").exists()
     print("Refused divergent build inventories before writing the first baseline", flush=True)
+
+    source.write_text("#pragma warning disable FC012U\nclass Stock { int Run(System.Func<int> f) => f(); }")
+    issue = adopt(*alternate, code=2)["diagnostics"][0]
+    assert issue["id"] == "AR006" and issue["file"] == source.name and issue["line"] == 2, issue
+    assert "FC012U" in issue["message"] and not (app / "separate.json").exists()
+
+    # The selected project has a free C# import slot. Its dependency uses that slot.
+    graph = app / "Graph"
+    lib = graph / "Lib"
+    lib.mkdir(parents=True)
+    (lib / "Lib.csproj").write_text("""<Project Sdk="Microsoft.NET.Sdk">
+      <PropertyGroup><TargetFramework>net10.0</TargetFramework>
+        <CustomAfterMicrosoftCSharpTargets>$(MSBuildProjectDirectory)/Lib.targets</CustomAfterMicrosoftCSharpTargets>
+      </PropertyGroup>
+    </Project>""")
+    (lib / "Lib.targets").write_text('<Project><ItemGroup><Compile Remove="Excluded.cs" /></ItemGroup></Project>')
+    (lib / "Excluded.cs").write_text("#error The referenced project's import was replaced")
+    (lib / "Base.cs").write_text("public class BaseType { }")
+    (graph / "Client.csproj").write_text("""<Project Sdk="Microsoft.NET.Sdk">
+      <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+      <ItemGroup><Compile Remove="Lib/**/*.cs" /><ProjectReference Include="Lib/Lib.csproj" /></ItemGroup>
+    </Project>""")
+    (graph / "Client.cs").write_text("public class Client : BaseType { }")
+    for operation in ("adopt", "discover"):
+        doc = json.loads(run(tool, operation, "--project", "Client.csproj", "--format", "json", cwd=graph))
+        if operation == "adopt":
+            assert doc["assessment"]["references"] == ["Lib/Lib.csproj"]
+            doc = doc["discovery"]
+        assert [entity["type"] for entity in doc["entities"]] == ["Client"]
+    print("Source diagnostic locations and referenced project imports preserved", flush=True)

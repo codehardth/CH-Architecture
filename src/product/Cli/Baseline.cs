@@ -173,7 +173,8 @@ internal sealed class Baseline
             Same("policy", previous.Policy, policy);
             Same("project", previous.Project, report.Project);
             Same("solution", previous.Solution, report.Solution);
-            Same("rules", string.Join(", ", previous.Covered), string.Join(", ", covered));
+            if (!previous.Covered.SequenceEqual(covered))
+                throw Invalid($"{path} was created for a different rule set. Select a matching baseline.");
         }
         var before = previous?.Findings.ToDictionary(e => e.Key, e => e.Count) ?? [];
         var groups = Group(report);
@@ -188,14 +189,19 @@ internal sealed class Baseline
     internal sealed record Preview(string Path, string Mode, int Pending, Difference Total,
         ReviewRow[] Changes, string? Approval, bool Written);
 
-    internal void RequireSameFindings(string policy, Report observed, Report verified)
+    internal Preview CreateVerified(string policy, Report observed, Report verified, Preview preview)
     {
+        if (previous != null || preview.Approval == null) throw Invalid("Expected a first baseline preview.");
         byte[] Snapshot(Report report) => Encode(Analyze(report, policy, false).Snapshot(policy, report));
-        if (observed.Exit != verified.Exit || !Snapshot(observed).SequenceEqual(Snapshot(verified)))
+        var bytes = Snapshot(observed);
+        if (observed.Exit != verified.Exit || !bytes.SequenceEqual(Snapshot(verified)))
             throw Invalid("Adoption and baseline scans disagree. Review the build configuration.");
+        Save(bytes);
+        return new(path, "created", 0, new(observed.Diagnostics.Length, 0, 0),
+            [.. preview.Changes.Select(c => c with { Existing = c.Pending, Pending = 0 })], null, true);
     }
 
-    internal Preview Review(Report report, string policy, string? context, string? approve)
+    internal Preview Review(Report report, string policy, string? context)
     {
         var analysis = Analyze(report, policy, false);
         var initial = previous == null;
@@ -211,21 +217,11 @@ internal sealed class Baseline
         if (original != null && !original.SequenceEqual(File.ReadAllBytes(path)))
             throw Invalid("Baseline changed during scan.");
         string? approval = null;
-        var written = false;
         if (initial && context != null)
         {
             var bytes = Encode(analysis.Snapshot(policy, report));
             approval = Digest("adopt/1", path, context, Convert.ToHexStringLower(SHA256.HashData(bytes)));
-            if (approve != null)
-            {
-                if (approval != approve) throw Invalid("Stale baseline approval. Review the current preview again.");
-                written = Save(bytes);
-            }
         }
-        else if (approve != null) throw Invalid("Approval requires a configured project and a new baseline.");
-        if (written)
-            return new(path, "created", 0, new(report.Diagnostics.Length, 0, 0),
-                [.. changes.Select(c => c with { Existing = c.Pending, Pending = 0 })], null, true);
         return new(path, initial ? "initial" : "compare", initial ? report.Diagnostics.Length : 0,
             initial ? new(0, 0, 0) : analysis.Comparison.Total, changes, approval, false);
     }
