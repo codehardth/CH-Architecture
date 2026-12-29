@@ -38,6 +38,32 @@ internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
+    // Consumers (including our own self-check) may already import a custom target.
+    // Replacing it can silently change references or the set of files under review.
+    internal static async Task<string> ExtensionArgument(string project, string targets)
+    {
+        string[] hooks = ["CustomAfterMicrosoftCSharpTargets", "CustomAfterMicrosoftCommonTargets"];
+        using var child = Process.Start(new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
+            ArgumentList = { "msbuild", project, "-nologo", "-p:Configuration=Release",
+                "-getProperty:" + string.Join(',', hooks) }
+        }) ?? throw new Problem("AR006", "Cannot inspect MSBuild imports.");
+        var output = child.StandardOutput.ReadToEndAsync();
+        var error = ReadError(child.StandardError);
+        await Task.WhenAll(output, error, child.WaitForExitAsync());
+        if (child.ExitCode != 0) throw new Problem("AR006", await error ?? "Cannot inspect MSBuild imports.");
+        using var doc = JsonDocument.Parse(await output);
+        var directory = Path.GetDirectoryName(Path.GetFullPath(project))!;
+        foreach (var hook in hooks)
+        {
+            var current = doc.RootElement.GetProperty("Properties").GetProperty(hook).GetString();
+            if (string.IsNullOrEmpty(current) || !File.Exists(Path.Combine(directory, current)))
+                return "-p:" + hook + "=" + targets;
+        }
+        throw new Problem("AR006", "Both custom MSBuild imports are in use. Cannot inject discovery without replacing one.");
+    }
+
     internal sealed record Assessment(Receipt Receipt, Inventory? Inventory, string Framework);
 
     public static async Task<Receipt> Build(Policy policy, bool baseline)
@@ -74,8 +100,8 @@ internal static class Compiler
             if (markers != null)
             {
                 File.WriteAllText(Path.Combine(temp.FullName, "ch-arch-markers.json"), JsonSerializer.Serialize(markers));
-                info.ArgumentList.Add("-p:CustomAfterMicrosoftCommonTargets=" +
-                    Path.Combine(AppContext.BaseDirectory, "adoption", "Adoption.targets"));
+                info.ArgumentList.Add(await ExtensionArgument(project,
+                    Path.Combine(AppContext.BaseDirectory, "adoption", "Adoption.targets")));
                 info.ArgumentList.Add("-p:ChDiscoveryDir=" + temp.FullName);
                 info.ArgumentList.Add("-p:ChAdoptBundled=" + (bundled ? "true" : "false"));
             }

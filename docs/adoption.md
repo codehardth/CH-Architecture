@@ -11,7 +11,7 @@ ch-arch adopt --project Shop.Domain.csproj --format html > adoption.html
 ch-arch adopt --project Shop.Domain.csproj --format json > adoption.json
 ```
 
-Open the offline HTML to inspect the framework, direct Release project references, analyzer version, policy, groups of findings and entity evidence. The report downloads the same `ch.architecture/adoption/1` JSON. The tool runs both analyzers in a single compilation. A missing default policy means Strict with unresolved findings sent to review. Before installation, the CLI loads a temporary copy of the matching purity analyzer. It does not add a reference to the project.
+Open the offline HTML to inspect the framework, direct Release project references, analyzer version, policy, groups of findings and entity evidence. The report downloads the same `ch.architecture/adoption/1` JSON. The tool runs both analyzers in a single compilation. The selected project needs an available MSBuild import slot (`CustomAfterMicrosoftCSharpTargets` or `CustomAfterMicrosoftCommonTargets`). If both are occupied, the command stops. A missing default policy means Strict with unresolved findings sent to review. Before installation, the CLI loads a temporary copy of the matching purity analyzer. It does not add a reference to the project.
 
 The command returns the full scan decision even after an approved write. Exit 0 means pass, 1 block, 2 incomplete or refused, 3 review. For exit 2, inspect the error report. For a completed scan check `baseline.written` to see whether the tool created a file. A full scan can legitimately block on existing debt.
 

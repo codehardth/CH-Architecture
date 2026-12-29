@@ -12,6 +12,8 @@ ch-arch adopt --project Shop.Domain.csproj --format html > adoption.html
 
 เปิดรายงานดู framework, project references, เวอร์ชัน analyzer, กลุ่มปัญหา และหลักฐานของ Entity ดาวน์โหลด JSON ได้จากหน้าเดียวกัน หากยังไม่ได้ตั้งค่า CLI จะใช้ analyzer ที่มากับเครื่องมือชั่วคราวและใช้ Strict เป็นค่าเริ่มต้น คำสั่ง preview ไม่แก้ไฟล์โปรเจกต์ policy หรือ baseline แต่ MSBuild สามารถรันโค้ดโปรเจกต์ restore แพ็กเกจและสร้างไฟล์ build ได้
 
+หากโปรเจกต์ใช้ทั้ง `CustomAfterMicrosoftCSharpTargets` และ `CustomAfterMicrosoftCommonTargets` อยู่แล้ว คำสั่งจะหยุดเพื่อรักษาการตั้งค่า build เดิม
+
 Exit code สะท้อนผลตรวจเต็มเสมอ รวมถึงหลังบันทึก baseline สำเร็จ โดย 0 ผ่าน, 1 บล็อก, 2 ตรวจไม่สำเร็จหรือปฏิเสธคำสั่ง และ 3 รอรีวิว ตรวจ `baseline.written` เพื่อดูว่ามีการสร้างไฟล์จริงหรือไม่
 
 ## 2. เลือก Entity และตรวจ policy

@@ -51,6 +51,12 @@ def exercise(root, feed, demo=None):
     project.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework>'
                        '</PropertyGroup></Project>')
     source.write_text(MODEL)
+    # Preserve existing build customizations during both discovery and the normal gate.
+    project.write_text(project.read_text().replace("</PropertyGroup>",
+        "<CustomAfterMicrosoftCommonTargets>$(MSBuildProjectDirectory)/Legacy.targets</CustomAfterMicrosoftCommonTargets>"
+        "</PropertyGroup>"))
+    (app / "Legacy.targets").write_text('<Project><ItemGroup><Compile Remove="Excluded.cs" /></ItemGroup></Project>')
+    (app / "Excluded.cs").write_text("#error This file must remain excluded")
     original = project.read_bytes()
     command = [tool, "adopt", "--project", project.name]
 
@@ -124,7 +130,7 @@ def exercise(root, feed, demo=None):
     git("config", "user.name", "Adoption tests")
     git("config", "user.email", "adoption@example.invalid")
     git("config", "core.autocrlf", "false")
-    git("add", "NuGet.Config", project.name, policy.name, source.name, baseline.name)
+    git("add", "NuGet.Config", "Legacy.targets", "Excluded.cs", project.name, policy.name, source.name, baseline.name)
     git("commit", "-qm", "Existing domain debt")
     base = git("rev-parse", "HEAD")
     source.write_text(MODEL.replace("Guid.NewGuid()", "Guid.Empty") + EXTERNAL)

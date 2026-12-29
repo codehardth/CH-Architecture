@@ -162,7 +162,7 @@ internal static class DiscoveryCommand
             {
                 UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
                 ArgumentList = { "build", project, "-c", "Release", "--no-incremental", "--nologo", "-v:q", "-m:1",
-                    "-p:UseSharedCompilation=false", "-p:CustomAfterMicrosoftCommonTargets=" + targets,
+                    "-p:UseSharedCompilation=false", await Compiler.ExtensionArgument(project, targets),
                     "-p:ChDiscoveryProject=" + Path.GetFullPath(project), "-p:ChDiscoveryDir=" + temp.FullName }
             };
             using var child = Process.Start(info) ?? throw new Problem("DISC001", "Cannot run dotnet build.");
