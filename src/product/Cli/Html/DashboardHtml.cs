@@ -14,9 +14,9 @@ internal static class DashboardHtml
 
     public static void Write(TextWriter output, TeamResult team, string json)
     {
-        var script = Asset("dashboard.js");
+        var script = Asset("dashboard.js") + (team.Accuracy == null ? "" : Asset("accuracy.js"));
         var rows = team.Repositories;
-        Start(output, "Team dashboard", script, Asset("dashboard.css"));
+        Start(output, "Team dashboard", script, Asset("dashboard.css") + (team.Accuracy == null ? "" : Asset("accuracy.css")));
         output.Write($"""
             <main class="wrap"><div class="heading"><div><div class="label">Team dashboard</div>
             <h1>Repository overview</h1>
@@ -61,6 +61,9 @@ internal static class DashboardHtml
         output.Write($"""
             <div id="empty" hidden>No matching repositories. Try another search or reset filters.</div></div>
             <p class="hint">Counts include completed reports only. A dash means no completed report for that column. A passing PR gate can still have existing findings.</p>
+            """);
+        if (team.Accuracy != null) AccuracyHtml.Panel(output, team.Accuracy, false);
+        output.Write($"""
             <footer>CH.Architecture &middot; {team.Schema}<a href="#top">Back to top &uarr;</a></footer></main>
             <script type="application/json" id="report-data">{json}</script>
             <script>{script}</script></body></html>

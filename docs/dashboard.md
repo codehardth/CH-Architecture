@@ -51,3 +51,35 @@ A pull request that passes can still have existing findings. See `Head` and the 
 - Supported inputs are `ch.architecture/1` JSON from `check` and `gate`. A validation or baseline comparison cannot establish the same coverage. The CLI reads only local inputs. It does not clone repositories, fetch artifacts, execute project code or keep history.
 - A malformed or ambiguous manifest produces `DASH001` on stderr and exits 2 without a dashboard. Missing, invalid or incompatible report files produce a visible `DASH002` failure while keeping the other reports available. Fix the listed file or regenerate it with a compatible CLI.
 - The output schema is `ch.architecture.dashboard/1`. It includes `status`, `exit`, `reportCount` and `repositories[]` with their source reports. The team and repository fields `findings` and `added` are omitted when no corresponding check or gate completed. Filtering changes only the view.
+
+<a id="accuracy"></a>
+## Analyzer accuracy
+
+Compare analyzer builds offline with the [example manifest](../tests/product/accuracy.json). From the repository root, run
+
+```bash
+ch-arch dashboard --input tests/product/accuracy.json > accuracy.html
+ch-arch dashboard --input tests/product/accuracy.json --format json > results.json
+```
+
+Or open `accuracy-demo.html` from the **product-self-check** artifact. Filter by fixture revision, policy or candidate analyzer. The reference stays visible. Printing and **Download JSON** include every benchmark run, even when filters hide all rows. A standalone report returns 0 when rendered successfully, even if a new version missed a violation. It makes no architecture decision. Invalid input returns 2 with `DASH001`.
+
+To include the same panel below the repository list, copy the `accuracy` array into the existing `ch.architecture.team/1` manifest alongside `reports`. The repository verdict, counts and filters stay independent. Team input still requires at least one report. Omitting the array preserves the previous output.
+
+### Prepare evidence
+
+The standalone input has `schema` equal to `ch.architecture.accuracy/1` and an `accuracy` array. Supply 1–200 groups and at most 1,000 runs in total within the 1 MiB manifest limit. Each group names one unique combination of `fixture`, `revision` and `policy`. Pin the fixture and labels together and include the policy revision or hash when it changes. Use distinct analyzer versions or build identifiers within each group. These labels are case-sensitive, trimmed and limited to 256 characters. The collector is responsible for provenance and consistent case selection.
+
+The first entry in `runs` is the reference. Each entry needs `analyzer` and at least one of the following evidence fields. Supply only `analyzer` and an `unavailable` reason for an incomplete run. Keep raw reports and private identifiers out of the manifest.
+
+| Field | Meaning |
+|---|---|
+| `labels` | Counts for a fixed set of independently reviewed cases, including unflagged cases. Supply all six integer fields below. |
+| `unresolved` | Count of unresolved findings across the scan. A warning does not automatically mean a false positive. |
+| `performance` | Supply `runner` identifying the machine and protocol, positive `samples`, integer `medianMs` and a nonnegative `medianPeakMiB` for the median of the observed peak RSS values. The value must fit a .NET `decimal` without rounding. |
+
+Use positive `reviewed` and nonnegative counts. `clean` and `requiredBlocks` are disjoint subsets. `exact` counts cases where the entire expected result matched. `falsePositives` counts clean cases that raised an alert. `missedViolations` counts cases requiring a block where no error was emitted, including warnings instead of required errors. The remaining reviewed cases may require a review. A denominator of zero has no rate. Omit evidence that has not been measured.
+
+Standalone output uses `ch.architecture.accuracy-report/1`. Both modes return `accuracy[].runs[]` with the supplied measurements, a `missing` list and, for candidates, absolute `change` values (candidate minus reference). Missing fields stay absent. Zero means measured zero. Label deltas require identical reviewed, clean and required-block counts. Performance deltas require a matching runner. A dash represents unavailable data or a zero denominator. No cross-group totals or thresholds are inferred.
+
+The example separates [40 labeled public controls](../research/fcis/poc-14h/README.md#public-regression) under two policies from [published Phase 1 Domain replay aggregates](../research/fcis/poc-14e/README.md#real-domain-replay). After 14I and After 14J identify the recorded intermediate builds. The replay contributes timing, memory and unresolved counts for three policies. It does not establish accuracy on customer code. These historical results do not measure the currently installed CLI.

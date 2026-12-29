@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
+import accuracy
 
 
 def browser_test(path, expected):
@@ -193,4 +194,5 @@ if __name__ == "__main__":
         subprocess.run(["dotnet", "tool", "install", "--tool-path", "tools", "CH.Architecture",
                         "--version", version, "--source", feed], cwd=folder, timeout=120, check=True)
         exercise(folder, folder / "tools/ch-arch", reports)
+        accuracy.exercise(folder, folder / "tools/ch-arch", reports)
     print("Team dashboard verified with installed CLI, product reports, failure cases and offline Chrome")

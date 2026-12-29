@@ -16,7 +16,7 @@ const string help = """
     baseline defaults to architecture.baseline.json. Only update accepts --accept-new.
     baseline exits 1 for additions on diff or an update refused because of additions, 2 for failures.
     ch-arch dashboard --input team.json [--format html|json]
-    dashboard reads saved check and gate results. The default output is offline HTML.
+    dashboard reads team reports or analyzer accuracy measurements. The default output is offline HTML.
     ch-arch --version
     schema writes the bundled JSON Schema to stdout.
     validate reads the policy and checks project paths without running MSBuild.

@@ -29,7 +29,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `validate` | อ่าน policy และตรวจ path รวมถึงสมาชิก solution | ไม่เรียก MSBuild หรือ restore |
 | `check` | ตรวจโค้ด Core หรือกราฟโปรเจกต์ตาม profile | อาจสร้างไฟล์ build ในโหมด Core ไม่ปรับ policy หรือ baseline |
 | `gate` | เทียบปัญหาใน [merge base กับ head](ci-cd.th.md#pull-request-gate) | ใช้ไฟล์จาก Git ในโฟลเดอร์ชั่วคราว ไม่ใช้ baseline หรือการแก้ไขที่ยังไม่ได้ commit |
-| [`dashboard`](dashboard.th.md) | รวมผล check และ gate จากหลาย repo ตามไฟล์ `--input` | อ่านเฉพาะรายงานและพิมพ์ HTML หรือ JSON |
+| [`dashboard`](dashboard.th.md) | รวมผล check และ gate หรือ[เทียบความแม่นยำของ Analyzer](dashboard.th.md#accuracy) | อ่านเฉพาะรายงานและพิมพ์ HTML หรือ JSON |
 | `baseline create` | สแกนแล้วบันทึกปัญหาปัจจุบัน รวมคำเตือน | สร้างไฟล์ใหม่ ไม่ทับไฟล์เดิม |
 | `baseline diff` | สแกนแล้วเทียบกับรายการที่บันทึก | ไม่เขียน snapshot |
 | `baseline update` | สแกนแล้วตัดรายการที่แก้ไขออก ถ้ามีรายการเพิ่มจะปฏิเสธทั้งรอบ | เขียนเมื่ออนุญาตให้ปรับเท่านั้น |
@@ -55,7 +55,8 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | คำสั่ง | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
 | `validate` | ไฟล์ถูกต้อง | — | ตรวจไม่ได้หรือไฟล์ผิด | — |
-| `check`, `dashboard` | pass | block | check-failed | review |
+| `check`, Team Dashboard | pass | block | check-failed | review |
+| รายงานความแม่นยำแบบเดี่ยว | สร้างรายงานสำเร็จ | — | ข้อมูลไม่ถูกต้อง | — |
 | `gate` | ไม่มีปัญหาเพิ่มและ policy เดิม | มีปัญหาใหม่ที่บล็อก | เทียบไม่ได้ | มีคำเตือนใหม่ที่ต้องรีวิวหรือ policy เปลี่ยนโดยไม่มีผลบล็อก |
 | `baseline create` | สร้างสำเร็จ | — | สร้างไม่ได้ | — |
 | `baseline diff` | ไม่มีรายการเพิ่ม | มีรายการเพิ่ม | เทียบไม่ได้ | — |
