@@ -6,25 +6,25 @@ SonarQube Community Build 26.12.0.136340. 109 labeled C# cases with 51 violation
 
 ## Violations found
 
-A SonarQube finding counts only when its rule states the same cause on the same line. The last column is the extra coverage from ch-arch.
+A SonarQube finding counts only when its rule states the same cause on the same line. The cases were used to develop ch-arch, so they cannot show what ch-arch misses.
 
 | SonarQube profile | Active C# rules | Violations found by SonarQube | Found by ch-arch | Only ch-arch | Only SonarQube |
 |---|---:|---:|---:|---:|---:|
-| Sonar way core | 121 | 1 | 51 | 50 | 0 |
-| Sonar way comprehensive | 324 | 1 | 51 | 50 | 0 |
-| all rules | 459 | 11 | 51 | 40 | 0 |
+| Sonar way core | 121 | 0 | 51 | 51 | 0 |
+| Sonar way comprehensive | 324 | 0 | 51 | 51 | 0 |
+| all rules | 459 | 10 | 51 | 41 | 0 |
 
-ch-arch blocked 49 of the 51 violations and sent 2 to review. On the 37 clean controls it blocked 11 and sent 2 to review.
+ch-arch blocked 49 of the 51 violations and sent 2 to review. On the 37 clean controls it blocked 11 and sent 2 to review. SonarQube reported a restricted cause on 1, 1, 1 of them, in the order of the table.
 
 ## Why the line alone is not enough
 
-| SonarQube profile | Findings | ch-arch findings that share a line | Share the line and the cause |
-|---|---:|---:|---:|
-| Sonar way core | 13 | 18 of 102 | 4 |
-| Sonar way comprehensive | 130 | 24 of 102 | 4 |
-| all rules | 510 | 71 of 102 | 14 |
+| SonarQube profile | SonarQube findings | Imported .NET build messages | ch-arch findings that share a line | Share the line and the cause |
+|---|---:|---:|---:|---:|
+| Sonar way core | 2 | 11 | 2 of 102 | 2 |
+| Sonar way comprehensive | 119 | 11 | 17 of 102 | 2 |
+| all rules | 499 | 11 | 69 of 102 | 12 |
 
-Rules with the same cause, all rules active: CA2211 (2), S106 (1), S1449 (1), S2223 (2), S2245 (1), S4056 (1), S6354 (8).
+Rules with the same cause, all rules active: S106 (1), S1449 (1), S2245 (1), S4056 (1), S6354 (8).
 
 ## Bringing ch-arch findings into SonarQube
 

@@ -1,5 +1,6 @@
 """Write the labeled C# cases as one Core project that both tools can read."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -23,6 +24,11 @@ def cases():
         )
         found["ownership/" + name] = (probe["expect"], source)
     return found
+
+
+def fingerprint():
+    """Identify the labels and sources that a scan used."""
+    return hashlib.sha256(json.dumps(cases(), sort_keys=True).encode()).hexdigest()
 
 
 def stage(root, installed):

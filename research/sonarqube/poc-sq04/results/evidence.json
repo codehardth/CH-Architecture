@@ -1,4 +1,5 @@
 {
+"cases": "13f1ecb8b36d8b9eb919cf5a5b1661e071d5278aec3bfd9677621402917511fb",
 "server": "26.12.0.136340",
 "profiles": {"Sonar way core": 121, "Sonar way comprehensive": 324, "all rules": 459},
 "ch": [

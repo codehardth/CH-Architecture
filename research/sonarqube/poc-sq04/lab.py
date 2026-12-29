@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
-from stage import stage
+from stage import fingerprint, stage
 
 HERE = Path(__file__).resolve().parent
 PROFILES = ("Sonar way core", "Sonar way comprehensive", "all rules")
@@ -144,7 +144,7 @@ def main():
     direct = sorted([r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
                      r["locations"][0]["physicalLocation"]["region"]["startLine"], r["ruleId"], r["message"]["text"]]
                     for r in json.loads(sarif)["runs"][0]["results"])
-    parts = [f'"server": {json.dumps(api("system/status")["version"])}',
+    parts = [f'"cases": {json.dumps(fingerprint())}', f'"server": {json.dumps(api("system/status")["version"])}',
              f'"profiles": {json.dumps({p: profiles[p] for p in PROFILES})}', f'"ch": {lines(direct)}', '"runs": {']
     body = ",\n".join(
         json.dumps(name) + ": " + json.dumps({k: v for k, v in r.items() if k != "issues"})[:-1] + f', "issues": {lines(r["issues"])}}}'

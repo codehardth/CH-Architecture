@@ -26,6 +26,29 @@ class Matching(unittest.TestCase):
         self.all.append([CLOCK, 4, "csharpsquid:S1854", "Remove this useless assignment"])
         self.assertEqual(before["sameCause"], self.level()["sameCause"])
 
+    def test_rule_with_another_cause_text_is_no_match(self):
+        before = self.level()
+        # The clock rule on a line where ch-arch reports file access.
+        self.all.append(["Core/purity/File.cs", 4, "csharpsquid:S6354", "Avoid using DateTime"])
+        after = self.level()
+        self.assertEqual(before["violations"], after["violations"])
+        self.assertEqual(before["alone"] + 1, after["alone"])
+
+    def test_label_counts(self):
+        s = study(self.data)
+        self.assertEqual((109, 51, 37), (s["cases"], s["violations"], s["controls"]))
+
+    def test_dotnet_messages_are_not_sonarqube_findings(self):
+        before = self.level()
+        self.all.append([CLOCK, 4, "external_roslyn:CA2211", "Non-constant fields should not be visible"])
+        after = self.level()
+        self.assertEqual((before["issues"], before["dotnet"] + 1), (after["issues"], after["dotnet"]))
+
+    def test_changed_case_stops_the_comparison(self):
+        self.data["cases"] = "0" * 64
+        with self.assertRaises(ValueError):
+            study(self.data)
+
     def test_same_cause_on_another_line_is_no_match(self):
         before = self.level()
         for issue in self.all:

@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import sys
 
-from stage import cases
+from stage import cases, fingerprint
 
 HERE = Path(__file__).resolve().parent
 # SonarQube rule -> the ch-arch detail that states the same problem. Reviewed against the saved messages.
@@ -19,8 +19,6 @@ SAME_CAUSE = {
     "S1449": r"string\.ToUpper\(\)",
     "S4056": r"string\.ToUpper\(\)",
     "S2245": r"System\.Random\.",
-    "S2223": r"Mutable static or external declaration",
-    "CA2211": r"Mutable static or external declaration",
 }
 # Every other rule in the evidence, reviewed as reporting something ch-arch does not restrict.
 OTHER_CAUSE = {
@@ -32,8 +30,6 @@ OTHER_CAUSE = {
     "S3990": "Assembly attribute",
     "S3992": "Assembly attribute",
     "S6562": "DateTimeKind when creating a date",
-    "CS8603": "Null reference return",
-    "CS8618": "Uninitialized field",
     "S1104": "Public field",
     "S1118": "Utility class constructor",
     "S1121": "Assignment inside an expression",
@@ -41,6 +37,8 @@ OTHER_CAUSE = {
     "S122": "Several statements on a line",
     "S109": "Magic number",
     "S1854": "Unused assignment",
+    # About the declaration. SQ01 also found that it says nothing about reading the field from Core.
+    "S2223": "Visible static field",
     "S2357": "Public field",
     "S3242": "More general parameter type",
     "S3872": "Parameter named like its method",
@@ -55,12 +53,20 @@ OTHER_CAUSE = {
 VIOLATION, CONTROL = {"effect", "block"}, {"pure", "pass"}
 
 
+# SonarScanner also imports what the .NET build reports. SonarQube did not find these.
+DOTNET = {"CA2211", "CS8603", "CS8618"}
+
+
 def rule(issue):
     return issue[2].split(":", 1)[1]
 
 
 def is_ch(issue):
     return rule(issue).startswith("FC012")
+
+
+def is_dotnet(issue):
+    return issue[2].startswith("external_roslyn:")
 
 
 def same(native, ch):
@@ -87,9 +93,15 @@ def study(evidence):
     labels = case_files()
     runs = evidence["runs"]
     ch = evidence["ch"]
-    native = {name: [i for i in run["issues"] if not is_ch(i)] for name, run in runs.items()}
-    for issue in (i for found in native.values() for i in found):
-        if rule(issue) not in SAME_CAUSE and rule(issue) not in OTHER_CAUSE:
+    if evidence["cases"] != fingerprint():
+        raise ValueError("The cases changed after the scan. Run lab.py again")
+    others = {name: [i for i in run["issues"] if not is_ch(i)] for name, run in runs.items()}
+    native = {name: [i for i in found if not is_dotnet(i)] for name, found in others.items()}
+    for issue in (i for found in others.values() for i in found):
+        if is_dotnet(issue):
+            if rule(issue) not in DOTNET:
+                raise ValueError(f"Review rule {rule(issue)} before matching: {issue[3]}")
+        elif rule(issue) not in SAME_CAUSE and rule(issue) not in OTHER_CAUSE:
             raise ValueError(f"Review rule {rule(issue)} before matching: {issue[3]}")
     if any(f[0] not in labels for f in ch):
         raise ValueError("A finding is outside the labeled cases")
@@ -107,7 +119,8 @@ def study(evidence):
             sameCause=len({tuple(c) for _, c in matched}),
             violations=len(detected(n for n, _ in matched) & violations),
             controls=len(detected(n for n, _ in matched) & controls),
-            alone=len(alone),
+            alone=len(detected(alone) & violations),
+            dotnet=len(others[name]) - len(native[name]),
         )
     key = lambda i: (i[0], i[1], rule(i) if ":" in i[2] else i[2], i[3])
     imports = {}
@@ -118,7 +131,7 @@ def study(evidence):
             imported=kept.total(),
             located=sum(min(count, kept[k]) for k, count in want.items()),
             repeated=sum(max(0, kept[k] - count) for k, count in want.items()),
-            nativeKept=Counter(map(tuple, native[name])) == Counter(map(tuple, native["all"])),
+            nativeKept=Counter(map(tuple, others[name])) == Counter(map(tuple, others["all"])),
         )
     blocked = detected(f for f in ch if f[2] == "FC012")
     return dict(
@@ -140,7 +153,7 @@ def report(evidence):
         "[Experiment](../README.md) · [Evidence](evidence.json) · [Matching rules](../match.py)", "",
         f"SonarQube Community Build {evidence['server']}. {s['cases']} labeled C# cases with {s['violations']} violations and {s['controls']} clean controls. The other cases are opaque or policy choices and are not scored.", "",
         "## Violations found", "",
-        "A SonarQube finding counts only when its rule states the same cause on the same line. The last column is the extra coverage from ch-arch.", "",
+        "A SonarQube finding counts only when its rule states the same cause on the same line. The cases were used to develop ch-arch, so they cannot show what ch-arch misses.", "",
         "| SonarQube profile | Active C# rules | Violations found by SonarQube | Found by ch-arch | Only ch-arch | Only SonarQube |",
         "|---|---:|---:|---:|---:|---:|",
     ]
@@ -148,14 +161,14 @@ def report(evidence):
         level = s["levels"][name]
         out.append(f"| {profile} | {count} | {level['violations']} | {s['chViolations']} | {s['chViolations'] - level['violations']} | {level['alone']} |")
     out += [
-        "", f"ch-arch blocked {s['chBlocked']} of the {s['violations']} violations and sent {s['chViolations'] - s['chBlocked']} to review. On the {s['controls']} clean controls it blocked {s['controlBlocked']} and sent {s['controlReview']} to review.", "",
+        "", f"ch-arch blocked {s['chBlocked']} of the {s['violations']} violations and sent {s['chViolations'] - s['chBlocked']} to review. On the {s['controls']} clean controls it blocked {s['controlBlocked']} and sent {s['controlReview']} to review. SonarQube reported a restricted cause on {', '.join(str(s['levels'][n]['controls']) for n in names)} of them, in the order of the table.", "",
         "## Why the line alone is not enough", "",
-        "| SonarQube profile | Findings | ch-arch findings that share a line | Share the line and the cause |",
-        "|---|---:|---:|---:|",
+        "| SonarQube profile | SonarQube findings | Imported .NET build messages | ch-arch findings that share a line | Share the line and the cause |",
+        "|---|---:|---:|---:|---:|",
     ]
     for name, (profile, _) in names.items():
         level = s["levels"][name]
-        out.append(f"| {profile} | {level['issues']} | {level['sameLine']} of {s['ch']} | {level['sameCause']} |")
+        out.append(f"| {profile} | {level['issues']} | {level['dotnet']} | {level['sameLine']} of {s['ch']} | {level['sameCause']} |")
     out += ["", "Rules with the same cause, all rules active: " + ", ".join(f"{r} ({n})" for r, n in sorted(s["rules"].items())) + ".", "",
             "## Bringing ch-arch findings into SonarQube", "",
             "| Setup | Build | Analysis | ch-arch findings stored | With file and line | Stored twice | SonarQube findings unchanged |",
