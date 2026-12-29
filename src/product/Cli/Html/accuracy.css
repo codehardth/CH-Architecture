@@ -51,5 +51,9 @@
 @media print{
  .bench-controls,.bench-empty{display:none!important}
  .bench[hidden]{display:block!important}
+ .bench tbody tr[hidden]{display:table-row!important}
+ @media(max-width:940px){
+  .bench tbody tr[hidden]{display:grid!important}
+ }
  .bench{break-inside:avoid}
 }

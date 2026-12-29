@@ -73,6 +73,15 @@ def exercise(folder, tool, reports):
     page = render(partial, html=True)
     assert "<img" not in page and "&lt;img" in page and page.count("</script>") == 2
     assert "across runners" in page and "different denominators" in page
+    # Underflow must not turn invalid or unrepresentable evidence into a measured zero.
+    for peak in (-1e-35, 1e-35):
+        bad = dict(a, performance=dict(perf, medianPeakMiB=peak))
+        render(manifest(bad), 2, invalid=True)
+        render(dict(team, accuracy=manifest(bad)["accuracy"]), 2, invalid=True)
+    for peak in (0, 1e-28, 1.25):
+        measured = dict(a, performance=dict(perf, medianPeakMiB=peak))
+        assert render(manifest(measured))["accuracy"][0]["runs"][0]["performance"] == measured["performance"]
+
     for bad in [dict(a, analyzer=" "), dict(a, unresolved=-1), dict(a, extra=1),
                 dict(a, unavailable="incomplete"), dict(analyzer="empty"),
                 dict(a, performance=dict(perf, samples=0)), dict(a, performance=dict(perf, medianMs=-1)),
@@ -106,6 +115,16 @@ def exercise(folder, tool, reports):
         assert json.loads(download.value.path().read_bytes()) == output
         page.select_option("#fixture", value="1")
         assert page.locator(".bench-empty").is_visible()
+        # Printing restores all groups and their candidate rows, even from an empty filter.
+        for width in (360, 1280):
+            page.set_viewport_size({"width": width, "height": 800})
+            page.emulate_media(media="print")
+            assert page.locator(".bench:visible").count() == 5
+            assert page.locator(".bench tbody tr:visible").count() == 12
+            assert page.locator(".bench tbody tr[hidden]").first.evaluate(
+                "row => getComputedStyle(row).display") == ("grid" if width == 360 else "table-row")
+            page.emulate_media(media="screen")
+            assert page.locator(".bench-empty").is_visible() and not page.locator(".bench:visible").count()
         page.click("#bench-reset")
         assert page.locator("#bench-count").inner_text() == "12 runs"
         page.goto(mixed.as_uri())

@@ -62,7 +62,7 @@ ch-arch dashboard --input tests/product/accuracy.json > accuracy.html
 ch-arch dashboard --input tests/product/accuracy.json --format json > results.json
 ```
 
-Or open `accuracy-demo.html` from the **product-self-check** artifact. Filter by fixture revision, policy or candidate analyzer. The reference stays visible. **Download JSON** includes every run. A standalone report returns 0 when rendered successfully, even if a new version missed a violation. It makes no architecture decision. Invalid input returns 2 with `DASH001`.
+Or open `accuracy-demo.html` from the **product-self-check** artifact. Filter by fixture revision, policy or candidate analyzer. The reference stays visible. Printing and **Download JSON** include every benchmark run, even when filters hide all rows. A standalone report returns 0 when rendered successfully, even if a new version missed a violation. It makes no architecture decision. Invalid input returns 2 with `DASH001`.
 
 To include the same panel below the repository list, copy the `accuracy` array into the existing `ch.architecture.team/1` manifest alongside `reports`. The repository verdict, counts and filters stay independent. Team input still requires at least one report. Omitting the array preserves the previous output.
 
@@ -76,7 +76,7 @@ The first entry in `runs` is the reference. Each entry needs `analyzer` and at l
 |---|---|
 | `labels` | Counts for a fixed set of independently reviewed cases, including unflagged cases. Supply all six integer fields below. |
 | `unresolved` | Count of unresolved findings across the scan. A warning does not automatically mean a false positive. |
-| `performance` | Supply `runner` identifying the machine and protocol, positive `samples`, integer `medianMs` and `medianPeakMiB` for the median of the observed peak RSS values. |
+| `performance` | Supply `runner` identifying the machine and protocol, positive `samples`, integer `medianMs` and a nonnegative `medianPeakMiB` for the median of the observed peak RSS values. The value must fit a .NET `decimal` without rounding. |
 
 Use positive `reviewed` and nonnegative counts. `clean` and `requiredBlocks` are disjoint subsets. `exact` counts cases where the entire expected result matched. `falsePositives` counts clean cases that raised an alert. `missedViolations` counts cases requiring a block where no error was emitted, including warnings instead of required errors. The remaining reviewed cases may require a review. A denominator of zero has no rate. Omit evidence that has not been measured.
 

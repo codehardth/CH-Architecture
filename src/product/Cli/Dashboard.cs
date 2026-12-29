@@ -47,8 +47,25 @@ internal static class Dashboard
     private static readonly JsonSerializerOptions Required = new(Input) { RespectRequiredConstructorParameters = true };
     private static readonly JsonSerializerOptions Manifest = new(Required)
     {
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        Converters = { new ExactDecimalConverter() }
     };
+
+    // The default decimal reader can silently round a nonzero RSS measurement to zero.
+    private sealed class ExactDecimalConverter : JsonConverter<decimal>
+    {
+        public override decimal Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+        {
+            var number = JsonElement.ParseValue(ref reader);
+            if (number.ValueKind != JsonValueKind.Number || !number.TryGetDecimal(out var value) ||
+                !JsonElement.DeepEquals(number, JsonSerializer.SerializeToElement(value)))
+                throw new JsonException("Expected an exactly representable decimal measurement.");
+            return value;
+        }
+
+        public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options) =>
+            writer.WriteNumberValue(value);
+    }
 
     public static int Run(string[] args)
     {
