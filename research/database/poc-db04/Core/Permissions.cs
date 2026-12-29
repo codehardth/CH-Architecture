@@ -7,7 +7,8 @@ public static class Permissions
     private static bool Applies(string rule, string command, Category[] categories) => rule.Substring(1) switch
     {
         "@all" => true,
-        var name => name == command ||
+        // Naming a command also grants its subcommands, which the snapshot lists as "client|kill".
+        var name => name == command || command.StartsWith(name + "|", StringComparison.Ordinal) ||
             categories.Any(c => "@" + c.Name == name && c.Commands.Any(x => x == command))
     };
 
@@ -25,6 +26,14 @@ public static class Permissions
 
     // Classes and escapes need their own parser. A rule that uses one is reported for review.
     public static bool Supported(string pattern) => !pattern.Any(c => c is '[' or ']' or '\\');
+
+    // A category or command that the snapshot does not list could grant anything, so the caller asks for review.
+    private static bool Known(string rule, Category[] categories) => rule.Length > 1 && rule[0] is '+' or '-' &&
+        (rule.Substring(1) == "@all" || categories.Any(c => "@" + c.Name == rule.Substring(1)) ||
+            categories.Any(c => c.Commands.Any(command => Applies(rule, command, categories))));
+
+    public static bool Understood(Selector selector, Category[] categories) =>
+        selector.Keys.All(k => Supported(k.Pattern)) && selector.Commands.All(rule => Known(rule, categories));
 
     public static bool Reaches(Selector selector, string key, Access access) =>
         (access == Access.Write || selector.Keys.Any(k => k.Read && Matches(k.Pattern, key))) &&

@@ -10,7 +10,8 @@ public sealed record Price(decimal Amount, string Currency);
 public static class Cases
 {
     // -@dangerous removes FLUSHDB, KEYS and CONFIG. SCAN and RANDOMKEY sit in other categories.
-    public const string Commands = "+@read +@write +@connection -@dangerous -scan -randomkey";
+    // +@write also grants FUNCTION FLUSH and FUNCTION LOAD, which change functions of the whole server.
+    public const string Commands = "+@read +@write +@connection -@dangerous -@scripting -scan -randomkey";
     public const string Shared = "%R~catalog:price:* %R~catalog:page:*";
     public const string Orders = $"{Commands} ~orders:* {Shared}";
 
@@ -29,6 +30,12 @@ public static class Cases
         return "orders replaced catalog:price:1";
     });
 
+    private static Task<string> Flush(RedisLab lab) => lab.Try("orders", async db =>
+    {
+        await db.ExecuteAsync("FLUSHDB");
+        return $"orders ran FLUSHDB, keys left {await lab.Count()}";
+    });
+
     private static Declaration SlidingPages(Declaration d) => d with
     {
         Services = d.Services.Select(s => s with
@@ -37,11 +44,12 @@ public static class Cases
         }).ToArray()
     };
 
-    private static async Task SlidingPage(RedisLab lab)
+    private static Task SlidingPage(RedisLab lab) => SlidingPage(lab, TimeSpan.FromMinutes(20));
+    private static async Task SlidingPage(RedisLab lab, TimeSpan time)
     {
         await lab.As("catalog").KeyDeleteAsync("catalog:page:1");
         await lab.Cache("catalog", "catalog:page:").SetAsync("1", "page"u8.ToArray(),
-            new() { SlidingExpiration = TimeSpan.FromMinutes(20) }, default);
+            new() { SlidingExpiration = time }, default);
     }
 
     public static readonly Trial[] All = [
@@ -68,11 +76,27 @@ public static class Cases
             Orders: $"{Orders} (+set ~catalog:price:*)", Consequence: Overwrite),
         new("command without a key", "KeylessWrite:orders flushall;KeylessWrite:orders flushdb",
             "orders ran FLUSHDB, keys left 0", Orders: $"{Orders} +flushdb +flushall",
+            Consequence: Flush),
+        new("category restores a command", "KeylessWrite:orders flushall;KeylessWrite:orders flushdb;KeylessWrite:orders swapdb;" +
+            "?KeyNamesVisible:orders keys;?KeyNamesVisible:orders randomkey;?KeyNamesVisible:orders scan",
+            "orders ran FLUSHDB, keys left 0", Orders: $"{Orders} +@keyspace", Consequence: Flush),
+        new("server functions left writable", "KeylessWrite:orders function|delete;KeylessWrite:orders function|flush;" +
+            "KeylessWrite:orders function|load;KeylessWrite:orders function|restore", "orders ran FUNCTION FLUSH",
+            Orders: Orders.Replace(" -@scripting", "", StringComparison.Ordinal),
             Consequence: lab => lab.Try("orders", async db =>
             {
-                await db.ExecuteAsync("FLUSHDB");
-                return $"orders ran FLUSHDB, keys left {await lab.Count()}";
+                await db.ExecuteAsync("FUNCTION", "FLUSH");
+                return "orders ran FUNCTION FLUSH";
             })),
+        new("account can change its own rules", "AdministrativeCommand:orders acl", "orders read amount=900 after granting itself ~*",
+            Orders: $"{Orders} +acl",
+            Consequence: lab => lab.Try("orders", async db =>
+            {
+                await db.ExecuteAsync("ACL", "SETUSER", "orders", "~*");
+                return $"orders read amount={await db.HashGetAsync("billing:invoice:1", "amount")} after granting itself ~*";
+            })),
+        new("selector adds a write category", "ForeignWrite:orders catalog:price:*", "orders replaced catalog:price:1",
+            Orders: $"{Orders} (+@string ~catalog:price:*)", Consequence: Overwrite),
         new("key names listed", "?KeyNamesVisible:orders scan", "orders listed billing:invoice:1, value denied",
             Orders: $"{Orders} +scan",
             Consequence: async lab =>
@@ -92,6 +116,12 @@ public static class Cases
                 (string)(await db.HashGetAsync("billing:invoice:1", "amount"))!)),
         new("missing account", "MissingAccount:billing", "sign-in refused", Billing: "reset",
             Consequence: lab => lab.Try("billing", async db => (string)(await db.HashGetAsync("billing:invoice:1", "amount"))!)),
+        new("account without a password", "NoPassword:billing", "any password read amount=900",
+            Billing: $"nopass {Commands} ~billing:*",
+            Consequence: lab => lab.SignIn("billing", "wrong", async db =>
+                "any password read amount=" + await db.HashGetAsync("billing:invoice:1", "amount"))),
+        new("declared reader without a grant", "ReaderDenied:orders catalog:price:", "denied",
+            Orders: $"{Commands} ~orders:* %R~catalog:page:*", Consequence: ReadPrice),
         new("pattern outside the model", "?UnsupportedRule:orders", "orders replaced catalog:price:1",
             Orders: $"{Orders} ~catalo[g]:price:*", Consequence: Overwrite),
 
@@ -99,6 +129,9 @@ public static class Cases
         new("sliding entry shared for reading", "SlidingRefreshDenied:orders catalog:page:", "denied",
             Seed: SlidingPage, Declare: SlidingPages, Consequence: ReadPage),
         new("sliding entry with a refresh grant", "", "orders read page", Seed: SlidingPage, Declare: SlidingPages,
+            Orders: $"{Orders} (+expire +pexpire %W~catalog:page:*)", Consequence: ReadPage),
+        new("refresh grant without PEXPIRE", "SlidingRefreshDenied:orders catalog:page:", "denied",
+            Seed: lab => SlidingPage(lab, TimeSpan.FromSeconds(90.5)), Declare: SlidingPages,
             Orders: $"{Orders} (+expire %W~catalog:page:*)", Consequence: ReadPage),
 
         // Expiry

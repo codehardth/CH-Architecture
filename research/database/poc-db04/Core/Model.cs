@@ -12,8 +12,9 @@ public sealed record Selector(string[] Commands, KeyRule[] Keys);
 public sealed record Account(string Name, bool Enabled, bool NoPassword, Selector[] Selectors);
 public sealed record Category(string Name, string[] Commands);
 // Seconds is null when the key never expires. The format keeps field names and drops every value.
+// FieldExpiry means that every hash field expires, and SomeFieldsExpire that at least one does.
 public sealed record Entry(int Database, string Key, string Type, string Format, string[] Fields, int? Seconds,
-    bool FieldExpiry);
+    bool FieldExpiry, bool SomeFieldsExpire);
 public sealed record Snapshot(Account[] Accounts, Category[] Categories, Entry[] Entries, int[] ScannedDatabases,
     int[] PopulatedDatabases);
 

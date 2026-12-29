@@ -69,6 +69,14 @@ public sealed class RedisLab : IAsyncDisposable
             e.FailureType == ConnectionFailureType.AuthenticationFailure) { return "sign-in refused"; }
     }
 
+    public async Task<string> SignIn(string user, string password, Func<IDatabase, Task<string>> action)
+    {
+        var options = Options(_endpoint, user);
+        options.Password = password;
+        await using var client = await ConnectionMultiplexer.ConnectAsync(options);
+        return await action(client.GetDatabase(0));
+    }
+
     public async Task<string[]> Scan(string user, int database = 0)
     {
         var names = new List<string>();
@@ -161,10 +169,11 @@ public sealed class RedisLab : IAsyncDisposable
         foreach (var module in (RedisResult[])(await Admin.ExecuteAsync("MODULE", "LIST"))!)
             modules.UnionWith((string[])(await Admin.ExecuteAsync("COMMAND", "LIST", "FILTERBY", "MODULE", (string)Map(module)["name"]!))!);
         var categories = new List<Category>();
-        foreach (var name in new[] { "connection", "dangerous", "read", "write" })
+        foreach (var name in ((string[])(await Admin.ExecuteAsync("ACL", "CAT"))!).Order(StringComparer.Ordinal))
             categories.Add(new(name, ((string[])(await Admin.ExecuteAsync("ACL", "CAT", name))!)
                 .Where(command => !command.Contains('.') && !modules.Contains(command)).Order(StringComparer.Ordinal).ToArray()));
-        return categories.ToArray();
+        // A category that only a module fills is left out. A rule that names it goes to review.
+        return categories.Where(c => c.Commands.Length > 0).ToArray();
     }
 
     private async Task<Entry> ReadEntry(string key)
@@ -173,12 +182,12 @@ public sealed class RedisLab : IAsyncDisposable
         var left = await Admin.KeyTimeToLiveAsync(key);
         string[] fields = [];
         var format = "opaque";
-        var fieldExpiry = false;
+        long[] fieldTimes = [];
         if (type == "hash")
         {
             fields = (await Admin.HashKeysAsync(key)).Select(f => (string)f!).Order(StringComparer.Ordinal).ToArray();
             format = fields is ["absexp", "data", "sldexp"] ? "distributed-cache" : "fields";
-            fieldExpiry = (await Admin.HashFieldGetTimeToLiveAsync(key, fields.Select(f => (RedisValue)f).ToArray())).All(t => t > 0);
+            fieldTimes = await Admin.HashFieldGetTimeToLiveAsync(key, fields.Select(f => (RedisValue)f).ToArray());
         }
         else if (type == "string")
         {
@@ -194,7 +203,8 @@ public sealed class RedisLab : IAsyncDisposable
                 }
                 catch (JsonException) { }
         }
-        return new(0, key, type, format, fields, left == null ? null : Seconds(left.Value), fieldExpiry);
+        return new(0, key, type, format, fields, left == null ? null : Seconds(left.Value),
+            fieldTimes.Length > 0 && fieldTimes.All(t => t > 0), fieldTimes.Any(t => t > 0));
     }
 
     private async Task<Snapshot> Discover(Category[] categories)
@@ -217,14 +227,16 @@ public sealed class RedisLab : IAsyncDisposable
         string[] keys = ["orders:cart:1", "orders-archive:1", "orders", "catalog:price:1", "catalog:page:1",
             "billing:invoice:1", "biling:1", "42"];
         (string Command, string[] Tail)[] keyless = [("flushdb", []), ("flushall", []), ("swapdb", ["0", "1"]),
-            ("scan", ["0"]), ("keys", ["*"]), ("randomkey", []), ("shutdown", []), ("debug", ["x"])];
+            ("scan", ["0"]), ("keys", ["*"]), ("randomkey", []), ("shutdown", []), ("debug", ["x"]), ("monitor", []), ("slaveof", ["no", "one"]), ("bgsave", []),
+            ("function|flush", []), ("script|flush", []), ("config|get", ["port"]), ("acl|list", []), ("client|kill", ["x"]),
+            ("client|setname", ["x"])];
         var count = 0;
         foreach (var account in observed.Accounts.Where(a => Accounts.Contains(a.Name)))
         {
-            if (account.Selectors.Any(s => s.Keys.Any(k => !Permissions.Supported(k.Pattern)))) continue;
+            if (account.Selectors.Any(s => !Permissions.Understood(s, observed.Categories))) continue;
             async Task Check(string command, string? key, string[] tail, Access access)
             {
-                string[] call = ["DRYRUN", account.Name, command, .. key == null ? [] : new[] { key }, .. tail];
+                string[] call = ["DRYRUN", account.Name, .. command.Split('|'), .. key == null ? [] : new[] { key }, .. tail];
                 var allowed = (string?)await Admin.ExecuteAsync("ACL", call.Cast<object>().ToArray()) == "OK";
                 // DRYRUN ignores the on and off flag, so compare the grants of an enabled copy.
                 if (allowed != Permissions.Allows(account with { Enabled = true }, command, key, access, observed.Categories))
@@ -274,6 +286,9 @@ public sealed class RedisLab : IAsyncDisposable
             await lab.Admin.ExecuteAsync("FLUSHALL");
             foreach (var name in Accounts) await lab.Admin.ExecuteAsync("ACL", "DELUSER", name);
             await lab.SetUser("default", "reset on nopass ~* &* +@all");
+            // The operator's password is public, so remove the account too.
+            await using var last = await ConnectionMultiplexer.ConnectAsync(Options(endpoint, null));
+            await last.GetDatabase().ExecuteAsync("ACL", "DELUSER", Operator);
         }
     }
 
