@@ -132,7 +132,7 @@ internal static class AdoptionHtml
             output.Write($"</tbody></table><p>{i.Changes.Length} changed severity &middot; {i.Added.Length} added &middot; {i.Removed.Length} removed &middot; {i.Unchanged} unchanged</p>");
             foreach (var e in i.Entities)
             {
-                output.Write($"<p><b>{Text(e.Type)}</b> &middot; {e.ToReview} to review</p>");
+                output.Write($"<p><b>{Text(e.Type)}</b> &middot; {e.ToReview} to review{(e.Removed > 0 ? $" &middot; {e.Removed} removed" : "")}</p>");
                 if (e.Remaining.Length == 0) continue;
                 output.Write("<ul>");
                 foreach (var left in e.Remaining)

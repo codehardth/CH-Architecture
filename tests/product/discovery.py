@@ -656,6 +656,11 @@ public abstract class Base<T,U> {}
     assert any(d.get("selfType") == "Shop.Stock" and d["id"] == "FC012M" and d["severity"] == "warning" for d in updated["diagnostics"])
     assert any(d["severity"] == "error" for d in updated["diagnostics"])
     assert discover("--entity", "Shop.Order")["proposal"]["after"].count("Shop.Stock") == 1
+    # A project may turn unresolved findings into build errors. The evidence is still complete.
+    configured = csproj.read_text()
+    csproj.write_text(configured.replace("</PropertyGroup>", "<WarningsAsErrors>FC012U</WarningsAsErrors></PropertyGroup>", 1))
+    assert discover()["entities"]
+    csproj.write_text(configured)
     broken = root / "Shop.Domain/Broken.cs"
     broken.write_text("class Broken : UnknownBase {}")
     assert discover(*apply, code=2)["code"] == "DISC001" and policy.read_bytes() == proposal["after"].encode()

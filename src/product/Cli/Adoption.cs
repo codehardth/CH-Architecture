@@ -125,7 +125,7 @@ internal static class Adoption
         {
             var proposed = Configuration.Core(Node.Parse(proposal.After.TrimStart('\uFEFF')), policyFile);
             var projected = Exceptions.Apply(Adapter.Evaluate(proposed, build.Receipt, build.Receipt.Rules), proposed.Permissions, proposed.Unresolved);
-            impact = PolicyImpact.Compare(scan, projected, selected);
+            impact = PolicyImpact.Compare(scan, projected, selected, policy.Unresolved);
         }
         var assessment = new Readiness(build.Framework, inventory.Assembly, build.Receipt.References!.Paths,
             present, installed, Configuration.Version, scan.Purity?.Profile ?? "strict", policy.Unresolved == Unresolved.Block ? "block" : "review");
@@ -205,11 +205,13 @@ internal static class Adoption
             Console.WriteLine($"{i.Changes.Length} changed severity · {i.Added.Length} added · {i.Removed.Length} removed · {i.Unchanged} unchanged");
             foreach (var e in i.Entities)
             {
-                Console.WriteLine($"{e.Type} · {e.ToReview} to review");
+                Console.WriteLine($"{e.Type} · {e.ToReview} to review{(e.Removed > 0 ? $" · {e.Removed} removed" : "")}");
                 foreach (var left in e.Remaining) Console.WriteLine($"  still {left.Severity} · {left.Count} × {left.Rule} · {left.Category}");
             }
             foreach (var c in i.Changes)
                 Console.WriteLine($"  {c.Current.File}({c.Current.Line}) {c.Current.Rule} {c.Current.Severity} → {c.Proposed.Rule} {c.Proposed.Severity} · {c.Reason}");
+            foreach (var (sign, rows) in new[] { ("+", i.Added), ("-", i.Removed) })
+                foreach (var f in rows) Console.WriteLine($"  {sign} {f.File}({f.Line}) {f.Rule} {f.Severity} · {f.Message}");
             Console.WriteLine(change.Diff);
         }
         else if (r.Discovery.Entities.Any(t => t.Selectable))

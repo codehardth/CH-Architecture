@@ -32,13 +32,13 @@ The `impact` section applies both policies to that one scan, so every difference
 
 | Field | Meaning |
 |---|---|
-| `current`, `proposed` | Profile, verdict and the number of blocking, review and unresolved findings |
+| `current`, `proposed` | Profile, verdict and counts. `blocking` includes warnings when the policy sets `unresolved: block`. `unresolved` counts every FC012U. `review` holds the rest, such as FC012M, generators and names without effect |
 | `changes` | Each finding whose severity changes, with both rules, the location and the reason |
 | `added`, `removed` | Findings that appear or disappear, for example because a time-limited exception starts to match |
 | `unchanged` | Findings that keep their rule and severity |
-| `entities` | For each selected type, the writes that move to review and what still blocks or stays unresolved inside it |
+| `entities` | For each selected type, the writes that move to review, the findings that a matching exception removes, and what still blocks or stays unresolved inside it |
 
-A selection that moves nothing to review has no benefit, so leave that type out. Clock reads, ID generation and writes to other objects keep blocking inside an approved entity. The comparison changes no project file, policy or baseline.
+A selection that moves and removes nothing has no benefit, so leave that type out. Clock reads, ID generation and writes to other objects keep blocking inside an approved entity. The comparison changes no project file, policy or baseline.
 
 To decline, omit the selection on the next run. To accept, use the exact command in `nextSteps` with the reviewed policy digest. Only `discover` can apply this selection. Pragmatic sends eligible direct self-writes for review and makes ordinary builds advisory. Enforce with `check`.
 

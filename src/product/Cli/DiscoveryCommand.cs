@@ -192,7 +192,7 @@ internal static class DiscoveryCommand
             // An existing strict analyzer may block the exact mutation under review. Never suppress it.
             var errors = rows.Where(r => r.GetProperty("level").GetString() == "error").ToArray();
             if (child.ExitCode != 0 && errors.Length == 0 ||
-                errors.Any(e => e.GetProperty("ruleId").GetString() != "FC012") ||
+                errors.Any(e => e.GetProperty("ruleId").GetString() is not ("FC012" or "FC012U")) ||
                 rows.Any(r => r.GetProperty("ruleId").GetString() == "AD0001")) throw failure;
             using var built = JsonDocument.Parse(File.ReadAllBytes(evaluated));
             return (ReadInventory(rows, failure), Compiler.References(built.RootElement.GetProperty("Items")).Paths);

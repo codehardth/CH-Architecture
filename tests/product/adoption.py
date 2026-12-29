@@ -110,13 +110,24 @@ def exercise(root, feed, demo=None):
     assert all("Shop.Stock declares itself" in c["reason"] for c in impact["changes"])
     assert impact["added"] == impact["removed"] == [] and impact["unchanged"] == 3
     # The clock read shares a line with an approved write. It must stay blocked and visible.
-    assert impact["entities"] == [dict(type="Shop.Stock", toReview=2,
+    assert impact["entities"] == [dict(type="Shop.Stock", toReview=2, removed=0,
         remaining=[dict(rule="FC012", severity="error", category="clock-read", count=1)])]
     page = run(*command, "--format", "html", *selection, code=1)
     visible = page.split('<script type="application/json"')[0]
     assert "Effect on this revision" in visible and "2 changed severity" in visible and "clock-read" in visible
     text = run(*command, *selection, "--entity", "Shop.Shelf", code=1)
     assert "proposed · pragmatic · block · 3 blocking · 2 review · 0 unresolved" in text and "Shop.Shelf · 0 to review" in text
+    # With unresolved: block the reviewed writes still block, so the counts must say so.
+    policy.write_bytes(configured[0].replace(b"unresolved: review", b"unresolved: block"))
+    assert policy.read_bytes() != configured[0]
+    strict = adopt(*selection)["impact"]
+    assert strict["proposed"]["blocking"] == 5 and strict["entities"][0]["toReview"] == 0
+    assert "still blocks" in strict["changes"][0]["reason"]
+    # An earlier name without effect moves inside the policy file. That is no added or removed finding.
+    policy.write_bytes(configured[0] + b"purity:\n  profile: pragmatic\n  entities:\n    - Shop.Ghost\n")
+    ghost = adopt(*selection)["impact"]
+    assert ghost["added"] == ghost["removed"] == [] and ghost["unchanged"] == 4, ghost
+    policy.write_bytes(configured[0])
     assert not baseline.exists() and configured == (policy.read_bytes(), project.read_bytes())
     adopt(*selection, "--approve-baseline", "0" * 64, code=2)
     assert not baseline.exists() and configured == (policy.read_bytes(), project.read_bytes())
