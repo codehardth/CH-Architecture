@@ -243,12 +243,13 @@ internal static class Dashboard
             if (grouped.Length != summary.Entries || grouped.Sum(d => (long)d.Count!) != summary.Findings) return false;
         }
         if (r.Operation == null) return r.Gate == null;
-        // GATE003 asks for policy review. It is not an added code finding.
+        // Control reviews are separate from the code comparison.
         var gate = r.Gate;
         return gate is { Total: { Added: >= 0, Existing: >= 0, Resolved: >= 0 }, Moved: >= 0 } &&
             gate.Head == revision && Commit(revision) && Commit(gate.Base) && Commit(gate.RequestedBase) &&
             gate.BaseStatus is "pass" or "block" or "review" && gate.HeadStatus is "pass" or "block" or "review" &&
-            gate.Total.Added == r.Diagnostics.Count(d => d.Id != "GATE003") &&
+            r.Diagnostics.Where(d => d.Id is "GATE004" or "GATE005").All(d => d.Severity == "warning" && GitSnapshot.ValidPath(d.File)) &&
+            gate.Total.Added == r.Diagnostics.Count(d => d.Id is not ("GATE003" or "GATE004" or "GATE005")) &&
             r.Diagnostics.Count(d => d.Id == "GATE003") == (gate.PolicyChanged ? 1 : 0);
     }
 }

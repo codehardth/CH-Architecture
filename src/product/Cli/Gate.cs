@@ -73,7 +73,7 @@ internal static class Gate
         finally { Environment.CurrentDirectory = root; }
     }
 
-    public static async Task<Report> Run(string basis, string? head, string policy, DateOnly today)
+    public static async Task<Report> Run(string basis, string? head, string policy, DateOnly today, HashSet<string>? protect)
     {
         var temp = Directory.CreateTempSubdirectory("ch-gate-");
         var stage = "revisions";
@@ -83,12 +83,13 @@ internal static class Gate
             var before = Path.Combine(temp.FullName, "base");
             var after = Path.Combine(temp.FullName, "head");
             stage = $"base {ids.Base}";
-            await GitSnapshot.Extract(ids.Base, before);
+            var oldFiles = await GitSnapshot.Extract(ids.Base, before);
             var trusted = PolicyBytes(before, policy);
             stage = $"head {ids.Head}";
-            await GitSnapshot.Extract(ids.Head, after);
+            var newFiles = await GitSnapshot.Extract(ids.Head, after);
             var proposed = PolicyBytes(after, policy);
             var changed = !trusted.SequenceEqual(proposed);
+            Diagnostic[] controls = protect == null ? [] : Guardrails.Review(oldFiles, newFiles, after, policy, protect);
 
             stage = $"base {ids.Base}";
             // Without its restored packages the base can only show fewer old findings, never hide a new one.
@@ -108,6 +109,11 @@ internal static class Gate
             var (total, moved, additions) = Baseline.Additions(previous, current);
             var (status, exit) = Adapter.Decide(mode, additions);
             if (unrestored != null && exit != 1) throw Unrestored(unrestored);
+            if (controls.Length != 0)
+            {
+                if (exit == 0) (status, exit) = ("review", 3);
+                additions = [.. controls, .. additions];
+            }
             if (changed)
             {
                 // A looser policy can hide additions, so a person has to look even when nothing else was found.

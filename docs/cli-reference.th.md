@@ -8,6 +8,8 @@
 
 วงเล็บเหลี่ยมคือส่วนที่เลือกใส่ได้ เครื่องหมาย `|` แยกตัวเลือก ดู [ตัวรับคำสั่งของรุ่นนี้](../src/product/Cli/Program.cs) หรือรัน `ch-arch --help` จากเครื่องที่ติดตั้ง
 
+[คู่มือ Agent](agents.md) · ใช้ `--max-items 1..100` (ค่าเริ่มต้น 15) และ `--include-warnings` กับ `--format llm` เท่านั้น เพิ่ม `--protect` แยกตามไฟล์เมื่อใช้ `gate --guardrails`
+
 ```text
 ch-arch --help
 ch-arch --version
@@ -15,12 +17,13 @@ ch-arch init --template fcis [--project path/to/Core.csproj]
 ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
 ch-arch schema
 ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
-ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
-ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html|llm]
+ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--guardrails [--protect path ...]] [--format text|json|sarif|html|llm]
 ch-arch adopt --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--baseline path.json] [--entity Namespace.Type ... | --approve-baseline digest] [--format text|json|html]
 ch-arch discover --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--entity Namespace.Type ...] [--approve digest] [--format text|json|html]
 ch-arch dashboard --input team.json [--format html|json]
-ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
+ch-arch baseline create|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
+ch-arch baseline diff [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json|llm]
 ```
 
 | คำสั่ง | ทำอะไร | มีผลกับไฟล์ใด |

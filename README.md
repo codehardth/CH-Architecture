@@ -35,6 +35,10 @@ flowchart TD
 
 **ใช้ทั้งสองแบบได้ใน repo เดียว** เก็บ `architecture.yaml` สำหรับ Core และ `solution.yaml` สำหรับ Solution แล้วรันแยกกัน การตรวจ Solution อ่านเฉพาะ reference โดยตรงของโปรเจกต์ C# ใน `.sln` หรือ `.slnx` โดยไม่คอมไพล์โค้ด การตรวจว่า Core เรียก API อะไรบ้างต้องใช้ `fcis-core`
 
+## ใช้กับ AI Coding Agent
+
+หลังสร้าง baseline แล้ว ใช้ `ch-arch baseline diff --format llm --include-warnings` ระหว่างแก้โค้ด และใช้ `gate --guardrails` ตรวจ commit ใน CI ดู [คำสั่งสำหรับ Agent, hook และตัวอย่างการจำกัดรอบแก้ไข](docs/agents.md)
+
 ## เริ่มใช้งาน
 
 ใช้ .NET SDK 10 หรือ 11 กับโปรเจกต์ C# แบบ target เดียวที่เชื่อถือได้ [ติดตั้งแพ็กเกจ Preview](docs/getting-started.th.md#install) จาก artifact **CH-Architecture-product** ของ [workflow บน main](https://github.com/codehardth/CH-Architecture/actions/workflows/product.yml) แล้วรันจาก root ของแอป เปลี่ยน path ให้ตรงกับไฟล์จริง
