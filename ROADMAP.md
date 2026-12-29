@@ -481,4 +481,4 @@ Keep CH verdicts available locally and on pull requests. Compare native detectio
 
 | Stage | Experiment | Research question |
 |---|---|---|
-| POC-SQ04 | Combined analysis | What extra coverage remains after matching native and imported findings by cause and location? Retain both sources for audit. |
+| [POC-SQ04](research/sonarqube/poc-sq04/README.md) | Combined analysis | [Seven scans](research/sonarqube/poc-sq04/results/outcomes.md) of 51 seeded violations. SonarQube found 1 with its default profile and 11 with all rules. SARIF import kept all 102 ch-arch findings, one without its location. |

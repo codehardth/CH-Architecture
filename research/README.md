@@ -192,3 +192,4 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-SQ01 · Native comparison](sonarqube/poc-sq01/README.md) | Which findings overlap with SonarQube Community Build? | 11.0.101 + Node 24 | [Comparison](sonarqube/poc-sq01/results/outcomes.md) |
 | [POC-SQ02 · External issues](sonarqube/poc-sq02/README.md) | Do imported findings retain their locations and call paths? | 11.0.101 + Python 3.12 | [Three layouts](sonarqube/poc-sq02/results/outcomes.md) |
 | [POC-SQ03 · Quality Gate and CI](sonarqube/poc-sq03/README.md) | Can the server gate enforce CH review and failure outcomes? | 11.0.101 | [Six analyses](sonarqube/poc-sq03/results/main.json) |
+| [POC-SQ04 · Combined analysis](sonarqube/poc-sq04/README.md) | How much more is found when SonarQube and ch-arch run together? | SonarQube 26.12 + Python 3.12 | [Seven scans](sonarqube/poc-sq04/results/outcomes.md) · [Evidence](sonarqube/poc-sq04/results/evidence.json) |
