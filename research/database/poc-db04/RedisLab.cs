@@ -154,6 +154,7 @@ public sealed class RedisLab : IAsyncDisposable
     }
 
     // The official image loads modules that a plain build lacks. Their commands stay outside this experiment.
+    // COMMAND LIST hides internal ones such as topk._add_seeded, but every module command with a dot is caught by name.
     private async Task<Category[]> ReadCategories()
     {
         var modules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -162,7 +163,7 @@ public sealed class RedisLab : IAsyncDisposable
         var categories = new List<Category>();
         foreach (var name in new[] { "connection", "dangerous", "read", "write" })
             categories.Add(new(name, ((string[])(await Admin.ExecuteAsync("ACL", "CAT", name))!)
-                .Where(command => !modules.Contains(command)).Order(StringComparer.Ordinal).ToArray()));
+                .Where(command => !command.Contains('.') && !modules.Contains(command)).Order(StringComparer.Ordinal).ToArray()));
         return categories.ToArray();
     }
 
