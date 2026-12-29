@@ -86,3 +86,9 @@ The [strategic design study](../../ddd/poc-ddd03/results/observations.md) ran a 
 | Missed / labeled Domain sites | 0 / 10 | 0 / 10 |
 
 Multiset comparisons found zero additions and removals in each of the three call, effect and path inventories. Both runs are partial. AppHost restore failed with NU1902 and NU1904 and its fallback produced 14 binding errors and 123 unbound invocations. Tests had another eight unbound invocations. The probe returned 2. Unchanged observations do not imply complete coverage or validate business boundaries.
+
+## Phase 7 rerun against Phase 6
+
+The fresh Release capture on SDK 10.0.116 kept audit enabled and used the same private archive, source-evidence checks and seven-layer mapping. Manifest, full observations and aggregate results matched Phase 6 byte for byte. Multiset comparison of complete records found no additions or removals across 22,842 cross-project calls, 2,298 effect records and 2,236 potential paths. The 2,188 original inputs yielded 1,911 matched clock or ID clues and zero misses at ten labeled Domain sites.
+
+Coverage remains partial. All 17 projects were evaluated, 16 built and rebound, and AppHost failed restore with NU1902 and NU1904. There were 14 fallback binding errors, 123 unbound AppHost invocations and eight unbound test invocations. The probe exited 2. Graph replay preserved 7,604 nodes and 25,229 edges, checking all 1,238 path starts. [GRAPH06](../../graph/poc-graph06/README.md) measures this partial report separately from dense controls. [DDD03A](../../ddd/poc-ddd03a/results/observations.md) uses a restricted subset of build metadata for a separate survey.

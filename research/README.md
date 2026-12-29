@@ -81,6 +81,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DDD01 · Bounded contexts](ddd/poc-ddd01/README.md) | Can a context span projects or share an assembly? | 10.0.1xx + Python 3.12 | [13 synthetic assignments](ddd/poc-ddd01/results/evidence.json) |
 | [POC-DDD02 · Dependency](ddd/poc-ddd02/README.md) | Which imports, helpers and storage routes bypass a reviewed contract? | 10.0.1xx + Python 3.12 | [Nine controls](ddd/poc-ddd03/results/evidence.json) |
 | [POC-DDD03 · Context mapping](ddd/poc-ddd03/README.md) | How does moving a contract or consumer change the candidate map? | Same Phase 6 run | [Six controls and a source survey](ddd/poc-ddd03/results/observations.md) |
+| [POC-DDD03A · Enhanced context discovery](ddd/poc-ddd03a/README.md) | What changes when ownership evidence supplements namespace seeds? | 10.0.1xx + Python 3.12 | [Phase 6 vs Phase 7](ddd/poc-ddd03a/results/observations.md) |
 | [POC-DDD04 · Ubiquitous language](ddd/poc-ddd04/README.md) | Which meanings disagree with a scoped glossary? | Same Phase 6 run | [Eight identifiers](ddd/poc-ddd04/Names.cs) |
 | [POC-DDD05 · Anti-corruption layer](ddd/poc-ddd05/README.md) | Where do raw vendor values enter the model? | Same Phase 6 run | [Six controls](ddd/poc-ddd03/results/evidence.json) |
 | [POC-DDD06 · Aggregate roots](ddd/poc-ddd06/README.md) | What distinguishes a root from an identified child? | Same discovery run | [4 lifecycle cases](ddd/poc-ddd06/results/evidence.json) |
@@ -96,6 +97,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DDD14 · Anemic model detection](ddd/poc-ddd14/README.md) | Does a handler honor a changed domain decision? | Same Phase 5 run | [Eight handlers](ddd/poc-ddd14/Handlers.cs) |
 | [POC-DDD15 · Cross-aggregate transactions](ddd/poc-ddd15/README.md) | Which roots actually committed together? | Same Phase 5 run | [Ten schedules](ddd/poc-ddd15/transactions.py) |
 | [POC-DDD16 · Real-world DDD benchmark](ddd/poc-ddd16/README.md) | How do the DDD readers score against roles written in team documents? | 10.0.1xx + Python 3.12 | [Per-rule counts](ddd/poc-ddd16/results/evidence.json) |
+| [POC-DDD16A · Strategic DDD validation](ddd/poc-ddd16a/README.md) | How do proposals compare with module membership or reviewed labels? | Same Phase 7 run | [Scoring](ddd/poc-ddd16a/evaluate.py) |
 
 ## Architecture graph
 
@@ -104,6 +106,9 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-GRAPH01 · Unified model](graph/poc-graph01/README.md) | Can 14O and DDD06D observations coexist without losing scope or provenance? | 10.0.1xx + Python 3.12 | [Producer replay](graph/poc-graph01/results/evidence.json) |
 | [POC-GRAPH02 · Graph traversal](graph/poc-graph02/README.md) | Which paths match a directed pattern, and which still need review? | Same graph run | [Nine patterns](graph/poc-graph01/fixtures/queries.json) |
 | [POC-GRAPH03 · Snapshots](graph/poc-graph03/README.md) | Does the graph survive reordering, serialization and reload? | Same graph run | [Round-trip and rejection checks](graph/poc-graph01/verify.py) |
+| [POC-GRAPH04 · Incremental analysis](graph/poc-graph04/README.md) | Do cached project fragments match a clean rebuild? | 10.0.1xx + Python 3.12 | [Edit sequence](graph/poc-graph04/verify.py) |
+| [POC-GRAPH05 · Graph diff](graph/poc-graph05/README.md) | Did a dependency change, move or lose evidence? | Same graph run | [Diff controls](graph/poc-graph05/verify.py) |
+| [POC-GRAPH06 · Performance](graph/poc-graph06/README.md) | How much time and memory do cold and warm operations need? | Linux x64 | [Measurements](graph/poc-graph06/results.json) |
 
 ## Core
 

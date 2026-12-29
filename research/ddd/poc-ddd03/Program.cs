@@ -9,7 +9,11 @@ if (args is ["translate", var status, var code])
     Console.WriteLine(JsonSerializer.Serialize(Translator.Convert(new((Vendor.Status)int.Parse(status), code)).ToString()));
     return;
 }
-if (args is not ["scan", var directory]) throw new ArgumentException("scan ROOT | translate STATUS CODE");
+if (args is not (["scan", _] or ["scan", _, "--all-namespaces"]))
+    throw new ArgumentException("scan ROOT [--all-namespaces] | translate STATUS CODE");
+var directory = args[1];
+// The context survey reads references from layer namespaces only. GRAPH04 needs every project.
+var everywhere = args.Length == 3;
 var root = Path.GetFullPath(directory);
 var paths = Directory.EnumerateFiles(root, "*.cs", new EnumerationOptions
     { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint })
@@ -39,7 +43,7 @@ foreach (var tree in trees)
         var name = Key(symbol);
         var ns = symbol.ContainingNamespace.ToDisplayString();
         types.Add(new { name, ns, file = tree.FilePath, line = Line(decl.Identifier.GetLocation()) });
-        if (!ns.Split('.').Any(p => p is "Domain" or "Application" or "Contracts" or "Adapters")) continue;
+        if (!everywhere && !ns.Split('.').Any(p => p is "Domain" or "Application" or "Contracts" or "Adapters")) continue;
         // Only the declaring type owns a signature. Do not charge nested members to the outer type.
         foreach (var item in decl.DescendantNodes(n => n == decl || n is not BaseTypeDeclarationSyntax))
         {
