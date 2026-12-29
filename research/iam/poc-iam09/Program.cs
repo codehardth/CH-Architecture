@@ -77,10 +77,11 @@ Test("Future approval", "read", "both", "Block", 1,0,1,0,permit,20270228);
 Test("Other audience", "read", "both", "Block", 1,0,1,0,permit with { Dataset = "ch-disc03/ch-billing" });
 Test("Other principal", "read", "both", "Block", 1,0,1,0,permit with { Key = writeKey with { Subject = "shop/worker" } });
 Test("No approver", "read", "both", "CheckFailed", 1,0,0,0,permit with { Owner = "" });
+var checks = Controls.Verify(Capture("read", "before"), Capture("both", "after"), read, permit);
 Packet.Save(path, JsonSerializer.Serialize(captures, Packet.Json) + "\n", write);
 Packet.Save("results/evidence.json", JsonSerializer.Serialize(rows, Packet.Json) + "\n", write);
 Packet.Save("results/outcomes.md", table.ToString(), write);
-Console.WriteLine($"IAM09 verified {captures.Count} profiles and {rows.Count} transitions ({args[0]}).");
+Console.WriteLine($"IAM09 verified {captures.Count} profiles and {rows.Count} transitions with {checks} controls ({args[0]}).");
 
 return 0;
 record Profile(string Name, Prediction Grants);

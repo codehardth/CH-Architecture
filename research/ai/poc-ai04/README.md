@@ -10,7 +10,9 @@
 
 [DISC08](../../discovery/poc-disc08/README.md) compares structural facts. [IAM09](../../iam/poc-iam09/README.md) checks the current facts against mandatory edges and exact, dated approvals. [History](Core/History.cs) retains the first observation and counts episodes. A proven removal closes an episode. Partial evidence leaves an unresolved finding open. A known unapproved dependency blocks even when other coverage is missing. A complete capture after a gap can close a risk while the comparison itself still requires review.
 
-A change to the approved package version creates a new identity. Reordering references, changing repository metadata and switching between equivalent grant profiles create no semantic diff. The policy still runs for each revision. Broken parent links, duplicate revision IDs and a backwards clock are rejected. The harness reruns the same input and compares full output.
+A change to the approved package version creates a new identity. Reordering references, changing repository metadata and switching between equivalent grant profiles create no semantic diff. The policy still runs for each revision. The same revision can also be evaluated again on a later day with the same parent, facts and ledger. [Controls](Controls.cs) use this to show the approval expiring on day 4 without any commit. Other repeats of a revision ID, broken parent links and a backwards clock are rejected.
+
+A risk is `Introduced` only when the comparison proves that the revision added it. A risk already present in the first capture, or first seen after a gap, is `FirstObserved`. The harness reruns the same input and compares full output.
 
 ## Reproduce
 
@@ -22,4 +24,4 @@ dotnet build -c Release --no-restore
 python3 history.py
 ```
 
-Use `python3 history.py --write` to regenerate the two reports. The extractor supports only the fixture's direct literal project references and exact three-part package versions. It never builds candidate code. Conditional items, imports, malformed XML and unsupported forms reduce coverage. This is a reproducible experiment on synthetic history. It does not scan a live PR, evaluate MSBuild, inventory transitive dependencies, decide authorship or authorize a change to the trusted ledger.
+Use `python3 history.py --write` to regenerate the two reports. The extractor supports only the fixture's direct literal project references and exact three-part package versions. It never builds candidate code. Conditional items, imports, malformed XML and unsupported forms reduce coverage, and `history.py` checks 19 supported and unsupported project forms on every run. This is a reproducible experiment on synthetic history. An observation from outside Git that changes under the same revision ID, such as a new Keycloak export, is rejected and needs its own revision identity. It does not scan a live PR, evaluate MSBuild, inventory transitive dependencies, decide authorship or authorize a change to the trusted ledger.

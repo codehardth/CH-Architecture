@@ -18,6 +18,14 @@ public static class Evolution
         x.Warnings.Any(Bad) || x.Facts.Any(f => f == null || f.Key == null || Bad(f.Key.Subject) ||
             Bad(f.Key.Relation) || Bad(f.Key.Target) || Bad(f.Origin) || !x.Sources.Any(s => s.Name == f.Key.Source));
 
+    // Time can pass without a commit. The same revision may be read again only if it says the same thing.
+    private static bool Same(Snapshot a, Snapshot b)
+    {
+        bool Within(Snapshot x, Snapshot y) => x.Facts.All(f => y.Facts.Any(o => o == f)) &&
+            x.Sources.All(s => y.Sources.Any(o => o == s)) && x.Warnings.All(w => y.Warnings.Any(o => o == w));
+        return Within(a, b) && Within(b, a);
+    }
+
     public static Edge[] Ordered(Edge[] keys) => keys.Distinct()
         .OrderBy(k => k.Source, StringComparer.Ordinal).ThenBy(k => k.Subject, StringComparer.Ordinal)
         .ThenBy(k => k.Relation, StringComparer.Ordinal).ThenBy(k => k.Target, StringComparer.Ordinal).ToArray();
@@ -28,7 +36,7 @@ public static class Evolution
     public static Delta Compare(Snapshot baseline, Snapshot candidate)
     {
         if (Invalid(baseline) || Invalid(candidate)) return new("CheckFailed", [], ["InvalidSnapshot"]);
-        if (baseline.Dataset != candidate.Dataset || baseline.Revision == candidate.Revision)
+        if (baseline.Dataset != candidate.Dataset || baseline.Revision == candidate.Revision && !Same(baseline, candidate))
             return new("CheckFailed", [], ["IdentityMismatch"]);
         var all = new[] { baseline, candidate };
         var providers = all.SelectMany(x => x.Sources).Select(s => s.Name).Distinct().ToArray();

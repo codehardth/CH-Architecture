@@ -10,7 +10,7 @@ The study pairs different test clients as alternative configurations of the same
 
 [DISC08](../../discovery/poc-disc08/README.md) measures additions and removals. A separate policy check compares the entire current grant set with the trusted contract. This catches an existing excess under a different group and expiry with no token change. A missing observation cannot prove revocation. A token rejected for audience is an observed denial for this API. A missing required read triggers review. Known excess blocks even if the baseline is unavailable.
 
-Scope is the verified flat permission set for the fixture audience. An unchanged grant reached through a different mapper can require a separate configuration review. These comparisons do not infer cause from token claims alone or audit resource ownership.
+Scope is the verified flat permission set for the fixture audience. An unchanged grant reached through a different mapper can require a separate configuration review. The `wrong-source` profile, where another client issues the same permission name, is captured without a transition because its projection shows no change. An approval that matches no current grant is not reported, even after it expires. These comparisons do not infer cause from token claims alone or audit resource ownership.
 
 ## Reproduce here
 

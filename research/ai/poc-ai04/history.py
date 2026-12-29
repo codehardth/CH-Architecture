@@ -106,10 +106,42 @@ def capture(repo):
     return frames
 
 
+def verify_extractor():
+    """An unsupported form must lower coverage. It must never look like a dependency that was removed."""
+    def project(items, open_tag="<ItemGroup>", root="<Project>"):
+        return root + open_tag + items + "</ItemGroup></Project>"
+    package = ["PackageReference", "npgsql@10.0.3"]
+    partial = {
+        "empty": "", "malformed": "<Project>", "other root": "<Projects/>",
+        "comment": project("<!-- " + PACKAGE + " -->"),
+        "entity": '<!DOCTYPE Project [<!ENTITY v "10.0.3">]>' + project(PACKAGE),
+        "SDK attribute": project(PACKAGE, root='<Project Sdk="Microsoft.NET.Sdk">'),
+        "conditional group": project(PACKAGE, '<ItemGroup Condition="false">'),
+        "import": "<Project><Import Project=\"extra.props\"/><ItemGroup>" + PACKAGE + "</ItemGroup></Project>",
+        "child element": project('<PackageReference Include="Npgsql" Version="10.0.3"><PrivateAssets/></PackageReference>'),
+        "conditional project": project('<ProjectReference Include="A.csproj" Condition="false"/>'),
+        "floating version": project(PACKAGE.replace("10.0.3", "10.*")),
+        "property version": project(PACKAGE.replace("10.0.3", "$(Npgsql)")),
+        "missing version": project('<PackageReference Include="Npgsql"/>'),
+        "item list": project('<ProjectReference Include="A.csproj;B.csproj"/>'),
+        "update": project('<PackageReference Update="Npgsql" Version="10.0.3"/>'),
+        "other item": project('<Reference Include="Legacy"/>'),
+    }
+    for name, raw in partial.items():
+        if dependencies(raw)[1]:
+            raise ValueError("Unsupported project reported as complete: " + name)
+    if (dependencies(project(PACKAGE + COMMON)) != ([package, ["ProjectReference", "Shared.csproj"]], True)
+            or dependencies(project(PACKAGE + CONDITIONAL)) != ([package], False)
+            or dependencies("<Project/>") != ([], True)):
+        raise ValueError("Unexpected dependencies")
+    print(f"AI04 verified {len(partial) + 3} project forms")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
+    verify_extractor()
     with tempfile.TemporaryDirectory() as tmp:
         data = capture(Path(tmp))
     subprocess.run(["dotnet", "bin/Release/net10.0/Ai04.dll", "--write" if args.write else "--check"],

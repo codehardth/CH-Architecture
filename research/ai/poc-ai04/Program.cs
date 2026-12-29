@@ -53,6 +53,7 @@ Require(Run([frames[0], frames[1] with { Parent = "unrelated" }]).Length == 0, "
 Require(Run([frames[0], frames[1] with { Day = 0 }]).Length == 0, "Clock regression");
 Require(Run([frames[0], frames[1] with { Snapshot = frames[0].Snapshot }]).Length == 0, "Duplicate revision");
 Require(JsonSerializer.Serialize(steps, json) == JsonSerializer.Serialize(Run(frames), json), "Replay");
+var checks = Controls.Verify(frames, required, ledger);
 var text = new StringBuilder("# AI04 · First-parent drift history\n\n[Method](../README.md) · [Risk history](evidence.json)\n\n");
 text.AppendLine("| Day | Fixture revision | Scenario | Facts | Ledger edited | Current or uncertain risks | Verdict |");
 text.AppendLine("|---:|---|---|---|---|---|---|");
@@ -71,7 +72,7 @@ void Save(string path, string content)
 }
 Save("results/outcomes.md", text.ToString());
 Save("results/evidence.json", JsonSerializer.Serialize(inputs.Zip(steps, (input, result) => new { input, result }), json) + "\n");
-Console.WriteLine($"AI04 verified {steps.Length} Git revisions, three rejected histories and deterministic replay.");
+Console.WriteLine($"AI04 verified {steps.Length} Git revisions, three rejected histories, {checks} controls and deterministic replay.");
 return 0;
 
 record Revision(string Sha, string Parent, int Day, string Label, bool Edited, string[][] Refs, bool Complete,

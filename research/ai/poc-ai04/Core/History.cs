@@ -27,22 +27,29 @@ public static class Timeline
         var status = decision.Accepted.Any(x => x == key) ? "Accepted" :
             ledger.Any(a => a.Dataset == snapshot.Dataset && a.Key == key && a.Through < frame.Day)
                 ? "Expired" : "Unapproved";
-        return new(key, last == null ? "Introduced" : closed ? "Reopened" : "Continued",
+        // The first capture, or one after a gap, finds a risk without showing which revision added it.
+        var added = decision.Difference.Changes.Any(c => c.Key == key && c.Kind == "Added");
+        return new(key, last == null ? added ? "Introduced" : "FirstObserved" : closed ? "Reopened" : "Continued",
             status, first, count + (closed ? 1 : 0));
     }
 
     public static Step[] Trace(Frame[] frames, Edge[] required, ExceptionGrant[] ledger)
     {
-        if (frames.Length < 2 || frames[0].Parent != "" || frames[0].PolicyEdited ||
-            frames.Select(f => f.Snapshot.Revision).Distinct().Count() != frames.Length) return [];
+        if (frames.Length < 2 || frames[0].Parent != "" || frames[0].PolicyEdited) return [];
         Step[] steps = [];
         Risk[] risks = [];
         for (int i = 0; i < frames.Length; i++)
         {
             var frame = frames[i];
             var now = frame.Snapshot;
-            var prior = i == 0 ? now with { Revision = "initial" } : frames[i - 1].Snapshot;
-            if (i > 0 && (frame.Parent != prior.Revision || frame.Day < frames[i - 1].Day)) return [];
+            var last = frames[i == 0 ? 0 : i - 1];
+            var prior = last.Snapshot;
+            // The same revision may be evaluated again on a later day. Any other repeat is not a history.
+            var valid = i == 0 || (now.Revision == prior.Revision
+                ? frame.Parent == last.Parent && frame.PolicyEdited == last.PolicyEdited && frame.Day > last.Day
+                : frame.Parent == prior.Revision && frame.Day >= last.Day &&
+                    !frames.Take(i).Any(f => f.Snapshot.Revision == now.Revision));
+            if (!valid) return [];
             var result = Audit.Evaluate(prior, now, required, ledger, frame.Day);
             if (result.Verdict == "CheckFailed") return [];
             var keys = Evolution.Ordered(risks.Select(r => r.Key).Concat(result.Accepted).Concat(result.Excess).ToArray());

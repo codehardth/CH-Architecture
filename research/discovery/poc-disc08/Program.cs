@@ -73,6 +73,7 @@ Test("Candidate drops required source", g with { Expected = g.Expected.Skip(1).T
 Test("Conflicting coverage reports", g with { Sources = [.. g.Sources, g.Sources[0]] }, "CheckFailed");
 Test("Other dataset", g with { Dataset = "other" }, "CheckFailed");
 Test("Unsupported schema", g with { Schema = "unknown" }, "CheckFailed");
+var checks = Controls.Verify(g);
 void Save(string path, string content)
 {
     content = content.ReplaceLineEndings("\n");
@@ -81,5 +82,5 @@ void Save(string path, string content)
 }
 Save("results/evidence.json", Wire.Write(results));
 Save("results/outcomes.md", md.ToString());
-Console.WriteLine($"DISC08 verified {results.Count} comparisons over {g.Facts.Length} facts and their permutations.");
+Console.WriteLine($"DISC08 verified {results.Count} comparisons over {g.Facts.Length} facts and their permutations, and {checks} controls.");
 return 0;
