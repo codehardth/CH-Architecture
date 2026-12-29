@@ -28,6 +28,7 @@ internal static class AdoptionHtml
             @media(max-width:700px){th,td,thead th{font-size:12px;padding-right:6px}.stats{grid-template-columns:1fr 1fr;gap:8px}.tiles{grid-template-columns:1fr}
                 .meter{grid-template-columns:minmax(0,1fr) auto}.meter progress{grid-area:2/1/auto/span 2}
                 .panel,.stats div{padding:12px}.evidence summary b{flex-basis:80%}.evidence small{margin-left:24px}}
+            @media(max-width:360px){th,td,thead th{font-size:11px;padding-right:4px}}
             """;
         var a = report.Assessment;
         var b = report.Baseline;

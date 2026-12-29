@@ -150,7 +150,7 @@ internal static class DiscoveryCommand
             {
                 Owns = outgoing[t.Type].Any(e => e.Status == "ChildCandidate"),
                 UnresolvedOwnership = !unresolved.IsEmpty,
-                UnresolvedOwner = incoming[t.Type].Any(e => e.Status == "Unresolved")
+                UnresolvedOwner = incoming[t.Type].Any(e => e.Status == "Unresolved" && e.Owner != t.Type)
             };
             var result = Engine.RankEntity(signal);
             var configured = policy?.ReviewEntities.Any(e => e.Name == t.Type) == true;

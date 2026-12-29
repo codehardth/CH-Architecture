@@ -169,6 +169,10 @@ def exercise(folder, tool, reports, feed):
             assert view.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             assert view.evaluate("""() => [...document.querySelectorAll('table th, table td')].every(cell =>
                 cell.scrollWidth <= cell.clientWidth + 1 && getComputedStyle(cell).overflowWrap === 'normal')"""), width
+            assert view.evaluate("""() => [...document.querySelectorAll('table')].every(table => {
+                const panel = table.closest('.panel'), room = parseFloat(getComputedStyle(panel).paddingRight)
+                return table.getBoundingClientRect().right <= panel.getBoundingClientRect().right - room + 1
+            })"""), width
             view.close()
         browser.close()
     print("Adoption HTML and JSON parity, repeated writes and narrow counts passed", flush=True)

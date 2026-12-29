@@ -19,8 +19,8 @@ if (filters) {
     row, rule: row.querySelector('strong').textContent, text: row.textContent.toLowerCase()
   }))
   function filter() {
-    // Match every word, so that a label copied from a group finds its entries.
-    const terms = query.value.toLowerCase().split(/[\s\u00b7]+/).filter(Boolean)
+    // Match each part of a label such as "FC012 (dot) clock-read". Keep the words of a phrase together.
+    const terms = query.value.toLowerCase().split('\u00b7').map(part => part.trim()).filter(Boolean)
     let count = 0
     for (const item of entries) {
       item.row.hidden = (rule.value && rule.value !== item.rule) ||

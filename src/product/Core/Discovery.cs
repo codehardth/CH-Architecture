@@ -60,6 +60,7 @@ public static partial class Engine
             (s.Declared, "A marker configured in the policy identifies it."),
             (s.Convention && !s.Declared, "A conventional marker identifies it."),
             (s.Identity || s.Transition || stored, "Observed " + Listed(s.Identity, s.Transition, stored) + "."),
+            (s.Save && !stored, "A call saves it, but no contract names it."),
             (!s.Identity || !s.Transition || !stored, "Not observed: " + Listed(!s.Identity, !s.Transition, !stored) + ".")
         ];
         return [.. reasons.Where(r => r.Applies).Select(r => r.Text)];
