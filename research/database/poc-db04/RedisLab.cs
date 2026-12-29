@@ -153,12 +153,16 @@ public sealed class RedisLab : IAsyncDisposable
         return accounts.ToArray();
     }
 
+    // The official image loads modules that a plain build lacks. Their commands stay outside this experiment.
     private async Task<Category[]> ReadCategories()
     {
+        var modules = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var module in (RedisResult[])(await Admin.ExecuteAsync("MODULE", "LIST"))!)
+            modules.UnionWith((string[])(await Admin.ExecuteAsync("COMMAND", "LIST", "FILTERBY", "MODULE", (string)Map(module)["name"]!))!);
         var categories = new List<Category>();
         foreach (var name in new[] { "connection", "dangerous", "read", "write" })
             categories.Add(new(name, ((string[])(await Admin.ExecuteAsync("ACL", "CAT", name))!)
-                .Order(StringComparer.Ordinal).ToArray()));
+                .Where(command => !modules.Contains(command)).Order(StringComparer.Ordinal).ToArray()));
         return categories.ToArray();
     }
 

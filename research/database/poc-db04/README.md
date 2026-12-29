@@ -59,4 +59,5 @@ Use `--write` only to refresh the evidence after reviewing a change.
 - Findings describe one moment. A key that was missing or already gone when the snapshot was taken is not checked, and a large server would need sampling. Reading a key's format requires an operator account that can read its value.
 - The model covers patterns with `*` and `?`, categories and whole commands. Character classes, escapes and subcommand rules go to review. It treats a pattern as owned when the text before its first wildcard starts with the owner's prefix.
 - Field names are compared, not value types or units. Lists, sets, sorted sets and streams are checked for type and expiry only.
-- Lua scripts, functions, channels, modules, cluster slots, eviction and replicas were not tested. The expiry in evidence is rounded up to ten seconds.
+- The official Redis 8 image loads modules such as JSON and search. Their commands are left out of the snapshot.
+- Lua scripts, functions, channels, cluster slots, eviction and replicas were not tested. The expiry in evidence is rounded up to ten seconds.

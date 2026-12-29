@@ -74,7 +74,12 @@ public static class Study
     {
         var content = actual.ReplaceLineEndings("\n");
         if (write) File.WriteAllText(path, content);
-        else if (File.ReadAllText(path).ReplaceLineEndings("\n") != content)
-            throw new InvalidDataException($"Evidence changed in {path}");
+        else
+        {
+            var saved = File.ReadAllText(path).ReplaceLineEndings("\n");
+            if (saved == content) return;
+            var at = saved.Zip(content).TakeWhile(p => p.First == p.Second).Count();
+            throw new InvalidDataException($"Evidence changed in {path} near {content[Math.Max(0, at - 80)..Math.Min(content.Length, at + 80)]}");
+        }
     }
 }
