@@ -92,6 +92,7 @@ def replay():
             persist(path, command)
             recovered = observe(path)
             persist(path, command)
+            repeated = observe(path)
             try:
                 persist(path, Command(command.key, 99))
             except ValueError as error:
@@ -99,7 +100,7 @@ def replay():
                     raise
             else:
                 raise AssertionError("conflicting retry accepted")
-            stable = recovered == expected == observe(path)
+            stable = recovered == expected == repeated == observe(path)
             atomic = stopped == (expected if point == "commit" else before)
             rows.append(dict(point=point, split=split, stopped=stopped, recovered=recovered,
                              stable=stable, verdict="pass" if atomic and stable else "block"))
@@ -117,5 +118,9 @@ def compare_mq(rows):
             if (int([1, 42] in snapshot["lines"]), len(snapshot["outbox"])) != (expected["orders"], expected["outbox"]):
                 raise AssertionError("MQ03 state mismatch")
     broken = next(r for r in rows if r["split"] == "insert")
-    if broken["verdict"] != mq["order-only"]["status"]:
+    order_only = mq["order-only"]
+    stopped = broken["stopped"]
+    if (broken["verdict"] != order_only["status"] or
+            (int([1, 42] in stopped["lines"]), len(stopped["outbox"])) !=
+            (order_only["afterStop"]["orders"], order_only["afterStop"]["outbox"])):
         raise AssertionError("partial commit control missed")

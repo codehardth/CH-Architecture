@@ -14,3 +14,5 @@ All providers reach the same `Func<Guid>` invocation through Provide, Forward an
 | Unknown | Review | No target supplied at the entry |
 
 All six decisions matched the independent expectations. Direct method groups, inline lambdas and forwarded parameters are supported. Delegate fields, arbitrary aliasing, multicast invocation and unresolved runtime implementations require further analysis. Capturing a value alone cannot establish an external write.
+
+The [additional controls](../poc-14k/fixtures/Application/Controls.cs) cover replacement in both directions, conditional reassignment, a nested lambda and a write through `ref`. A nested lambda resolves captured providers in the call where it was defined. A single unconditional assignment of a method group or lambda in the first statement replaces the incoming target. Other possible writes invalidate the binding for the whole body. Calling that parameter then records an unresolved target. A separately observed write still blocks the decision.

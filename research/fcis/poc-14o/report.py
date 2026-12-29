@@ -7,7 +7,11 @@ from pathlib import Path
 from zipfile import ZipFile
 
 
-def summarize(manifest, report, archive=None, evidence=None):
+def summarize(manifest_path, report, archive=None, evidence=None):
+    raw = manifest_path.read_bytes()
+    if report.get("manifestSha256") != sha256(raw).hexdigest():
+        raise ValueError("report does not match this manifest")
+    manifest = json.loads(raw)
     if bool(archive) != bool(evidence):
         raise ValueError("supply both original archives")
     original_files = set()
@@ -23,10 +27,13 @@ def summarize(manifest, report, archive=None, evidence=None):
         row = rows[project["name"]]
         if any(project[k] != row[k] for k in ("layer", "evaluated", "restore", "build", "references", "codes")):
             raise ValueError("capture and probe disagree")
-        if len(project["files"]) != row["files"]:
+        files = project["files"]
+        if (len(files) != row["files"] or len(set(files)) != len(files)
+                or row.get("sourceHashes") != [sha256(Path(f).read_bytes()).hexdigest() for f in files]):
             raise ValueError("file coverage changed")
     complete = manifest["solutionRestore"] == 0 and all(
-        p["evaluated"] and p["build"] and p["restore"] == "ok" and p["errors"] == 0 for p in rows.values())
+        p["evaluated"] and p["build"] and p["restore"] == "ok" and p["errors"] == 0
+        and p["files"] > 0 and set(p["references"]) <= rows.keys() for p in rows.values())
     if complete != report["complete"]:
         raise ValueError("invalid coverage status")
     if archive:
@@ -96,10 +103,12 @@ def summarize(manifest, report, archive=None, evidence=None):
             bindingErrors=sum(p["errors"] for p in group), unboundInvocations=sum(p["unbound"] for p in group),
             codes=sorted({code for p in group for code in p["codes"]}),
             references=sum(len(p["references"]) for p in group),
+            missingReferences=sum(len(set(p["references"]) - rows.keys()) for p in group),
             directTypeUse=sum(len(set(p["typeUse"]) & set(p["references"])) for p in group),
             directCalled=sum(len(set(p["called"]) & set(p["references"])) for p in group),
             indirectCalled=sum(len(set(p["called"]) - set(p["references"])) for p in group),
-            noObservedUse=sum(len(set(p["references"]) - set(p["typeUse"]) - set(p["called"])) for p in group),
+            noObservedUse=sum(len((set(p["references"]) & rows.keys()) - set(p["typeUse"]) - set(p["called"]))
+                              for p in group),
             crossCalls=sum(len(p["crossCalls"]) for p in group),
             effectPaths=sum(project_layer[path["source"].split("/")[0]] == layer for path in report["paths"]),
             clockOrId=observed.total(),
@@ -118,5 +127,5 @@ if __name__ == "__main__":
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--evidence", type=Path)
     args = parser.parse_args()
-    print(json.dumps(summarize(json.loads(args.manifest.read_bytes()), json.loads(args.report.read_bytes()),
+    print(json.dumps(summarize(args.manifest, json.loads(args.report.read_bytes()),
                                args.archive, args.evidence), indent=2))

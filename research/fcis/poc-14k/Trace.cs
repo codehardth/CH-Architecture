@@ -20,6 +20,7 @@ internal sealed partial class Graph
                 results.Add(new("recursive", path));
                 return;
             }
+            CheckBindings(body, environment);
             Walk(body);
             stack.Remove(current);
 
@@ -47,7 +48,7 @@ internal sealed partial class Graph
             void Walk(IOperation op)
             {
                 // An uninvoked lambda is a value, not evidence that its body ran.
-                if (op is IAnonymousFunctionOperation or ILocalFunctionOperation) return;
+                if (op is IAnonymousFunctionOperation or ILocalFunctionOperation or INameOfOperation) return;
                 if (op is IInvocationOperation call)
                 {
                     if (call.TargetMethod.MethodKind != MethodKind.DelegateInvoke)
@@ -59,7 +60,12 @@ internal sealed partial class Graph
                         else
                         {
                             results.Add(new("callback", trail));
-                            Visit(callback.Method, callback.Body, environment, trail);
+                            // Captures refer to the defining call, not the delegate consumer.
+                            var bound = new Dictionary<IParameterSymbol, Callback>(callback.Closure!, SymbolEqualityComparer.Default);
+                            foreach (var arg in call.Arguments)
+                                if (arg.Parameter is { Type.TypeKind:TypeKind.Delegate } p && Bind(arg.Value, environment) is { } value)
+                                    bound[callback.Method.Parameters[p.Ordinal]] = value;
+                            Visit(callback.Method, callback.Body, bound, trail);
                         }
                     }
                     else Record("opaque", op);
@@ -74,7 +80,8 @@ internal sealed partial class Graph
                     !ctor.IsImplicitlyDeclared) Invoke(ctor, creation, creation.Arguments, path);
                 if (op is IDynamicInvocationOperation or IInvalidOperation) Record("opaque", op);
                 if (op is IFieldReferenceOperation { Field: { IsReadOnly:false, IsConst:false } } &&
-                    op.Parent is not IAssignmentOperation and not IIncrementOrDecrementOperation) Record("mutable-field", op);
+                    op.Parent is not IIncrementOrDecrementOperation &&
+                    !(op.Parent is IAssignmentOperation assignment && assignment.Target == op)) Record("mutable-field", op);
                 var target = op switch
                 {
                     IAssignmentOperation a => a.Target,
@@ -87,7 +94,8 @@ internal sealed partial class Graph
                     else if (target is IMemberReferenceOperation or IArrayElementReferenceOperation ||
                         target is IParameterReferenceOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out })
                         Record("write", target);
-                    else if (target is not ILocalReferenceOperation and not IParameterReferenceOperation) Record("opaque", target);
+                    else if (target is not ILocalReferenceOperation { Local.RefKind:RefKind.None } and not IParameterReferenceOperation)
+                        Record("opaque", target);
                 }
                 if (Captured(op, current)) Record("mutable-capture", op);
                 foreach (var child in op.ChildOperations) Walk(child);

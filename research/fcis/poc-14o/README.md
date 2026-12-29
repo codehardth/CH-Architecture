@@ -17,9 +17,12 @@ python3 report.py "$PRIVATE/manifest.json" "$PRIVATE/observed.json" \
 
 A complete measurement exits 0 from the probe. Exit 2 with a report means incomplete coverage. Inspect that report before running the summary. A failure without JSON supplies no measurements. Omit both archive options for an unlabeled local run. The verifier compares the original archive checksum with the 14H evidence, checks the extracted source and project files, and requires the original C# inputs to appear in the capture.
 
+Keep the exact manifest and source files available until the summary finishes. The private probe report records `manifestSha256` and the ordered `sourceHashes` of the files Roslyn read. The summary checks both before aggregating. Regenerate older probe reports that lack these fields. The aggregate contains no file hashes. A supplied layer map must cover every project with a nonempty label. Only omitting `--layers` enables project names as local labels.
+
 ## Definitions
 
 - MSBuild evaluates each solution member and the active Release items. The capture records the solution restore result, per-project assets errors and individual builds in dependency order. It excludes project references marked `ReferenceOutputAssembly=false` from code dependencies.
+- A project with no captured files or a code reference outside the inventory makes coverage incomplete. The layer summary counts missing references separately from references with no observed use.
 - Roslyn reconstructs each compilation from source, SDK-generated files, emitted generator outputs and resolved external binaries. It links project compilations in memory. Build-time constants control conditional compilation, including generated code that depends on target framework symbols. The synthetic fixture fails compilation if those symbols are missing. A failed project can provide partial observations from evaluated files and runtime metadata. Report its build and binding status separately.
 - Direct use and direct calls count project pairs, respectively by explicit type symbol and invocation target. A pair may appear in both. Indirect calls reach another solution assembly outside the caller's direct references. Cross calls count physical invocations. An unobserved reference may support generated code, configuration or dynamic dispatch.
 - A path is one shortest observed suffix to a supported clock, ID or I/O operation from a cross-project call. The bounded search follows statically bound methods for up to 24 additional call edges. Paths are potential reachability, with no assertion that the call ran or violated a layer policy.
@@ -28,6 +31,8 @@ A complete measurement exits 0 from the probe. Exit 2 with a report means incomp
 The scope is a single target per C# project in a traditional solution. Conditional references, build-time rewrites, implicit operations, reflection, DI dispatch, generated code and parser differences can affect coverage. The graph is a research reconstruction. The original Release builds remain the authority on compilation success.
 
 ## Private replay
+
+The following figures and the checked-in aggregate record the run at `b28fe14`. They predate the manifest and source checks, the missing-reference count and the updates for `nameof` and `Guid.CreateVersion7(timestamp)`. Only the synthetic fixture has been rerun with these changes.
 
 All 2,188 original C# files in the checksum-matched archive appeared in the evaluated inputs. MSBuild evaluated 17 projects. Sixteen restored and built individually. All sixteen compiled in Roslyn without binding errors. Eight invocation expressions in tests still lacked a bound invocation. AppHost restore returned NU1904 and NU1902. The solution therefore remains incomplete. An AppHost project dependency with ReferenceOutputAssembly disabled is excluded from the 22 code references.
 

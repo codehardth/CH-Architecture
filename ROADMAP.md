@@ -158,7 +158,7 @@ A handler can supply a fixed timestamp while a nested domain method reads the cl
 | [POC-14P · Transaction & Persistence Boundary Analysis](research/fcis/poc-14p/README.md) · Research verified | High | Inject a failure between delete and insert, then retry. Verify persisted rows and outbox state after rollback and commit. Compare with [POC-MQ03](research/messaging/poc-mq03/README.md) and [POC-DB06](#database-track). A save call alone cannot prove a commit. | DDD10, DDD15 |
 | POC-14Q · Temporal Consistency Across Layers | Medium | Extend POC-14G with a fixed command instant and stable IDs. Replay across a business month boundary in two host zones. Detect a second clock read and verify each date against its declared calendar. | DDD13 |
 
-[Phase 3](research/fcis/poc-14k/README.md) exercises eleven call and callback entries, five quote handlers, four recorded routes with nine fault controls, and six transaction cases. The [solution replay](research/fcis/poc-14o/README.md) reports incomplete coverage separately. Product enforcement stays unchanged.
+[Phase 3](research/fcis/poc-14k/README.md) exercises eleven reference entries, eight additional call and callback controls, five quote handlers, four recorded routes with ten fault controls, and six transaction cases. The [solution replay](research/fcis/poc-14o/README.md) reports incomplete coverage separately. Product enforcement stays unchanged.
 
 ### Domain-driven design track
 

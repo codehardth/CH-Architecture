@@ -2,11 +2,13 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+using Microsoft.CodeAnalysis.Text;
 using Phase3;
 
 record Call(string Caller, string Target, Site Site);
 record Coverage(string Name, string Layer, bool Evaluated, string Restore, string[] Codes, bool Build, int Files,
-    int Errors, int Unbound, string[] References, string[] TypeUse, string[] Called, Call[] CrossCalls, Call[] Effects);
+    int Errors, int Unbound, string[] References, string[] TypeUse, string[] Called, Call[] CrossCalls, Call[] Effects,
+    string[] SourceHashes);
 record Witness(string Source, string Target, Call[] Steps);
 
 internal sealed partial class Graph(Manifest input, bool traceEntries)
@@ -35,7 +37,7 @@ internal sealed partial class Graph(Manifest input, bool traceEntries)
         return (type.ToDisplayString(), symbol.Name) switch
         {
             ("System.DateTime" or "System.DateTimeOffset", "UtcNow" or "Now" or "Today") => "clock",
-            ("System.Guid", "NewGuid" or "CreateVersion7") when symbol is IMethodSymbol { Parameters:[] } => "id",
+            ("System.Guid", "NewGuid" or "CreateVersion7") when symbol is IMethodSymbol => "id",
             ("System.Console", "Write" or "WriteLine" or "ReadLine") => "io",
             ("System.IO.File", _) => "io",
             _ => null
@@ -73,7 +75,13 @@ internal sealed partial class Graph(Manifest input, bool traceEntries)
         references.AddRange(dependencies.Where(builds.ContainsKey).Select(n => builds[n].ToMetadataReference()));
         var parse = new CSharpParseOptions(LanguageVersion.Latest, preprocessorSymbols:
             project.Defines.Split(';', StringSplitOptions.RemoveEmptyEntries).Where(SyntaxFacts.IsValidIdentifier));
-        var trees = project.Files.Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f), parse, f)).ToList();
+        // Hash the actual bytes consumed by Roslyn, in manifest order. Keep these hashes in the private report.
+        var trees = project.Files.Select(f =>
+        {
+            using var file = File.OpenRead(f);
+            return CSharpSyntaxTree.ParseText(SourceText.From(file, checksumAlgorithm: SourceHashAlgorithm.Sha256), parse, f);
+        }).ToList();
+        var hashes = trees.Select(t => Convert.ToHexStringLower(t.GetText().GetChecksum().AsSpan())).ToArray();
         if (project.Imports.Length > 0)
             trees.Add(CSharpSyntaxTree.ParseText(string.Join("\n", project.Imports.Select(n => $"global using {n};")),
                 parse, Path.Combine(input.Root, "Implicit.g.cs")));
@@ -104,7 +112,8 @@ internal sealed partial class Graph(Manifest input, bool traceEntries)
                 if (symbol is INamedTypeSymbol { TypeKind: not TypeKind.Error } type &&
                     type.ContainingAssembly?.Name is { } assembly && assembly != project.Name && names.Contains(assembly))
                     types.Add(assembly);
-                if (symbol is IPropertySymbol property && Effect(property) is { } effect)
+                if (symbol is IPropertySymbol property && Effect(property) is { } effect &&
+                    !name.Ancestors().OfType<InvocationExpressionSyntax>().Any(i => model.GetOperation(i) is INameOfOperation))
                     Record(name.Parent is MemberAccessExpressionSyntax a && a.Name == name ? a : name, null, effect);
             }
             foreach (var node in root.DescendantNodes().OfType<InvocationExpressionSyntax>())
@@ -135,7 +144,7 @@ internal sealed partial class Graph(Manifest input, bool traceEntries)
         }
         return new(project.Name, project.Layer, project.Evaluated, project.Restore, project.Codes, project.Build,
             project.Files.Length, errors, missing, project.References, types.Order().ToArray(), calls.Order().ToArray(),
-            remote.ToArray(), effects.ToArray());
+            remote.ToArray(), effects.ToArray(), hashes);
     }
 
     // Find one shortest witnessed suffix per cross-assembly call. Never dispatch through a virtual slot.

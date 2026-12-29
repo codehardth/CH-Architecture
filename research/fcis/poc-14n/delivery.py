@@ -76,7 +76,11 @@ def gaps(source, trace):
     if routes != [trace["sent"]] or trace["sent"] != source["published"]:
         findings.append("route")
     expected = [r for r in source["listeners"] if r["contract"] == event["contract"]]
-    if not expected or Counter(r["queue"] for r in expected) != Counter(d["queue"] for d in source["destinations"]):
+
+    def destinations(rows):
+        return Counter((r["queue"], r["durable"]) for r in rows)
+
+    if not expected or destinations(expected) != destinations(source["destinations"]):
         findings.append("destination")
 
     def identity(row):

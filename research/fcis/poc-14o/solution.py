@@ -26,7 +26,7 @@ def evaluate(project, folder, build):
     return json.loads(output)
 
 
-def capture(solution, folder, layers):
+def capture(solution, folder, layer_map=None):
     solution = solution.resolve()
     root = solution.parent
     folder.mkdir(parents=True, exist_ok=False)
@@ -38,8 +38,11 @@ def capture(solution, folder, layers):
     if not projects or len({p.stem for p in projects}) != len(projects) or any(
             not p.is_relative_to(root) or not p.is_file() for p in projects):
         raise ValueError("expected unique C# projects in the solution directory")
-    if layers and set(layers) != {p.stem for p in projects}:
-        raise ValueError("layer map must cover the inventory exactly")
+    layers = ({p.stem: p.stem for p in projects} if layer_map is None
+              else json.loads(layer_map.read_bytes()))
+    if (not isinstance(layers, dict) or set(layers) != {p.stem for p in projects}
+            or not all(isinstance(label, str) and label.strip() for label in layers.values())):
+        raise ValueError("layer map must cover the inventory exactly with nonempty labels")
     rc, _ = run(["restore", solution, "-m:1", "-p:Configuration=Release"], root, folder / "restore.log", 1200)
     inputs = {p: evaluate(p, folder, False) for p in projects}
     rows = {}
@@ -52,18 +55,19 @@ def capture(solution, folder, layers):
             raise ValueError("cyclic project graph")
         visiting.add(p)
         data = inputs[p]
-        row = dict(name=p.stem, layer=layers.get(p.stem, p.stem), evaluated=bool(data),
+        row = dict(name=p.stem, layer=layers[p.stem], evaluated=bool(data),
                    restore="unknown", build=False, references=[], files=[], binaries=[], defines="",
                    imports=[], output="Library", codes=[])
         if data:
-            refs = [Path(i["FullPath"]).resolve() for i in data["Items"]["ProjectReference"]
-                    if i.get("ReferenceOutputAssembly", "").lower() != "false"]
+            refs = list(dict.fromkeys(Path(i["FullPath"]).resolve() for i in data["Items"]["ProjectReference"]
+                                      if i.get("ReferenceOutputAssembly", "").lower() != "false"))
             for target in refs:
                 if target in inputs:
                     read(target)
             props = data["Properties"]
             row.update(name=props["AssemblyName"], output=props["OutputType"], defines=props["DefineConstants"],
-                       references=[inputs[t]["Properties"]["AssemblyName"] if inputs.get(t) else t.stem for t in refs])
+                       # Keep an out-of-solution edge distinct from a project with the same filename.
+                       references=[rows[t]["name"] if t in rows else str(t) for t in refs])
             asset = p.parent / props["ProjectAssetsFile"].replace(chr(92), "/")
             if asset.is_file():
                 logs = json.loads(asset.read_bytes()).get("logs", [])
@@ -106,4 +110,4 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--layers", type=Path)
     args = parser.parse_args()
-    capture(args.solution, args.output.resolve(), json.loads(args.layers.read_text()) if args.layers else {})
+    capture(args.solution, args.output.resolve(), args.layers)
