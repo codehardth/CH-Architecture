@@ -113,6 +113,69 @@ def rejection(folder):
     return len(cases)
 
 
+def dispatch(folder):
+    # Feed Roslyn two synthetic assemblies. Only the static entry has a 14O witness.
+    def project(name, source, refs):
+        path = folder / (name + ".cs")
+        path.write_text(source)
+        return dict(name=name, layer=name, evaluated=True, restore="ok", build=True, references=refs,
+                    files=[str(path)], binaries=[], defines="", imports=[], output="Library", codes=[])
+
+    lib = project("Lib", """
+        public class Base { public virtual int Read() => System.DateTime.UtcNow.Day; }
+        public sealed class Derived : Base { public override int Read() => 1; }
+        public static class Clock {
+            public static int Read() => Today();
+            static int Today() => System.DateTime.UtcNow.Day;
+        }""", [])
+    app = project("App", """
+        public static class Entry {
+            public static int Virtual() => ((Base)new Derived()).Read();
+            public static int Direct() => Clock.Read();
+        }""", ["Lib"])
+    manifest = write(folder / "dispatch.json", dict(root=str(folder), solutionRestore=0, projects=[lib, app]))
+    producer = RESEARCH / "fcis/poc-14k/bin/Release/net10.0/Probe.dll"
+    data = json.loads(subprocess.check_output(["dotnet", producer, manifest], timeout=180))
+    check([p["source"] for p in data["paths"]] == ["App/M:Entry.Direct"], "dispatch fixture drift")
+    query = write(folder / "dispatch-query.json", [
+        dict(start=method("App/M:Entry." + name), pattern=["Calls+", "HasEffect"], maxDepth=3)
+        for name in ("Virtual", "Direct")])
+    source, snapshot = folder / "report.json", folder / "dispatch-snapshot.json"
+    for legacy in (False, True):
+        if legacy:
+            for row in data["coverage"]:
+                for call in row["crossCalls"] + row["effects"]:
+                    del call["traversable"]
+            for path in data["paths"]:
+                for call in path["steps"]:
+                    del call["traversable"]
+        snapshot.write_bytes(run("import", "14o", write(source, data), "controls", "v1"))
+        virtual, direct = json.loads(run("query", snapshot, query))["results"]
+        uncertain, = virtual["matches"]
+        observed, = direct["matches"]
+        check(uncertain["review"] and uncertain["path"][0]["origin"]["status"] == "Unresolved",
+              "virtual dispatch promoted to an observed path")
+        check(not observed["review"] and len(observed["path"]) == 3, "lost intra-project step")
+
+
+def isolated_entity(folder):
+    root = folder / "standalone"
+    root.mkdir()
+    (root / "Billing.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk" />')
+    (root / "Invoice.cs").write_text("namespace Sales; public class Invoice { public int Id { get; set; } }")
+    producer = RESEARCH / "ddd/poc-ddd01/bin/Release/net10.0/Discovery.dll"
+    report = folder / "standalone.json"
+    report.write_bytes(subprocess.check_output(["dotnet", producer, root], timeout=180))
+    check(json.loads(report.read_bytes())["ownership"] == [], "expected empty ownership")
+    snapshot = folder / "isolated.json"
+    snapshot.write_bytes(run("import", "ddd", report, "controls", "v1"))
+    graph = json.loads(run("unpack", snapshot))
+    node = dict(kind="Type", scope="Billing", name="Sales.Invoice")
+    check(graph["nodes"] == [node] and not graph["edges"] and not graph["complete"], "lost isolated type")
+    query = write(folder / "isolated-query.json", [dict(start=node, pattern=["Owns"], maxDepth=1)])
+    check(not json.loads(run("query", snapshot, query))["results"][0]["matches"], "invented ownership")
+
+
 def producers(folder, calls, ownership):
     result = replay(calls)
     check(result["complete"] and result["paths"] == 5, "14O fixture drift")
@@ -157,6 +220,10 @@ def producers(folder, calls, ownership):
     broken = json.loads(calls.read_bytes())
     broken["paths"][0]["source"] = "Domain/Unknown"
     run("import", "14o", write(probe, broken), "controls", "v1", reject=True)
+    drift = json.loads(calls.read_bytes())
+    clock_path = next(p for p in drift["paths"] if p["source"].endswith(".HiddenClock"))
+    clock_path["steps"][1]["site"]["line"] += 1
+    run("import", "14o", write(probe, drift), "controls", "v1", reject=True)
     return {"14o": result, "ownershipEvidence": len(graph["edges"]), "joinedComplete": answer["complete"]}
 
 
@@ -180,6 +247,8 @@ def generate(folder):
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
+        dispatch(folder)
+        isolated_entity(folder)
         evidence = dict(patterns=native(folder), rejected=rejection(folder),
                         producers=producers(folder, *generate(folder)))
     output = HERE / "results/evidence.json"

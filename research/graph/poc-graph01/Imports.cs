@@ -32,9 +32,10 @@ internal static class Imports
     private sealed record Project(string Name, string[] References, bool Evaluated, string Restore,
         bool Build, int Errors, int Files, int Unbound, Call[] CrossCalls, Call[] Effects);
     private sealed record Witness(string Source, string Target, Call[] Steps);
-    private sealed record Call(string Caller, string Target, Site Site);
+    private sealed record Call(string Caller, string Target, Site Site, bool? Traversable = null);
     private sealed record Site(string File, int Line, int Column, string Member);
-    private sealed record Discovery(string Schema, OwnershipEdge[] Ownership);
+    private sealed record Discovery(string Schema, OwnershipEdge[] Ownership, Entity[]? Entities = null);
+    private sealed record Entity(string Type);
     private sealed record OwnershipEdge(Link Link, string Role, Observation[] Evidence);
     private sealed record Link(string Owner, string Collection, string Child);
     private sealed record Observation(Link Link, string Kind, string Detail, string File, int Line, int Column);
@@ -72,18 +73,18 @@ internal static class Imports
                 return node;
             }
 
-            void Record(Call call, bool effect)
+            void Record(Call call, bool effect, Confidence status)
             {
                 var s = call.Site;
                 if (effect && call.Target is not ("id" or "clock" or "io"))
                     throw new InvalidDataException("Unknown effect");
                 var target = effect ? new Node(Kind.Effect, "14o", call.Target) : Method(call.Target);
                 Add(Method(call.Caller), effect ? Relation.HasEffect : Relation.Calls, target,
-                    new("14o", s.File, $"L{s.Line}:{s.Column}", Confidence.Observed, s.Member));
+                    new("14o", s.File, $"L{s.Line}:{s.Column}", status, s.Member));
             }
 
             var complete = report.Complete;
-            var starts = new HashSet<Call>();
+            var remote = new HashSet<Call>();
             var effects = new HashSet<Call>();
             for (int i = 0; i < report.Coverage.Length; i++)
             {
@@ -105,29 +106,44 @@ internal static class Imports
                 foreach (var call in Items(p.CrossCalls))
                 {
                     if (Method(call.Target).Scope == p.Name) throw new InvalidDataException("Expected remote call");
-                    starts.Add(call);
-                    Record(call, false);
+                    remote.Add(call);
                 }
                 foreach (var effect in Items(p.Effects))
                 {
                     effects.Add(effect);
-                    Record(effect, true);
+                    Record(effect, true, effect.Traversable == false ? Confidence.Unresolved : Confidence.Observed);
                 }
             }
-            // A witness may include intermediate intra-project calls absent from CrossCalls.
+            // Older 14O reports omit dispatch metadata. Only a validated witness establishes
+            // that the producer allowed traversal through that exact remote site.
+            var witnessed = new HashSet<Call>();
             foreach (var path in Items(report.Paths))
             {
                 var caller = path.Source;
-                if (path.Steps.Length < 2 || !starts.Contains(path.Steps[0]) || !effects.Contains(path.Steps[^1]))
+                if (path.Steps.Length < 2 || !remote.Contains(path.Steps[0]) || !effects.Contains(path.Steps[^1]))
                     throw new InvalidDataException("Witness endpoints missing from inventory");
                 foreach (var call in Items(path.Steps))
                 {
                     if (call.Caller != caller) throw new InvalidDataException("Disconnected witness");
-                    Record(call, call.Target == path.Target);
+                    if (call.Traversable == false) throw new InvalidDataException("Non-traversable witness step");
+                    if (call.Target != path.Target)
+                    {
+                        if (Method(call.Caller).Scope == Method(call.Target).Scope)
+                            Record(call, false, Confidence.Observed);
+                        else if (!remote.Contains(call))
+                            throw new InvalidDataException("Witness step missing from cross-project inventory");
+                        else
+                            witnessed.Add(call);
+                    }
                     caller = call.Target;
                 }
                 if (caller != path.Target || path.Target is not ("id" or "io" or "clock"))
                     throw new InvalidDataException("Bad witness target");
+            }
+            foreach (var call in remote)
+            {
+                var traversable = call.Traversable ?? witnessed.Contains(call);
+                Record(call, false, traversable ? Confidence.Observed : Confidence.Unresolved);
             }
             return complete;
         }
@@ -135,6 +151,8 @@ internal static class Imports
         public bool Ownership(Discovery data)
         {
             if (data.Schema != "ch.ddd.discovery/1") throw new InvalidDataException("Unknown DDD schema");
+            foreach (var entity in Items(data.Entities ?? []))
+                Nodes.Add(Symbol(Kind.Type, entity.Type));
             foreach (var row in Items(data.Ownership))
             {
                 var status = row.Role switch

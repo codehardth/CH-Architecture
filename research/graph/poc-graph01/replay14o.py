@@ -57,8 +57,10 @@ def replay(path):
                 record(call)
         sources = {}
         for witness in report["paths"]:
-            for call in witness["steps"]:
-                record(call)
+            for call in witness["steps"][:-1]:
+                # Only local calls can add sites beyond the two producer inventories.
+                if call["target"].partition("/")[0] == call["caller"].partition("/")[0]:
+                    record(call)
             sources.setdefault(witness["source"], set()).add(witness["target"])
         check(expected == actual, "call or effect evidence drift")
         if sources:

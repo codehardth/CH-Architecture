@@ -16,7 +16,7 @@ dotnet build ../../ddd/poc-ddd01 -c Release --no-restore
 python3 -B verify.py
 ```
 
-Verification generates fresh synthetic 14O and DDD reports using their existing executables. It checks a common snapshot, nine Billing queries, 25 invalid document or query cases, missing witness endpoints, broken paths and uncertain ownership. Use `--write` only to update the synthetic evidence after assertions pass.
+Verification generates fresh synthetic 14O and DDD reports. It checks a common snapshot, nine Billing queries, 25 invalid document or query cases, virtual dispatch, legacy reports, missing or inconsistent witness sites, isolated entities and uncertain ownership. Use `--write` only to update the synthetic evidence after assertions pass.
 
 To try the graph CLI directly after building Graph.csproj, run
 
@@ -51,8 +51,9 @@ dotnet "$tool" import ddd "$DISCOVERY_JSON" "$DATASET" "$REVISION" > .work/owner
 dotnet "$tool" join .work/calls.json .work/ownership.json > .work/both.json
 ```
 
-- [14O](../../fcis/poc-14o/README.md) supplies evaluated project references, cross-project calls, effects and intermediate calls in reported witnesses. A reference locator points into the source report under the logical name `report.json`. Method scope is the assembly. Project and method views remain separate. Witnesses must begin at a reported remote call, have connected steps and end at an inventoried effect. Unknown references remain unresolved. Failed builds, unbound invocations and incomplete input prevent a complete flag.
-- [DDD06D](../../ddd/poc-ddd06d/README.md) supplies collection observations from `ch.ddd.discovery/1`. Type-to-type ownership remains inferred or unresolved, even with a reviewed input. This limited projection always reports partial coverage. No root approval, cascade write or commit is inferred.
+- [14O](../../fcis/poc-14o/README.md) supplies evaluated project references, cross-project calls, effects and intermediate calls in reported witnesses. A reference locator points into the source report under the logical name `report.json`. Method scope is the assembly. Project and method views remain separate. Witnesses must begin at a reported remote call, have connected steps and end at an inventoried effect. Every remote step must match a `crossCalls` entry including its exact site and traversal flag. Only local calls may add intermediate sites. Unknown references remain unresolved. Failed builds, unbound invocations and incomplete input prevent a complete flag.
+- Calls that 14O excludes from traversal, including virtual dispatch, remain visible as `Unresolved` and give `review: true` on paths through them. For older reports without `traversable`, a remote call needs a validated witness at that site to count as observed. Reimport the producer report to refresh older snapshots.
+- [DDD06D](../../ddd/poc-ddd06d/README.md) supplies collection observations from `ch.ddd.discovery/1`. Entities are retained as scoped Type nodes even when `ownership` is empty. Type-to-type ownership remains inferred or unresolved, even with a reviewed input. This limited projection always reports partial coverage. No root approval, cascade write or commit is inferred.
 - Joining combines evidence by exact key. Matching display names across node kinds create no links. The projection preserves selected evidence only. Keep the producer reports for review. DISC01 provider facts, runtime dispatch and other intra-project calls are outside this import.
 
 ## Private 14O replay
