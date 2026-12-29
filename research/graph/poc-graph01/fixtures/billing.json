@@ -1,0 +1,394 @@
+{
+  "dataset": "billing",
+  "revision": "v1",
+  "complete": true,
+  "nodes": [
+    {
+      "kind": "AggregateRoot",
+      "scope": "Billing",
+      "name": "Invoice"
+    },
+    {
+      "kind": "Entity",
+      "scope": "Billing",
+      "name": "Line"
+    },
+    {
+      "kind": "Entity",
+      "scope": "Orders",
+      "name": "Line"
+    },
+    {
+      "kind": "Repository",
+      "scope": "Billing",
+      "name": "InvoiceStore"
+    },
+    {
+      "kind": "Repository",
+      "scope": "Billing",
+      "name": "LineStore"
+    },
+    {
+      "kind": "Method",
+      "scope": "Billing",
+      "name": "Issue"
+    },
+    {
+      "kind": "DomainEvent",
+      "scope": "Billing",
+      "name": "InvoiceIssued"
+    },
+    {
+      "kind": "Handler",
+      "scope": "Billing",
+      "name": "PostCharge"
+    },
+    {
+      "kind": "Method",
+      "scope": "Payments",
+      "name": "Charge"
+    },
+    {
+      "kind": "Method",
+      "scope": "Payments",
+      "name": "Log"
+    },
+    {
+      "kind": "Effect",
+      "scope": "14o",
+      "name": "io"
+    },
+    {
+      "kind": "Transaction",
+      "scope": "Billing",
+      "name": "Commit"
+    },
+    {
+      "kind": "DatabaseTable",
+      "scope": "Billing",
+      "name": "invoices"
+    }
+  ],
+  "edges": [
+    {
+      "relation": "Owns",
+      "to": {
+        "kind": "Entity",
+        "scope": "Billing",
+        "name": "Line"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L1:1",
+        "status": "Confirmed",
+        "detail": "invoice Owns line"
+      },
+      "from": {
+        "kind": "AggregateRoot",
+        "scope": "Billing",
+        "name": "Invoice"
+      }
+    },
+    {
+      "relation": "Contains",
+      "to": {
+        "kind": "Method",
+        "scope": "Billing",
+        "name": "Issue"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L2:1",
+        "status": "Observed",
+        "detail": "invoice Contains issue"
+      },
+      "from": {
+        "kind": "AggregateRoot",
+        "scope": "Billing",
+        "name": "Invoice"
+      }
+    },
+    {
+      "relation": "Mutates",
+      "to": {
+        "kind": "Entity",
+        "scope": "Billing",
+        "name": "Line"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L3:1",
+        "status": "Observed",
+        "detail": "issue Mutates line"
+      },
+      "from": {
+        "kind": "Method",
+        "scope": "Billing",
+        "name": "Issue"
+      }
+    },
+    {
+      "relation": "Persists",
+      "to": {
+        "kind": "AggregateRoot",
+        "scope": "Billing",
+        "name": "Invoice"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L4:1",
+        "status": "Observed",
+        "detail": "rootStore Persists invoice"
+      },
+      "from": {
+        "kind": "Repository",
+        "scope": "Billing",
+        "name": "InvoiceStore"
+      }
+    },
+    {
+      "relation": "Persists",
+      "to": {
+        "kind": "Entity",
+        "scope": "Billing",
+        "name": "Line"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L5:1",
+        "status": "Observed",
+        "detail": "childStore Persists line"
+      },
+      "from": {
+        "kind": "Repository",
+        "scope": "Billing",
+        "name": "LineStore"
+      }
+    },
+    {
+      "relation": "Writes",
+      "to": {
+        "kind": "DatabaseTable",
+        "scope": "Billing",
+        "name": "invoices"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L6:1",
+        "status": "Observed",
+        "detail": "childStore Writes db"
+      },
+      "from": {
+        "kind": "Repository",
+        "scope": "Billing",
+        "name": "LineStore"
+      }
+    },
+    {
+      "relation": "PartOfTransaction",
+      "to": {
+        "kind": "Transaction",
+        "scope": "Billing",
+        "name": "Commit"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L7:1",
+        "status": "Observed",
+        "detail": "rootStore PartOfTransaction txn"
+      },
+      "from": {
+        "kind": "Repository",
+        "scope": "Billing",
+        "name": "InvoiceStore"
+      }
+    },
+    {
+      "relation": "Raises",
+      "to": {
+        "kind": "DomainEvent",
+        "scope": "Billing",
+        "name": "InvoiceIssued"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L8:1",
+        "status": "Observed",
+        "detail": "issue Raises raised"
+      },
+      "from": {
+        "kind": "Method",
+        "scope": "Billing",
+        "name": "Issue"
+      }
+    },
+    {
+      "relation": "Handles",
+      "to": {
+        "kind": "DomainEvent",
+        "scope": "Billing",
+        "name": "InvoiceIssued"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L9:1",
+        "status": "Observed",
+        "detail": "receive Handles raised"
+      },
+      "from": {
+        "kind": "Handler",
+        "scope": "Billing",
+        "name": "PostCharge"
+      }
+    },
+    {
+      "relation": "Calls",
+      "to": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Charge"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L10:1",
+        "status": "Observed",
+        "detail": "receive Calls pay"
+      },
+      "from": {
+        "kind": "Handler",
+        "scope": "Billing",
+        "name": "PostCharge"
+      }
+    },
+    {
+      "relation": "Calls",
+      "to": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Log"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L11:1",
+        "status": "Observed",
+        "detail": "pay Calls log"
+      },
+      "from": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Charge"
+      }
+    },
+    {
+      "relation": "Calls",
+      "to": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Charge"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L12:1",
+        "status": "Observed",
+        "detail": "log Calls pay"
+      },
+      "from": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Log"
+      }
+    },
+    {
+      "relation": "HasEffect",
+      "to": {
+        "kind": "Effect",
+        "scope": "14o",
+        "name": "io"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L13:1",
+        "status": "Observed",
+        "detail": "log HasEffect io"
+      },
+      "from": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Log"
+      }
+    },
+    {
+      "relation": "HasEffect",
+      "to": {
+        "kind": "Effect",
+        "scope": "14o",
+        "name": "io"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L14:1",
+        "status": "Unresolved",
+        "detail": "pay HasEffect io"
+      },
+      "from": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Charge"
+      }
+    },
+    {
+      "relation": "Owns",
+      "to": {
+        "kind": "Entity",
+        "scope": "Orders",
+        "name": "Line"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L15:1",
+        "status": "Inferred",
+        "detail": "invoice Owns other"
+      },
+      "from": {
+        "kind": "AggregateRoot",
+        "scope": "Billing",
+        "name": "Invoice"
+      }
+    },
+    {
+      "relation": "Calls",
+      "to": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Log"
+      },
+      "origin": {
+        "source": "fixture",
+        "file": "fixtures/billing.txt",
+        "locator": "L16:1",
+        "status": "Observed",
+        "detail": "pay Calls log"
+      },
+      "from": {
+        "kind": "Method",
+        "scope": "Payments",
+        "name": "Charge"
+      }
+    }
+  ]
+}
