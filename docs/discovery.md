@@ -55,7 +55,7 @@ Each kind of evidence appears separately.
 | Shape | Result |
 |---|---|
 | A new child added directly, or through a local that is then returned or used through its own members | Proposed child |
-| A static factory where every return supplies its own new child, optionally after guards | Proposed child |
+| A factory method that cannot be overridden, where every return supplies its own new child, optionally after guards | Proposed child |
 | A private method that adds its parameter, where every call in the type passes a new child and does not keep a returned one | Proposed child |
 | A list on an owner created in the same method | Proposed child with `populate` evidence |
 | Reading, sorting or removing elements, and handing the list out as `IEnumerable<T>`, `IReadOnlyList<T>` or `IReadOnlyCollection<T>` | No effect on the proposal |

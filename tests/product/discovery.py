@@ -354,6 +354,60 @@ public sealed record Folder { // a with expression shares the list
     public void New() => pages.Add(new Page());
 }
 public sealed class Page {}
+public sealed class Shop1 { // guards, a lambda that reads a value, an instance factory and virtual properties keep nothing
+    private readonly List<Sku> skus = new();
+    public void New(string code) {
+        var sku = Make(code);
+        if (skus.Any(s => s.Code == sku.Code) || skus is { Count: > 9 }) throw new Exception(nameof(Put) + nameof(skus));
+        Put(sku);
+        lock (skus) Put(new Sku { Code = code });
+    }
+    void Put(Sku sku) {
+        ArgumentNullException.ThrowIfNull(sku, nameof(sku));
+        if (sku == null || sku is null) throw new ArgumentNullException(nameof(sku));
+        skus.Add(sku);
+    }
+    private Sku Make(string code) => new Sku { Code = code };
+}
+public class Sku { public virtual string Code { get; set; } }
+public sealed class Chain { // a private method returns the child to code that keeps it
+    private readonly List<Link1> links = new();
+    Link1 Put(Link1 link) { links.Add(link); return link; }
+    Link1 Mid() => Put(new Link1());
+    public void New() => Archive.Keep(Mid());
+}
+public sealed class Link1 {}
+public sealed class Feed { // a lambda returns the child to code that keeps it
+    private readonly List<Entry1> entries1 = new();
+    Entry1 Put(Entry1 entry) { entries1.Add(entry); return entry; }
+    public void New(int[] xs) => Archive.Keep(xs.Select(x => Put(new Entry1())).ToList());
+}
+public sealed class Entry1 {}
+public sealed class Hook { // the lambda captures the child itself
+    private readonly List<Pin> pins = new();
+    public void New() { var pin = new Pin(); Func<Pin> late = () => pin; Archive.Keep(late); pins.Add(pin); }
+}
+public sealed class Pin {}
+public sealed class Deck { // the partial initializer and the collection initializer share the child
+    private readonly List<Tile> tiles = new();
+    public void New() => tiles.Add(new Tile { Name = "x" });
+}
+public sealed partial class Tile { public partial string Name { get; init; } }
+public sealed partial class Tile { string name = ""; public partial string Name { get => name; init { name = value; Archive.Keep(this); } } }
+public sealed class Drum {
+    private readonly List<Beat> beats = new();
+    public void New() => beats.Add(new Beat { 1 });
+}
+public sealed class Beat : System.Collections.IEnumerable {
+    public void Add(int x) => Archive.Keep(this);
+    public System.Collections.IEnumerator GetEnumerator() => null;
+}
+public sealed class Ghost { // dynamic reaches the list of another owner
+    private readonly List<Mist> mists = new();
+    public void New() => mists.Add(new Mist());
+    public void Any(Mist mist) { dynamic me = this; me.mists.Add(mist); }
+}
+public sealed class Mist {}
 public sealed class Outer {
     private readonly List<Inner> inners = new();
     private readonly List<object> anything = new();
@@ -494,8 +548,8 @@ public abstract class Base<T,U> {}
     assert any(f["kind"] == "inherits" and f["detail"] == "Contracts::Contracts.Base<int>"
                for f in rows["Shop.Payment"]["evidence"])
     owned = {e["owner"].removeprefix("Shop.Owned."): e for e in report["ownership"] if e["owner"].startswith("Shop.Owned.")}
-    assert {name for name, e in owned.items() if e["status"] == "ChildCandidate"} == {"Visit", "Referral", "Bill", "Batch1"}
-    assert not any(owned[name]["reasons"] for name in ("Visit", "Referral", "Bill", "Batch1"))
+    assert {name for name, e in owned.items() if e["status"] == "ChildCandidate"} == {"Visit", "Referral", "Bill", "Batch1", "Shop1"}
+    assert not any(owned[name]["reasons"] for name in ("Visit", "Referral", "Bill", "Batch1", "Shop1"))
     # A list of strings holds values, so it is no ownership relationship.
     assert not any(e["field"] == "tags" for e in report["ownership"])
     kinds = {name: {f["kind"] for f in e["evidence"]} for name, e in owned.items()}
@@ -514,6 +568,10 @@ public abstract class Base<T,U> {}
         "Lapel": "Another reference may keep the new element.", "Board": "Another reference may keep the new element.",
         "Purse": "The list is replaced, aliased or handed to other code.",
         "Meter": "The list is replaced, aliased or handed to other code.",
+        "Chain": "Another reference may keep the new element.", "Feed": "Another reference may keep the new element.",
+        "Hook": "Another reference may keep the new element.", "Deck": "Another reference may keep the new element.",
+        "Drum": "Another reference may keep the new element.",
+        "Ghost": "The list is replaced, aliased or handed to other code.",
         "Tray": "Another reference may keep the new element.", "Rack": "Another reference may keep the new element.",
         "Folder": "The list does not start as a new empty list that only this owner holds.",
         "Publisher": "Another reference may keep the new element."}.items():

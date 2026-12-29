@@ -57,6 +57,8 @@ internal sealed partial class Reader
             .SelectMany(r => r.GetSyntax(cancel).DescendantNodes()).OfType<SimpleNameSyntax>())
         {
             if (name.Identifier.ValueText != method.Name) continue;
+            if (name.Ancestors().OfType<InvocationExpressionSyntax>().Any(i =>
+                i.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" } && Model(i.SyntaxTree).GetOperation(i, cancel) is INameOfOperation)) continue;
             var bound = Model(name.SyntaxTree).GetSymbolInfo(name, cancel).Symbol;
             // A dynamic call picks its method at run time and can pass any child.
             if (bound == null) return None;
@@ -67,7 +69,10 @@ internal sealed partial class Reader
                 Model(syntax.SyntaxTree).GetOperation(syntax, cancel) is not IInvocationOperation call ||
                 call.Arguments.FirstOrDefault(a => Same(a.Parameter, parameter)) is not { } argument ||
                 Origins(argument.Value, child, visited) is not { Length: > 0 } origins) return None;
-            if (returned.Length > 0 && call.Parent is not (IExpressionStatementOperation or IReturnOperation)) return Stop("retained-child");
+            // Follow a returned child no further than a method that hands it to a caller outside the type.
+            if (returned.Length > 0 && call.Parent is not IExpressionStatementOperation && !(call.Parent is IReturnOperation && Function(call) == null &&
+                Model(syntax.SyntaxTree).GetEnclosingSymbol(syntax.SpanStart, cancel) is IMethodSymbol { DeclaredAccessibility: not Accessibility.Private }))
+                return Stop("retained-child");
             result.AddRange(origins);
         }
         return result.Select(o => o with { Returned = [.. o.Returned, .. returned] }).ToArray();
@@ -78,7 +83,7 @@ internal sealed partial class Reader
         value = Unwrap(value);
         if (value is IObjectCreationOperation { Type: INamedTypeSymbol type } creation)
             return Same(type, child) && Contained(creation) ? [creation] : [];
-        if (value is not IInvocationOperation { TargetMethod: { IsStatic: true, IsAbstract: false, IsVirtual: false } factory } ||
+        if (value is not IInvocationOperation { TargetMethod: { IsAbstract: false, IsVirtual: false, IsOverride: false } factory } ||
             Body(factory) is not { } body) return [];
         // Guards may throw. Every ordinary return must supply its own new child.
         var results = new List<IObjectCreationOperation>();
@@ -102,42 +107,63 @@ internal sealed partial class Reader
     // An object initializer can run a setter that shares the new child.
     private bool Contained(IObjectCreationOperation creation)
     {
-        if (creation.Initializer is not { } initializer || initializer.Initializers.OfType<IAssignmentOperation>()
-            .Select(a => (a.Target as IPropertyReferenceOperation)?.Property.SetMethod)
-            .All(m => m == null || Body(m) == null || StaysInside(m, new(SymbolEqualityComparer.Default)))) return true;
+        if (creation.Initializer == null || creation.Initializer.Initializers.All(i => i switch
+            {
+                ISimpleAssignmentOperation { Target: IFieldReferenceOperation } => true,
+                ISimpleAssignmentOperation { Target: IPropertyReferenceOperation p } => Quiet(p.Property.SetMethod),
+                IMemberInitializerOperation { InitializedMember: IFieldReferenceOperation } => true,
+                IMemberInitializerOperation { InitializedMember: IPropertyReferenceOperation p } => Quiet(p.Property.GetMethod),
+                _ => false
+            })) return true;
         obstacle = "retained-child";
         return false;
+
+        // A creation fixes the exact type, so a virtual accessor has a known target. Compiled code cannot be read.
+        bool Quiet(IMethodSymbol? accessor) => accessor == null || !accessor.ContainingType.Locations.Any(l => l.IsInSource) ||
+            StaysInside(accessor, new(SymbolEqualityComparer.Default), exact: true);
     }
 
     // Returns the references handed back to the caller, or null when another use could retain the child.
+    // The proof accepts only a creation of the element type itself, so its virtual members have known targets.
     private IOperation[]? Uses(IOperation allowed, ISymbol symbol)
     {
         var returned = new List<IOperation>();
         foreach (var use in Root(allowed).DescendantsAndSelf().Where(o => o.Syntax != allowed.Syntax && Same(Reference(o), symbol)))
         {
-            if (Function(use) != Function(allowed)) return null;
+            if (Function(use) != Function(allowed))
+            {
+                // A lambda may read a plain value from the child. It must not get hold of the child or change it.
+                if (use.Parent is IFieldReferenceOperation or IPropertyReferenceOperation &&
+                    use.Parent.Type is { IsValueType: true } or { SpecialType: SpecialType.System_String } &&
+                    use.Parent.Parent is not (IAssignmentOperation or IIncrementOrDecrementOperation or ITupleOperation
+                        or IArgumentOperation { Parameter.RefKind: not RefKind.None } or IMemberReferenceOperation) &&
+                    Stays(use, new(SymbolEqualityComparer.Default), exact: true)) continue;
+                return null;
+            }
             var parent = use.Parent;
             while (parent is IConversionOperation { OperatorMethod: null }) parent = parent.Parent;
+            if (parent is INameOfOperation or IBinaryOperation { OperatorMethod: null, OperatorKind: BinaryOperatorKind.Equals or BinaryOperatorKind.NotEquals }
+                or IIsPatternOperation { Pattern: IConstantPatternOperation or INegatedPatternOperation { Pattern: IConstantPatternOperation } }) continue;
             // A lambda or query hands its result to code that is not followed here.
             if (parent is IReturnOperation { Kind: OperationKind.Return } && Function(use) == null) returned.Add(use);
             else if (parent is IArgumentOperation { Parent: IInvocationOperation { TargetMethod: { Name: "ThrowIfNull",
                 ContainingType: { Name: "ArgumentNullException", ContainingAssembly: var library } } } } &&
                 !Same(library, compilation.Assembly)) continue;
-            else if (!Stays(use, new(SymbolEqualityComparer.Default))) return null;
+            else if (!Stays(use, new(SymbolEqualityComparer.Default), exact: true)) return null;
         }
         return returned.ToArray();
     }
 
     // Reading, setting or calling a member is safe when that member cannot hand out its own instance.
-    private bool Stays(IOperation instance, HashSet<ISymbol> visited) => instance.Parent switch
+    private bool Stays(IOperation instance, HashSet<ISymbol> visited, bool exact = false) => instance.Parent switch
     {
         IFieldReferenceOperation f => f.Instance == instance,
         // An extension member receives the instance as an ordinary value and can store it.
         IMemberReferenceOperation m when !Inherits(instance.Type, m.Member.ContainingType) => false,
         IInvocationOperation call when !Inherits(instance.Type, call.TargetMethod.ContainingType) => false,
         IPropertyReferenceOperation p when p.Instance == instance =>
-            new[] { p.Property.GetMethod, p.Property.SetMethod }.All(m => m == null || StaysInside(m, visited)),
-        IInvocationOperation call when call.Instance == instance => StaysInside(call.TargetMethod, visited),
+            new[] { p.Property.GetMethod, p.Property.SetMethod }.All(m => m == null || StaysInside(m, visited, exact)),
+        IInvocationOperation call when call.Instance == instance => StaysInside(call.TargetMethod, visited, exact),
         _ => false
     };
 
@@ -147,9 +173,9 @@ internal sealed partial class Reader
         return false;
     }
 
-    private bool StaysInside(IMethodSymbol method, HashSet<ISymbol> visited)
+    private bool StaysInside(IMethodSymbol method, HashSet<ISymbol> visited, bool exact = false)
     {
-        if (method.IsVirtual || method.IsOverride || method.IsAbstract || method.IsExtern) return false;
+        if (!exact && (method.IsVirtual || method.IsOverride) || method.IsAbstract || method.IsExtern) return false;
         method = method.OriginalDefinition;
         if (!visited.Add(method)) return true;
         // Automatic accessors only touch their own storage. A partial property is implemented elsewhere.
@@ -217,15 +243,16 @@ internal sealed partial class Reader
         return node;
     }
 
-    // The value of a local that is assigned once and never leaves the function that declares it.
+    // The value of a local that is assigned once and used here in the function that declares it.
     private static IOperation? Initializer(ILocalReferenceOperation local)
     {
         if (local.Local.RefKind != RefKind.None) return null;
         var nodes = Root(local).DescendantsAndSelf().ToArray();
-        if (nodes.OfType<IVariableDeclaratorOperation>().FirstOrDefault(d => Same(d.Symbol, local.Local)) is not { } declared) return null;
+        if (nodes.OfType<IVariableDeclaratorOperation>().FirstOrDefault(d => Same(d.Symbol, local.Local)) is not { } declared ||
+            Function(local) != Function(declared)) return null;
         return nodes.OfType<ILocalReferenceOperation>().Where(u => Same(u.Local, local.Local)).Any(u =>
             u.Parent is ITupleOperation or IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out } ||
-            u.Parent is IAssignmentOperation a && a.Target == u || Function(u) != Function(declared) ||
+            u.Parent is IAssignmentOperation a && a.Target == u ||
             u.Syntax.Ancestors().Any(n => n is RefExpressionSyntax)) ? null : declared.GetVariableInitializer()?.Value;
     }
 }

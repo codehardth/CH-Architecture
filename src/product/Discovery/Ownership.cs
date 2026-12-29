@@ -56,7 +56,9 @@ internal sealed partial class Reader
         };
         if (member == null || Same(member, field.Field.Type)) switch (use.Parent)
         {
-            case INameOfOperation or IForEachLoopOperation:
+            case INameOfOperation or IForEachLoopOperation or ILockOperation or ISpreadOperation:
+            case IIsPatternOperation test when !test.Pattern.DescendantsAndSelf().Any(p =>
+                p is IDeclarationPatternOperation or IRecursivePatternOperation { DeclaredSymbol: not null } or IListPatternOperation { DeclaredSymbol: not null }):
                 return;
             case IPropertyReferenceOperation { Property.IsIndexer: false }:
                 return;
