@@ -11,8 +11,7 @@ internal static class Guardrails
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     public static bool ValidPath(string value) =>
-        !value.StartsWith('-') && !value.Any(c => c is ':' or '\\' || char.IsControl(c)) &&
-        value.Split('/').All(p => p is not ("" or "." or "..") && !p.Equals(".git", StringComparison.OrdinalIgnoreCase));
+        !value.StartsWith('-') && GitSnapshot.ValidPath(value);
 
     private static string? Protected(string path)
     {
@@ -23,6 +22,7 @@ internal static class Guardrails
         if (name == "baseline.json" || name.EndsWith(".baseline.json", StringComparison.Ordinal))
             return "baseline";
         if (name is ".editorconfig" or ".globalconfig" or "global.json" or "nuget.config" or "directory.build.rsp" ||
+            name.EndsWith(".csproj.user", StringComparison.Ordinal) ||
             Path.GetExtension(lower) is ".csproj" or ".props" or ".targets" or ".ruleset" or ".globalconfig" or ".rsp" or ".sln" or ".slnx")
             return "build or analyzer configuration";
         if (lower.StartsWith(".github/workflows/", StringComparison.Ordinal) ||
@@ -45,14 +45,22 @@ internal static class Guardrails
         catch (DecoderFallbackException) { return true; }
     }
 
-    public static Diagnostic[] Review(Dictionary<string, string> before, Dictionary<string, string> after,
+    public static Diagnostic[] Review(Dictionary<string, GitSnapshot.Entry> before, Dictionary<string, GitSnapshot.Entry> after,
         string directory, string policy, HashSet<string> protect)
     {
         var results = new List<Diagnostic>();
         foreach (var path in before.Keys.Union(after.Keys).Order(StringComparer.Ordinal))
         {
+            var previous = before.GetValueOrDefault(path);
             var current = after.GetValueOrDefault(path);
-            if (before.GetValueOrDefault(path) == current || path == policy) continue;
+            if (previous == current) continue;
+            if (path == policy)
+            {
+                // GATE003 covers the selected policy's content, independently of its Git mode.
+                if (previous?.Mode != current?.Mode)
+                    results.Add(new("GATE004", "warning", "Review the changed policy file mode before merging.", path));
+                continue;
+            }
             var kind = protect.Contains(path) ? "explicitly protected file" : Protected(path);
             if (kind != null)
                 results.Add(new("GATE004", "warning", $"Review the changed {kind} before merging.", path));

@@ -43,7 +43,7 @@ The limit is 1–100 entries, default 15. Entries sort by severity, ordinal path
 | `REQUEST_HUMAN_REVIEW` | Exit 3, warning additions, protected changes or unresolved calls, even alongside a block | Stop automation. Inspect the full evidence. |
 | `STOP_CHECK_FAILED` | Exit 2 | Stop. Repair the environment or invalid configuration with the owner. |
 
-The [CLI verdicts](cli-reference.md#exit-codes) stay unchanged. A diff returns 1 for *any* addition. Even when a strict policy blocks FC012U, the agent cannot assume what an unresolved call did. Missing or malformed hook responses must never authorize a merge.
+The [CLI verdicts](cli-reference.md#exit-codes) stay unchanged. A diff returns 1 for *any* addition. Even when a strict policy blocks FC012U, the agent cannot assume what an unresolved call did. The hook verifies the requested scope, process exit, status, counts, displayed diagnostics and final action before forwarding the report. A missing or inconsistent response stops the hook with exit 2 and skips repairs.
 
 ## Hook installation
 
@@ -73,7 +73,7 @@ Report remaining locations, diagnostics and any untested scope to the owner.
 
 ## Guarded PR comparison
 
-The selected policy already raises GATE003 when its bytes change. With `--guardrails` the CLI compares exact paths and Git object identities before either build. Changes to a protected file, including deletion or rename, raise GATE004. This includes conventional architecture and solution YAML names, `baseline.json` and `*.baseline.json`, MSBuild project and import files, solution files, editor and analyzer configuration, tool manifest, GitHub workflows and actions, `ci/`, Azure pipeline files and CODEOWNERS. A normal project edit may therefore require review. See the [exact list](../src/product/Cli/Guardrails.cs) and use `--protect` for other controls.
+The selected policy already raises GATE003 when its bytes change. With `--guardrails` the CLI compares exact paths, Git file modes and blob IDs before either build. A mode change on the selected policy raises GATE004 even when the content is unchanged. Changes to a protected file, including deletion or rename, raise GATE004. This includes conventional architecture and solution YAML names, `baseline.json` and `*.baseline.json`, MSBuild project and import files including automatically imported `*.csproj.user`, solution files, editor and analyzer configuration, tool manifest, GitHub workflows and actions, `ci/`, Azure pipeline files and CODEOWNERS. A normal project edit may therefore require review. See the [exact list](../src/product/Cli/Guardrails.cs) and use `--protect` for other controls.
 
 GATE005 flags changed C# files containing warning-disable pragmas or suppression markers. It conservatively flags Unicode escapes, ambiguous encoding and files over 4 MiB. Comments and existing suppressions in edited files can trigger review. This text scan cannot prove malicious intent or detect every indirect suppression. A missing policy, unsupported tree or failed build can stop comparison with exit 2 before a full list is available.
 

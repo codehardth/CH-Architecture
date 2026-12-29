@@ -1,6 +1,8 @@
 """Opt-in local agent loop and CI hook. Use a trusted copy and installed ch-arch pair."""
 import argparse
+import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -18,22 +20,89 @@ def command(args):
     return [args.tool, *scan, "--policy", policy, "--format", "llm", "--include-warnings"]
 
 
+def validated_action(report, scope):
+    """Check the CLI contract before forwarding a verdict or authorizing a repair."""
+    lines = iter(report.stdout.splitlines())
+    code = report.returncode
+
+    def fields(pattern):
+        match = re.fullmatch(pattern, next(lines, b""))
+        if not match:
+            raise ValueError("missing or malformed report field")
+        return match.groups()
+
+    status, exit_code, actual = fields(rb"CH-ARCH: ([A-Z_]+) exit=([0-3]) scope=([a-z-]+)")
+    if code == 2 and scope == b"baseline-diff":
+        scope = b"baseline"  # A failed scan has no comparison yet.
+    if int(exit_code) != code or actual != scope:
+        raise ValueError("wrong exit or scope")
+    errors, warnings, unresolved, controls = map(int, fields(
+        rb"ERRORS: (\d+) WARNINGS: (\d+) UNRESOLVED: (\d+) PROTECTED_CHANGES: (\d+)"))
+    total = errors + warnings
+    if controls > warnings or unresolved + controls > total or (controls and scope != b"gate"):
+        raise ValueError("inconsistent summary")
+    if scope != b"check" and code != 2:
+        _, added, _, moved = map(int, fields(rb"EXISTING: (\d+) ADDED: (\d+) RESOLVED: (\d+) MOVED: (\d+)"))
+        if added + controls != total or (scope == b"baseline-diff" and moved):
+            raise ValueError("inconsistent comparison")
+
+    shown, entries, truncated = fields(rb"SHOWN: (\d+)/(\d+) TRUNCATED: (true|false)")
+    shown, entries = int(shown), int(entries)
+    # The hook always includes warnings and uses the CLI's default limit.
+    if shown != min(entries, 15) or entries > total:
+        raise ValueError("inconsistent display counts")
+    # Only a full check can group occurrences into a single displayed diagnostic.
+    grouped = scope == b"check" and entries > 0
+    if truncated == b"false" and (shown != entries or entries != total):
+        raise ValueError("missing truncation flag")
+    if not grouped and (entries != total or (truncated == b"true") != (shown < entries)):
+        raise ValueError("unexpected grouped report")
+    remaining = [errors, warnings, unresolved, controls]
+    for _ in range(shown):
+        severity, rule, path, count = fields(rb'\[(ERROR|WARNING)\] ([A-Z0-9]+) (".*") @ \d+:\d+ count=([1-9]\d*)')
+        for value in (path, *fields(rb'  Code: (".*")'), *fields(rb'  Fix: (".*")')):
+            if not isinstance(json.loads(value), str):
+                raise ValueError("invalid diagnostic")
+        count = int(count)
+        remaining[0 if severity == b"ERROR" else 1] -= count
+        if rule == b"FC012U":
+            remaining[2] -= count
+        if rule in (b"GATE003", b"GATE004", b"GATE005"):
+            remaining[3] -= count
+    if min(remaining) < 0 or (shown == entries and any(remaining)) or sum(remaining[:2]) < entries - shown:
+        raise ValueError("diagnostics disagree with summary")
+    fields(rb"DO_NOT: .+")
+    action, = fields(rb"NEXT_ACTION: ([A-Z_]+)")
+    if code == 2:
+        expected = (b"CHECK_FAILED", 2, b"STOP_CHECK_FAILED")
+    elif not total:
+        expected = (b"PASS", 0, b"DONE")
+    elif scope != b"baseline-diff" and code == 3 and not errors:
+        expected = (b"REVIEW", 3, b"REQUEST_HUMAN_REVIEW")
+    else:
+        expected = (b"ADDITIONS" if scope == b"baseline-diff" else b"BLOCK", 1,
+                    b"REQUEST_HUMAN_REVIEW" if warnings or unresolved or controls else b"FIX_CODE")
+    if (status, code, action) != expected or next(lines, None) is not None:
+        raise ValueError("inconsistent verdict")
+    return action
+
+
 def loop(args):
     scan = command(args)
+    scope = {"gate": b"gate", "baseline": b"baseline-diff", "check": b"check"}[scan[1]]
     paths = [Path(args.policy or "architecture.yaml"), Path(args.baseline or "architecture.baseline.json")]
     originals = [p.read_bytes() for p in paths] if args.repair else []
     for attempt in range(4):
         report = subprocess.run(scan, stdout=subprocess.PIPE, timeout=600)
+        try:
+            action = validated_action(report, scope)
+        except ValueError:
+            print("STOP: malformed or inconsistent ch-arch report.", file=sys.stderr)
+            return 2
         sys.stdout.buffer.write(report.stdout)
         sys.stdout.buffer.flush()
-        lines = report.stdout.splitlines()
         code = report.returncode
-        if (code not in (0, 1, 2, 3) or not lines or not lines[0].startswith(b"CH-ARCH: ")
-                or f" exit={code} ".encode() not in lines[0] or not lines[-1].startswith(b"NEXT_ACTION: ")):
-            return 2
-        if code == 0 and lines[-1] != b"NEXT_ACTION: DONE":
-            return 2
-        if code != 1 or lines[-1] != b"NEXT_ACTION: FIX_CODE" or not args.repair:
+        if action != b"FIX_CODE" or not args.repair:
             return code
         if attempt == 3:
             print("STOP: three repairs attempted. Request human review.", file=sys.stderr)

@@ -248,7 +248,7 @@ internal static class Dashboard
         return gate is { Total: { Added: >= 0, Existing: >= 0, Resolved: >= 0 }, Moved: >= 0 } &&
             gate.Head == revision && Commit(revision) && Commit(gate.Base) && Commit(gate.RequestedBase) &&
             gate.BaseStatus is "pass" or "block" or "review" && gate.HeadStatus is "pass" or "block" or "review" &&
-            r.Diagnostics.Where(d => d.Id is "GATE004" or "GATE005").All(d => d.Severity == "warning" && Label(d.File)) &&
+            r.Diagnostics.Where(d => d.Id is "GATE004" or "GATE005").All(d => d.Severity == "warning" && GitSnapshot.ValidPath(d.File)) &&
             gate.Total.Added == r.Diagnostics.Count(d => d.Id is not ("GATE003" or "GATE004" or "GATE005")) &&
             r.Diagnostics.Count(d => d.Id == "GATE003") == (gate.PolicyChanged ? 1 : 0);
     }

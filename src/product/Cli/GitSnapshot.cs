@@ -95,9 +95,16 @@ internal static class GitSnapshot
         return size;
     }
 
-    public static async Task<Dictionary<string, string>> Extract(string commit, string destination)
+    internal sealed record Entry(string Mode, string Blob);
+
+    internal static bool ValidPath(string? name) =>
+        !string.IsNullOrEmpty(name) && !Path.IsPathRooted(name) &&
+        !name.Any(c => c is '\\' or ':' || char.IsControl(c)) &&
+        name.Split('/').All(p => p is not ("" or "." or "..") && !p.Equals(".git", StringComparison.OrdinalIgnoreCase));
+
+    public static async Task<Dictionary<string, Entry>> Extract(string commit, string destination)
     {
-        var files = new Dictionary<string, string>(StringComparer.Ordinal);
+        var files = new Dictionary<string, Entry>(StringComparer.Ordinal);
         var tree = await Read("ls-tree", "--full-tree", "-r", "-z", commit);
         Directory.CreateDirectory(destination);
         var (git, error) = Start("cat-file", "--batch");
@@ -113,10 +120,8 @@ internal static class GitSnapshot
                     mode is not ("100644" or "100755") || !FullId(id))
                     throw Invalid("Gate requires regular Git files. Symlinks and submodules are unsupported.");
                 var name = parts[1];
-                if (Path.IsPathRooted(name) || name.Any(c => c is '\\' or ':' || char.IsControl(c)) ||
-                    name.Split('/').Any(p => p is "" or "." or ".." || p.Equals(".git", StringComparison.OrdinalIgnoreCase)))
-                    throw Invalid("Unsupported path in Git tree.");
-                files.Add(name, mode + id);
+                if (!ValidPath(name)) throw Invalid("Unsupported path in Git tree.");
+                files.Add(name, new(mode, id));
                 var path = Path.Combine(destination, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 git.StandardInput.Write(id + "\n");
