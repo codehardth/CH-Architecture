@@ -417,7 +417,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 |---|---|---|
 | POC-DB02 | RDBMS schema and migration compatibility | Can PostgreSQL and other relational migrations preserve constraints and support old and new readers and writers? |
 | POC-DB03 | NoSQL document and schema validation | Do MongoDB collection validators, stored documents and writers agree across versions? |
-| POC-DB04 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
+| [POC-DB04](research/database/poc-db04/README.md) · Fixture verified on Redis 8 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
 | [POC-DB05](research/database/poc-db05/README.md) · SQLite fixture verified | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
 | POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
 
