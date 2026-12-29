@@ -7,3 +7,9 @@ public static class Clock
     public static DateTime Indirect() => Read();
     public static void Append(List<int> list) => list.Add(1); // @append-in-domain
 }
+
+public sealed class Account
+{
+    public int Units { get; set; }
+    public static int Latest { get; set; }
+}

@@ -1,5 +1,6 @@
 #pragma warning disable CS0660, CS0661
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 namespace Core;
 
 public static class State
@@ -92,3 +93,70 @@ public static class Structs
 }
 
 public static class SharedIds { [Pure] public static int Call() => FileLocal.Two(); } // Unverified gap FC012
+
+public readonly struct Tm
+{
+    public static implicit operator Tm(int x) { State.Hits++; return default; }
+    public static implicit operator int(Tm x) { State.Hits++; return 0; }
+}
+public class Lg
+{
+    public static bool operator true(Lg x) => State.Current > 0;
+    public static bool operator false(Lg x) => State.Current > 0;
+    public static Lg operator &(Lg a, Lg b) => a;
+}
+public class Compared : IComparable { public int CompareTo(object? o) => DateTime.Now.Day; }
+
+public static class Unseen
+{
+    static int Run(Func<IComparable> f) => f().CompareTo(1);
+    static IComparable Create() => new Compared();
+#pragma warning disable FC012
+    [Pure] public static DateTime Pragma() => DateTime.UtcNow; // Violation clock-read@here
+#pragma warning restore FC012
+    [SuppressMessage("Architecture", "FC012")] [Pure] public static DateTime Suppressed() => DateTime.UtcNow; // Violation clock-read@here
+    [Pure] public static int SameStart() => Run(Create); // Unverified FC012U ~FC012U
+    [Pure] public static int Dynamic(dynamic d) { int x = d; return x; } // Unverified gap
+    [Pure] public static object DynamicAdd(dynamic d) => d + 1; // Unverified gap
+    [Pure] public static bool Positional(object o) => o is (1, 2); // Unverified gap
+    [Pure] public static int SpreadElements(int[] xs) { Tm[] t = [.. xs]; return t.Length; } // Unverified gap
+    [Pure] public static int TupleElements((int, int) t) { (Tm, int) u = t; return u.Item2; } // Unverified gap
+    [Pure] public static long WiderTuple((int, int) t) { (long, int) u = t; return u.Item1; } // Verified
+    [Pure] public static int Increment(Tm t) { t++; return 1; } // Unverified gap
+    [Pure] public static object ShortCircuit(Lg a, Lg b) => a && b; // Unverified gap
+    [Pure] public static int Query(int[] xs) => (from x in xs select x * 2).Sum(); // Verified
+    [Pure] public static int OtherProjectProperty(Domain.Account a) => a.Units; // Verified
+    [Pure] public static int OtherProjectStatic() => Domain.Account.Latest; // Unverified gap
+    [Pure] public static void OtherProjectWrite(Domain.Account a) => a.Units = 1; // Violation external-write@here
+}
+
+public static class Config
+{
+    static T Make<T>() where T : new() => new();
+    public static int Limit { get; } = ((Made)Make<Made>()).V;
+}
+public static class Started { public static readonly int Value = State.Current; }
+public static class Origins { public static readonly Pt Origin = new Pt { Ref = new Order() }; }
+public static class Statics
+{
+    [Pure] public static int PropertyInitializer() => Config.Limit; // Unverified gap
+    [Pure] public static int FieldInitializer() => Started.Value; // Unverified gap
+    [Pure] public static int StructReference() => Origins.Origin.Ref.Rank; // Unverified gap
+}
+
+public struct Pq
+{
+    public int X;
+    public Order Ref;
+    public Order Setter { set => Ref = value; }
+    public void Move() => X = 1;
+    public readonly void MoveCopy() => Move();
+}
+public static class Chains
+{
+    const bool Debugging = false;
+    [Pure] public static bool And(bool flag) => Debugging && flag && DateTime.Now.Day > 1; // Unverified FC012
+    [Pure] public static int Choice(bool flag) => Debugging && flag ? DateTime.Now.Day : 0; // Unverified FC012
+    [Pure] public static int StructSetter(Pq p) { p.Setter = new Order(); p.Ref.Rank = 1; return 1; } // Unverified FC012 FC012 FC012
+    [Pure] public static int ReadOnlyMember(ref Pq p) { p.MoveCopy(); return p.X; } // Unverified FC012
+}

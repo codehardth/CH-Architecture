@@ -74,7 +74,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-14P · Transaction boundaries](fcis/poc-14p/README.md) | Does retry hide a partial commit? | Python 3.12 + SQLite | [Fault snapshots](fcis/poc-14k/results/evidence.json) |
 | [POC-14Q · Temporal consistency](fcis/poc-14q/README.md) | Can one command acquire two billing dates? | Same Billing run as 14G | [Month boundary replay](fcis/poc-14g/verify.py) |
 | [POC-14R · Pure attribute discovery](fcis/poc-14r/README.md) | Which `[Pure]` markers establish a contract? | 10.0.1xx | [80 labeled attributes](fcis/poc-14r/results/evidence.json) |
-| [POC-14S · Pure contract verification](fcis/poc-14s/README.md) | Does a marked method keep its promise? | 10.0.1xx, 11.0.101 to pack | [104 contracts](fcis/poc-14s/results/evidence.json) |
+| [POC-14S · Pure contract verification](fcis/poc-14s/README.md) | Does a marked method keep its promise? | 10.0.1xx, 11.0.101 to pack | [126 contracts](fcis/poc-14s/results/evidence.json) |
 
 ## Domain-driven design
 

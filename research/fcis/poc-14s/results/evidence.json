@@ -1363,6 +1363,16 @@
      "path": []
     },
     {
+     "id": "",
+     "detail": "not followed: initializers",
+     "site": {
+      "file": "fixtures/Core/Callbacks.cs",
+      "line": 36,
+      "column": 42
+     },
+     "path": []
+    },
+    {
      "id": "FC012",
      "detail": "Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell",
      "site": {
@@ -1423,6 +1433,16 @@
       "file": "fixtures/Core/Callbacks.cs",
       "line": 37,
       "column": 5
+     },
+     "path": []
+    },
+    {
+     "id": "",
+     "detail": "not followed: initializers",
+     "site": {
+      "file": "fixtures/Core/Callbacks.cs",
+      "line": 37,
+      "column": 42
      },
      "path": []
     },
@@ -2744,7 +2764,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 11,
+    "line": 12,
     "column": 6
    },
    "verdict": "Unverified",
@@ -2755,7 +2775,7 @@
      "detail": "not followed: static property",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 11,
+      "line": 12,
       "column": 6
      },
      "path": []
@@ -2765,30 +2785,6 @@
   },
   {
    "member": "Core::M:Core.Hidden.StaticProperty",
-   "marker": "System.Diagnostics.Contracts.PureAttribute",
-   "declared": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 32,
-    "column": 6
-   },
-   "verdict": "Unverified",
-   "effects": [],
-   "open": [
-    {
-     "id": "",
-     "detail": "not followed: static property",
-     "site": {
-      "file": "fixtures/Core/Hidden.cs",
-      "line": 32,
-      "column": 50
-     },
-     "path": []
-    }
-   ],
-   "setAside": []
-  },
-  {
-   "member": "Core::M:Core.Hidden.StaticArray",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -2804,6 +2800,30 @@
      "site": {
       "file": "fixtures/Core/Hidden.cs",
       "line": 33,
+      "column": 50
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Hidden.StaticArray",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 34,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: static property",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 34,
       "column": 47
      },
      "path": []
@@ -2816,7 +2836,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 34,
+    "line": 35,
     "column": 6
    },
    "verdict": "Verified",
@@ -2829,7 +2849,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 35,
+    "line": 36,
     "column": 6
    },
    "verdict": "Unverified",
@@ -2840,7 +2860,7 @@
      "detail": "not followed: unsupported operation TypeParameterObjectCreation",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 31,
+      "line": 32,
       "column": 43
      },
      "path": []
@@ -2853,7 +2873,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 36,
+    "line": 37,
     "column": 6
    },
    "verdict": "Unverified",
@@ -2864,7 +2884,7 @@
      "detail": "not followed: collection expression over a source type",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 36,
+      "line": 37,
       "column": 56
      },
      "path": []
@@ -2874,7 +2894,7 @@
      "detail": "not followed: compiler-generated call",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 36,
+      "line": 37,
       "column": 56
      },
      "path": []
@@ -2887,7 +2907,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 37,
+    "line": 38,
     "column": 6
    },
    "verdict": "Unverified",
@@ -2898,7 +2918,7 @@
      "detail": "not followed: enumeration in source",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 37,
+      "line": 38,
       "column": 60
      },
      "path": []
@@ -2911,7 +2931,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 38,
+    "line": 39,
     "column": 6
    },
    "verdict": "Unverified",
@@ -2922,7 +2942,7 @@
      "detail": "not followed: unsupported operation TupleBinaryOperator",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 38,
+      "line": 39,
       "column": 62
      },
      "path": []
@@ -2935,7 +2955,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 39,
+    "line": 40,
     "column": 6
    },
    "verdict": "Unverified",
@@ -2943,10 +2963,10 @@
    "open": [
     {
      "id": "",
-     "detail": "not followed: user-defined conversion",
+     "detail": "not followed: conversion",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 39,
+      "line": 40,
       "column": 72
      },
      "path": []
@@ -2959,7 +2979,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 40,
+    "line": 41,
     "column": 6
    },
    "verdict": "Verified",
@@ -2972,7 +2992,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 46,
+    "line": 47,
     "column": 6
    },
    "verdict": "Unverified",
@@ -2983,7 +3003,7 @@
      "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 45,
+      "line": 46,
       "column": 36
      },
      "path": [
@@ -2992,7 +3012,7 @@
        "member": "M:Core.Jumps.Run(System.Func{System.Int32})",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 46,
+        "line": 47,
         "column": 87
        }
       }
@@ -3005,7 +3025,7 @@
      "detail": "Deferred lambda body",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 46,
+      "line": 47,
       "column": 91
      },
      "reason": "lambda followed at its call"
@@ -3017,7 +3037,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 47,
+    "line": 48,
     "column": 6
    },
    "verdict": "Violation",
@@ -3032,7 +3052,7 @@
        "member": "System.Diagnostics.Contracts.PureAttribute",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 47,
+        "line": 48,
         "column": 6
        }
       },
@@ -3041,7 +3061,7 @@
        "member": "clock-read",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 47,
+        "line": 48,
         "column": 89
        }
       }
@@ -3056,7 +3076,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 48,
+    "line": 49,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3067,7 +3087,7 @@
      "detail": "not followed: method group passed to a library",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 48,
+      "line": 49,
       "column": 92
      },
      "path": []
@@ -3077,7 +3097,7 @@
      "detail": "Deferred lambda body",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 48,
+      "line": 49,
       "column": 71
      },
      "path": []
@@ -3087,7 +3107,7 @@
      "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 45,
+      "line": 46,
       "column": 36
      },
      "path": [
@@ -3096,7 +3116,7 @@
        "member": "M:Core.Jumps.Run(System.Func{System.Int32})",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 48,
+        "line": 49,
         "column": 67
        }
       }
@@ -3110,7 +3130,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 49,
+    "line": 50,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3121,7 +3141,7 @@
      "detail": "not followed: recursion with a delegate",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 49,
+      "line": 50,
       "column": 5
      },
      "path": []
@@ -3131,7 +3151,7 @@
      "detail": "Deferred lambda body",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 49,
+      "line": 50,
       "column": 88
      },
      "path": []
@@ -3141,7 +3161,7 @@
      "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 45,
+      "line": 46,
       "column": 36
      },
      "path": [
@@ -3150,7 +3170,7 @@
        "member": "M:Core.Jumps.Run(System.Func{System.Int32})",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 49,
+        "line": 50,
         "column": 70
        }
       }
@@ -3161,30 +3181,6 @@
   },
   {
    "member": "Core::M:Core.Jumps.ConstantAnd",
-   "marker": "System.Diagnostics.Contracts.PureAttribute",
-   "declared": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 52,
-    "column": 6
-   },
-   "verdict": "Unverified",
-   "effects": [],
-   "open": [
-    {
-     "id": "FC012",
-     "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
-     "site": {
-      "file": "fixtures/Core/Hidden.cs",
-      "line": 52,
-      "column": 61
-     },
-     "path": []
-    }
-   ],
-   "setAside": []
-  },
-  {
-   "member": "Core::M:Core.Jumps.ConstantOr",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -3208,7 +3204,7 @@
    "setAside": []
   },
   {
-   "member": "Core::M:Core.Jumps.ConstantCoalesce",
+   "member": "Core::M:Core.Jumps.ConstantOr",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -3224,6 +3220,30 @@
      "site": {
       "file": "fixtures/Core/Hidden.cs",
       "line": 54,
+      "column": 61
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Jumps.ConstantCoalesce",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 55,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012",
+     "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 55,
       "column": 62
      },
      "path": []
@@ -3233,7 +3253,7 @@
      "detail": "Outside analyzed source: int.ToString(). Inspect the implementation or move the boundary to Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 54,
+      "line": 55,
       "column": 62
      },
      "path": []
@@ -3246,7 +3266,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 55,
+    "line": 56,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3257,7 +3277,7 @@
      "detail": "not followed: switch on a constant",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 55,
+      "line": 56,
       "column": 50
      },
      "path": []
@@ -3267,7 +3287,7 @@
      "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 55,
+      "line": 56,
       "column": 74
      },
      "path": []
@@ -3280,7 +3300,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 56,
+    "line": 57,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3291,7 +3311,7 @@
      "detail": "Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 56,
+      "line": 57,
       "column": 80
      },
      "path": []
@@ -3301,7 +3321,7 @@
      "detail": "Unverified collection ownership or callback: System.Collections.Generic.List<System.Func<System.Guid>>.Add(System.Func<System.Guid>). Inspect the implementation or move the boundary to Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 56,
+      "line": 57,
       "column": 80
      },
      "path": []
@@ -3314,7 +3334,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 78,
+    "line": 79,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3325,7 +3345,7 @@
      "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 63,
+      "line": 64,
       "column": 27
      },
      "path": [
@@ -3334,7 +3354,7 @@
        "member": "M:Core.Pt.Move",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 78,
+        "line": 79,
         "column": 45
        }
       }
@@ -3348,7 +3368,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 79,
+    "line": 80,
     "column": 6
    },
    "verdict": "Violation",
@@ -3363,7 +3383,7 @@
        "member": "System.Diagnostics.Contracts.PureAttribute",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 79,
+        "line": 80,
         "column": 6
        }
       },
@@ -3372,7 +3392,7 @@
        "member": "Core.Pt.Touch()",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 79,
+        "line": 80,
         "column": 53
        }
       },
@@ -3381,7 +3401,7 @@
        "member": "external-write",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 65,
+        "line": 66,
         "column": 28
        }
       }
@@ -3396,7 +3416,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 80,
+    "line": 81,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3407,7 +3427,7 @@
      "detail": "Non-local write (strict policy): p.Ref.Rank. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 80,
+      "line": 81,
       "column": 59
      },
      "path": []
@@ -3417,7 +3437,7 @@
      "detail": "Non-local write (strict policy): Ref. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 64,
+      "line": 65,
       "column": 28
      },
      "path": [
@@ -3426,7 +3446,7 @@
        "member": "M:Core.Pt.Renew",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 80,
+        "line": 81,
         "column": 48
        }
       }
@@ -3437,54 +3457,6 @@
   },
   {
    "member": "Core::M:Core.Structs.InPlace(Core.Pt[])",
-   "marker": "System.Diagnostics.Contracts.PureAttribute",
-   "declared": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 81,
-    "column": 6
-   },
-   "verdict": "Violation",
-   "effects": [
-    {
-     "category": "external-write",
-     "operation": "Non-local write (strict policy): X",
-     "policy": "FC012",
-     "path": [
-      {
-       "kind": "contract",
-       "member": "System.Diagnostics.Contracts.PureAttribute",
-       "site": {
-        "file": "fixtures/Core/Hidden.cs",
-        "line": 81,
-        "column": 6
-       }
-      },
-      {
-       "kind": "call",
-       "member": "Core.Pt.Move()",
-       "site": {
-        "file": "fixtures/Core/Hidden.cs",
-        "line": 81,
-        "column": 51
-       }
-      },
-      {
-       "kind": "effect",
-       "member": "external-write",
-       "site": {
-        "file": "fixtures/Core/Hidden.cs",
-        "line": 63,
-        "column": 27
-       }
-      }
-     ]
-    }
-   ],
-   "open": [],
-   "setAside": []
-  },
-  {
-   "member": "Core::M:Core.Structs.Field(Core.Holder)",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -3513,7 +3485,7 @@
        "site": {
         "file": "fixtures/Core/Hidden.cs",
         "line": 82,
-        "column": 50
+        "column": 51
        }
       },
       {
@@ -3521,7 +3493,7 @@
        "member": "external-write",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 63,
+        "line": 64,
         "column": 27
        }
       }
@@ -3532,7 +3504,7 @@
    "setAside": []
   },
   {
-   "member": "Core::M:Core.Structs.ByRef(Core.Pt@)",
+   "member": "Core::M:Core.Structs.Field(Core.Holder)",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -3569,7 +3541,55 @@
        "member": "external-write",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 63,
+        "line": 64,
+        "column": 27
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Structs.ByRef(Core.Pt@)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 84,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "external-write",
+     "operation": "Non-local write (strict policy): X",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 84,
+        "column": 6
+       }
+      },
+      {
+       "kind": "call",
+       "member": "Core.Pt.Move()",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 84,
+        "column": 50
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "external-write",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 64,
         "column": 27
        }
       }
@@ -3584,40 +3604,6 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 84,
-    "column": 6
-   },
-   "verdict": "Unverified",
-   "effects": [],
-   "open": [
-    {
-     "id": "FC012",
-     "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
-     "site": {
-      "file": "fixtures/Core/Hidden.cs",
-      "line": 63,
-      "column": 27
-     },
-     "path": [
-      {
-       "kind": "call",
-       "member": "M:Core.Pt.Move",
-       "site": {
-        "file": "fixtures/Core/Hidden.cs",
-        "line": 84,
-        "column": 72
-       }
-      }
-     ]
-    }
-   ],
-   "setAside": []
-  },
-  {
-   "member": "Core::M:Core.Structs.Local(Core.Pt[])",
-   "marker": "System.Diagnostics.Contracts.PureAttribute",
-   "declared": {
-    "file": "fixtures/Core/Hidden.cs",
     "line": 85,
     "column": 6
    },
@@ -3629,7 +3615,7 @@
      "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 63,
+      "line": 64,
       "column": 27
      },
      "path": [
@@ -3639,7 +3625,7 @@
        "site": {
         "file": "fixtures/Core/Hidden.cs",
         "line": 85,
-        "column": 62
+        "column": 72
        }
       }
      ]
@@ -3648,7 +3634,7 @@
    "setAside": []
   },
   {
-   "member": "Core::M:Core.Structs.Property(Core.Holder)",
+   "member": "Core::M:Core.Structs.Local(Core.Pt[])",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -3663,7 +3649,7 @@
      "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 63,
+      "line": 64,
       "column": 27
      },
      "path": [
@@ -3673,7 +3659,7 @@
        "site": {
         "file": "fixtures/Core/Hidden.cs",
         "line": 86,
-        "column": 51
+        "column": 62
        }
       }
      ]
@@ -3682,7 +3668,7 @@
    "setAside": []
   },
   {
-   "member": "Core::M:Core.Structs.ReadOnlyField(Core.Holder)",
+   "member": "Core::M:Core.Structs.Property(Core.Holder)",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -3697,7 +3683,7 @@
      "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 63,
+      "line": 64,
       "column": 27
      },
      "path": [
@@ -3707,6 +3693,40 @@
        "site": {
         "file": "fixtures/Core/Hidden.cs",
         "line": 87,
+        "column": 51
+       }
+      }
+     ]
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Structs.ReadOnlyField(Core.Holder)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 88,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012",
+     "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 64,
+      "column": 27
+     },
+     "path": [
+      {
+       "kind": "call",
+       "member": "M:Core.Pt.Move",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 88,
         "column": 56
        }
       }
@@ -3720,7 +3740,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 88,
+    "line": 89,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3731,7 +3751,7 @@
      "detail": "Non-local write (strict policy): p.Ref. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 88,
+      "line": 89,
       "column": 47
      },
      "path": []
@@ -3741,7 +3761,7 @@
      "detail": "Non-local write (strict policy): p.Ref.Rank. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 88,
+      "line": 89,
       "column": 68
      },
      "path": []
@@ -3754,7 +3774,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 89,
+    "line": 90,
     "column": 6
    },
    "verdict": "Unverified",
@@ -3765,7 +3785,7 @@
      "detail": "Non-local write (strict policy): h.Lazy.Rank. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 89,
+      "line": 90,
       "column": 54
      },
      "path": []
@@ -3775,30 +3795,6 @@
   },
   {
    "member": "Core::M:Core.Structs.Realias(System.Int32@,System.Int32@)",
-   "marker": "System.Diagnostics.Contracts.PureAttribute",
-   "declared": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 90,
-    "column": 6
-   },
-   "verdict": "Unverified",
-   "effects": [],
-   "open": [
-    {
-     "id": "FC012",
-     "detail": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
-     "site": {
-      "file": "fixtures/Core/Hidden.cs",
-      "line": 90,
-      "column": 62
-     },
-     "path": []
-    }
-   ],
-   "setAside": []
-  },
-  {
-   "member": "Core::M:Core.Structs.RealiasLocal(System.Int32@)",
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
@@ -3814,6 +3810,30 @@
      "site": {
       "file": "fixtures/Core/Hidden.cs",
       "line": 91,
+      "column": 62
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Structs.RealiasLocal(System.Int32@)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 92,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012",
+     "detail": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 92,
       "column": 76
      },
      "path": []
@@ -3823,7 +3843,7 @@
      "detail": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
      "site": {
       "file": "fixtures/Core/Hidden.cs",
-      "line": 91,
+      "line": 92,
       "column": 90
      },
      "path": []
@@ -3836,7 +3856,7 @@
    "marker": "System.Diagnostics.Contracts.PureAttribute",
    "declared": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 94,
+    "line": 95,
     "column": 34
    },
    "verdict": "Unverified",
@@ -3866,7 +3886,7 @@
        "member": "M:Core.FileLocal.Two",
        "site": {
         "file": "fixtures/Core/Hidden.cs",
-        "line": 94,
+        "line": 95,
         "column": 68
        }
       },
@@ -3877,6 +3897,626 @@
         "file": "fixtures/Core/FileLocalFixed.cs",
         "line": 1,
         "column": 77
+       }
+      }
+     ]
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.Pragma",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 115,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "clock-read",
+     "operation": "System.DateTime.UtcNow",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 115,
+        "column": 6
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "clock-read",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 115,
+        "column": 47
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.Suppressed",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 117,
+    "column": 49
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "clock-read",
+     "operation": "System.DateTime.UtcNow",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 117,
+        "column": 49
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "clock-read",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 117,
+        "column": 94
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.SameStart",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 118,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012U",
+     "detail": "Runtime dispatch: System.IComparable.CompareTo(object?). Inspect the implementation or move the boundary to Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 112,
+      "column": 44
+     },
+     "path": [
+      {
+       "kind": "call",
+       "member": "M:Core.Unseen.Run(System.Func{System.IComparable})",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 118,
+        "column": 45
+       }
+      }
+     ]
+    }
+   ],
+   "setAside": [
+    {
+     "id": "FC012U",
+     "detail": "Runtime dispatch: System.Func<System.IComparable>.Invoke(). Inspect the implementation or move the boundary to Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 112,
+      "column": 44
+     },
+     "reason": "every caller passes a known target"
+    }
+   ]
+  },
+  {
+   "member": "Core::M:Core.Unseen.Dynamic(System.Object)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 119,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: conversion",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 119,
+      "column": 59
+     },
+     "path": []
+    },
+    {
+     "id": "",
+     "detail": "not followed: dynamic value",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 119,
+      "column": 59
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.DynamicAdd(System.Object)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 120,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: dynamic value",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 120,
+      "column": 58
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.Positional(System.Object)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 121,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: positional pattern",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 121,
+      "column": 60
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.SpreadElements(System.Int32[])",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 122,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: conversion",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 122,
+      "column": 67
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.TupleElements(System.ValueTuple{System.Int32,System.Int32})",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 123,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: conversion",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 123,
+      "column": 74
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.WiderTuple(System.ValueTuple{System.Int32,System.Int32})",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 124,
+    "column": 6
+   },
+   "verdict": "Verified",
+   "effects": [],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.Increment(Core.Tm)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 125,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: conversion",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 125,
+      "column": 48
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.ShortCircuit(Core.Lg,Core.Lg)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 126,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: user-defined short circuit",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 126,
+      "column": 61
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.Query(System.Int32[])",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 127,
+    "column": 6
+   },
+   "verdict": "Verified",
+   "effects": [],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.OtherProjectProperty(Domain.Account)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 128,
+    "column": 6
+   },
+   "verdict": "Verified",
+   "effects": [],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.OtherProjectStatic",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 129,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: static property",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 129,
+      "column": 54
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Unseen.OtherProjectWrite(Domain.Account)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 130,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "external-write",
+     "operation": "Non-local write (strict policy): a.Units",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 130,
+        "column": 6
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "external-write",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 130,
+        "column": 70
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Statics.PropertyInitializer",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 142,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: initializers",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 142,
+      "column": 55
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Statics.FieldInitializer",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 143,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: initializers",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 143,
+      "column": 52
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Statics.StructReference",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 144,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: static field",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 144,
+      "column": 51
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Chains.And(System.Boolean)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 158,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012",
+     "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 158,
+      "column": 70
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Chains.Choice(System.Boolean)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 159,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012",
+     "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 159,
+      "column": 71
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Chains.StructSetter(Core.Pq)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 160,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012",
+     "detail": "Non-local write (strict policy): p.Setter. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 160,
+      "column": 51
+     },
+     "path": []
+    },
+    {
+     "id": "FC012",
+     "detail": "Non-local write (strict policy): p.Ref.Rank. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 160,
+      "column": 75
+     },
+     "path": []
+    },
+    {
+     "id": "FC012",
+     "detail": "Non-local write (strict policy): Ref. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 151,
+      "column": 34
+     },
+     "path": [
+      {
+       "kind": "set",
+       "member": "M:Core.Pq.set_Setter(Core.Order)",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 160,
+        "column": 51
+       }
+      }
+     ]
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Chains.ReadOnlyMember(Core.Pq@)",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 161,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012",
+     "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 152,
+      "column": 27
+     },
+     "path": [
+      {
+       "kind": "call",
+       "member": "M:Core.Pq.MoveCopy",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 161,
+        "column": 57
+       }
+      },
+      {
+       "kind": "call",
+       "member": "M:Core.Pq.Move",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 153,
+        "column": 40
        }
       }
      ]
@@ -3894,7 +4534,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 5,
     "column": 39
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3903,7 +4544,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 8,
     "column": 45
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -3912,7 +4554,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 8,
     "column": 66
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3921,7 +4564,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 9,
     "column": 30
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3930,7 +4574,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 14,
     "column": 52
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3939,7 +4584,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 15,
     "column": 56
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3948,7 +4594,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 16,
     "column": 59
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3957,7 +4604,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 18,
     "column": 54
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3966,7 +4614,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 22,
     "column": 51
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3975,7 +4624,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 23,
     "column": 67
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3984,7 +4634,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 24,
     "column": 65
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -3993,7 +4644,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 26,
     "column": 81
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4002,7 +4654,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 27,
     "column": 60
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4011,7 +4664,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 27,
     "column": 60
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4020,7 +4674,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 33,
     "column": 41
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4029,7 +4684,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 35,
     "column": 39
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4038,7 +4694,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 36,
     "column": 42
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4047,7 +4704,8 @@
     "file": "fixtures/Core/Callbacks.cs",
     "line": 36,
     "column": 42
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4056,7 +4714,8 @@
     "file": "fixtures/Core/FileLocalClock.cs",
     "line": 1,
     "column": 48
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4065,7 +4724,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 7,
     "column": 62
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4074,7 +4734,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 11,
     "column": 16
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4083,7 +4744,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 12,
     "column": 53
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4092,7 +4754,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 13,
     "column": 52
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4101,7 +4764,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 15,
     "column": 40
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4110,7 +4774,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 19,
     "column": 57
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4119,7 +4784,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 20,
     "column": 54
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4128,7 +4794,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 22,
     "column": 63
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4137,7 +4804,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 23,
     "column": 61
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4146,7 +4814,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 27,
     "column": 70
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4155,7 +4824,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 28,
     "column": 68
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4164,7 +4834,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 33,
     "column": 47
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4173,7 +4844,8 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 33,
     "column": 47
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4182,88 +4854,78 @@
     "file": "fixtures/Core/Flow.cs",
     "line": 39,
     "column": 38
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Mutable static or external declaration: Core.State.Hits. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 7,
+    "line": 8,
     "column": 23
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Mutable static or external declaration: Core.State.Current. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 8,
+    "line": 9,
     "column": 23
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Mutable static or external declaration: Core.State.Marked. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 11,
+    "line": 12,
     "column": 30
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): State.Hits. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 13,
+    "line": 14,
     "column": 56
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Mutable global read: Core.State.Hits. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 13,
+    "line": 14,
     "column": 58
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Mutable global read: Core.State.Hits. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 14,
+    "line": 15,
     "column": 60
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): State.Hits. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 14,
+    "line": 15,
     "column": 60
-   }
-  },
-  {
-   "id": "FC012",
-   "detail": "Mutable global read: Core.State.Hits. Pass values to Core and perform effects in Shell",
-   "site": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 17,
-    "column": 50
-   }
-  },
-  {
-   "id": "FC012",
-   "detail": "Non-local write (strict policy): State.Hits. Pass values to Core and perform effects in Shell",
-   "site": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 17,
-    "column": 50
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4271,8 +4933,9 @@
    "site": {
     "file": "fixtures/Core/Hidden.cs",
     "line": 18,
-    "column": 52
-   }
+    "column": 50
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4280,53 +4943,69 @@
    "site": {
     "file": "fixtures/Core/Hidden.cs",
     "line": 18,
-    "column": 52
-   }
+    "column": 50
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Mutable global read: Core.State.Hits. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 24,
-    "column": 50
-   }
+    "line": 19,
+    "column": 52
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): State.Hits. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 24,
+    "line": 19,
+    "column": 52
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Mutable global read: Core.State.Hits. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 25,
     "column": 50
-   }
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): State.Hits. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 25,
+    "column": 50
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
    "detail": "Runtime dispatch: System.Func<int>.Invoke(). Inspect the implementation or move the boundary to Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 45,
+    "line": 46,
     "column": 36
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 47,
+    "line": 48,
     "column": 89
-   }
-  },
-  {
-   "id": "FC012",
-   "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
-   "site": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 52,
-    "column": 61
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4335,7 +5014,8 @@
     "file": "fixtures/Core/Hidden.cs",
     "line": 53,
     "column": 61
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4343,17 +5023,9 @@
    "site": {
     "file": "fixtures/Core/Hidden.cs",
     "line": 54,
-    "column": 62
-   }
-  },
-  {
-   "id": "FC012U",
-   "detail": "Outside analyzed source: int.ToString(). Inspect the implementation or move the boundary to Shell",
-   "site": {
-    "file": "fixtures/Core/Hidden.cs",
-    "line": 54,
-    "column": 62
-   }
+    "column": 61
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4361,125 +5033,349 @@
    "site": {
     "file": "fixtures/Core/Hidden.cs",
     "line": 55,
+    "column": 62
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Outside analyzed source: int.ToString(). Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 55,
+    "column": 62
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 56,
     "column": 74
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 56,
+    "line": 57,
     "column": 80
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
    "detail": "Unverified collection ownership or callback: System.Collections.Generic.List<System.Func<System.Guid>>.Add(System.Func<System.Guid>). Inspect the implementation or move the boundary to Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 56,
+    "line": 57,
     "column": 80
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 63,
+    "line": 64,
     "column": 27
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): Ref. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 64,
+    "line": 65,
     "column": 28
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): Ref.Rank. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 65,
+    "line": 66,
     "column": 28
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): field. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 72,
+    "line": 73,
     "column": 52
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): p.Ref.Rank. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 80,
+    "line": 81,
     "column": 59
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): p.Ref. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 88,
+    "line": 89,
     "column": 47
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): p.Ref.Rank. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 88,
+    "line": 89,
     "column": 68
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): h.Lazy.Rank. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 89,
-    "column": 54
-   }
-  },
-  {
-   "id": "FC012",
-   "detail": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
-   "site": {
-    "file": "fixtures/Core/Hidden.cs",
     "line": 90,
+    "column": 54
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 91,
     "column": 62
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 91,
+    "line": 92,
     "column": 76
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
    "detail": "Non-local write (strict policy): x. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Hidden.cs",
-    "line": 91,
+    "line": 92,
     "column": 90
-   }
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Mutable global read: Core.State.Hits. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 99,
+    "column": 49
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): State.Hits. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 99,
+    "column": 49
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Mutable global read: Core.State.Hits. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 100,
+    "column": 49
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): State.Hits. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 100,
+    "column": 49
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 108,
+    "column": 74
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Runtime dispatch: System.Func<System.IComparable>.Invoke(). Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 112,
+    "column": 44
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Runtime dispatch: System.IComparable.CompareTo(object?). Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 112,
+    "column": 44
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 115,
+    "column": 47
+   },
+   "suppressed": true
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 117,
+    "column": 94
+   },
+   "suppressed": true
+  },
+  {
+   "id": "FC012U",
+   "detail": "Outside analyzed source: Domain.Account.Units. Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 128,
+    "column": 72
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Outside analyzed source: Domain.Account.Latest. Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 129,
+    "column": 54
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): a.Units. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 130,
+    "column": 70
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Outside analyzed source: Domain.Account.Units. Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 130,
+    "column": 70
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): Ref. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 151,
+    "column": 34
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): X. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 152,
+    "column": 27
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 158,
+    "column": 70
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.Now. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 159,
+    "column": 71
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): p.Setter. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 160,
+    "column": 51
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Non-local write (strict policy): p.Ref.Rank. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 160,
+    "column": 75
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4488,7 +5384,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 8,
     "column": 16
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4497,7 +5394,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 11,
     "column": 45
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4506,7 +5404,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 12,
     "column": 40
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4515,7 +5414,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 14,
     "column": 43
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4524,7 +5424,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 14,
     "column": 45
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4533,7 +5434,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 15,
     "column": 42
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4542,7 +5444,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 18,
     "column": 66
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4551,7 +5454,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 22,
     "column": 37
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4560,7 +5464,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 23,
     "column": 38
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4569,7 +5474,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 25,
     "column": 57
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4578,7 +5484,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 26,
     "column": 67
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4587,7 +5494,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 28,
     "column": 83
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4596,7 +5504,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 29,
     "column": 49
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4605,7 +5514,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 30,
     "column": 58
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4614,7 +5524,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 31,
     "column": 54
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4623,7 +5534,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 34,
     "column": 61
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4632,7 +5544,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 36,
     "column": 46
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4641,7 +5554,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 37,
     "column": 61
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4650,7 +5564,8 @@
     "file": "fixtures/Core/Ownership.cs",
     "line": 39,
     "column": 74
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4659,7 +5574,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 11,
     "column": 45
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4668,7 +5584,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 13,
     "column": 33
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4677,7 +5594,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 14,
     "column": 61
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4686,7 +5604,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 15,
     "column": 65
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4695,7 +5614,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 16,
     "column": 54
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4704,7 +5624,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 16,
     "column": 63
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4713,7 +5634,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 16,
     "column": 63
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4722,7 +5644,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 19,
     "column": 54
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4731,7 +5654,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 20,
     "column": 71
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4740,7 +5664,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 21,
     "column": 101
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4749,7 +5674,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 23,
     "column": 52
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4758,7 +5684,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 24,
     "column": 65
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4767,7 +5694,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 24,
     "column": 86
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4776,7 +5704,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 25,
     "column": 65
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4785,7 +5714,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 25,
     "column": 90
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4794,7 +5724,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 28,
     "column": 53
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4803,7 +5734,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 29,
     "column": 58
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4812,7 +5744,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 30,
     "column": 67
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012U",
@@ -4821,7 +5754,8 @@
     "file": "fixtures/Core/Plan.cs",
     "line": 32,
     "column": 47
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4830,7 +5764,8 @@
     "file": "fixtures/Domain/Clock.cs",
     "line": 6,
     "column": 38
-   }
+   },
+   "suppressed": false
   },
   {
    "id": "FC012",
@@ -4839,7 +5774,18 @@
     "file": "fixtures/Domain/Clock.cs",
     "line": 8,
     "column": 50
-   }
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Mutable static or external declaration: Domain.Account.Latest. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Domain/Clock.cs",
+    "line": 14,
+    "column": 23
+   },
+   "suppressed": false
   }
  ]
 }

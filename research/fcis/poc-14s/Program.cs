@@ -30,7 +30,9 @@ try
         [.. workspace.Projects.Where(p => p.Project.Opaque).Select(p => p.Compilation.AssemblyName!)], workspace.Root);
     foreach (var compilation in workspace.Sources)
     {
-        var found = await compilation.WithAnalyzers([new Policy.CoreAnalyzer()]).GetAnalyzerDiagnosticsAsync();
+        var found = await new CompilationWithAnalyzers(compilation, [new Policy.CoreAnalyzer()],
+            // A pragma silences a warning. It does not make the operation pure.
+            new CompilationWithAnalyzersOptions(new AnalyzerOptions([]), null, true, false, reportSuppressedDiagnostics: true)).GetAnalyzerDiagnosticsAsync();
         if (found.FirstOrDefault(d => d.Id is not ("FC012" or "FC012U")) is { } crash) throw new InvalidDataException(crash.ToString());
         diagnostics.AddRange(found);
         index.Add(compilation, found);
@@ -47,7 +49,7 @@ try
         contracts,
         ignored = declarations.Where(d => d.Standing != nameof(Standing.Contract)).ToArray(),
         // The product policy as it stands. A marker neither adds nor removes any of these.
-        diagnostics = diagnostics.Select(d => new Reported(d.Id, d.GetMessage(CultureInfo.InvariantCulture), workspace.At(d.Location)))
+        diagnostics = diagnostics.Select(d => new Reported(d.Id, d.GetMessage(CultureInfo.InvariantCulture), workspace.At(d.Location), d.IsSuppressed))
             .OrderBy(d => d.Site.File, StringComparer.Ordinal).ThenBy(d => d.Site.Line).ThenBy(d => d.Site.Column).ThenBy(d => d.Id, StringComparer.Ordinal)
             .ThenBy(d => d.Detail, StringComparer.Ordinal)
     }, json));
@@ -64,12 +66,13 @@ try
         // An automatic getter has no operations, so there is nothing to walk.
         if (bodies.TryGetValue(declaration.Member, out var body)) walk.Start(body, [marked]);
         var open = walk.Gaps.Select(g => new Gap("", "not followed: " + g.Why, g.Site, [])).ToList();
-        if (body == null && Doubt(declaration.Member) is { } doubt) open.Add(new("", "not followed: " + doubt, declaration.Site, []));
+        if (body == null && Doubt(declaration.Member, walk) is { } doubt) open.Add(new("", "not followed: " + doubt, declaration.Site, []));
         // Shortest path first. The walk visits operations in evaluation order, which breaks ties.
         var effects = walk.Effects.Select((e, i) => (e, i)).OrderBy(x => x.e.Path.Length).ThenBy(x => x.i).Select(x => x.e)
             .DistinctBy(e => (e.Category, e.Path[^1].Site)).ToArray();
-        var reached = effects.Select(e => e.Path[^1].Site).ToHashSet();
-        var delegates = walk.DelegateCalls.ToLookup(c => workspace.At(c.Key.Syntax), c => c.Value);
+        // f() and f().CompareTo(x) start at the same place, so match the member as well.
+        var delegates = walk.DelegateCalls.ToLookup(c => (workspace.At(c.Key.Syntax),
+            $"Runtime dispatch: {((Microsoft.CodeAnalysis.Operations.IInvocationOperation)c.Key).TargetMethod.ToDisplayString()}."), c => c.Value);
         var lambdas = walk.RanLambdas.Select(workspace.At).ToHashSet();
 
         var aside = new List<SetAside>();
@@ -77,15 +80,15 @@ try
         {
             var finding = issue.Finding;
             var site = new Site(finding.Site.File, finding.Site.Line, finding.Site.Column);
-            if (finding.Id == "FC012" && reached.Contains(site)) continue;
             var sources = sited[(site, finding.Id, finding.Detail)].ToArray();
+            if (sources.Any(walk.Confirmed.Contains)) continue;
+            var calls = delegates.Where(d => d.Key.Item1 == site && finding.Detail.StartsWith(d.Key.Item2, StringComparison.Ordinal)).SelectMany(d => d).ToArray();
             var reason =
                 sources.Length > 0 && sources.All(d => inert.Contains(d.Location.SourceTree!, d.Location.SourceSpan)) ? "reference never runs"
                 : finding.Detail == "Deferred lambda body" && bodies.Count > 0 && LambdaAt(site) is { } lambda && inert.Contains(lambda) ? "lambda never runs"
                 : walk.Gaps.Count > 0 ? null
                 : finding.Detail == "Deferred lambda body" && lambdas.Contains(site) ? "lambda followed at its call"
-                : finding.Id == "FC012U" && finding.Detail.StartsWith("Runtime dispatch", StringComparison.Ordinal) &&
-                    delegates[site].Any() && delegates[site].All(known => known) ? "every caller passes a known target" : null;
+                : finding.Id == "FC012U" && calls.Length > 0 && calls.All(known => known) ? "every caller passes a known target" : null;
             if (reason != null) aside.Add(new(finding.Id, finding.Detail, site, reason));
             else open.Add(new(finding.Id, finding.Detail, site, [.. issue.Path.Select(l => new Step(l.Kind, l.To.Split("::")[1], new(l.Site.File, l.Site.Line, l.Site.Column)))]));
         }
@@ -93,8 +96,9 @@ try
     }
 
     // An automatic getter only returns its storage. For a static property that storage is shared.
-    string? Doubt(string member) => workspace.Sources.SelectMany(c => Discovery.Methods(c)).FirstOrDefault(m => Discovery.Key(m) == member)?.AssociatedSymbol
-        is not IPropertySymbol property || !Walk.IsAutomatic(property) ? "no readable body" : Walk.StaticState(property) ? "static property" : null;
+    string? Doubt(string member, Walk walk) => workspace.Sources.SelectMany(c => Discovery.Methods(c)).FirstOrDefault(m => Discovery.Key(m) == member)?.AssociatedSymbol
+        is not IPropertySymbol property || !Walk.IsAutomatic(property) ? "no readable body" : Walk.StaticState(property) ? "static property"
+            : walk.HasInitializers(property.ContainingType, !property.IsStatic) ? "initializers" : null;
 
     SyntaxNode? LambdaAt(Site site) => workspace.Sources.SelectMany(c => c.SyntaxTrees).SelectMany(t => t.GetRoot().DescendantNodes())
         .OfType<AnonymousFunctionExpressionSyntax>().FirstOrDefault(l => workspace.At(l) == site);
@@ -144,7 +148,7 @@ static Dictionary<string, Body> Bodies(Workspace workspace)
 }
 
 record Solution(string[] Attributes, Project[] Projects);
-record Reported(string Id, string Detail, Site Site);
+record Reported(string Id, string Detail, Site Site, bool Suppressed);
 record Gap(string Id, string Detail, Site Site, Step[] Path);
 record SetAside(string Id, string Detail, Site Site, string Reason);
 record Contract(string Member, string Marker, Site Declared, string Verdict, Effect[] Effects, Gap[] Open, SetAside[] SetAside);

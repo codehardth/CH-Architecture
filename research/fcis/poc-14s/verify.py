@@ -99,6 +99,12 @@ def nested():
                                                + "+".join(["x"] * terms) + "; }")
             result = probe(path, code)
             check(result["contracts"][0]["verdict"] == "Verified" if code == 0 else "nested more than" in result, result)
+        # Depth also adds up across calls. That ends in a verdict with a gap.
+        body = lambda i: f"M{i + 1}(x)" if i < 9 else "x"
+        (Path(tmp) / "Deep.cs").write_text("public static class Deep {\n[System.Diagnostics.Contracts.Pure]\n" + "\n".join(
+            f"public static int M{i}(int x) => {body(i)}" + "+x" * 900 + ";" for i in range(10)) + "}")
+        row, = probe(path)["contracts"]
+        check(row["verdict"] == "Unverified" and {d["detail"] for d in row["open"]} == {"not followed: nesting"}, row)
 
 
 def controls(projects, data):

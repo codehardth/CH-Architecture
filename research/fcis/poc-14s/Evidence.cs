@@ -36,6 +36,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         public bool ThisExternal { get; init; }
         /// <summary>The fields of this are themselves outside. False for a struct that was copied.</summary>
         public bool ThisStorage { get; init; }
+        public bool ThisReadOnly { get; init; }
         public required IOperation Root { get; init; }
     }
 
@@ -49,6 +50,8 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     public Dictionary<IOperation, bool> DelegateCalls { get; } = [];
     /// <summary>Lambdas that ran with a body simple enough to need nothing beyond the analyzer's own findings.</summary>
     public HashSet<SyntaxNode> RanLambdas { get; } = [];
+    /// <summary>The findings behind the effects. A site alone is a start position, which two operations can share.</summary>
+    public HashSet<Diagnostic> Confirmed { get; } = [];
 
     void Skip(string why, SyntaxNode node)
     {
@@ -59,7 +62,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     public void Start(Body body, Step[] path)
     {
         var outside = body.Symbol.MethodKind != MethodKind.Constructor;
-        var frame = new Frame { ThisExternal = outside, ThisStorage = outside, Root = body.Operation };
+        var frame = new Frame { ThisExternal = outside, ThisStorage = outside, ThisReadOnly = body.Symbol.IsReadOnly, Root = body.Operation };
         if (HasInitializers(body.Symbol.ContainingType, !outside)) Skip("initializers", body.Declaration);
         for (var m = body.Symbol; m != null; m = m.ContainingSymbol as IMethodSymbol) // a local function sees its parents' parameters
             foreach (var p in m.Parameters) { frame.External.Add(p); frame.ExternalStorage.Add(p); }
@@ -85,19 +88,26 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
 
     void Visit(IOperation op, Frame frame, Step[] path)
     {
+        // Expressions nest inside calls, so neither limit alone bounds the stack.
+        if (!System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack()) { Skip("nesting", frame.Root.Syntax); return; }
         if (++operations > MaxOperations) { Skip("operation limit", frame.Root.Syntax); return; }
         // Creating a function value does not run it, and nameof is a constant.
         if (op is INameOfOperation or IAnonymousFunctionOperation || op is ILocalFunctionOperation && op != frame.Root) return;
         if (op.Syntax is StatementSyntax statement && op.Parent != null && !Live(statement, op)) return;
-        if (op is IConditionalOperation { Condition.ConstantValue: { HasValue: true, Value: bool known } } choice)
+        if (op is IConditionalOperation choice && Truth(choice.Condition) is { } known)
         {
+            Visit(choice.Condition, frame, path);
             if ((known ? choice.WhenTrue : choice.WhenFalse) is { } taken) Visit(taken, frame, path);
             return;
         }
         if (op is IInvocationOperation skipped && Omitted(skipped)) return;
         // A constant decides these before the other operand runs.
-        if (op is IBinaryOperation { OperatorMethod: null, OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr,
-                LeftOperand.ConstantValue: { HasValue: true, Value: bool left } } logic && left == (logic.OperatorKind == BinaryOperatorKind.ConditionalOr)) return;
+        if (op is IBinaryOperation { OperatorMethod: null, OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr } logic &&
+            Truth(logic.LeftOperand) is { } left && left == (logic.OperatorKind == BinaryOperatorKind.ConditionalOr))
+        {
+            Visit(logic.LeftOperand, frame, path);
+            return;
+        }
         if (op is ICoalesceOperation { Value.ConstantValue: { HasValue: true, Value: not null } }) return;
         if (op is ISwitchExpressionOperation { Value.ConstantValue.HasValue: true } or ISwitchOperation { Value.ConstantValue.HasValue: true })
         { Skip("switch on a constant", op.Syntax); return; }
@@ -143,13 +153,26 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     // listed is a gap too, so a new language feature cannot pass unnoticed.
     string? Hidden(IOperation op) => op switch
     {
-        IPropertyReferenceOperation { Property: { IsStatic: true } p } when StaticState(p) => "static property",
-        ICompoundAssignmentOperation a when a.InConversion.IsUserDefined || a.OutConversion.IsUserDefined => "user-defined conversion",
-        ICoalesceOperation c when c.ValueConversion.IsUserDefined => "user-defined conversion",
+        { Type.TypeKind: TypeKind.Dynamic } => "dynamic value",
+        IPropertyReferenceOperation { Property.IsStatic: true } r when Source(r.Property) is IPropertySymbol p && StaticState(p) => "static property",
+        IFieldReferenceOperation { Field: { IsStatic: true, IsConst: false } } r when Source(r.Field) is IFieldSymbol f && !Findings(op).Any() &&
+            !(f.IsReadOnly && Constant(f.Type)) => "static field",
+        // Reading a static member can be the first use of its type.
+        IMemberReferenceOperation { Member: IFieldSymbol { IsStatic: true, IsConst: false } or IPropertySymbol { IsStatic: true } } r
+            when Source(r.Member) is { } m && HasInitializers(m.ContainingType, false) => "initializers",
+        IConversionOperation c when c.OperatorMethod == null && Runs(c.GetConversion(), c.Operand.Type, c.Type) => "conversion",
+        ICompoundAssignmentOperation a when Runs(a.GetInConversion(), a.Target.Type, a.Type) || Runs(a.GetOutConversion(), a.Type, a.Type) => "conversion",
+        ICoalesceOperation c when c.ValueConversion.IsUserDefined || c.Value.Type is { } left && Bare(left).IsTupleType && c.Type is { } all &&
+            !SymbolEqualityComparer.Default.Equals(Bare(left), Bare(all)) => "conversion",
+        ISpreadOperation e when Runs(e.GetElementConversion(), null, null) => "conversion",
         IForEachLoopOperation { Syntax: CommonForEachStatementSyntax f } when op.SemanticModel!.GetForEachStatementInfo(f) is var info &&
-            (info.ElementConversion.IsUserDefined || info.CurrentConversion.IsUserDefined ||
+            (Runs(info.ElementConversion, null, null) || Runs(info.CurrentConversion, null, null) ||
              info.GetEnumeratorMethod is { } get && InSource(get) || info.MoveNextMethod is { } next && InSource(next)) => "enumeration in source",
-        ICollectionExpressionOperation { Type: INamedTypeSymbol t } when t.Locations.Any(l => l.IsInSource) => "collection expression over a source type",
+        ICollectionExpressionOperation { Type: INamedTypeSymbol t } when Source(t) != null => "collection expression over a source type",
+        IIncrementOrDecrementOperation { OperatorMethod: null } i when !Number(i.Target.Type) => "conversion",
+        IBinaryOperation { OperatorMethod: not null, OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.ConditionalOr } => "user-defined short circuit",
+        // Matching an object against (1, 2) calls ITuple on whatever it is.
+        IRecursivePatternOperation { DeconstructionSubpatterns.Length: > 0 } p when !Bare(p.InputType).IsTupleType && p.DeconstructSymbol is not IMethodSymbol => "positional pattern",
         ILoopOperation or ICaseClauseOperation => null,
         _ => op.Kind is OperationKind.Block or OperationKind.VariableDeclarationGroup or OperationKind.VariableDeclaration or OperationKind.VariableDeclarator
             or OperationKind.VariableInitializer or OperationKind.ExpressionStatement or OperationKind.Return or OperationKind.Literal or OperationKind.Conversion
@@ -169,14 +192,60 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
             or OperationKind.Interpolation or OperationKind.Parenthesized or OperationKind.DelegateCreation or OperationKind.MethodReference
             or OperationKind.AnonymousObjectCreation or OperationKind.MethodBody or OperationKind.ConstructorBody or OperationKind.LocalFunction
             or OperationKind.Range or OperationKind.Utf8String or OperationKind.CollectionExpression or OperationKind.Spread
-            or OperationKind.With or OperationKind.Using or OperationKind.UsingDeclaration or OperationKind.ImplicitIndexerReference
+            or OperationKind.TranslatedQuery or OperationKind.With or OperationKind.Using or OperationKind.UsingDeclaration or OperationKind.ImplicitIndexerReference
             // The analyzer always reports these itself.
             or OperationKind.EventAssignment or OperationKind.Lock or OperationKind.Await or OperationKind.AddressOf ? null : "unsupported operation " + op.Kind
     };
 
-    /// <summary>A static automatic property, unless it is read-only and holds a plain value.</summary>
+    static ITypeSymbol Bare(ITypeSymbol t) => t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n ? n.TypeArguments[0] : t;
+
+    static bool Number(ITypeSymbol? type) => type != null && Bare(type) is { } t &&
+        (t.TypeKind is TypeKind.Enum or TypeKind.Pointer || t.SpecialType is >= SpecialType.System_Char and <= SpecialType.System_Double or SpecialType.System_IntPtr or SpecialType.System_UIntPtr);
+
+    // True when a conversion can call an operator that the operation does not name. A tuple converts each element.
+    static bool Runs(Conversion c, ITypeSymbol? from, ITypeSymbol? to)
+    {
+        if (c.IsUserDefined || c.IsDynamic) return true;
+        if (!c.IsTupleConversion && !c.IsTupleLiteralConversion && !(c.IsNullable && (to == null || Bare(to).IsTupleType))) return false;
+        return from == null || to == null || Bare(from) is not INamedTypeSymbol { IsTupleType: true } a || Bare(to) is not INamedTypeSymbol { IsTupleType: true } b ||
+            !a.TupleElements.Zip(b.TupleElements).All(e => SymbolEqualityComparer.Default.Equals(e.First.Type, e.Second.Type) || Number(e.First.Type) && Number(e.Second.Type));
+    }
+
+    // A value whose content nobody can change through this copy.
+    static bool Constant(ITypeSymbol type, int depth = 0) => Bare(type) is var t && depth < 8 && (t.TypeKind == TypeKind.Enum ||
+        t.SpecialType is >= SpecialType.System_Boolean and <= SpecialType.System_String or SpecialType.System_DateTime ||
+        t.ToDisplayString() is "System.Guid" or "System.DateOnly" or "System.TimeOnly" or "System.TimeSpan" or "System.DateTimeOffset" ||
+        t is INamedTypeSymbol { TypeKind: TypeKind.Struct } s && s.Locations.Any(l => l.IsInSource) &&
+            s.GetMembers().OfType<IFieldSymbol>().All(f => f.IsStatic || Constant(f.Type, depth + 1)));
+
+    static bool? Truth(IOperation op) => op switch
+    {
+        { ConstantValue: { HasValue: true, Value: bool value } } => value,
+        IParenthesizedOperation p => Truth(p.Operand),
+        IUnaryOperation { OperatorKind: UnaryOperatorKind.Not, OperatorMethod: null } n => !Truth(n.Operand),
+        IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalAnd, OperatorMethod: null } b => Truth(b.LeftOperand) & Truth(b.RightOperand),
+        IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalOr, OperatorMethod: null } b => Truth(b.LeftOperand) | Truth(b.RightOperand),
+        _ => null
+    };
+
+    readonly Dictionary<ISymbol, ISymbol?> sources = new(SymbolEqualityComparer.Default);
+
+    /// <summary>
+    /// The declaration behind a symbol, or null outside the solution. Another project sees metadata, which has
+    /// no backing fields, initializers or bodies.
+    /// </summary>
+    ISymbol? Source(ISymbol symbol)
+    {
+        symbol = symbol.OriginalDefinition;
+        if (sources.TryGetValue(symbol, out var known)) return known;
+        var home = workspace.Sources.FirstOrDefault(c => c.AssemblyName == symbol.ContainingAssembly?.Identity.Name);
+        return sources[symbol] = home == null || symbol.Locations.Any(l => l.IsInSource) ? home == null ? null : symbol
+            : symbol.GetDocumentationCommentId() is { } id ? DocumentationCommentId.GetFirstSymbolForDeclarationId(id, home) : null;
+    }
+
+    /// <summary>A static automatic property, unless it is read-only and holds a constant value.</summary>
     public static bool StaticState(IPropertySymbol p) => p.IsStatic && p.Locations.Any(l => l.IsInSource) && IsAutomatic(p) &&
-        !(p.SetMethod == null && (p.Type.TypeKind == TypeKind.Enum || p.Type.SpecialType is >= SpecialType.System_Boolean and <= SpecialType.System_String));
+        !(p.SetMethod == null && Constant(p.Type));
 
     static IMethodSymbol? Receiver(IOperation value)
     {
@@ -201,7 +270,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         if (dispatched || !bodies.TryGetValue(Discovery.Key(method), out var body))
         {
             // An automatic property has no code. Any other missing body may hide a delegate call.
-            if (dispatched || !Trivial(method)) Skip(dispatched ? "overridable call" : "call without a readable body", site.Syntax);
+            if (dispatched || Source(method) is not IMethodSymbol declared || !Trivial(declared)) Skip(dispatched ? "overridable call" : "call without a readable body", site.Syntax);
             return;
         }
         // Initializers and static constructors run too, and only the policy trace follows them.
@@ -209,18 +278,20 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         var next = new Frame
         {
             ThisExternal = instance != null && Shared(instance, frame),
-            ThisStorage = instance != null && (instance.Type is { IsValueType: true } ? Place(instance, frame) : Shared(instance, frame)),
+            // A readonly member calls any other member of this on a copy.
+            ThisStorage = instance != null && !(instance is IInstanceReferenceOperation && frame.ThisReadOnly) && (instance.Type is { IsValueType: true } ? Place(instance, frame) : Shared(instance, frame)),
+            ThisReadOnly = body.Symbol.IsReadOnly,
             Root = body.Operation
         };
         if (body.Symbol.MethodKind == MethodKind.LocalFunction)
         {
-            next = new Frame { ThisExternal = frame.ThisExternal, ThisStorage = frame.ThisStorage, Root = body.Operation };
+            next = new Frame { ThisExternal = frame.ThisExternal, ThisStorage = frame.ThisStorage, ThisReadOnly = frame.ThisReadOnly, Root = body.Operation };
             next.External.UnionWith(frame.External);
             next.ExternalStorage.UnionWith(frame.ExternalStorage);
             foreach (var pair in frame.Delegates) next.Delegates[pair.Key] = pair.Value;
         }
         foreach (var argument in arguments)
-            if (argument.Parameter is { } declared) Bind(argument, body.Symbol.Parameters[declared.Ordinal], frame, next, path);
+            if (argument.Parameter is { } target) Bind(argument, body.Symbol.Parameters[target.Ordinal], frame, next, path);
         Enter(body, next, [.. path, new(kind, Display(method), workspace.At(site.Syntax))]);
     }
 
@@ -283,7 +354,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         var key = "lambda@" + lambda.Syntax.SyntaxTree.FilePath + lambda.Syntax.SpanStart;
         if (active.Count >= MaxDepth || !active.Add(key)) { Skip("recursive lambda", lambda.Syntax); return; }
         // Captured variables keep the meaning they have where the lambda was written.
-        var next = new Frame { ThisExternal = closure.ThisExternal, ThisStorage = closure.ThisStorage, Root = lambda.Body };
+        var next = new Frame { ThisExternal = closure.ThisExternal, ThisStorage = closure.ThisStorage, ThisReadOnly = closure.ThisReadOnly, Root = lambda.Body };
         next.External.UnionWith(closure.External);
         next.ExternalStorage.UnionWith(closure.ExternalStorage);
         foreach (var pair in closure.Delegates)
@@ -369,6 +440,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
 
     void Add(Diagnostic finding, ISymbol? symbol, Step[] path, Site site)
     {
+        Confirmed.Add(finding);
         var text = finding.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
         var category = finding.Properties.GetValueOrDefault("chCategory") ??
             (text.StartsWith("Non-local write", StringComparison.Ordinal) ? "external-write" :
@@ -383,18 +455,20 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     // ---- Ownership ----
 
     /// <summary>True when the caller of the marked method can also reach the object this expression refers to.</summary>
-    static bool Shared(IOperation value, Frame frame)
+    bool Shared(IOperation value, Frame frame)
     {
         value = Strip(value);
         return value switch
         {
-            IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } => frame.ThisExternal,
+            IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } self => frame.ThisExternal &&
+                // A struct method that changes its own fields may have replaced the reference it uses here.
+                !(self.Type is { IsValueType: true } && Top(frame.Root).DescendantsAndSelf().Any(o => o is IInstanceReferenceOperation && MayWrite(o))),
             IParameterReferenceOperation p => frame.External.Contains(p.Parameter) && !Rebound(p.Parameter, frame.Root),
             ILocalReferenceOperation l => Element(l.Local, frame.Root) is { } source ? Shared(source, frame)
                 : Initial(l.Local, frame.Root) is { } initial && Shared(initial, frame),
             IFieldReferenceOperation { Field.IsStatic: true } => true,
             IFieldReferenceOperation { Instance: { } owner } f => !Replaced(f.Field, frame.Root) && Shared(owner, frame),
-            IPropertyReferenceOperation { Property: { IsIndexer: false } p } r when IsAutomatic(p) =>
+            IPropertyReferenceOperation { Property: { IsIndexer: false } p } r when Source(p) is IPropertySymbol d && IsAutomatic(d) =>
                 p.IsStatic || r.Instance != null && !Replaced(p, frame.Root) && Shared(r.Instance, frame),
             IArrayElementReferenceOperation e => Shared(e.ArrayReference, frame),
             _ => false
@@ -402,7 +476,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     }
 
     /// <summary>True when assigning to this target changes storage outside the marked call.</summary>
-    static bool ExternalStorage(IOperation target, Frame frame)
+    bool ExternalStorage(IOperation target, Frame frame)
     {
         target = Strip(target);
         return target switch
@@ -419,7 +493,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     }
 
     // Where a struct lives when something is done to it. A property or a read-only field hands out a copy.
-    static bool Place(IOperation value, Frame frame) => Strip(value) is not (IPropertyReferenceOperation or IFieldReferenceOperation { Field.IsReadOnly: true }) &&
+    bool Place(IOperation value, Frame frame) => Strip(value) is not (IPropertyReferenceOperation or IFieldReferenceOperation { Field.IsReadOnly: true }) &&
         ExternalStorage(value, frame);
 
     static IOperation Top(IOperation op)
@@ -483,6 +557,9 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
             // A method can change the struct it is called on.
             || op.Type is { IsValueType: true } && op.Parent is IInvocationOperation { TargetMethod: { IsReadOnly: false, ContainingType.SpecialType: SpecialType.None } } call &&
                 call.Instance == op && ChangesItself(call.TargetMethod, call.SemanticModel!.Compilation)
+            || op.Type is { IsValueType: true } && op.Parent is IPropertyReferenceOperation { Property: { } member } access && access.Instance == op &&
+                !IsAutomatic(member) && new[] { member.GetMethod, member.SetMethod }.Any(m => m is { IsReadOnly: false, ContainingType.SpecialType: SpecialType.None } &&
+                    m.ContainingType.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T && ChangesItself(m, op.SemanticModel!.Compilation))
             || op.Parent is IIncrementOrDecrementOperation or IAddressOfOperation
                 or IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out }
                 or IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol.RefKind: not RefKind.None } };
@@ -533,7 +610,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         !(method.ContainingType.IsRecord && method.IsImplicitlyDeclared && method.Parameters.Length > 0) && !HasInitializers(method.ContainingType, true);
 
     // Initializers that need more than the analyzer's own findings. The policy trace reports those findings.
-    bool HasInitializers(INamedTypeSymbol type, bool instance)
+    public bool HasInitializers(INamedTypeSymbol type, bool instance)
     {
         if (type.StaticConstructors.Any(c => !c.IsImplicitlyDeclared)) return true;
         foreach (var declaration in type.DeclaringSyntaxReferences.Select(r => r.GetSyntax()).OfType<TypeDeclarationSyntax>())

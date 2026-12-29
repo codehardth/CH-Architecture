@@ -15,11 +15,11 @@ Does a method marked `[Pure]` keep its promise? [POC-14R](../poc-14r/README.md) 
 
 A finding is set aside in two situations. The reference can never run, as in `nameof(DateTime.UtcNow)` or a method group in a local that nobody reads. Or the walk followed the complete call and knew the target at every visit to a delegate. The policy diagnostic stays in the report either way.
 
-**Silence is not proof.** The policy trace has blind spots, such as static automatic properties, `new T()`, tuple equality and the `Add` calls behind a collection expression. The walk accepts a fixed list of operations. Anything else becomes a gap with a location, and one gap withholds Verified.
+**Silence is not proof.** The policy trace has blind spots, such as static automatic properties, `new T()`, `dynamic` values, tuple conversions and the `Add` calls behind a collection expression. The walk accepts a fixed list of operations. Anything else becomes a gap with a location, and one gap withholds Verified. A `#pragma` or `[SuppressMessage]` that hides `FC012` does not hide the effect.
 
 ## Results
 
-All 104 labeled contracts match: 17 verified, 37 violations and 50 unverified. Each label names the open findings, the ones set aside, the first effect and every call before it. Many fixtures come from an independent review that looked for wrong verdicts.
+All 126 labeled contracts match: 20 verified, 40 violations and 66 unverified. Each label names the open findings, the ones set aside, the first effect and every call before it. Many fixtures come from an independent review that looked for wrong verdicts.
 
 | Roadmap case | Verdict | First violation |
 |---|---|---|
@@ -57,4 +57,4 @@ An unverified method can still be impure. The walk leaves these cases open rathe
 
 A violation covers every operation that Strict forbids when it executes, including `System.Threading` and `System.Reflection` members that may be harmless in context. A conditional path counts, because some input reaches it. The receiver of an instance method is an input, so reading its state is allowed. Elements of a mutable argument are inputs too. Verified does not cover exceptions, termination or a second thread that changes an argument during the call.
 
-The private 14H sample with its 682 protected findings was not replayed here. All fixtures are synthetic, so there is no estimate of false positives or missed violations on real code. A source file nested more than 1,000 levels deep stops the run with exit code 2, because the shared call index is recursive. Overall accuracy, unmarked methods (14U) and markers across DLL builds (14T) remain open. Nothing in the Product changes.
+The private 14H sample with its 682 protected findings was not replayed here. All fixtures are synthetic, so there is no estimate of false positives or missed violations on real code. A source file nested more than 1,000 levels deep stops the run with exit code 2, because the shared call index is recursive. Depth that adds up across calls becomes a gap. Overall accuracy, unmarked methods (14U) and markers across DLL builds (14T) remain open. Nothing in the Product changes.
