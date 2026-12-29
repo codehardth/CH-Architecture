@@ -58,6 +58,28 @@ with TemporaryDirectory() as temp:
     require(any(c['change'] == 'effect-added' and c['status'] == 'review'
                 and c['key'][0][2] == 'Outside' and len(c['after']) == 2 for c in changes))
     require(all(c['status'] == 'coverage-gap' for c in compare(b, a | {'complete': False})['changes']))
+    require(all(c['status'] == 'coverage-gap' for c in compare(a | {'complete': False}, b)['changes']))
+    require({c['status'] for c in compare(a, b, {'sample'})['changes']} == {'syntax-error'})
+    require('syntax-error' not in {c['status'] for c in compare(a, b, {'unrelated'})['changes']})
+
+    def one(status, detail='x', relation='Calls', to='Method:Save'):
+        kind, name = to.split(':')
+        edge = {'from': dict(kind='Type' if relation == 'UsesTerm' else 'Method', scope='sample', name='Enter'),
+                'relation': relation, 'to': dict(kind=kind, scope='sample', name=name),
+                'origin': dict(file='Api.cs', locator='L1:1', status=status, source='test', detail=detail)}
+        return dict(nodes=[edge['from'], edge['to']], edges=[edge], complete=True, dataset='changes',
+                    revision=status+detail)
+    # Weak evidence on either side keeps the change in review.
+    for status in ('Inferred', 'Unresolved'):
+        for pair in ((status, 'Observed'), ('Observed', status)):
+            require([c['status'] for c in compare(*map(one, pair))['changes']] == ['review'])
+        effects = compare(*(one(s, relation='HasEffect', to='Effect:io') for s in ('Observed', status)))['changes']
+        require({(c['change'], c['key'][2], c['status']) for c in effects if c['change'].startswith('effect-')} ==
+                {('effect-removed', False, 'observed'), ('effect-added', True, 'review')})
+    # A new meaning is another fact. A new call detail is other evidence for the same fact.
+    meanings = compare(*(one('Observed', d, 'UsesTerm', 'Term:Account') for d in ('ledger', 'identity')))['changes']
+    require(sorted(c['change'] for c in meanings) == ['added', 'removed'])
+    require([c['change'] for c in compare(one('Observed', 'a'), one('Observed', 'b'))['changes']] == ['evidence-changed'])
     for bad in (b | {'dataset': 'unrelated'}, b | {'revision': a['revision']}):
         try:
             compare(a, bad)

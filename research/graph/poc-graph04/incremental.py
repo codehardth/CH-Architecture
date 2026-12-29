@@ -40,13 +40,14 @@ def stage(files, folder):
             name = f'unit{i}.cs'
             (folder/name).write_bytes(files[path])
             names[name] = path
-    data = json.loads(subprocess.check_output(['dotnet', SCAN, 'scan', folder], timeout=180))
+    data = json.loads(subprocess.check_output(['dotnet', SCAN, 'scan', folder, '--all-namespaces'], timeout=180))
     for row in data['types'] + data['links']:
         row['file'] = names[row['file']]
     return data
 
 
 def extract(project, own, data, owners):
+    # The counts cover the whole compilation, so a syntax error also marks each project that depends on it.
     # A fragment owns declarations and outgoing references. Retain target nodes during assembly.
     scopes = {}
     for row in data['types']:
@@ -137,7 +138,11 @@ def update(root, inventory, output, previous=None):
     packed = graph('pack', output/'input.json')
     (output/'snapshot.json').write_text(json.dumps(packed))
     (output/'state.json').write_text(json.dumps(state))
-    return dict(rebuilt=sorted(dirty), reused=sorted(units.keys()-dirty), fallback=unknown,
+    coverage = {name: {k: part[k] for k in ('syntaxErrors', 'unresolved', 'skipped')}
+                for name, part in sorted(fragments.items())}
+    (output/'coverage.json').write_text(json.dumps(coverage))
+    return dict(syntaxErrors={name: row['syntaxErrors'] for name, row in coverage.items() if row['syntaxErrors']},
+                rebuilt=sorted(dirty), reused=sorted(units.keys()-dirty), fallback=unknown,
                 sha256=packed['sha256'])
 
 

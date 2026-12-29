@@ -145,16 +145,19 @@ def hybrid(data, ddd):
         if n in conflicts:
             counts[ctx]['conflictingTypes'] += 1
     evidence = {}
+    direct = {(ctx, kinds[n]) for n, ctx in assigned.items() if n not in propagated}
     for ctx in sorted(candidates):
         row = counts[ctx]
         level = ('conflict' if row['conflictingTypes'] else 'corroborated'
                  if row['roots'] and (row['child'] or row['repository']) else 'namespace')
         # Signal strength describes evidence, never probability or automatic approval.
-        if row['propagatedTypes'] and seeds[ctx]['Application'] <= row['propagatedTypes']:
+        # A layer is inferred when no type reached it through its own namespace.
+        inferred = [kind for kind in ('Domain', 'Application') if (ctx, kind) not in direct]
+        if inferred and level != 'conflict':
             level = 'inferred-layer'
         elif level == 'corroborated' and row['cohesiveTypes']:
             level = 'graph-and-domain'
-        evidence[ctx] = dict(row, support=level, decision='review')
+        evidence[ctx] = dict(row, support=level, inferredLayers=inferred, decision='review')
     return (trial, seeds, support), assigned, clusters, dict(evidence=evidence, conflicts=sorted(conflicts),
         propagated=propagated, rootProposals=len(roots), ownershipAndStoreLinks=len(signals))
 

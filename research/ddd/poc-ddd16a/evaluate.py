@@ -60,8 +60,10 @@ def predict(source, mapping, assignment, rules, cases):
         if rule == 'DDD03':
             return True if key in deps else False if rules.get('completePairs') else None
         if rule == 'DDD02':
-            if key not in deps or 'allowed' not in rules:
+            if 'allowed' not in rules:
                 return None
+            if key not in deps:
+                return False if rules.get('completePairs') else None
             return list(key) not in rules['allowed']
         if rule == 'DDD04':
             context, term, name = key
@@ -70,7 +72,9 @@ def predict(source, mapping, assignment, rules, cases):
             if key in terms and expected and meaning:
                 return meaning != expected
         if rule == 'DDD05':
-            if key in imports and 'vendorTypes' in rules:
+            if key not in imports:
+                return False if rules.get('completeImports') and 'vendorTypes' in rules else None
+            if 'vendorTypes' in rules:
                 return key[1] in rules['vendorTypes'] and list(key) not in rules.get('translations', [])
         if rule == 'DB05':
             actor, operation, table = key

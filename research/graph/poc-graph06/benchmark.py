@@ -96,7 +96,9 @@ if __name__ == '__main__':
     sdk = subprocess.check_output(['dotnet', '--version'], cwd=GRAPH.parents[3], text=True).strip()
     check(platform.system() == 'Linux' and platform.machine() == 'x86_64' and sdk.startswith('10.0.1'),
           'unsupported benchmark runner')
+    # Other work on the machine changes every timing below. Record it next to the samples.
+    load = round(os.getloadavg()[0]/os.cpu_count(), 2)
     with TemporaryDirectory() as temp:
         sizes = [None] if args.report else LIMIT['denseSizes'][:1] if args.smoke else LIMIT['denseSizes']
         for size in sizes:
-            print(json.dumps(dict(sdk=sdk, **measure(Path(temp), size, args.report))), flush=True)
+            print(json.dumps(dict(sdk=sdk, startLoadPerCpu=load, **measure(Path(temp), size, args.report))), flush=True)

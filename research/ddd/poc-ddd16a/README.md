@@ -9,16 +9,16 @@ python3 -B evaluate.py "$SURVEY" --review-pack "$PRIVATE/review.json"
 python3 -B evaluate.py "$SURVEY" --labels "$PRIVATE/reviewed.json"
 ~~~
 
-The packet holds a fingerprint of the source, mapping and partition reports. Keep the fingerprint, fill in reviewedBy and set documented context labels in types. The evaluator rejects mismatched revisions, duplicate cases and unknown types. The fingerprint detects drift and is not a signature. Separate the people supplying expected labels from those configuring policy evidence. Keep unsupported roles null. Add known missing pairs as explicit checks to test recall beyond the proposed directions.
+The packet holds a fingerprint of the source, mapping and partition reports. Keep the fingerprint, fill in reviewedBy and set documented context labels in types. The evaluator rejects mismatched revisions, duplicate cases and unknown types. The fingerprint detects drift and is not a signature. Separate the people supplying expected labels from those configuring policy evidence. Keep unsupported roles null. Add known missing pairs as explicit checks to test recall beyond the proposed directions. Such a case counts as a miss only when the reviewer states that the inventory was fully assessed, with completePairs for directions and completeImports for domain imports.
 
 For each case supply a boolean label or null. True denotes the presence of a dependency for DDD03 and a conflict or bypass for the other rules. Unlabeled rows and rows with missing evidence are counted separately. The selected fixtures exercise these checks.
 
 | Rule | Case key | Evidence under rules |
 |---|---|---|
-| DDD02 | consumer, provider | allowed is a list of permitted directed pairs |
+| DDD02 | consumer, provider | allowed is a list of permitted directed pairs. A missing pair needs completePairs, as in DDD03 |
 | DDD03 | consumer, provider | A present pair is observed. Missing pairs remain unresolved unless the reviewer supplies completePairs for a fully assessed scope |
-| DDD04 | context, PascalCase word, qualified type | glossary maps context then word to meaning. senses maps type then word to usage meaning |
-| DDD05 | domain type, imported type | vendorTypes lists external types. translations contains explicitly permitted pairs |
+| DDD04 | context, PascalCase word, qualified type | glossary maps context then word to meaning. senses maps type then word to usage meaning. A missing word always remains unresolved |
+| DDD05 | domain type, imported type | vendorTypes lists external types. translations contains explicitly permitted pairs. A missing import remains unresolved unless the reviewer supplies completeImports |
 | DB05 | actor, Reads or Writes, table | owners maps table to context. executed contains effective SQL observations. shares lists permitted triples |
 
 Example policy fragment

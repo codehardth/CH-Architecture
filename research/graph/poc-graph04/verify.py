@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 import time
 import resource
 
-from incremental import update, HERE
-from evolution import compare, graph
+from incremental import update, digest, HERE
+from evolution import broken, compare, graph
 
 
 def check(value, why):
@@ -82,14 +82,95 @@ def run(folder):
     state = json.loads(path.read_bytes())
     state['stamps'] = {}
     path.write_text(json.dumps(state))
+    rejects(lambda: update(root, inventory, folder/'bad', previous), 'corrupt cache')
+    return times
+
+
+def controls(folder):
+    """A chain in namespaces without a layer name, unreadable source and inputs that must be refused."""
+    root = folder/'src'
+    root.mkdir()
+    body = {'Core.cs': 'namespace Shop.Core; public record Money(int Value);',
+            'Data.cs': 'namespace Shop.Infrastructure; public record Row(Shop.Core.Money Total);',
+            'Api.cs': 'namespace Shop.Api; public record Reply(Shop.Core.Money Total, Shop.Infrastructure.Row Row);'}
+    projects = {'core': dict(files=['Core.cs'], depends=[]), 'data': dict(files=['Data.cs'], depends=['core']),
+                'api': dict(files=['Api.cs'], depends=['data'])}
+    inventory = dict(dataset='chain', projects=projects)
+    def write(**changed):
+        for name, text in (body | {k+'.cs': v for k, v in changed.items()}).items():
+            (root/name).write_text(text)
+    def step(name, previous=None, **expected):
+        result = update(root, inventory, folder/name, previous and folder/previous)
+        for k, v in expected.items():
+            check(result[k] == v, f'{name} {k}')
+        if previous:
+            check(result['sha256'] == update(root, inventory, folder/(name+'-clean'))['sha256'], name)
+        doc = graph('unpack', folder/name/'snapshot.json')
+        return doc, {(e['from']['name'], e['to']['name']) for e in doc['edges'] if e['relation'] == 'Imports'}
+    write()
+    base, links = step('base', syntaxErrors={})
+    money = {('Shop.Infrastructure.Row', 'Shop.Core.Money'), ('Shop.Api.Reply', 'Shop.Core.Money')}
+    check(links == money | {('Shop.Api.Reply', 'Shop.Infrastructure.Row')}, 'transitive references')
+
+    # The far end of the chain changes. Both dependents lose their reference.
+    write(Core='namespace Shop.Core; public record Cash(int Value);')
+    head, links = step('chain', 'base', rebuilt=['api', 'core', 'data'])
+    check(not links & money, 'stale transitive reference')
+
+    def statuses(before, after):
+        rows = compare(*(graph('unpack', folder/n/'snapshot.json') for n in (before, after)),
+                       broken(folder/before/'snapshot.json') | broken(folder/after/'snapshot.json'))['changes']
+        return {r['status'] for r in rows if r['key'][1] == 'Imports'}
+    write(Data='namespace Shop.Infrastructure; public record Row;')
+    step('removed', 'base', syntaxErrors={})
+    write(Data='namespace Shop.Infrastructure; public record Row(Shop.Core. Total;')
+    step('unreadable', 'base', rebuilt=['api', 'data'])
+    check(broken(folder/'unreadable/snapshot.json') == {'api', 'data'}, 'dependents of unreadable source')
+    check(statuses('base', 'removed') == {'coverage-gap'}, 'removed reference')
+    check(statuses('base', 'unreadable') == {'syntax-error'}, 'unreadable source reported as a removal')
+    check(statuses('unreadable', 'base') == {'syntax-error'}, 'repaired source reported as an addition')
+
+    # A pass with full visibility must not leave references that no project declares.
+    write()
+    projects['data']['depends'] = []
+    projects['core']['depends'] = ['later']
+    _, links = step('blind', fallback=True)
+    check(money <= links, 'full visibility')
+    (root/'Later.cs').write_text('namespace Shop.Later; public class Added;')
+    projects['later'] = dict(files=['Later.cs'], depends=[])
+    _, links = step('known', 'blind', rebuilt=['api', 'core', 'data', 'later'], fallback=False)
+    check(not links & money, 'undeclared reference survived')
+    projects.pop('later')
+    projects['core']['depends'] = []
+
+    # A new scanner cannot reuse the fragments of an older one.
+    projects['data']['depends'] = ['core']
+    state = json.loads((folder/'base/state.json').read_bytes())
+    state.pop('checksum')
+    state['engine'] = 'older'
+    (folder/'base/state.json').write_text(json.dumps(state | {'checksum': digest(state)}))
+    step('engine', 'base', rebuilt=['api', 'core', 'data'])
+
+    (folder/'Outside.cs').write_text('class Outside;')
+    core = projects['core']
+    refused = {'shared source': projects | {'copy': core}, 'escape': dict(core=dict(files=['../Outside.cs'], depends=[])),
+               'empty': {}}
+    for name, bad in refused.items():
+        rejects(lambda: update(root, inventory | {'projects': bad}, folder/'bad'), name)
+    rejects(lambda: update(root, inventory | {'dataset': 'other'}, folder/'bad', folder/'chain'), 'dataset')
+
+
+def rejects(action, why):
     try:
-        update(root, inventory, folder/'bad', previous)
+        action()
     except ValueError:
-        return times
-    raise AssertionError('corrupt cache accepted')
+        return
+    raise AssertionError(why+' accepted')
 
 
 if __name__ == '__main__':
+    with TemporaryDirectory() as temp:
+        controls(Path(temp))
     with TemporaryDirectory() as temp:
         budgets = json.loads((HERE.parent/'poc-graph06/budgets.json').read_bytes())
         samples = run(Path(temp))
