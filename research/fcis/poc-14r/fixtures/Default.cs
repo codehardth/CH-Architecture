@@ -18,6 +18,7 @@ namespace Shop
         [Pure] public static T Generic<T>(T x) => x; // Contract
         [Pure] public static int Extension(this string x) => x.Length; // Contract
         [Pure] public static int Property => 1; // Contract
+        [property: Pure] public static int Explicit => 1; // Contract
         public static int Accessor { [Pure] get => 1; } // Contract
         [Pure] public static partial int Split(int x); // Contract
         public static partial int Split(int x) => x;
@@ -34,10 +35,14 @@ namespace Shop
         [Obsolete] public static int Unrelated(int x) => x;
         [Look] public static int Namesake(int x) => x; // Namesake
         [Shop.Annotations.Pure] public static int QualifiedNamesake(int x) => x; // Namesake
+        [Shop.Annotations.Generic.Pure<int>] public static int Arity(int x) => x; // Namesake
+        [Shop.Annotations.Holder.Pure] public static int Nested(int x) => x; // Namesake
         [Pure, Look] public static int Both(int x) => x; // Contract Namesake
     }
 
     [Pure] public class Marked { [Pure] public Marked() { } } // UnsupportedTarget Contract
+    [method: Pure] public class Primary(int x) { public int X => x; } // Contract
+    [method: Pure] public record Positional(int X); // Contract
     [Pure] public delegate int Rule(int x); // UnsupportedTarget
     public interface IRule { [Pure] int Apply(int x); } // Contract
     public class Members
@@ -46,6 +51,7 @@ namespace Shop
         public static int Parameter([Pure] Func<int> f) => f(); // UnsupportedTarget
         [Pure] public int this[int i] => i; // Contract
         [Pure] public static Members operator +(Members a, Members b) => a; // Contract
+        [Pure] public static explicit operator int(Members a) => 1; // Contract
         public int Setter { get => 1; [Pure] set { } } // UnsupportedTarget
     }
 }
@@ -53,6 +59,12 @@ namespace Shop
 namespace Shop.Annotations
 {
     [AttributeUsage(AttributeTargets.All)] public sealed class PureAttribute : Attribute { }
+    public static class Holder { public sealed class PureAttribute : Attribute { } }
+}
+
+namespace Shop.Annotations.Generic
+{
+    public sealed class PureAttribute<T> : Attribute { }
 }
 
 namespace Shop.Nearest

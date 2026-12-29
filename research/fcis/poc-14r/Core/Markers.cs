@@ -4,9 +4,9 @@ namespace PureContracts;
 
 public enum Standing { Contract, Namesake, Ambiguous, UnsupportedTarget }
 
-/// <summary>An assembly is identified by its simple name and public key token. An unsigned one has an empty token.</summary>
-public sealed record Identity(string Name, string Token);
-/// <summary>One accessible type with a marker's full name, somewhere in the solution or its references.</summary>
+/// <summary>Rivals differ by simple name or public key token. Version is evidence only. An unsigned assembly has an empty token.</summary>
+public sealed record Identity(string Name, string Token, string Version);
+/// <summary>One accessible type with a marker's metadata name, somewhere in the solution or its references.</summary>
 public sealed record Candidate(string Type, Identity Assembly, bool IsAttribute, bool Platform);
 /// <summary>An entry of purity.attributes. Assembly is null when the entry gives a type name only.</summary>
 public sealed record Marker(string Type, string? Assembly);
@@ -16,13 +16,26 @@ public static class Markers
 {
     public const string Default = "System.Diagnostics.Contracts.PureAttribute";
 
+    /// <summary>
+    /// The framework assemblies that define the attribute: the reference pack, the runtime, .NET Standard and
+    /// .NET Framework. A copy in source has the right name and the wrong home.
+    /// </summary>
+    public static bool IsFramework(string assembly, string token, bool inMetadata) => inMetadata && assembly switch
+    {
+        "System.Diagnostics.Contracts" => token == "b03f5f7f11d50a3a",
+        "System.Private.CoreLib" => token == "7cec85d7bea7798e",
+        "netstandard" => token == "cc7b13ffcd2ddd51",
+        "mscorlib" => token == "b77a5c561934e089",
+        _ => false
+    };
+
     /// <summary>Reads "Namespace.Type" or "Namespace.Type, Assembly". Null means the entry is malformed.</summary>
     public static Marker? Parse(string entry)
     {
         var parts = entry.Split(',');
         if (parts.Length > 2) return null;
         var type = parts[0].Trim();
-        if (type.Length == 0 || type.Contains(' ') || type.Contains('*')) return null;
+        if (type.Length == 0 || type.Contains(' ') || type.Contains('*') || type.Contains('+')) return null;
         if (parts.Length == 1) return new(type, null);
         var assembly = parts[1].Trim();
         return assembly.Length == 0 || assembly.Contains(' ') || assembly.Contains('=') ? null : new(type, assembly);
@@ -61,5 +74,12 @@ public static class Markers
     static ImmutableArray<Candidate> Matching(Marker marker, ImmutableArray<Candidate> candidates) =>
         [.. candidates.Where(c => c.Type == marker.Type && (marker.Assembly == null || c.Assembly.Name == marker.Assembly))];
 
-    static string Simple(string type) => type.Substring(type.LastIndexOf('.') + 1);
+    // Shop.Outer+PureAttribute`1 is PureAttribute. Namespaces, nesting and arity stay in the metadata name.
+    static string Simple(string type)
+    {
+        var name = type.Substring(type.LastIndexOf('.') + 1);
+        name = name.Substring(name.LastIndexOf('+') + 1);
+        var arity = name.IndexOf('`');
+        return arity < 0 ? name : name.Substring(0, arity);
+    }
 }

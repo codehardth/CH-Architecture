@@ -11,7 +11,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -28,7 +29,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -45,7 +47,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -62,7 +65,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -79,7 +83,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -96,7 +101,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -113,7 +119,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -130,7 +137,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -147,7 +155,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -164,7 +173,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -181,7 +191,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -193,18 +204,37 @@
    },
    {
     "project": "Shop",
-    "member": "Shop::M:Shop.Prices.get_Accessor",
-    "target": "getter",
+    "member": "Shop::M:Shop.Prices.get_Explicit",
+    "target": "property",
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
      "line": 21,
+     "column": 20
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Prices.get_Accessor",
+    "target": "getter",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Default.cs",
+     "line": 22,
      "column": 39
     }
    },
@@ -215,30 +245,32 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 22,
+     "line": 23,
      "column": 10
     }
    },
    {
     "project": "Shop",
-    "member": "Shop::M:Shop.Prices.Outer(System.Int32)/Inner@1331",
+    "member": "Shop::M:Shop.Prices.Outer(System.Int32)/Inner@1401",
     "target": "local function",
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 27,
+     "line": 28,
      "column": 14
     }
    },
@@ -249,13 +281,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "UnsupportedTarget",
     "reason": "this target cannot carry a method contract",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 28,
+     "line": 29,
      "column": 38
     }
    },
@@ -266,24 +299,8 @@
     "marker": "Shop.Annotations.PureAttribute",
     "assembly": {
      "name": "Shop",
-     "token": ""
-    },
-    "standing": "Namesake",
-    "reason": "type is not configured",
-    "site": {
-     "file": "fixtures/Default.cs",
-     "line": 35,
-     "column": 10
-    }
-   },
-   {
-    "project": "Shop",
-    "member": "Shop::M:Shop.Prices.QualifiedNamesake(System.Int32)",
-    "target": "method",
-    "marker": "Shop.Annotations.PureAttribute",
-    "assembly": {
-     "name": "Shop",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "type is not configured",
@@ -295,18 +312,73 @@
    },
    {
     "project": "Shop",
+    "member": "Shop::M:Shop.Prices.QualifiedNamesake(System.Int32)",
+    "target": "method",
+    "marker": "Shop.Annotations.PureAttribute",
+    "assembly": {
+     "name": "Shop",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "Namesake",
+    "reason": "type is not configured",
+    "site": {
+     "file": "fixtures/Default.cs",
+     "line": 37,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Prices.Arity(System.Int32)",
+    "target": "method",
+    "marker": "Shop.Annotations.Generic.PureAttribute`1",
+    "assembly": {
+     "name": "Shop",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "Namesake",
+    "reason": "type is not configured",
+    "site": {
+     "file": "fixtures/Default.cs",
+     "line": 38,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Prices.Nested(System.Int32)",
+    "target": "method",
+    "marker": "Shop.Annotations.Holder+PureAttribute",
+    "assembly": {
+     "name": "Shop",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "Namesake",
+    "reason": "type is not configured",
+    "site": {
+     "file": "fixtures/Default.cs",
+     "line": 39,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
     "member": "Shop::M:Shop.Prices.Both(System.Int32)",
     "target": "method",
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 37,
+     "line": 40,
      "column": 10
     }
    },
@@ -317,13 +389,14 @@
     "marker": "Shop.Annotations.PureAttribute",
     "assembly": {
      "name": "Shop",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "type is not configured",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 37,
+     "line": 40,
      "column": 16
     }
    },
@@ -334,13 +407,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "UnsupportedTarget",
     "reason": "this target cannot carry a method contract",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 40,
+     "line": 43,
      "column": 6
     }
    },
@@ -351,14 +425,51 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 40,
+     "line": 43,
      "column": 35
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Primary.#ctor(System.Int32)",
+    "target": "constructor",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Default.cs",
+     "line": 44,
+     "column": 14
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Positional.#ctor(System.Int32)",
+    "target": "constructor",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Default.cs",
+     "line": 45,
+     "column": 14
     }
    },
    {
@@ -368,13 +479,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "UnsupportedTarget",
     "reason": "this target cannot carry a method contract",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 41,
+     "line": 46,
      "column": 6
     }
    },
@@ -385,13 +497,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 42,
+     "line": 47,
      "column": 31
     }
    },
@@ -402,13 +515,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "UnsupportedTarget",
     "reason": "this target cannot carry a method contract",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 45,
+     "line": 50,
      "column": 10
     }
    },
@@ -419,13 +533,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "UnsupportedTarget",
     "reason": "this target cannot carry a method contract",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 46,
+     "line": 51,
      "column": 38
     }
    },
@@ -436,13 +551,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 47,
+     "line": 52,
      "column": 10
     }
    },
@@ -453,13 +569,32 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 48,
+     "line": 53,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Members.op_Explicit(Shop.Members)~System.Int32",
+    "target": "method",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Default.cs",
+     "line": 54,
      "column": 10
     }
    },
@@ -470,13 +605,14 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "UnsupportedTarget",
     "reason": "this target cannot carry a method contract",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 49,
+     "line": 55,
      "column": 40
     }
    },
@@ -487,13 +623,14 @@
     "marker": "Shop.Annotations.PureAttribute",
     "assembly": {
      "name": "Shop",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "type is not configured",
     "site": {
      "file": "fixtures/Default.cs",
-     "line": 62,
+     "line": 74,
      "column": 35
     }
    }
@@ -511,7 +648,8 @@
     "marker": "JetBrains.Annotations.PureAttribute",
     "assembly": {
      "name": "JetBrains.Annotations",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -528,7 +666,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "MyCompany.Domain",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -545,7 +684,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -562,7 +702,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "MyCompany.Domain",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "UnsupportedTarget",
     "reason": "this target cannot carry a method contract",
@@ -574,19 +715,38 @@
    },
    {
     "project": "Shop",
-    "member": "Shop::M:Shop.Line.#ctor(System.Int32)/Units",
+    "member": "Shop::M:Shop.Line.get_Units",
     "target": "property",
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "MyCompany.Domain",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
-    "standing": "UnsupportedTarget",
-    "reason": "this target cannot carry a method contract",
+    "standing": "Contract",
+    "reason": "",
     "site": {
      "file": "fixtures/Custom.cs",
      "line": 10,
      "column": 38
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Position.get_Units",
+    "target": "property",
+    "marker": "MyCompany.Domain.PureAttribute",
+    "assembly": {
+     "name": "MyCompany.Domain",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Custom.cs",
+     "line": 11,
+     "column": 42
     }
    }
   ]
@@ -603,7 +763,8 @@
     "marker": "JetBrains.Annotations.PureAttribute",
     "assembly": {
      "name": "JetBrains.Annotations",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "type is not configured",
@@ -620,7 +781,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "MyCompany.Domain",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "type is not configured",
@@ -637,7 +799,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -654,7 +817,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "MyCompany.Domain",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "type is not configured",
@@ -666,12 +830,13 @@
    },
    {
     "project": "Shop",
-    "member": "Shop::M:Shop.Line.#ctor(System.Int32)/Units",
+    "member": "Shop::M:Shop.Line.get_Units",
     "target": "property",
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "MyCompany.Domain",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "type is not configured",
@@ -695,7 +860,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Left",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Ambiguous",
     "reason": "the configured name matches more than one assembly",
@@ -712,7 +878,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Right",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Ambiguous",
     "reason": "the configured name matches more than one assembly",
@@ -736,7 +903,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Left",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -753,7 +921,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Right",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "declared by another assembly",
@@ -777,7 +946,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Left",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Ambiguous",
     "reason": "the configured name matches more than one assembly",
@@ -794,7 +964,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Right",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Ambiguous",
     "reason": "the configured name matches more than one assembly",
@@ -818,7 +989,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Rules",
-     "token": "0ba58491e9be6712"
+     "token": "0ba58491e9be6712",
+     "version": "0.0.0.0"
     },
     "standing": "Ambiguous",
     "reason": "the configured name matches more than one assembly",
@@ -835,7 +1007,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Rules",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Ambiguous",
     "reason": "the configured name matches more than one assembly",
@@ -859,7 +1032,8 @@
     "marker": "MyCompany.Domain.PureAttribute",
     "assembly": {
      "name": "Left",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -883,7 +1057,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "Shop",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "declared by another assembly",
@@ -907,7 +1082,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Namesake",
     "reason": "declared by another assembly",
@@ -924,7 +1100,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -948,7 +1125,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "Polyfill",
-     "token": ""
+     "token": "",
+     "version": "0.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -965,7 +1143,8 @@
     "marker": "System.Diagnostics.Contracts.PureAttribute",
     "assembly": {
      "name": "System.Diagnostics.Contracts",
-     "token": "b03f5f7f11d50a3a"
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
     },
     "standing": "Contract",
     "reason": "",
@@ -973,6 +1152,117 @@
      "file": "fixtures/Polyfill.cs",
      "line": 7,
      "column": 6
+    }
+   }
+  ]
+ },
+ {
+  "name": "nested-namesake",
+  "complete": true,
+  "problems": [],
+  "declarations": [
+   {
+    "project": "Shop.One",
+    "member": "Shop.One::M:Shop.Visible.F(System.Int32)",
+    "target": "method",
+    "marker": "MyCompany.Domain.PureAttribute",
+    "assembly": {
+     "name": "Left",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Visible.cs",
+     "line": 3,
+     "column": 32
+    }
+   },
+   {
+    "project": "Shop.Other",
+    "member": "Shop.Other::M:Shop.NestedSide.F(System.Int32)",
+    "target": "method",
+    "marker": "MyCompany.Domain+PureAttribute",
+    "assembly": {
+     "name": "Nested",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "Namesake",
+    "reason": "type is not configured",
+    "site": {
+     "file": "fixtures/NestedSide.cs",
+     "line": 3,
+     "column": 35
+    }
+   }
+  ]
+ },
+ {
+  "name": "versions",
+  "complete": true,
+  "problems": [],
+  "declarations": [
+   {
+    "project": "Shop.One",
+    "member": "Shop.One::M:Shop.Visible.F(System.Int32)",
+    "target": "method",
+    "marker": "MyCompany.Domain.PureAttribute",
+    "assembly": {
+     "name": "Rules",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Visible.cs",
+     "line": 3,
+     "column": 32
+    }
+   },
+   {
+    "project": "Shop.Later",
+    "member": "Shop.Later::M:Shop.Later.F(System.Int32)",
+    "target": "method",
+    "marker": "MyCompany.Domain.PureAttribute",
+    "assembly": {
+     "name": "Rules",
+     "token": "",
+     "version": "2.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Later.cs",
+     "line": 3,
+     "column": 30
+    }
+   }
+  ]
+ },
+ {
+  "name": "signed-source-copy",
+  "complete": true,
+  "problems": [],
+  "declarations": [
+   {
+    "project": "System.Diagnostics.Contracts",
+    "member": "System.Diagnostics.Contracts::M:Shop.SignedCopy.F(System.Int32)",
+    "target": "method",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "0.0.0.0"
+    },
+    "standing": "Namesake",
+    "reason": "declared by another assembly",
+    "site": {
+     "file": "fixtures/SignedCopy.cs",
+     "line": 4,
+     "column": 35
     }
    }
   ]

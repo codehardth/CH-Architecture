@@ -1,6 +1,12 @@
 using System.Text.Json;
 using PureContracts;
 
+// Classifies an identity without an assembly, for the frameworks that this SDK has no reference pack for.
+if (args is ["--framework", var name, var token, "metadata" or "source"])
+{
+    Console.WriteLine(Markers.IsFramework(name, token, args[3] == "metadata") ? "true" : "false");
+    return 0;
+}
 if (args.Length != 1) { Console.Error.WriteLine("Expected cases.json"); return 2; }
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 {

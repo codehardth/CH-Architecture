@@ -11,15 +11,6 @@ record Declaration(string Project, string Member, string Target, string Marker, 
 /// <summary>Finds declarations by the bound attribute class. It never compares source text.</summary>
 static class Discovery
 {
-    static readonly Dictionary<string, string> PlatformTokens = new()
-    {
-        ["System.Diagnostics.Contracts"] = "b03f5f7f11d50a3a",
-        ["System.Runtime"] = "b03f5f7f11d50a3a",
-        ["System.Private.CoreLib"] = "7cec85d7bea7798e",
-        ["netstandard"] = "cc7b13ffcd2ddd51",
-        ["mscorlib"] = "b77a5c561934e089"
-    };
-
     public static (Declaration[] Declarations, string[] Problems) Find(Workspace workspace, string[] attributes)
     {
         var problems = new List<string>();
@@ -35,6 +26,7 @@ static class Discovery
                           select $"{m.Type}{(m.Assembly == null ? "" : ", " + m.Assembly)}: {why}");
 
         var found = new List<Declaration>();
+        var owners = new Dictionary<string, ISymbol>();
         foreach (var compilation in workspace.Sources)
             foreach (var tree in compilation.SyntaxTrees)
             {
@@ -42,19 +34,26 @@ static class Discovery
                 foreach (var attribute in tree.GetRoot().DescendantNodes().OfType<AttributeSyntax>())
                 {
                     if (model.GetSymbolInfo(attribute).Symbol is not IMethodSymbol { ContainingType: { } type }) continue;
-                    var (member, target, supported) = Target(model, (AttributeListSyntax)attribute.Parent!);
+                    var (symbol, member, target, supported) = Target(model, (AttributeListSyntax)attribute.Parent!);
                     if (Markers.Judge(Name(type), Of(type), Platform(type), supported, [.. markers], candidates) is { } ruling)
+                    {
+                        // File-local types can share one id. A verifier would then read the wrong body.
+                        if (supported && symbol != null && !SymbolEqualityComparer.Default.Equals(owners.TryAdd(member, symbol) ? symbol : owners[member], symbol))
+                            problems.Add($"{member}: more than one member has this id");
                         found.Add(new(compilation.AssemblyName!, member, target, Name(type), Of(type), ruling.Standing.ToString(), ruling.Reason,
                             workspace.At(attribute)));
+                    }
                 }
             }
         return ([.. found], [.. problems]);
     }
 
-    static string Name(INamedTypeSymbol type) => type.ToDisplayString();
+    // Outer+Inner and Outer.Inner are different types. ToDisplayString would write both with a dot.
+    static string Name(INamedTypeSymbol type) => type.ContainingType is { } outer ? Name(outer) + "+" + type.MetadataName
+        : type.ContainingNamespace.IsGlobalNamespace ? type.MetadataName : type.ContainingNamespace.ToDisplayString() + "." + type.MetadataName;
 
     static Identity Of(INamedTypeSymbol type) => new(type.ContainingAssembly.Identity.Name,
-        Convert.ToHexStringLower(type.ContainingAssembly.Identity.PublicKeyToken.AsSpan()));
+        Convert.ToHexStringLower(type.ContainingAssembly.Identity.PublicKeyToken.AsSpan()), type.ContainingAssembly.Identity.Version.ToString());
 
     static bool IsAttribute(INamedTypeSymbol type)
     {
@@ -63,9 +62,8 @@ static class Discovery
         return false;
     }
 
-    // A copy of the attribute in source has the right name and the wrong home.
-    static bool Platform(INamedTypeSymbol type) => type.Locations.All(l => l.IsInMetadata) &&
-        PlatformTokens.GetValueOrDefault(type.ContainingAssembly.Identity.Name) == Of(type).Token;
+    static bool Platform(INamedTypeSymbol type) =>
+        Markers.IsFramework(type.ContainingAssembly.Identity.Name, Of(type).Token, type.Locations.All(l => l.IsInMetadata));
 
     /// <summary>CallIndex uses the same key for a method, with a source position for a local function.</summary>
     public static string Key(IMethodSymbol method)
@@ -76,35 +74,43 @@ static class Discovery
             : m.ContainingAssembly.Identity.Name + "::" + m.GetDocumentationCommentId();
     }
 
-    static (string Member, string Target, bool Supported) Target(SemanticModel model, AttributeListSyntax list)
+    static (ISymbol? Symbol, string Member, string Target, bool Supported) Target(SemanticModel model, AttributeListSyntax list)
     {
         var owner = list.Parent!;
         var specifier = list.Target?.Identifier.ValueText;
-        if (specifier is "assembly" or "module") return (model.Compilation.AssemblyName!, specifier, false);
+        if (specifier is "assembly" or "module") return (null, model.Compilation.AssemblyName!, specifier, false);
         // A lambda is a value without a name. A verifier has nothing to look up.
         var symbol = owner is AnonymousFunctionExpressionSyntax ? null : owner is BaseFieldDeclarationSyntax field
             ? model.GetDeclaredSymbol(field.Declaration.Variables[0]) : model.GetDeclaredSymbol(owner);
-        var id = symbol switch
+        // The specifier can move the attribute to a member the compiler generates.
+        if (specifier == "method" && symbol is INamedTypeSymbol type)
+            symbol = type.InstanceConstructors.Single(c => c.DeclaringSyntaxReferences.Any(r => r.GetSyntax() == owner));
+        else if (specifier == "property" && symbol is IParameterSymbol parameter)
+            symbol = parameter.ContainingType.GetMembers(parameter.Name).OfType<IPropertySymbol>().Single();
+        else if (specifier is "return" or "param" or "field" || specifier == "method" && symbol is IEventSymbol)
+            return (symbol, Id(symbol), specifier, false);
+        var id = Id(symbol);
+        var (target, supported) = symbol switch
+        {
+            IMethodSymbol { MethodKind: MethodKind.Constructor } => ("constructor", true),
+            IMethodSymbol { MethodKind: MethodKind.PropertyGet } => ("getter", true),
+            IMethodSymbol { MethodKind: MethodKind.LocalFunction } => ("local function", true),
+            IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.UserDefinedOperator or MethodKind.Conversion
+                or MethodKind.ExplicitInterfaceImplementation } => ("method", true),
+            IMethodSymbol => ("accessor", false),
+            IPropertySymbol { GetMethod: not null } => ("property", true),
+            INamedTypeSymbol t => (t.TypeKind.ToString().ToLowerInvariant(), false),
+            null => ("lambda", false),
+            _ => (symbol.Kind.ToString().ToLowerInvariant(), false)
+        };
+        return (symbol is IMethodSymbol { PartialDefinitionPart: { } first } ? first : symbol, id, target, supported);
+
+        string Id(ISymbol? s) => s switch
         {
             IMethodSymbol m => Key(m),
             IPropertySymbol { GetMethod: { } get } => Key(get),
-            { } s => model.Compilation.AssemblyName + "::" + (s.GetDocumentationCommentId() ?? s.ContainingSymbol.GetDocumentationCommentId() + "/" + s.Name),
+            not null => model.Compilation.AssemblyName + "::" + (s.GetDocumentationCommentId() ?? s.ContainingSymbol.GetDocumentationCommentId() + "/" + s.Name),
             _ => model.Compilation.AssemblyName + "::" + model.GetEnclosingSymbol(owner.SpanStart)?.GetDocumentationCommentId() + "/lambda"
-        };
-        // [return: X] and [property: X] describe something other than the declaration they are written on.
-        if (specifier is not (null or "method") || specifier == "method" && symbol is not IMethodSymbol) return (id, specifier, false);
-        return symbol switch
-        {
-            IMethodSymbol { MethodKind: MethodKind.Constructor } => (id, "constructor", true),
-            IMethodSymbol { MethodKind: MethodKind.PropertyGet } => (id, "getter", true),
-            IMethodSymbol { MethodKind: MethodKind.LocalFunction } => (id, "local function", true),
-            IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.UserDefinedOperator or MethodKind.Conversion
-                or MethodKind.ExplicitInterfaceImplementation } => (id, "method", true),
-            IMethodSymbol => (id, "accessor", false),
-            IPropertySymbol { GetMethod: not null } => (id, "property", true),
-            INamedTypeSymbol t => (id, t.TypeKind.ToString().ToLowerInvariant(), false),
-            null => (id, "lambda", false),
-            _ => (id, symbol.Kind.ToString().ToLowerInvariant(), false)
         };
     }
 }

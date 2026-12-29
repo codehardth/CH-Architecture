@@ -11,6 +11,26 @@ PROBE = HERE / "bin/Release/net10.0/Discovery.dll"
 SNAPSHOT = HERE / "results/evidence.json"
 STANDINGS = {"Contract", "Namesake", "Ambiguous", "UnsupportedTarget"}
 
+# Written by hand from the fixtures. A right standing on the wrong member would send 14S to another body.
+MEMBERS = {
+    "default": """
+        method M:Shop.Prices.Short(System.Int32) | method M:Shop.Prices.Long(System.Int32)
+        method M:Shop.Prices.Qualified(System.Int32) | method M:Shop.Prices.Rooted(System.Int32)
+        method M:Shop.Prices.Alias(System.Int32) | method M:Shop.Prices.GlobalAlias(System.Int32)
+        method M:Shop.Prices.Specifier(System.Int32) | method M:Shop.Prices.Second(System.Int32)
+        method M:Shop.Prices.Generic``1(``0) | method M:Shop.Prices.Extension(System.String)
+        method M:Shop.Prices.Split(System.Int32) | method M:Shop.Prices.Both(System.Int32)
+        property M:Shop.Prices.get_Property | property M:Shop.Prices.get_Explicit | getter M:Shop.Prices.get_Accessor
+        local function M:Shop.Prices.Outer(System.Int32)/Inner | constructor M:Shop.Marked.#ctor
+        constructor M:Shop.Primary.#ctor(System.Int32) | constructor M:Shop.Positional.#ctor(System.Int32)
+        method M:Shop.IRule.Apply(System.Int32) | property M:Shop.Members.get_Item(System.Int32)
+        method M:Shop.Members.op_Addition(Shop.Members,Shop.Members)
+        method M:Shop.Members.op_Explicit(Shop.Members)~System.Int32""",
+    "configured": """
+        method M:Shop.Custom.Tool(System.Int32) | method M:Shop.Custom.Domain(System.Int32)
+        method M:Shop.Custom.Framework(System.Int32) | property M:Shop.Line.get_Units | property M:Shop.Position.get_Units""",
+}
+
 
 def check(condition, why):
     if not condition:
@@ -50,6 +70,11 @@ def compare(root, cases, results):
         for d in result["declarations"]:
             check(d["site"]["column"] > 0 and "::" in d["member"], d)
             check((d["reason"] == "") == (d["standing"] == "Contract"), d)
+        if case["name"] in MEMBERS:
+            members = Counter(d["target"] + " " + d["member"].removeprefix("Shop::").split("@")[0]
+                              for d in result["declarations"] if d["standing"] == "Contract")
+            wanted = Counter(" ".join(m.split()) for row in MEMBERS[case["name"]].strip().splitlines() for m in row.split(" | "))
+            check(members == wanted, (case["name"], "missing", wanted - members, "extra", members - wanted))
         totals.update(d["standing"] for d in result["declarations"])
     return totals
 
@@ -57,27 +82,48 @@ def compare(root, cases, results):
 def rejected(cases):
     """Broken configuration and unbound attributes must never look like an absence of contracts."""
     base = next(c for c in cases if c["name"] == "configured")
+    duplicate = {"name": "Shop", "files": ["fixtures/FileLocalA.cs", "fixtures/FileLocalB.cs"]}
     changes = {
-        "not found": dict(base, attributes=["MyCompany.Domain.Missing"]),
-        "wrong assembly": dict(base, attributes=["MyCompany.Domain.PureAttribute, Other"]),
-        "not an attribute": dict(base, attributes=["MyCompany.Domain.PureAttribute"], projects=[
-            {"name": "MyCompany.Domain", "files": ["fixtures/MarkerNotAttribute.cs"]}]),
-        "wildcard": dict(base, attributes=["MyCompany.*"]),
-        "full identity": dict(base, attributes=["MyCompany.Domain.PureAttribute, MyCompany.Domain, Version=1.0.0.0"]),
-        "empty": dict(base, attributes=[""]),
+        "MyCompany.Domain.Missing: not found": ["MyCompany.Domain.Missing"],
+        "MyCompany.Domain.PureAttribute, Other: not found": ["MyCompany.Domain.PureAttribute, Other"],
+        "MyCompany.Domain.PureAttribute: not an attribute": ["MyCompany.Domain.PureAttribute"],
+        "MyCompany.*: malformed": ["MyCompany.*"],
+        "My Company.PureAttribute: malformed": ["My Company.PureAttribute"],
+        "MyCompany.Domain+PureAttribute: malformed": ["MyCompany.Domain+PureAttribute"],
+        "MyCompany.Domain.PureAttribute, Version=1.0.0.0: malformed": ["MyCompany.Domain.PureAttribute, Version=1.0.0.0"],
+        "MyCompany.Domain.PureAttribute, A, B: malformed": ["MyCompany.Domain.PureAttribute, A, B"],
+        ": malformed": [""],
+        "Shop::M:Local.F(System.Int32): more than one member has this id": [],
     }
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "fixtures").symlink_to(HERE / "fixtures")
         path = root / "cases.json"
-        for name, case in changes.items():
-            path.write_text(json.dumps([case]))
+        for problem, attributes in changes.items():
+            projects = base["projects"]
+            if "not an attribute" in problem:
+                projects = [{"name": "MyCompany.Domain", "files": ["fixtures/MarkerNotAttribute.cs"]}]
+            elif "more than one" in problem:
+                projects = [duplicate]
+            path.write_text(json.dumps([dict(base, attributes=attributes, projects=projects)]))
             result, = probe(path, 2)
-            check(len(result["problems"]) == 1 and not result["complete"], (name, result["problems"]))
+            check(result["problems"] == [problem] and not result["complete"], (problem, result["problems"]))
         # Without its reference the attribute does not bind, and the compilation stops the run.
         path.write_text(json.dumps([dict(base, projects=[dict(base["projects"][-1], references=[])])]))
         check("CS0246" in probe(path, 2), "unbound attribute was accepted")
     return len(changes) + 1
+
+
+def frameworks():
+    """Only the reference pack is compiled against here. Check the other identities as a table."""
+    good = {"System.Diagnostics.Contracts": "b03f5f7f11d50a3a", "System.Private.CoreLib": "7cec85d7bea7798e",
+            "netstandard": "cc7b13ffcd2ddd51", "mscorlib": "b77a5c561934e089"}
+    rows = [(n, t, "metadata", "true") for n, t in good.items()] + [
+        ("mscorlib", "", "metadata", "false"), ("mscorlib", "b03f5f7f11d50a3a", "metadata", "false"),
+        ("mscorlib", good["mscorlib"], "source", "false"), ("Shop", good["mscorlib"], "metadata", "false")]
+    for name, token, origin, expected in rows:
+        output = subprocess.check_output(["dotnet", PROBE, "--framework", name, token, origin], text=True, timeout=60)
+        check(output.strip() == expected, (name, token, origin, output))
 
 
 def main():
@@ -85,13 +131,15 @@ def main():
     results = probe(HERE / "cases.json")
     totals = compare(HERE, cases, results)
     # The comparison itself must notice a lost, moved or upgraded declaration.
-    for change in ("lost", "moved", "upgraded"):
+    for change in ("lost", "moved", "misattached", "upgraded"):
         broken = json.loads(json.dumps(results))
         rows = broken[0]["declarations"]
         if change == "lost":
             rows.pop()
         elif change == "moved":
             rows[0]["site"]["line"] += 1
+        elif change == "misattached":
+            rows[0]["member"] = rows[1]["member"]
         else:
             next(r for r in rows if r["standing"] == "Namesake").update(standing="Contract", reason="")
         try:
@@ -100,6 +148,7 @@ def main():
             continue
         raise AssertionError(change + " declaration was not noticed")
     count = rejected(cases)
+    frameworks()
     text = json.dumps(results, indent=1) + "\n"
     if sys.argv[1:] == ["--write"]:
         SNAPSHOT.write_text(text)
