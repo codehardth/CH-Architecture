@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Iam04.Core.csproj" />
+    <Compile Include="*.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../poc-iam03/Iam03.csproj" />
+    <PackageReference Include="WolverineFx" Version="7.4.3" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.3" />
+  </ItemGroup>
+</Project>

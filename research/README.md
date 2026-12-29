@@ -118,6 +118,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DISC04 · RabbitMQ topology](discovery/poc-disc04/README.md) | Can exported definitions predict the queues reached before and after rejection? | .NET 10.0.405 + RabbitMQ 4 Management + Python 3.12 | [18 deployments and 53 controls](discovery/poc-disc04/results/outcomes.md) · [Inventory](discovery/poc-disc04/results/inventory.json) · [DISC01 graph](discovery/poc-disc04/results/graph.json) |
 | [POC-DISC05 · Wolverine and MassTransit](discovery/poc-disc05/README.md) | Can both adapters recover runtime routes and handlers, and distinguish durable queues from persistent inboxes? | .NET 10.0.405 + Wolverine 7.4.3 + MassTransit 8.5.7 + RabbitMQ 4 + PostgreSQL 17 | [17 deployments](discovery/poc-disc05/results/outcomes.md) · [Observations](discovery/poc-disc05/results/evidence.json) · [Wolverine graph](discovery/poc-disc05/results/graph.json) |
 | [POC-DISC06 · Conventions and exceptions](discovery/poc-disc06/README.md) | Can defaults and scoped approvals resolve HTTP and messaging requirements without relying on file order? | .NET 10.0.405 + YamlDotNet 18.1.2 + Python 3.12 | [20 snapshots](discovery/poc-disc06/results/outcomes.md) · [Decision traces](discovery/poc-disc06/results/evidence.json) |
+| [POC-DISC07 · Cross-source architecture matching](discovery/poc-disc07/README.md) | Can matching preserve missing facts and distinguish same-name roles or unreachable queues? | .NET 10.0.405 + Python 3.12 + YamlDotNet 18.1.2 | [24 comparisons](discovery/poc-disc07/results/outcomes.md) · [Evidence](discovery/poc-disc07/results/evidence.json) |
 
 ## IAM
 
@@ -125,6 +126,8 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 |---|---|---|---|
 | [POC-IAM01 · Authentication boundary](iam/poc-iam01/README.md) | Can we discover JWT validation settings and the selected scheme for each endpoint without a policy file? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [132 requests and 47 controls](iam/poc-iam01/results/outcomes.md) · [Keycloak test](iam/poc-iam01/verify_keycloak.py) |
 | [POC-IAM02 · Endpoint authorization](iam/poc-iam02/README.md) | Which endpoints restrict access beyond sign-in, and do they require the intended permission? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [297 requests and 42 controls](iam/poc-iam02/results/outcomes.md) · [Optional conventions](iam/poc-iam02/conventions.example.yaml) · [Keycloak test](iam/poc-iam02/keycloak_access.py) |
+| [POC-IAM03 · Keycloak configuration and role mapping](iam/poc-iam03/README.md) | Which direct, composite and scoped roles become usable permissions in real tokens? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 | [14 service accounts](iam/poc-iam03/results/outcomes.md) · [Evidence](iam/poc-iam03/results/evidence.json) |
+| [POC-IAM04 · Cross-layer permission consistency](iam/poc-iam04/README.md) | Can HTTP and Wolverine agree and still admit unintended use-case calls? | .NET 10.0.405 + Python 3.12 + Java 21 + Keycloak 26.8.4 + Wolverine 7.4.3 | [150 paired calls](iam/poc-iam04/results/outcomes.md) · [Evidence](iam/poc-iam04/results/evidence.jsonl) |
 
 ## SonarQube
 

@@ -75,6 +75,9 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 10 | [POC-DISC04 · RabbitMQ topology discovery](research/discovery/poc-disc04/README.md) | [18 deployments](research/discovery/poc-disc04/results/outcomes.md) compare single-vhost definitions and verify the predicted destinations against 37 initial and 19 dead-letter deliveries. |
 | 11 | [POC-DISC05 · Wolverine and MassTransit discovery](research/discovery/poc-disc05/README.md) | [17 deployments](research/discovery/poc-disc05/results/outcomes.md) link runtime routes and handler registrations to 19 receipts. The same durable queue supported three Wolverine processing modes. |
 | 12 | [POC-DISC06 · Convention and exception resolution](research/discovery/poc-disc06/README.md) | [46 targets in 20 snapshots](research/discovery/poc-disc06/results/outcomes.md) compare built-in checks, scoped rules and time-limited exceptions across HTTP and messaging. |
+| 13 | [POC-DISC07 · Cross-source architecture matching](research/discovery/poc-disc07/README.md) | [24 comparisons](research/discovery/poc-disc07/results/outcomes.md) retain unmatched route, role, listener and queue evidence. |
+| 14 | [POC-IAM03 · Keycloak configuration and role mapping](research/iam/poc-iam03/README.md) | [14 service accounts](research/iam/poc-iam03/results/outcomes.md) test real tokens against projected grants and intended permissions. |
+| 15 | [POC-IAM04 · Cross-layer permission consistency](research/iam/poc-iam04/README.md) | [150 paired calls](research/iam/poc-iam04/results/outcomes.md) compare ASP.NET Core and Wolverine authorization, including controls where both paths are too permissive. |
 
 ### Research status
 
@@ -321,8 +324,8 @@ Use Keycloak as the first identity provider. Start with application registration
 |---|---|---|---|
 | [POC-IAM01](research/iam/poc-iam01/README.md) | Authentication boundary and JWT validation | Critical | [Evidence](research/iam/poc-iam01/results/evidence.json) separates configured schemes, signature, issuer, audience and lifetime checks from observed requests. Anonymous and uncovered routes require review. |
 | [POC-IAM02](research/iam/poc-iam02/README.md) | Endpoint authorization coverage | Critical | Discovery reports role and permission restrictions without YAML. [Optional rules](research/iam/poc-iam02/conventions.example.yaml) caught a write policy that also admitted readers. [Keycloak tests](research/iam/poc-iam02/keycloak_access.py) verified the correction. |
-| POC-IAM03 | Keycloak configuration and role mapping | Critical | Do realm roles, client roles, composites and claim mappers grant the intended application permissions? |
-| POC-IAM04 | Cross-layer permission consistency | Critical | Can a caller reach the same use case through an API or a message handler with weaker authorization? |
+| [POC-IAM03](research/iam/poc-iam03/README.md) | Keycloak configuration and role mapping | Critical | [14 service accounts](research/iam/poc-iam03/results/outcomes.md) reproduced the projected token grants. Two permissions were missing and one came from the wrong client. One audience was rejected. |
+| [POC-IAM04](research/iam/poc-iam04/README.md) | Cross-layer permission consistency | Critical | [150 paired calls](research/iam/poc-iam04/results/outcomes.md) exposed 15 extra operations when only the handler checked login instead of the required permission. Three mapping differences persisted under equal guards. |
 | POC-IAM05 | Resource ownership and authorization | Critical | Can a user with the right action permission access another owner's resource? |
 | POC-IAM06 | Multi-tenant isolation | Critical | Can a conflicting tenant in a route, token or message cross the storage boundary? |
 | POC-IAM07 | Service-to-service authorization | High | Are service accounts limited to the intended audiences, scopes and operations? |
@@ -344,7 +347,7 @@ Collect observed facts separately from the rules that define expected behavior. 
 | [POC-DISC04](research/discovery/poc-disc04/README.md) | RabbitMQ topology discovery | Critical | [18 deployments](research/discovery/poc-disc04/results/outcomes.md) showed that a higher priority policy redirected a rejected message without changing a binding. Queue arguments could override the policy key. The inventory retains both sources. |
 | [POC-DISC05](research/discovery/poc-disc05/README.md) | Wolverine and MassTransit discovery | High | [Both adapters](research/discovery/poc-disc05/results/outcomes.md) identified publisher, handler and routing changes. A PostgreSQL row confirmed the Wolverine inbox. The legacy adapter leaves processing mode unknown even for a durable queue. |
 | [POC-DISC06](research/discovery/poc-disc06/README.md) | Convention and exception resolution | Critical | [Replay](research/discovery/poc-disc06/results/outcomes.md) retained IAM02 and DISC05 defaults without YAML. Conflicting scopes require review. Exact exceptions name an owner, reason, rule and last valid UTC day. A replacement handler lost the old exception. |
-| POC-DISC07 | Cross-source architecture matching | Critical | Can we match required permissions to routes and roles, and message contracts to handlers and queues, without silently dropping unmatched facts? |
+| [POC-DISC07](research/discovery/poc-disc07/README.md) | Cross-source architecture matching | Critical | [24 comparisons](research/discovery/poc-disc07/results/outcomes.md) connect route requirements to scoped role candidates and publications to reachable queues. All 85 needs and unused definitions remain visible. |
 | POC-DISC08 | Architecture snapshot and drift detection | High | Can CI distinguish material changes from unstable identifiers and incomplete snapshots? |
 | POC-DISC09 | OPA vs CH policy engine benchmark | Medium | How do identical facts and policies compare on correctness, explainability, execution cost and maintenance? |
 
