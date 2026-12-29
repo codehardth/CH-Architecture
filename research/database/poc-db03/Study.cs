@@ -19,6 +19,7 @@ public static class Study
     // One line per case keeps a changed observation visible in a diff.
     private static string Write(Capture c) => $$"""
         {"server":{{JsonSerializer.Serialize(c.Server)}},
+        "compared":{{c.Compared}},
         "samples":[
         {{string.Join(",\n", c.Samples.Select(s => JsonSerializer.Serialize(s, Options)))}}
         ]}
@@ -27,7 +28,8 @@ public static class Study
     private static string Describe(Result r) => string.Join(";", r.Violations.Select(f => $"{f.Code}:{f.Subject}")
         .Concat(r.Reviews.Select(f => $"?{f.Code}:{f.Subject}")));
 
-    public static Declaration Declared(Trial trial) => new([1, 2], trial.Writers, trial.Readers);
+    public static Declaration Declared(Trial trial, Snapshot observed) => new([1, 2], trial.Writers, trial.Readers
+        .Select(r => Clients.WithSaves(r, observed.Stored.Select(s => s.Shape).Concat(trial.Writers.Select(w => w.Shape)), trial.SavedVersion)).ToArray());
 
     public static void Run(Capture capture, bool write)
     {
@@ -36,7 +38,7 @@ public static class Study
         var totals = new Dictionary<Verdict, int>();
         foreach (var (trial, sample) in Cases.All.Zip(capture.Samples))
         {
-            var result = Agreement.Check(Declared(trial), sample.Observed);
+            var result = Agreement.Check(Declared(trial, sample.Observed), sample.Observed);
             if (sample.Name != trial.Name || Describe(result) != trial.Expected || sample.Outcome != trial.Outcome)
                 throw new InvalidOperationException($"{trial.Name}: got {Describe(result)} and {sample.Outcome}");
             totals[result.Verdict] = totals.GetValueOrDefault(result.Verdict) + 1;
@@ -45,7 +47,7 @@ public static class Study
         }
         var controls = Controls.Verify(capture);
         var summary = $"Verified {capture.Samples.Length} deployments on MongoDB {capture.Server}. " +
-            string.Join(", ", totals.OrderBy(t => t.Key).Select(t => $"{t.Key} {t.Value}")) + $". {controls.Length} controls.";
+            string.Join(", ", totals.OrderBy(t => t.Key).Select(t => $"{t.Key} {t.Value}")) + $". {controls.Length} controls. The live run judged {capture.Compared} documents the same as the server.";
         var report = $"""
             # POC-DB03 · MongoDB document and schema results
 

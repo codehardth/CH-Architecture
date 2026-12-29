@@ -3,7 +3,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 
 public sealed record CaptureResult(string Name, Snapshot Observed, string Outcome);
-public sealed record Capture(string Server, CaptureResult[] Samples);
+public sealed record Capture(string Server, int Compared, CaptureResult[] Samples);
 
 public static class MongoLab
 {
@@ -19,9 +19,9 @@ public static class MongoLab
         var info = await (await orders.Database.ListCollectionsAsync(new ListCollectionsOptions { Filter = new BsonDocument("name", orders.CollectionNamespace.CollectionName) })).SingleAsync();
         var groups = await orders.Aggregate<BsonDocument>(Shapes).ToListAsync();
         var stored = groups.Select(g => new Stored(new(
-                g["_id"].AsBsonDocument.TryGetValue("version", out var v) && v.IsInt32 ? v.AsInt32 : null,
+                g["_id"].AsBsonDocument.TryGetValue("version", out var v) ? Clients.Whole(v) : null,
                 g["_id"]["fields"].AsBsonArray.Select(f => new Field(f["Name"].AsString, f["Type"].AsString)).ToArray()), g["count"].ToInt64()))
-            .OrderBy(s => s.Shape.Version ?? 0).ToArray();
+            .OrderBy(s => s.Shape.Version ?? 0).ThenBy(s => s.Shape.ToJson(), StringComparer.Ordinal).ToArray();
         return new(Validators.Read(info["options"].AsBsonDocument), stored, await orders.CountDocumentsAsync(new BsonDocument()));
     }
 
@@ -46,9 +46,9 @@ public static class MongoLab
 
     public static IEnumerable<Shape> Probes(Trial trial, Snapshot observed) => trial.Writers.Select(w => w.Shape)
         .Concat(observed.Stored.Select(s => s.Shape)).SelectMany(s => new[] { s }
-            .Concat(s.Fields.Where(f => f.Name is not ("_id" or "SchemaVersion")).SelectMany(f => new[] { Agreement.Without(s, f.Name) }
-                .Concat(new[] { "null", "bool", "string", "int", "long", "double", "decimal" }.Select(t => Agreement.With(s, f.Name, t)))))
-            .Append(s with { Fields = [.. s.Fields, new("Extra", "string")] }));
+            .Concat(s.Fields.Where(f => f.Name != "_id").SelectMany(f => new[] { Agreement.Without(s, f.Name) }
+                .Concat(new[] { "null", "bool", "string", "int", "long", "double", "decimal", "date", "objectId" }.Select(t => Agreement.With(s, f.Name, t)))))
+            .Append(Agreement.Extra(s)));
 
     public static async Task<Capture> Run()
     {
@@ -85,7 +85,7 @@ public static class MongoLab
             }
             Console.WriteLine($"{probes} documents judged the same by the server and the model");
             var build = await db.RunCommandAsync<BsonDocument>(new BsonDocument("buildInfo", 1));
-            return new(build["version"].AsString, samples.ToArray());
+            return new(build["version"].AsString, probes, samples.ToArray());
         }
         finally { await client.DropDatabaseAsync(name); }
     }

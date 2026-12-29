@@ -37,7 +37,7 @@ public static class Agreement
                     // The driver puts null into a string member, even one marked as required.
                     : f.Needed && type == "null" ? new Finding("SilentDefault", $"{reader.Name} {f.Name} null in {label}") : null
                 : f.Enforced ? new Finding("MissingField", $"{reader.Name} {f.Name} in {label}")
-                : f.Needed ? new Finding("SilentDefault", $"{reader.Name} {f.Name} in {label}") : null).ToArray(),
+                : f.Needed && !f.HasDefault ? new Finding("SilentDefault", $"{reader.Name} {f.Name} in {label}") : null).ToArray(),
             .. shape.Fields.Where(f => !reader.Fields.Any(x => x.Name == f.Name))
                 .Select(f => reader.Unknown == Unknown.Reject ? new Finding("UnknownField", $"{reader.Name} {f.Name} in {label}")
                     : reader.Unknown == Unknown.Ignore && reader.SavesWhole
@@ -50,21 +50,32 @@ public static class Agreement
 
     // Documents that no writer produces today, but that the validator would let in.
     public static Shape Without(Shape shape, string name) =>
-        shape with { Fields = shape.Fields.Where(f => f.Name != name).ToArray() };
+        shape with { Version = name == VersionField ? null : shape.Version, Fields = shape.Fields.Where(f => f.Name != name).ToArray() };
 
-    public static Shape With(Shape shape, string name, string type) =>
-        shape with { Fields = shape.Fields.Select(f => f.Name == name ? f with { Type = type } : f).ToArray() };
+    public static Shape With(Shape shape, string name, string type) => shape with
+    {
+        Version = name == VersionField ? null : shape.Version,
+        Fields = shape.Fields.Select(f => f.Name == name ? f with { Type = type } : f).ToArray()
+    };
+
+    public static Shape Extra(Shape shape) => shape with { Fields = [.. shape.Fields, new Field("Extra", "string")] };
 
     private static Finding[] Admitted(Schema schema, Reader reader, Shape written) => CanRead(reader, written)
-        ? reader.Fields.Where(f => f.Needed && f.Name != VersionField && TypeOf(written, f.Name) != null)
-            .SelectMany(f => Gaps(schema, reader, written, f)).ToArray()
+        ? [
+            .. reader.Fields.Where(f => f.Needed && TypeOf(written, f.Name) != null)
+                .SelectMany(f => Gaps(schema, reader, written, f)).ToArray(),
+            .. reader.ServerNumbers.Where(n => TypeOf(written, n) != null && Accepts(schema, With(written, n, "string")))
+                .Select(n => new Finding("ValidatorAdmits", $"{n} string for a sum by {reader.Name}")).ToArray(),
+            .. reader.Unknown == Unknown.Reject && Accepts(schema, Extra(written))
+                ? new[] { new Finding("ValidatorAdmits", "unknown field for " + reader.Name) } : new Finding[0]
+        ]
         : [];
 
     private static Finding[] Gaps(Schema schema, Reader reader, Shape written, Expected field)
     {
         string[] types = ["null", "bool"];
         Finding?[] found = [
-            Accepts(schema, Without(written, field.Name))
+            !field.HasDefault && Accepts(schema, Without(written, field.Name))
                 ? new("ValidatorAdmits", $"{field.Name} missing for {reader.Name}") : null,
             .. types.Where(t => (t == "null" || !field.Types.Any(x => IsType(x, t))) && Accepts(schema, With(written, field.Name, t)))
                 .Select(t => new Finding("ValidatorAdmits", $"{field.Name} {t} for {reader.Name}")).ToArray()
@@ -95,9 +106,27 @@ public static class Agreement
         return [
             .. d.Writers.Where(w => !Accepts(schema, w.Shape)).Select(w => new Finding("WriterRejected", w.Name)).ToArray(),
             .. d.Writers.SelectMany(w => AdmittedFor(d, schema, w.Shape)).ToArray(),
+            .. s.Stored.Where(x => Accepts(schema, x.Shape)).SelectMany(x => AdmittedFor(d, schema, x.Shape)).ToArray(),
+            .. d.Readers.Where(r => r.SavesWhole).SelectMany(r => Saving(d, schema, s, r, validator.Level == "moderate")).ToArray(),
             .. validator.Level == "strict" ? OldShapes(schema, s, "StoredInvalid") : new Finding[0]
         ];
     }
+
+    private static string Key(Shape shape) =>
+        shape.Version + ";" + string.Join(";", shape.Fields.Select(f => f.Name + ":" + f.Type).OrderBy(f => f, StringComparer.Ordinal));
+
+    private static Shape[] Seen(Declaration d, Snapshot s) =>
+        [.. s.Stored.Select(x => x.Shape).ToArray(), .. d.Writers.Select(w => w.Shape).ToArray()];
+
+    // Moderate validation does not check an update to a document that was already invalid.
+    private static Finding[] Saving(Declaration d, Schema schema, Snapshot s, Reader reader, bool moderate) =>
+        Seen(d, s).Where(shape => CanRead(reader, shape) && (!moderate || Accepts(schema, shape)) &&
+                reader.Saves.Any(x => Key(x.From) == Key(shape) && !Accepts(schema, x.To)))
+            .Select(shape => new Finding("SaveRejected", $"{reader.Name} from {Label(shape)}")).ToArray();
+
+    private static Finding[] UnknownSaves(Declaration d, Snapshot s, Reader reader) =>
+        Seen(d, s).Where(shape => CanRead(reader, shape) && !reader.Saves.Any(x => Key(x.From) == Key(shape)))
+            .Select(shape => new Finding("UnknownSave", $"{reader.Name} from {Label(shape)}")).ToArray();
 
     private static Finding[] AdmittedFor(Declaration d, Schema schema, Shape written) =>
         d.Readers.SelectMany(r => Admitted(schema, r, written)).ToArray();
@@ -109,6 +138,7 @@ public static class Agreement
         .. s.Stored.Where(x => x.Shape.Version == null).Select(x => new Finding("MissingVersion", "")).ToArray(),
         .. s.Stored.Where(x => x.Shape.Version is { } v && !d.Versions.Any(y => y == v))
             .Select(x => new Finding("UndeclaredVersion", Label(x.Shape))).ToArray(),
+        .. d.Readers.Where(r => r.SavesWhole).SelectMany(r => UnknownSaves(d, s, r)).ToArray(),
         .. s.Stored.Sum(x => x.Count) < s.Documents ? new[] { new Finding("PartialScan", "") } : new Finding[0],
         .. s.Validator is { } u ? u.Unsupported.Select(k => new Finding("UnsupportedValidator", k)).ToArray() : new Finding[0],
         // Moderate validation leaves these documents editable, so they stay until someone migrates them.

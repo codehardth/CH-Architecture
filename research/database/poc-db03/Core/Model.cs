@@ -7,8 +7,11 @@ public sealed record Stored(Shape Shape, long Count);
 
 public enum Unknown { Reject, Ignore, Keep }
 // Needed means the application relies on the field. Enforced means the driver refuses a document without it.
-public sealed record Expected(string Name, string[] Types, bool Needed, bool Enforced);
-public sealed record Reader(string Name, Expected[] Fields, Unknown Unknown, bool SavesWhole, string[] ServerNumbers);
+// HasDefault means the class fills in a missing field. It does not replace a stored null.
+public sealed record Expected(string Name, string[] Types, bool Needed, bool Enforced, bool HasDefault);
+// What the driver writes when this reader loads a document of the first shape and saves all of it.
+public sealed record Saved(Shape From, Shape To);
+public sealed record Reader(string Name, Expected[] Fields, Unknown Unknown, bool SavesWhole, Saved[] Saves, string[] ServerNumbers);
 public sealed record Writer(string Name, Shape Shape);
 public sealed record Declaration(int[] Versions, Writer[] Writers, Reader[] Readers);
 
