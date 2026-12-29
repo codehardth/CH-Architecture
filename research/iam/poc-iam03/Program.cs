@@ -17,6 +17,7 @@ const string file = "results/evidence.json";
 var saved = offline ? JsonSerializer.Deserialize<Receipt[]>(File.ReadAllText(file), Packet.Json)! : [];
 if (cases.Length != 14 || cases.DistinctBy(x => x.Name).Count() != cases.Length ||
     !offline && packet.Tokens!.Count != cases.Length) throw new InvalidDataException("Wrong cohort");
+var controls = await TokenControls.Run();
 var records = new List<Receipt>();
 var table = new StringBuilder("""
 # IAM03 · Keycloak service accounts
@@ -66,7 +67,8 @@ foreach (var c in cases)
 }
 Packet.Save(file, JsonSerializer.Serialize(records, Packet.Json) + "\n", write);
 Packet.Save("results/outcomes.md", table.ToString(), write);
-Console.WriteLine($"Verified {records.Count} role projections ({args[0]}), {records.Count(x => x.Finding != "Aligned")} controls.");
+Console.WriteLine($"Verified {records.Count} role projections ({args[0]}), {records.Count(x => x.Finding != "Aligned")} mapping controls " +
+    $"and {controls} token controls.");
 return 0;
 
 record Case(string Name, string[] Intent, string Finding = "Aligned");

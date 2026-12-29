@@ -21,6 +21,7 @@ public static class Study07
         outcomes.AppendLine("| Comparison | Needs | Linked | Review | Block | Unused offers |");
         outcomes.AppendLine("|---|---:|---:|---:|---:|---:|");
         var total = 0;
+        var controls = Controls.Codes();
         Matching.Report Check(Batch input)
         {
             var result = Match.Join(input);
@@ -54,9 +55,11 @@ public static class Study07
                 result.Rows.Count(x => x.Code == "ClaimPathMismatch") == (i == 2 ? 2 : 1) &&
                 result.Rows.Count(x => x.Code == "PermissionIsOptional") == (i == 2 ? 0 : 1), "claim path");
             if (i != 2) continue;
-            var corrected = RealmReader.Read(realmText.Replace("orders_access.roles", "permission", StringComparison.Ordinal));
+            var text = realmText.Replace("orders_access.roles", "permission", StringComparison.Ordinal);
+            var corrected = RealmReader.Read(text);
             var direct = Catalog.Api("Direct claim control", decisions, corrected, "ch-web", "ch-orders", "permission");
             var directResult = Check(direct);
+            controls += Controls.Upstream(routes, policy, text) + Controls.Roles(text);
             Require(directResult.Rows.Count(x => x.Level == Level.Pass) == 2, "direct role path");
             var scoped = direct.Offers.Single(o => o.Key.Name == "order.read" && o.Key.Owner == "ch-orders");
             var noRole = direct with { Snapshot = "Wrong namespace", Catalog = "Wrong namespace",
@@ -66,7 +69,9 @@ public static class Study07
         }
 
         var messages = Wire.Read<Mq.Observation[]>(File.ReadAllText("../poc-disc05/results/evidence.json"));
-        var baseline = DefinitionReader.Read(File.ReadAllText("fixtures/stock.json"));
+        var stock = File.ReadAllText("fixtures/stock.json");
+        var baseline = DefinitionReader.Read(stock);
+        controls += Controls.Queues(messages[0], stock);
         Require(messages.Length == 17, "deployments");
         foreach (var (i, sample) in messages.Index())
         {
@@ -90,7 +95,7 @@ public static class Study07
         Require(total == 85 && list.Count == 24, "case totals");
         Save("results/evidence.json", Wire.Write(list), write);
         Save("results/outcomes.md", outcomes.ToString().ReplaceLineEndings("\n"), write);
-        Console.WriteLine($"Verified {list.Count} comparisons and {total} needs, retaining every offer.");
+        Console.WriteLine($"Verified {list.Count} comparisons and {total} needs, retaining every offer, and {controls} controls.");
     }
 
     private static void Save(string path, string content, bool write)

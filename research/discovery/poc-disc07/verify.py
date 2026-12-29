@@ -45,4 +45,17 @@ for change in [dict(space="other"), dict(owner="billing"), dict(name="PRIVATE-ca
                dict(kind="RealmRole", owner=""), dict(kind="Queue")]:
     check(1, offers=[offer | {"key": key | change}], unused=1)
 check(2, offers=[offer | {"key": key | {"owner": ""}}])
+blank = key | {"space": ""}
+check(2, needs=[need | {"key": blank}], offers=[offer | {"key": blank}])
+for field, value in [("space", " lab"), ("owner", ""), ("name", "")]:
+    check(2, needs=[need | {"key": key | {field: value}}], offers=[])
+check(2, needs=[], offers=[offer | {"key": key | {"kind": "RealmRole"}}])
+for field in ["at", "reason"]:
+    check(2, needs=[need | {field: ""}])
+    check(2, offers=[offer | {field: "line\nbreak"}])
+check(2, needs=[need | {"prior": "CheckFailed"}])
+check(3, needs=[need | {"prior": "Review"}])
+check(3, complete=False, unused=0)
+other = offer | {"at": "/realm/2", "key": key | {"owner": "billing"}, "prior": "Block"}
+check(1, offers=[offer, other], unused=1)
 print(f"Verified {count} process checks")

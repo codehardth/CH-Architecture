@@ -32,9 +32,14 @@ Require(accounts.Length == 15 && accounts.Select(c => c.Name).Distinct().Count()
 Require(Compare.Inspect(true, false, false, new(403, 1), new(403, 0)).Policy == "InvalidEvidence", "Denied effect");
 Require(Compare.Inspect(true, true, true, new(204, 1), new(204, 2)).Policy == "InvalidEvidence", "Duplicate");
 Require(Compare.Inspect(false, false, false, new(401, 0), new(204, 1)).Policy == "InvalidEvidence", "Anonymous");
+Require(Compare.Inspect(false, true, true, new(401, 0), new(401, 0)).Policy == "InvalidEvidence", "Grant without identity");
+Require(Compare.Inspect(true, false, false, new(401, 0), new(403, 0)).Policy == "InvalidEvidence", "Rejected identity");
+Require(Compare.Inspect(false, false, false, new(401, 0), new(403, 0)).Policy == "InvalidEvidence", "Forbidden stranger");
+Require(Compare.Inspect(true, true, true, new(403, 0), new(204, 1)).Policy == "ApiStricter", "API stricter");
+Require(Compare.Inspect(true, true, true, new(403, 0), new(403, 0)).Policy == "BothStricter", "Both stricter");
 await using var app = offline ? null : await EntryPoints.Start(packet);
 if (app != null)
-    await app.Controls(await packet.Validate("probe-both"));
+    await app.Controls(await packet.Validate("probe-both"), await packet.Validate("probe-read"));
 
 (string Api, string Worker, string Drift)[] profiles = [
     ("Required", "Required", "Aligned"),

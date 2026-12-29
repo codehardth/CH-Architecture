@@ -39,6 +39,7 @@ public static class Match
                 found[0].Prior == Level.Block ? Level.Block :
                 n.Prior == Level.Review || found[0].Prior == Level.Review ? Level.Review : Level.Pass;
             var code = n.Prior is Level.CheckFailed or Level.Block || n.Key == null ? n.Reason :
+                level == Level.CheckFailed ? found.First(o => o.Prior == Level.CheckFailed).Reason :
                 found.Length > 1 ? "Ambiguous" : found.Length == 0 ? (b.Complete ? "Missing" : "Incomplete") :
                 found[0].Prior != Level.Pass ? found[0].Reason : n.Prior != Level.Pass ? n.Reason : "Linked";
             return new Row(n.At, partners, level, code);

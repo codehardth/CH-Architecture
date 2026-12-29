@@ -14,6 +14,10 @@ public static class Catalog
             .Select(l => l.To).Append(client).ToArray();
         var source = realm.Items.SingleOrDefault(x => x.Key == client);
         var mappers = realm.Mappers.Where(m => owners.Contains(m.Owner) && m.AccessToken == true).ToArray();
+        // The reader records no claim name for other mapper types. A hard-coded claim, for example, can
+        // supply the permission to an account that has no role at all.
+        var unread = realm.Mappers.Any(m => owners.Contains(m.Owner) && m.AccessToken != false && m.Type is not
+            ("oidc-audience-mapper" or "oidc-usermodel-client-role-mapper" or "oidc-usermodel-realm-role-mapper"));
         return realm.Items.Where(i => i.Key.Kind is R.TypeOfItem.ClientRole or R.TypeOfItem.RealmRole).Select(i =>
         {
             var name = i.Key.Client;
@@ -28,7 +32,7 @@ public static class Catalog
                 !mappers.Any(m => m.Type == "oidc-audience-mapper" && m.Client == name) ? "AudienceUnconfirmed" :
                 mapped.Length != 1 ? "MapperUnresolved" :
                 mapped[0].Claim != claim || !string.IsNullOrEmpty(mapped[0].RolePrefix) ? "ClaimPathMismatch" :
-                mapped[0].Multivalued != true || mapped[0].JsonType != "String" || mapped[0].UnreadSettings > 0 ||
+                unread || mapped[0].Multivalued != true || mapped[0].JsonType != "String" || mapped[0].UnreadSettings > 0 ||
                 mappers.Count(m => m.Claim == claim) != 1 ? "ClaimShapeUnknown" : "DirectPath";
             return new Offer(i.Pointer, key, reason == "DirectPath" ? Level.Pass : Level.Review, reason);
         }).ToArray();
@@ -44,16 +48,23 @@ public static class Catalog
         {
             var required = d.Applied == null ? d.Expected : null;
             var key = required == null ? null : new Key(Kind.ClientRole, "ch-disc03", owner, required);
-            var level = d.Result.Level switch
-            {
-                Resolution.Level.Block => Level.Block,
-                Resolution.Level.Pass when key != null => Level.Pass,
-                _ => Level.Review
-            };
-            return new Need($"/rows/{i}/route", key, level, d.Result.Code);
-        }).ToArray();
-        return new(id, id, quality == R.Quality.Complete, needs, Roles(realm, sender, claim));
+            return new Need($"/rows/{i}/route", key, key == null && d.Result.Level == Resolution.Level.Pass
+                ? Level.Review : Convert(d.Result.Level), d.Result.Code);
+        }).ToList();
+        // An unread route, an unused rule or an expired exception has no row of its own.
+        needs.AddRange(decisions.Issues.Select((x, i) => new Need($"/issues/{i}", null, Convert(x.Level), x.Code)));
+        needs.AddRange(decisions.Exceptions.Index().Where(x => x.Item.Level != Resolution.Level.Pass)
+            .Select(x => new Need($"/exceptions/{x.Index}", null, Convert(x.Item.Level), x.Item.Status)));
+        return new(id, id, quality == R.Quality.Complete, needs.ToArray(), Roles(realm, sender, claim));
     }
+
+    private static Level Convert(Resolution.Level level) => level switch
+    {
+        Resolution.Level.Pass => Level.Pass,
+        Resolution.Level.Review => Level.Review,
+        Resolution.Level.Block => Level.Block,
+        _ => Level.CheckFailed
+    };
 
     public static Batch Messaging(string id, A.Observation sample, T.Inventory catalog)
     {

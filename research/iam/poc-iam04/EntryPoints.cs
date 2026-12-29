@@ -119,8 +119,14 @@ public sealed class EntryPoints(WebApplication host, Harness harness) : IAsyncDi
         return harness.Observe(id, operation, reply.Status);
     }
 
-    public async Task Controls(Prediction allowed)
+    public async Task Controls(Prediction allowed, Prediction reader)
     {
+        // The body names a permission this caller holds. The operation still needs one it lacks.
+        var claim = new Command(Guid.NewGuid(), "order.write", "order.read");
+        harness.Bind(claim.Id, new(claim.Operation, "Required", reader));
+        var denied = await bus.InvokeAsync<Reply>(claim);
+        if (harness.Observe(claim.Id, claim.Operation, denied.Status) != new Receipt(403, 0))
+            throw new InvalidDataException("Permission taken from the command");
         var id = Guid.NewGuid();
         harness.Bind(id, new("order.read", "Required", allowed));
         foreach (var op in new[] { "order.write", "order.read" })
