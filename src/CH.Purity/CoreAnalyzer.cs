@@ -213,27 +213,121 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     }
 
     // Evidence only. The compiler diagnostic remains an error even for an opted-in entity.
-    static string? SelfWrite(IOperation target, ISymbol within)
-    {
-        if (within is not IMethodSymbol { MethodKind:MethodKind.Ordinary, IsStatic:false } method ||
-            method.ContainingType is not { } owner || !IsEntity(owner) ||
-            target is not IMemberReferenceOperation member || !IsOwnMember(target) ||
-            !SymbolEqualityComparer.Default.Equals(member.Member.ContainingType, owner)) return null;
+    static string? SelfWrite(IOperation target, ISymbol within) =>
+        within is IMethodSymbol { MethodKind:MethodKind.Ordinary, IsStatic:false, ContainingType: { } owner } && IsEntity(owner) &&
+        IsOwnStorage(target, owner) ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
 
-        // A setter with a body, virtual dispatch and ref returns may write to unrelated storage.
-        var direct = member.Member switch
+    // A setter with a body, virtual dispatch and ref returns may write to unrelated storage.
+    static bool IsOwnStorage(IOperation target, INamedTypeSymbol owner)
+    {
+        if (target is not IMemberReferenceOperation { Member: { IsStatic:false } member } || !IsOwnMember(target) ||
+            !IsSourceBase(owner, member.ContainingType) || !WritesOnlyTarget(target.Parent)) return false;
+        return member switch
         {
-            IFieldSymbol { IsStatic:false, RefKind:RefKind.None } => true,
-            IPropertySymbol { IsStatic:false, IsIndexer:false, IsAbstract:false, IsVirtual:false, IsOverride:false,
+            IFieldSymbol { RefKind:RefKind.None } => true,
+            IPropertySymbol { IsIndexer:false, IsAbstract:false, IsVirtual:false, IsOverride:false,
                 RefKind:RefKind.None, SetMethod:not null } property =>
-                owner.GetMembers().OfType<IFieldSymbol>().Any(f => f.IsImplicitlyDeclared &&
-                    SymbolEqualityComparer.Default.Equals(f.AssociatedSymbol, property)) &&
-                property.SetMethod.DeclaringSyntaxReferences is [var setter] &&
-                setter.GetSyntax() is Microsoft.CodeAnalysis.CSharp.Syntax.AccessorDeclarationSyntax
-                    { Body:null, ExpressionBody:null },
+                property.ContainingType.GetMembers().OfType<IFieldSymbol>().Any(f => f.IsImplicitlyDeclared &&
+                    SymbolEqualityComparer.Default.Equals(f.AssociatedSymbol, property)) && IsAutomatic(property.SetMethod) &&
+                // POC-14F: an inherited property can combine an automatic setter with a getter body. Changing the value runs it.
+                (target.Parent is ISimpleAssignmentOperation || IsAutomatic(property.GetMethod) ||
+                 SymbolEqualityComparer.Default.Equals(owner, property.ContainingType)),
             _ => false
         };
-        return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
+    }
+
+    // A C# 14 instance operator changes the object that the target refers to and assigns nothing. An operator or
+    // conversion without source here gets no finding of its own, so its write must not be reduced to a review.
+    static bool WritesOnlyTarget(IOperation? write)
+    {
+        var compilation = write?.SemanticModel?.Compilation;
+        bool Verified(IMethodSymbol? method) => method == null || method.IsStatic && !method.IsAbstract && !method.IsVirtual &&
+            (PureApi.Known(method) || SymbolEqualityComparer.Default.Equals(method.ContainingAssembly, compilation?.Assembly) ||
+             method.ContainingType.IsValueType && IsFramework(method.ContainingAssembly));
+        // DateTimeOffset, Int128, BigInteger and vectors compute a new value.
+        bool IsFramework(IAssemblySymbol assembly) => assembly.Name is "System.Runtime.Numerics" or "System.Numerics.Vectors" ||
+            SymbolEqualityComparer.Default.Equals(assembly, compilation?.GetSpecialType(SpecialType.System_Object).ContainingAssembly);
+        // Without an operator method, ++ can still run implicit conversions that the operation does not name.
+        static bool IsBuiltIn(ITypeSymbol? type) => type switch
+        {
+            INamedTypeSymbol { OriginalDefinition.SpecialType:SpecialType.System_Nullable_T } n => IsBuiltIn(n.TypeArguments[0]),
+            { TypeKind:TypeKind.Enum or TypeKind.Pointer } => true,
+            { SpecialType:SpecialType.System_Char or >= SpecialType.System_SByte and <= SpecialType.System_Double
+                or SpecialType.System_IntPtr or SpecialType.System_UIntPtr } => true,
+            _ => false
+        };
+        return write switch
+        {
+            ICompoundAssignmentOperation c => Verified(c.OperatorMethod) && Verified(c.InConversion.MethodSymbol) &&
+                Verified(c.OutConversion.MethodSymbol),
+            IIncrementOrDecrementOperation i => i.OperatorMethod == null ? IsBuiltIn(i.Target.Type) : Verified(i.OperatorMethod),
+            _ => true
+        };
+    }
+
+    // Storage in a base class of this project belongs to the same instance. The type that contains the
+    // method still needs its own approval. A base in another assembly has no source to verify.
+    static bool IsSourceBase(INamedTypeSymbol owner, INamedTypeSymbol declaring)
+    {
+        if (!SymbolEqualityComparer.Default.Equals(owner.ContainingAssembly, declaring.ContainingAssembly)) return false;
+        for (var type = owner; type != null; type = type.BaseType)
+            if (SymbolEqualityComparer.Default.Equals(type, declaring)) return true;
+        return false;
+    }
+
+    // The defining part of a partial property has no body even when the other part has one.
+    static bool IsAutomatic(IMethodSymbol? accessor) => accessor?.DeclaringSyntaxReferences is [var reference] &&
+        reference.GetSyntax() is Microsoft.CodeAnalysis.CSharp.Syntax.AccessorDeclarationSyntax { Body:null, ExpressionBody:null,
+            Parent.Parent: Microsoft.CodeAnalysis.CSharp.Syntax.BasePropertyDeclarationSyntax property } &&
+        !property.Modifiers.Any(m => m.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.PartialKeyword));
+
+    // Say what a write reaches. This describes the target and never changes the verdict.
+    static string WriteKind(IOperation target, ISymbol within)
+    {
+        if (within.ContainingType is { } owner && IsOwnStorage(target, owner)) return SymbolEqualityComparer.Default.Equals(
+            ((IMemberReferenceOperation)target).Member.ContainingType, owner) ? "self-write" : "inherited-write";
+        // Follow the target back to where it starts. A struct field is part of the object that holds it,
+        // while a property, an array or a class reference leads to another object.
+        var outside = target.Parent is ICompoundAssignmentOperation { OperatorMethod.IsStatic:false }
+            or IIncrementOrDecrementOperation { OperatorMethod.IsStatic:false } && target.Type?.IsValueType != true;
+        for (var at = target; ;)
+        {
+            var from = at switch
+            {
+                IMemberReferenceOperation { Member.IsStatic:true } => null,
+                IMemberReferenceOperation m => m.Instance,
+                IArrayElementReferenceOperation a => a.ArrayReference,
+                IInlineArrayAccessOperation a => a.Instance,
+                IImplicitIndexerReferenceOperation i => i.Instance,
+                IInvocationOperation i => i.Instance,
+                IConversionOperation { OperatorMethod:null } c => c.Operand,
+                IParenthesizedOperation p => p.Operand,
+                IConditionalAccessInstanceOperation => Receiver(at),
+                _ => null
+            };
+            switch (at)
+            {
+                case IMemberReferenceOperation { Member.IsStatic:true }: return "static-write";
+                case IInstanceReferenceOperation { ReferenceKind:InstanceReferenceKind.ContainingTypeInstance }:
+                // Outside the constructor itself, a primary constructor parameter is instance state.
+                case IParameterReferenceOperation { Parameter.ContainingSymbol: IMethodSymbol { MethodKind:MethodKind.Constructor } ctor }
+                    when !SymbolEqualityComparer.Default.Equals(ctor, within):
+                    return outside || at != target && at is IParameterReferenceOperation { Type.IsValueType:false } ? "member-object-write" : "own-member-write";
+            }
+            if (from == null) return "other-object-write";
+            if (at != target && at is not (IConversionOperation or IParenthesizedOperation or IConditionalAccessInstanceOperation
+                    or IInlineArrayAccessOperation { Type.IsValueType:true } or IFieldReferenceOperation { Type.IsValueType:true }) ||
+                at == target && at is IArrayElementReferenceOperation or IImplicitIndexerReferenceOperation) outside = true;
+            at = from;
+        }
+    }
+
+    // The object before ?. in a conditional access.
+    static IOperation? Receiver(IOperation instance)
+    {
+        for (IOperation child = instance, p = instance.Parent!; p != null; child = p, p = p.Parent!)
+            if (p is IConditionalAccessOperation access && access.WhenNotNull == child) return access.Operation;
+        return null;
     }
 
     // Only actual reads and invocations of framework symbols qualify. In
@@ -323,10 +417,16 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 && c.ContainingSymbol is IMethodSymbol { MethodKind:MethodKind.Constructor }) return;
             if (IsInitialization(target, c.ContainingSymbol) || IsConstruction(op, target, c.ContainingSymbol)) return;
             if (target is ITupleOperation or IDiscardOperation) Flag(Review,"Check destination");
-            else c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
-                "Non-local write (strict policy)", target.Syntax.ToString(), SelfWrite(target, c.ContainingSymbol),
-                // Tokens only, so that indentation, line endings and comments do not change the baseline identity.
-                string.Join(" ", target.Syntax.DescendantTokens().Select(t => t.Text))));
+            else
+            {
+                var self = SelfWrite(target, c.ContainingSymbol);
+                var site = SiteMember(c);
+                c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
+                    "Non-local write (strict policy)", target.Syntax.ToString(), self,
+                    // Tokens only, so that indentation, line endings and comments do not change the baseline identity.
+                    string.Join(" ", target.Syntax.DescendantTokens().Select(t => t.Text)),
+                    site == null ? null : WriteKind(target, c.ContainingSymbol), site));
+            }
             return;
         }
         if (op is IArgumentOperation { Parameter.RefKind:RefKind.Out } output && IsLocal(output.Value, c.ContainingSymbol)) return;

@@ -19,7 +19,13 @@ internal sealed record Diagnostic(string Id, string Severity, string Message, st
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     FindingSite? Site = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    Guidance? Guidance = null);
+    Guidance? Guidance = null)
+{
+    // Every report groups findings the same way. A rule alone does not tell a clock read from a write.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Category => Site?.Kind ?? Guidance?.Category ??
+        (Id is "FC012" or "FC012U" && Message.Split(": ", 2) is [var reason, _] ? reason : Id);
+}
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
 internal sealed record Generator(string Name, int Findings, int Forbidden, Diagnostic First);
 internal sealed record ProjectInventory(string[] Paths, int? Count);
@@ -81,8 +87,8 @@ internal static class Compiler
     }
 
     // Adoption is observational. Never use its bundled analyzer for check, gate or baseline.
-    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled, bool compareInputs) =>
-        Compile(policy, true, markers, bundled, compareInputs);
+    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled, bool compareInputs, string[] proposed) =>
+        Compile(policy, true, markers, bundled, compareInputs, proposed);
 
     // Compare the selected project's Release inputs even if a conditional import changes
     // only files with no findings. The ordinary recheck does not load discovery.
@@ -100,8 +106,9 @@ internal static class Compiler
             JsonSerializer.Serialize(references.Paths), JsonSerializer.Serialize(sources));
     }
 
+    // Proposed entities only label their own writes in the receipt. The policy in use still decides.
     private static async Task<Assessment> Compile(Policy policy, bool baseline, Marker[]? markers, bool bundled,
-        bool compareInputs)
+        bool compareInputs, string[]? proposed = null)
     {
         var (project, entities) = (policy.Project, policy.ReviewEntities);
         var checkReferences = policy.AllowedProjects != null || markers != null || compareInputs;
@@ -140,7 +147,7 @@ internal static class Compiler
                     "Check package restore, the selected target and dotnet build -c Release."));
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
-            var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)], baseline);
+            var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name), .. proposed ?? []], baseline);
             if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time analyzer inventory.");
             using var inventory = JsonDocument.Parse(File.ReadAllText(evaluated));
             var items = inventory.RootElement.GetProperty("Items");

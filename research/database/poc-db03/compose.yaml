@@ -1,0 +1,11 @@
+# Disposable fixtures only. Bind to loopback on a non-default port.
+services:
+  mongo:
+    image: mongo:8.0.40
+    ports:
+      - "127.0.0.1:47017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 20

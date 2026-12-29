@@ -23,6 +23,8 @@ internal static class DiscoveryHtml
             <h1>{title}</h1><code>{Text(report.Project)}</code></div>
             <div class="verdict review"><strong>{status}</strong></div></div>
             <p>Review the compiler evidence before changing policy. Ownership is inferred from source. Persistence is unverified.</p>
+            <p id="scope">Analyzed <code>{Text(string.Join(", ", report.Scope.Analyzed))}</code>{(report.Scope.NotAnalyzed.Length == 0 ? ""
+                : " &middot; Referenced but not analyzed <code>" + Text(string.Join(", ", report.Scope.NotAnalyzed)) + "</code>")}</p>
             <nav><a href="#types">Types <b>{entities.Length}</b></a>
             <a href="#types">Candidates <b>{entities.Count(t => t.Classification == "EntityCandidate")}</b></a>
             <a href="#types">Value objects <b>{entities.Count(t => t.Classification == "ValueObject")}</b></a>
@@ -50,6 +52,7 @@ internal static class DiscoveryHtml
         foreach (var e in edges)
         {
             output.Write($"<div class=project><div><b>{Text(e.Owner)}</b> <code>{Text(e.Field)}</code> &rarr; <b>{Text(e.Child)}</b></div><div>{e.Status}");
+            if (e.Reasons.Length > 0) output.Write($"<small>{Text(string.Join(" ", e.Reasons))}</small>");
             Evidence(e.Evidence);
             output.Write("</div></div>");
         }
@@ -68,7 +71,8 @@ internal static class DiscoveryHtml
             var level = t.RootStatus == "Conflict" ? "error" : t.RootStatus;
             var label = t.Configured ? "Already in policy" : t.Selectable ? "Candidate for preview" : "Evidence only";
             output.Write($"<article class='{level}'><div class=tags><strong>{t.Classification}</strong><span>{t.RootStatus}</span></div>" +
-                $"<div><b>{Text(t.Type)}</b> &middot; Score {t.Score}<small>{label}</small>");
+                $"<div><b>{Text(t.Type)}</b> &middot; Score {t.Score}<small>{label}</small>" +
+                (t.Review == null ? "" : $"<p><b>Review</b> {Text(t.Review)}</p>") + $"<p>{Text(string.Join(" ", t.Reasons))}</p>");
             Evidence(t.Evidence);
             output.Write("</div></article>");
         }

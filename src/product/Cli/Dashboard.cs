@@ -92,7 +92,7 @@ internal static class Dashboard
             if (root.TryGetProperty("schema", out var schema) && schema.ValueEquals("ch.architecture.accuracy/1"))
             {
                 var data = root.Deserialize<BenchmarkManifest>(Manifest)!;
-                var accuracy = new AccuracyReport(Accuracy.Compare(data.Accuracy));
+                var accuracy = new AccuracyReport(Accuracy.Compare(data.Accuracy), Accuracy.Check(data.Pilot));
                 var payload = JsonSerializer.Serialize(accuracy, Report.JsonOptions);
                 if (format == "json") Console.WriteLine(payload);
                 else AccuracyHtml.Write(Console.Out, accuracy, payload);

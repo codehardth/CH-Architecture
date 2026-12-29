@@ -182,7 +182,9 @@ internal sealed class Baseline
 
     // Initial observations are pending review, not findings added since a known baseline.
     internal sealed record ReviewRow(Identity Key, int Pending, int Existing, int Added, int Resolved,
-        string? File, int? Line, string? Message, Guidance? Guidance);
+        string? File, int? Line, string? Message, CategoryCount[] Categories, Guidance? Guidance);
+    // Identical text can reach different targets, for example a write that also appears in a lambda.
+    internal sealed record CategoryCount(string Category, int Count);
     internal sealed record Preview(string Path, string Mode, int Pending, Difference Total,
         ReviewRow[] Changes, string? Approval, bool Written);
 
@@ -208,6 +210,8 @@ internal sealed class Baseline
             var first = analysis.Groups[key].FirstOrDefault();
             return new ReviewRow(key, initial ? delta.Added : 0, delta.Existing, initial ? 0 : delta.Added,
                 delta.Resolved, first?.File, first?.Line, first?.Message,
+                [.. analysis.Groups[key].CountBy(d => d.Category).Select(c => new CategoryCount(c.Key, c.Value))
+                    .OrderBy(c => c.Category, StringComparer.Ordinal)],
                 first == null ? null : Guidance.Enrich(first).Guidance);
         }).ToArray();
         CheckPath(path, initial);

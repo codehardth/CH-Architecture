@@ -21,7 +21,7 @@ public class Order : Parent
     public void Local() { void Update() => units++; Update(); } // block local
     public void Array(int[] xs) => xs[0] = 1; // block array
     public void Ref(ref int n) => n = 1; // block byref
-    public void Inherited() => legacy++; // block base
+    public void Inherited() => legacy++; // self base
     public void Dispatch() => Virtual = 1; // block+review virtual
     public void Setter() => Custom = 1; // block custom-call
     private Order child;

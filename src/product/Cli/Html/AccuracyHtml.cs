@@ -11,6 +11,8 @@ internal static class AccuracyHtml
         Start(output, "Analyzer accuracy", script, Asset("accuracy.css"));
         output.Write("<main class=\"wrap\">");
         Panel(output, report.Accuracy, true);
+        if (report.Pilot is { } pilot)
+            output.Write($"<section id=pilot><h2>Pilot decision</h2><p><b>{pilot.Decision}</b> &middot; {Text(pilot.Reason)}</p></section>");
         output.Write($"""
             <footer>CH.Architecture &middot; {report.Schema}<a href="#top">Back to top &uarr;</a></footer></main>
             <script type="application/json" id="report-data">{json}</script>

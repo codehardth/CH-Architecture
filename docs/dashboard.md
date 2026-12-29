@@ -66,6 +66,28 @@ Or open `accuracy-demo.html` from the **product-self-check** artifact. Filter by
 
 To include the same panel below the repository list, copy the `accuracy` array into the existing `ch.architecture.team/1` manifest alongside `reports`. The repository verdict, counts and filters stay independent. Team input still requires at least one report. Omitting the array preserves the previous output.
 
+### Preview 1 and the preview 2 candidate
+
+The [second manifest](../tests/product/preview2.json) compares both versions on public controls. Both were built from source for this run, Preview 1 from its tag.
+
+| Controls | Policy | Preview 1 exact | Candidate exact | Preview 1 missed blocks | Candidate missed blocks |
+|---|---|---|---|---|---|
+| [Synthetic](../research/fcis/poc-14h/README.md) | Strict | 40 / 40 | 40 / 40 | 0 / 13 | 0 / 13 |
+| Synthetic | Pragmatic | 40 / 40 | 40 / 40 | 0 / 12 | 0 / 12 |
+| [Entity writes](../tests/product/mutation.py) | Strict | 34 / 34 | 34 / 34 | 0 / 34 | 0 / 34 |
+| Entity writes | Pragmatic | 25 / 34 | 34 / 34 | 2 / 24 | 0 / 24 |
+
+The entity controls and their expected results were written together with the change, so they show what changed and not how accurate the analyzer is on other code. They contain no clean case. The private replays, labels from domain reviewers and the pilot are still open, so the manifest records the pilot as `undecided`.
+
+To repeat it, pack each revision and pass both package folders. The Synthetic part needs the .NET 11 SDK.
+
+```bash
+python3 tests/product/versions.py --before v0.1.0-preview.1 PREVIEW_1_FEED --after candidate CANDIDATE_FEED --revision "DEV-18E controls" > versions.json
+ch-arch dashboard --input versions.json > versions.html
+```
+
+A standalone manifest can carry an optional `pilot` with a `decision` of `undecided`, `adopt`, `extend` or `stop` and a `reason`. People make this decision. The tool shows it and never derives it from the numbers.
+
 ### Prepare evidence
 
 The standalone input has `schema` equal to `ch.architecture.accuracy/1` and an `accuracy` array. Supply 1–200 groups and at most 1,000 runs in total within the 1 MiB manifest limit. Each group names one unique combination of `fixture`, `revision` and `policy`. Pin the fixture and labels together and include the policy revision or hash when it changes. Use distinct analyzer versions or build identifiers within each group. These labels are case-sensitive, trimmed and limited to 256 characters. The collector is responsible for provenance and consistent case selection.

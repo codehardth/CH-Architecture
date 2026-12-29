@@ -1,0 +1,12 @@
+# Disposable fixtures only. Bind to loopback on a non-default port.
+services:
+  redis:
+    image: redis:8.12.2
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:46379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 20

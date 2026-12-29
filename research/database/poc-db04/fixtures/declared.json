@@ -1,0 +1,30 @@
+{
+  "operators": ["db04-lab"],
+  "services": [
+    {
+      "name": "orders",
+      "prefix": "orders:",
+      "families": [
+        { "prefix": "orders:cart:", "type": "string", "format": "json", "fields": ["Id", "Total"], "expiry": "Required", "maxSeconds": 1800, "sliding": false, "readers": [] },
+        { "prefix": "orders:session:", "type": "hash", "format": "distributed-cache", "fields": ["absexp", "data", "sldexp"], "expiry": "Required", "maxSeconds": 1200, "sliding": true, "readers": [] },
+        { "prefix": "orders:rate:", "type": "string", "format": "integer", "fields": [], "expiry": "Required", "maxSeconds": 60, "sliding": false, "readers": [] },
+        { "prefix": "orders:sequence:", "type": "string", "format": "integer", "fields": [], "expiry": "Forbidden", "maxSeconds": 0, "sliding": false, "readers": [] }
+      ]
+    },
+    {
+      "name": "catalog",
+      "prefix": "catalog:",
+      "families": [
+        { "prefix": "catalog:price:", "type": "string", "format": "json", "fields": ["Amount", "Currency"], "expiry": "Required", "maxSeconds": 3600, "sliding": false, "readers": ["orders"] },
+        { "prefix": "catalog:page:", "type": "hash", "format": "distributed-cache", "fields": ["absexp", "data", "sldexp"], "expiry": "Required", "maxSeconds": 1200, "sliding": false, "readers": ["orders"] }
+      ]
+    },
+    {
+      "name": "billing",
+      "prefix": "billing:",
+      "families": [
+        { "prefix": "billing:invoice:", "type": "hash", "format": "fields", "fields": ["amount", "status"], "expiry": "Required", "maxSeconds": 86400, "sliding": false, "readers": [] }
+      ]
+    }
+  ]
+}

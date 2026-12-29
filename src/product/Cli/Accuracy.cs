@@ -2,12 +2,19 @@ using Architecture.Policy;
 
 namespace ChArch;
 
-internal sealed record BenchmarkManifest(string Schema, Benchmark[] Accuracy);
+internal sealed record BenchmarkManifest(string Schema, Benchmark[] Accuracy, Pilot? Pilot = null);
+// People decide. The tool records the decision beside the evidence and never derives it from the numbers.
+internal sealed record Pilot(string Decision, string Reason)
+{
+    public static readonly string[] Decisions = ["undecided", "adopt", "extend", "stop"];
+}
 internal sealed record Benchmark(string Fixture, string Revision, string Policy, Measurement[] Runs);
 internal sealed record Measurement(string Analyzer, ReviewedCases? Labels = null, int? Unresolved = null,
     ScanCost? Performance = null, string? Unavailable = null);
 
-internal sealed record AccuracyReport(Series[] Accuracy)
+internal sealed record AccuracyReport(Series[] Accuracy,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    Pilot? Pilot = null)
 {
     public string Schema => "ch.architecture.accuracy-report/1";
 }
@@ -18,6 +25,10 @@ internal sealed record Observation(string Analyzer, ReviewedCases? Labels, int? 
 
 internal static class Accuracy
 {
+    public static Pilot? Check(Pilot? pilot) => pilot == null ||
+        Pilot.Decisions.Contains(pilot.Decision) && Dashboard.Label(pilot.Reason) ? pilot
+        : throw new InvalidDataException("Expected a pilot decision of " + string.Join(", ", Pilot.Decisions) + " and a reason.");
+
     public static Series[] Compare(Benchmark[] groups)
     {
         if (groups is not { Length: > 0 and <= 200 })

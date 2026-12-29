@@ -19,11 +19,12 @@ if (filters) {
     row, rule: row.querySelector('strong').textContent, text: row.textContent.toLowerCase()
   }))
   function filter() {
-    const term = query.value.trim().toLowerCase()
+    // Match each part of a label such as "FC012 (dot) clock-read". Keep the words of a phrase together.
+    const terms = query.value.toLowerCase().split('\u00b7').map(part => part.trim()).filter(Boolean)
     let count = 0
     for (const item of entries) {
       item.row.hidden = (rule.value && rule.value !== item.rule) ||
-        (severity.value && severity.value !== item.row.className) || !item.text.includes(term)
+        (severity.value && severity.value !== item.row.className) || !terms.every(term => item.text.includes(term))
       if (!item.row.hidden) count++
     }
     byId('matches').textContent = count + ' of ' + entries.length + ' entries'

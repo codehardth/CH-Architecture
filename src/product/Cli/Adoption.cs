@@ -8,10 +8,18 @@ namespace ChArch;
 
 internal sealed record Readiness(string Framework, string Assembly, string[] References, bool PolicyPresent,
     bool AnalyzerInstalled, string AnalyzerVersion, string Profile, string Unresolved);
-internal sealed record FindingGroup(string Rule, string Severity, string Category, int Count);
+internal sealed record FindingGroup(string Rule, string Severity, string Category, int Count)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Label => Name(Rule, Category);
+    internal static string Name(string rule, string category) => category == "" || category == rule ? rule : $"{rule} · {category}";
+    // Count the parts only when one entry holds more than one kind.
+    internal static string Kinds(Baseline.ReviewRow row) => row.Categories is [var one] ? one.Category
+        : string.Join(", ", row.Categories.Select(c => $"{c.Count} {c.Category}"));
+}
 internal sealed record AdoptionReport(string Project, string Policy, Readiness Assessment, string Status, int Exit,
     string[] Covered, FindingGroup[] Groups, ExceptionEvidence[] Exceptions, DiscoveryReport Discovery,
-    Baseline.Preview Baseline, string[] NextSteps, string GateCommand)
+    PolicyImpact? Impact, Baseline.Preview Baseline, string[] NextSteps, string GateCommand)
 {
     public string Schema => "ch.architecture/adoption/1";
     public string Operation => "adopt";
@@ -113,12 +121,20 @@ internal static class Adoption
             throw new Problem("ADOPT002", "Approval requires an initialized project and a new baseline path.");
 
         var canCreate = ready && !exists && selected.Length == 0;
-        var build = await Compiler.Assess(policy, root == null ? [] : DiscoveryPolicy.Markers(root), !installed, canCreate);
+        var build = await Compiler.Assess(policy, root == null ? [] : DiscoveryPolicy.Markers(root), !installed, canCreate, selected);
         var inventory = build.Inventory!;
         var scan = Adapter.Evaluate(policy, build.Receipt, build.Receipt.Rules);
         scan = Exceptions.Apply(scan, policy.Permissions, policy.Unresolved);
         if (scan.Exit == 2) throw new Problem("ADOPT001", "Incomplete initial scan.");
-        var discovery = DiscoveryCommand.Review(project, present ? policyFile : null, root, policy, bytes, selected, inventory, null);
+        var discovery = DiscoveryCommand.Review(project, present ? policyFile : null, root, policy, bytes, selected, inventory,
+            build.Receipt.References!.Paths, null);
+        PolicyImpact? impact = null;
+        if (discovery.Proposal is { } proposal)
+        {
+            var proposed = Configuration.Core(Node.Parse(proposal.After.TrimStart('\uFEFF')), policyFile);
+            var projected = Exceptions.Apply(Adapter.Evaluate(proposed, build.Receipt, build.Receipt.Rules), proposed.Permissions, proposed.Unresolved);
+            impact = PolicyImpact.Compare(scan, projected, selected, policy.Unresolved);
+        }
         var assessment = new Readiness(build.Framework, inventory.Assembly, build.Receipt.References!.Paths,
             present, installed, Configuration.Version, scan.Purity?.Profile ?? "strict", policy.Unresolved == Unresolved.Block ? "block" : "review");
         var context = canCreate ? Baseline.Digest(Configuration.Version,
@@ -141,14 +157,14 @@ internal static class Adoption
             (present ? !bytes.SequenceEqual(Configuration.Document(policyFile).Bytes) : File.Exists(policyFile)))
             throw new Problem("ADOPT001", "Project or policy changed during adoption. Scan again.");
         if (verified != null) preview = snapshot.CreateVerified(policyFile, scan, verified, preview);
-        var groups = preview.Changes.Where(c => c.Pending + c.Existing + c.Added > 0)
-            .GroupBy(c => (c.Key.Rule, c.Key.Severity, Category: c.Guidance?.Category ?? c.Key.Rule))
-            .Select(g => new FindingGroup(g.Key.Rule, g.Key.Severity, g.Key.Category, g.Sum(c => c.Pending + c.Existing + c.Added)))
+        var groups = preview.Changes.SelectMany(c => c.Categories, (c, part) => (c.Key.Rule, c.Key.Severity, part.Category, part.Count))
+            .GroupBy(c => (c.Rule, c.Severity, c.Category))
+            .Select(g => new FindingGroup(g.Key.Rule, g.Key.Severity, g.Key.Category, g.Sum(c => c.Count)))
             .OrderByDescending(g => g.Count).ThenBy(g => g.Rule, StringComparer.Ordinal).ThenBy(g => g.Category, StringComparer.Ordinal);
         var policyArg = selectedPolicy == null ? "" : " --policy " + Quote(policyFile);
         var gate = "ch-arch gate --base \"$BASE_SHA\" --head \"$HEAD_SHA\"" + policyArg;
         return new(project, policyFile, assessment, scan.Status, scan.Exit, scan.Covered, [.. groups], scan.Exceptions ?? [],
-            discovery, preview, Steps(options, assessment, discovery.Proposal, preview, policyArg), gate);
+            discovery, impact, preview, Steps(options, assessment, discovery.Proposal, preview, policyArg), gate);
     }
 
     // Generated examples target a POSIX shell. Paths are data, including quotes and command substitutions.
@@ -185,12 +201,29 @@ internal static class Adoption
         Console.WriteLine($"{r.Project} · {a.Framework} · {a.Profile} · {r.Status} · exit {r.Exit}");
         Console.WriteLine($"Policy {r.Policy} ({(a.PolicyPresent ? "configured" : "missing")}) · analyzer {a.AnalyzerVersion} ({(a.AnalyzerInstalled ? "installed" : "temporary")})");
         foreach (var reference in a.References) Console.WriteLine($"  reference · {reference}");
-        foreach (var g in r.Groups) Console.WriteLine($"{g.Count} × {g.Rule} · {g.Category} · {g.Severity}");
+        foreach (var g in r.Groups) Console.WriteLine($"{g.Count} × {g.Label} · {g.Severity}");
         foreach (var e in r.Exceptions) Console.WriteLine($"exception · {e}");
-        foreach (var t in r.Discovery.Entities) Console.WriteLine($"{t.Type} · {t.Classification} · {t.RootStatus} · {(t.Configured ? "configured" : t.Selectable ? "selectable" : "evidence only")}");
+        foreach (var t in r.Discovery.Entities)
+        {
+            Console.WriteLine($"{t.Type} · {t.Classification} ({t.Score}) · {t.RootStatus} · {(t.Configured ? "configured" : t.Selectable ? "selectable" : "evidence only")}");
+            if (t.Review != null) Console.WriteLine($"  review · {t.Review}");
+        }
         if (r.Discovery.Proposal is { } change)
         {
             Console.WriteLine("Current policy scanned. Pragmatic makes ordinary builds advisory. Enforce with ch-arch check.");
+            var i = r.Impact!;
+            foreach (var (name, v) in new[] { ("current", i.Current), ("proposed", i.Proposed) })
+                Console.WriteLine($"{name} · {v.Profile} · {v.Status} · {v.Blocking} blocking · {v.Review} review · {v.Unresolved} unresolved");
+            Console.WriteLine($"{i.Changes.Length} changed severity · {i.Added.Length} added · {i.Removed.Length} removed · {i.Unchanged} unchanged");
+            foreach (var e in i.Entities)
+            {
+                Console.WriteLine($"{e.Type} · {e.ToReview} to review{(e.Removed > 0 ? $" · {e.Removed} removed" : "")}");
+                foreach (var left in e.Remaining) Console.WriteLine($"  still {left.Severity} · {left.Count} × {left.Rule} · {left.Category}");
+            }
+            foreach (var c in i.Changes)
+                Console.WriteLine($"  {c.Current.File}({c.Current.Line}) {c.Current.Rule} {c.Current.Severity} → {c.Proposed.Rule} {c.Proposed.Severity} · {c.Reason}");
+            foreach (var (sign, rows) in new[] { ("+", i.Added), ("-", i.Removed) })
+                foreach (var f in rows) Console.WriteLine($"  {sign} {f.File}({f.Line}) {f.Rule} {f.Severity} · {f.Message}");
             Console.WriteLine(change.Diff);
         }
         else if (r.Discovery.Entities.Any(t => t.Selectable))
@@ -198,7 +231,7 @@ internal static class Adoption
         var b = r.Baseline;
         Console.WriteLine($"{b.Path} · {(b.Written ? "created" : "read only")} · {b.Pending} pending · {b.Total.Existing} existing · {b.Total.Added} added · {b.Total.Resolved} resolved");
         foreach (var c in b.Changes)
-            Console.WriteLine($"  {c.File ?? c.Key.File}({c.Line}) {c.Key.Rule} {c.Key.Subject} · {c.Pending} pending · {c.Existing} existing · +{c.Added} -{c.Resolved} {c.Message}");
+            Console.WriteLine($"  {c.File ?? c.Key.File}({c.Line}) {FindingGroup.Name(c.Key.Rule, FindingGroup.Kinds(c))} {c.Key.Subject} · {c.Pending} pending · {c.Existing} existing · +{c.Added} -{c.Resolved} {c.Message}");
         foreach (var step in r.NextSteps) Console.WriteLine(step);
         Console.WriteLine(r.GateCommand);
     }

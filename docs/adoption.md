@@ -11,7 +11,7 @@ ch-arch adopt --project Shop.Domain.csproj --format html > adoption.html
 ch-arch adopt --project Shop.Domain.csproj --format json > adoption.json
 ```
 
-Open the offline HTML to inspect the framework, direct Release project references, analyzer version, policy, groups of findings and entity evidence. The report downloads the same `ch.architecture/adoption/1` JSON. The tool runs both analyzers in a single compilation. The selected project needs an available MSBuild import slot (`CustomAfterMicrosoftCSharpTargets` or `CustomAfterMicrosoftCommonTargets`). If both are occupied, the command stops. A missing default policy means Strict with unresolved findings sent to review. Before installation, the CLI loads a temporary copy of the matching purity analyzer. It does not add a reference to the project.
+Open the offline HTML to inspect the framework, direct Release project references, analyzer version, policy, groups of findings and entity evidence. The report downloads the same `ch.architecture/adoption/1` JSON. Each group and entry shows the rule with its category, for example `FC012 · clock-read` or `FC012 · self-write`, because the rule alone does not say what to fix. `categories` counts each kind when one entry holds several. See [what the write categories mean](diagnostics.md#writes). The tool runs both analyzers in a single compilation. The selected project needs an available MSBuild import slot (`CustomAfterMicrosoftCSharpTargets` or `CustomAfterMicrosoftCommonTargets`). If both are occupied, the command stops. A missing default policy means Strict with unresolved findings sent to review. Before installation, the CLI loads a temporary copy of the matching purity analyzer. It does not add a reference to the project.
 
 The import applies to the selected project. Referenced projects can keep their own custom targets. If a scan fails, inspect the diagnostics for source locations and expired exceptions.
 
@@ -26,7 +26,19 @@ ch-arch init --template fcis --project Shop.Domain.csproj
 ch-arch adopt --project Shop.Domain.csproj --entity Shop.Stock --format json
 ```
 
-Strict is the default. If considering Pragmatic, inspect `discovery.proposal.diff` and the [discovery evidence](discovery.md). Repeat `--entity` for multiple candidates. The scan still represents the current policy. The report with a proposal contains the policy text including comments. Protect it accordingly.
+Strict is the default. If considering Pragmatic, inspect `discovery.proposal.diff` and the [discovery evidence](discovery.md). A high score does not approve a type. `review` names the decision that is still open. Repeat `--entity` for multiple candidates. The scan and exit code still represent the current policy. The report with a proposal contains the policy text including comments. Protect it accordingly.
+
+The `impact` section applies both policies to that one scan, so every difference comes from the policy.
+
+| Field | Meaning |
+|---|---|
+| `current`, `proposed` | Profile, verdict and counts. `blocking` includes warnings when the policy sets `unresolved: block`. `unresolved` counts every FC012U. `review` holds the rest, such as FC012M, generators and names without effect |
+| `changes` | Each finding whose severity changes, with both rules, the location and the reason |
+| `added`, `removed` | Findings that appear or disappear, for example because a time-limited exception starts to match |
+| `unchanged` | Findings that keep their rule and severity |
+| `entities` | For each selected type, the writes that move to review, the findings that a matching exception removes, and what still blocks or stays unresolved inside it |
+
+A selection that moves and removes nothing has no benefit, so leave that type out. Clock reads, ID generation and writes to other objects keep blocking inside an approved entity. The comparison changes no project file, policy or baseline.
 
 To decline, omit the selection on the next run. To accept, use the exact command in `nextSteps` with the reviewed policy digest. Only `discover` can apply this selection. Pragmatic sends eligible direct self-writes for review and makes ordinary builds advisory. Enforce with `check`.
 
