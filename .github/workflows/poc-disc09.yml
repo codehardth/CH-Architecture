@@ -1,0 +1,54 @@
+name: POC-DISC09 OPA comparison
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/discovery/poc-disc09/**'
+      - 'research/discovery/poc-disc06/**'
+      - 'research/discovery/poc-disc01/Core/**'
+      - 'research/discovery/poc-disc01/Wire.cs'
+      - 'research/discovery/poc-disc01/Directory.Build.props'
+      - 'research/discovery/poc-disc05/Core/**'
+      - 'research/discovery/poc-disc05/Directory.Build.props'
+      - 'research/discovery/poc-disc05/results/evidence.json'
+      - 'research/iam/poc-iam01/Core/**'
+      - 'research/iam/poc-iam01/Directory.Build.props'
+      - 'research/iam/poc-iam02/Core/**'
+      - 'research/iam/poc-iam02/Directory.Build.props'
+      - 'research/iam/poc-iam02/results/evidence.json'
+      - 'src/product/Cli/Document.cs'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-disc09.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: research/discovery/poc-disc09
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/discovery/poc-disc09/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: open-policy-agent/setup-opa@34a30e8a924d1b03ce2cf7abe97250bbb1f332b5 # v2.2.0
+        with:
+          version: 1.23.3
+          static: true
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Compare complete reports from both engines
+        run: dotnet run -c Release --no-build -- --check
+      - name: Repeat the same mistakes in both engines
+        run: python3 faults.py

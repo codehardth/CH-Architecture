@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../poc-disc06/Core/Resolution.Core.csproj" />
+    <ProjectReference Include="../../iam/poc-iam02/Core/Coverage.Core.csproj" />
+    <ProjectReference Include="../poc-disc05/Core/Adapters.Core.csproj" />
+    <ProjectReference Include="../poc-disc01/Core/Discovery.Core.csproj" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <Compile Include="*.cs" />
+    <Compile Include="../poc-disc06/Capture.cs" Link="Disc06/Capture.cs" />
+    <Compile Include="../poc-disc06/PolicyFile.cs" Link="Disc06/PolicyFile.cs" />
+    <Compile Include="../poc-disc01/Wire.cs" Link="Discovery/Wire.cs" />
+    <Compile Include="../../../src/product/Cli/Document.cs" Link="Reader/Document.cs" />
+  </ItemGroup>
+</Project>
