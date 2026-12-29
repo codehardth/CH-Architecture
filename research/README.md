@@ -91,6 +91,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DDD13 · Domain invariants](ddd/poc-ddd13/README.md) | Can another writer bypass an amount guard? | Same Billing run as 14G | [Three routes](fcis/poc-14g/results/evidence.json) |
 | [POC-DDD14 · Anemic model detection](ddd/poc-ddd14/README.md) | Does a handler honor a changed domain decision? | Same Phase 5 run | [Eight handlers](ddd/poc-ddd14/Handlers.cs) |
 | [POC-DDD15 · Cross-aggregate transactions](ddd/poc-ddd15/README.md) | Which roots actually committed together? | Same Phase 5 run | [Ten schedules](ddd/poc-ddd15/transactions.py) |
+| [POC-DDD16 · Real-world DDD benchmark](ddd/poc-ddd16/README.md) | How do the DDD readers score against roles written in team documents? | 10.0.1xx + Python 3.12 | [Per-rule counts](ddd/poc-ddd16/results/evidence.json) |
 
 ## Architecture graph
 
