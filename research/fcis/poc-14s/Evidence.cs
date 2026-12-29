@@ -82,8 +82,20 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         }
         if (active.Count >= MaxDepth) { Skip("call depth", body.Declaration); return; }
         active.Add(key);
+        BaseCall(body, frame, path);
         Visit(body.Operation, frame, path);
         active.Remove(key);
+    }
+
+    // A constructor without : base() still runs one. The operations of its body do not show the call.
+    void BaseCall(Body body, Frame frame, Step[] path)
+    {
+        if (body.Declaration is not ConstructorDeclarationSyntax { Identifier: var name } declaration ||
+            !CH.Architecture.ImplicitCalls.ImplicitBase(body.Symbol, out var target)) return;
+        if (target == null) Skip("base constructor", declaration);
+        else if (InSource(target)) Follow(target, declaration, null, [], "base", false, frame, path);
+        else foreach (var finding in findings[(declaration.SyntaxTree, name.Span)])
+            if (finding.Id == "FC012") Add(finding, target, path, workspace.At(name.GetLocation()));
     }
 
     void Visit(IOperation op, Frame frame, Step[] path)
@@ -121,29 +133,29 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
             case IInvocationOperation { TargetMethod.MethodKind: MethodKind.DelegateInvoke } call: InvokeDelegate(call, frame, path); break;
             case IInvocationOperation call:
                 foreach (var argument in call.Arguments) RunInline(call, argument, frame, path);
-                Follow(call.TargetMethod, call, call.Instance, call.Arguments, "call", call.IsVirtual, frame, path);
+                Follow(call.TargetMethod, call.Syntax, call.Instance, call.Arguments, "call", call.IsVirtual, frame, path);
                 break;
             case IObjectCreationOperation { Constructor: { } ctor } creation:
-                Follow(ctor, creation, null, creation.Arguments, "new", false, frame, path);
+                Follow(ctor, creation.Syntax, null, creation.Arguments, "new", false, frame, path);
                 break;
             case IPropertyReferenceOperation property:
                 var written = property.Parent is IAssignmentOperation a && a.Target == property;
                 var both = property.Parent is ICompoundAssignmentOperation or ICoalesceAssignmentOperation or IIncrementOrDecrementOperation;
                 var dispatched = property.Property is { IsVirtual: true } or { IsAbstract: true } or { IsOverride: true };
                 if ((!written || both) && property.Property.GetMethod is { } get)
-                    Follow(get, property, property.Instance, property.Arguments, "get", dispatched, frame, path);
+                    Follow(get, property.Syntax, property.Instance, property.Arguments, "get", dispatched, frame, path);
                 if ((written || both) && property.Property.SetMethod is { } set)
-                    Follow(set, property, property.Instance, property.Arguments, "set", dispatched, frame, path);
+                    Follow(set, property.Syntax, property.Instance, property.Arguments, "set", dispatched, frame, path);
                 break;
             // A library that receives a method group may call it with anything.
             case IMethodReferenceOperation group when InSource(group.Method) && Receiver(group) is { } host && !InSource(host):
                 Skip("method group passed to a library", op.Syntax);
                 break;
-            case IBinaryOperation { OperatorMethod: { } m }: Follow(m, op, null, [], "operator", false, frame, path); break;
-            case IUnaryOperation { OperatorMethod: { } m }: Follow(m, op, null, [], "operator", false, frame, path); break;
-            case IConversionOperation { OperatorMethod: { } m }: Follow(m, op, null, [], "operator", false, frame, path); break;
-            case IIncrementOrDecrementOperation { OperatorMethod: { } m }: Follow(m, op, null, [], "operator", false, frame, path); break;
-            case ICompoundAssignmentOperation { OperatorMethod: { } m }: Follow(m, op, null, [], "operator", false, frame, path); break;
+            case IBinaryOperation { OperatorMethod: { } m }: Follow(m, op.Syntax, null, [], "operator", false, frame, path); break;
+            case IUnaryOperation { OperatorMethod: { } m }: Follow(m, op.Syntax, null, [], "operator", false, frame, path); break;
+            case IConversionOperation { OperatorMethod: { } m }: Follow(m, op.Syntax, null, [], "operator", false, frame, path); break;
+            case IIncrementOrDecrementOperation { OperatorMethod: { } m }: Follow(m, op.Syntax, null, [], "operator", false, frame, path); break;
+            case ICompoundAssignmentOperation { OperatorMethod: { } m }: Follow(m, op.Syntax, null, [], "operator", false, frame, path); break;
         }
         // Disposal, deconstruction, formatting and similar compiler calls into source are left to the policy trace.
         if (CH.Architecture.ImplicitCalls.Of(op).Any(c => InSource(c.Method))) Skip("compiler-generated call", op.Syntax);
@@ -264,7 +276,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
 
     bool InSource(IMethodSymbol method) => workspace.Sources.Any(c => c.AssemblyName == method.ContainingAssembly?.Identity.Name);
 
-    void Follow(IMethodSymbol method, IOperation site, IOperation? instance, IEnumerable<IArgumentOperation> arguments, string kind, bool dispatched,
+    void Follow(IMethodSymbol method, SyntaxNode site, IOperation? instance, IEnumerable<IArgumentOperation> arguments, string kind, bool dispatched,
         Frame frame, Step[] path)
     {
         if (!InSource(method)) return; // The analyzer reports every library member it does not know.
@@ -272,11 +284,11 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         if (dispatched || !bodies.TryGetValue(Discovery.Key(method), out var body))
         {
             // An automatic property has no code. Any other missing body may hide a delegate call.
-            if (dispatched || Source(method) is not IMethodSymbol declared || !Trivial(declared)) Skip(dispatched ? "overridable call" : "call without a readable body", site.Syntax);
+            if (dispatched || Source(method) is not IMethodSymbol declared || !Trivial(declared)) Skip(dispatched ? "overridable call" : "call without a readable body", site);
             return;
         }
         // Initializers and static constructors run too, and only the policy trace follows them.
-        if (HasInitializers(body.Symbol.ContainingType, method.MethodKind == MethodKind.Constructor)) Skip("initializers", site.Syntax);
+        if (HasInitializers(body.Symbol.ContainingType, method.MethodKind == MethodKind.Constructor)) Skip("initializers", site);
         var next = new Frame
         {
             ThisExternal = instance != null && Shared(instance, frame),
@@ -294,7 +306,7 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         }
         foreach (var argument in arguments)
             if (argument.Parameter is { } target) Bind(argument, body.Symbol.Parameters[target.Ordinal], frame, next, path);
-        Enter(body, next, [.. path, new(kind, Display(method), workspace.At(site.Syntax))]);
+        Enter(body, next, [.. path, new(kind, Display(method), workspace.At(site))]);
     }
 
     void Bind(IArgumentOperation argument, IParameterSymbol parameter, Frame frame, Frame next, Step[] path)

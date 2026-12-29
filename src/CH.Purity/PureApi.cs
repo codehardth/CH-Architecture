@@ -59,6 +59,12 @@ public static class PureApi
             : method.IsStatic && method.Name.StartsWith("ThrowIf", StringComparison.Ordinal));
     }
 
+    /// <summary>Constructors of framework base classes that store nothing and read nothing.</summary>
+    public static bool IsEmptyBase(IMethodSymbol ctor, Compilation compilation) =>
+        ctor is { MethodKind: MethodKind.Constructor, Parameters.IsEmpty: true } &&
+        Name(ctor.ContainingType) is "System.Object" or "System.Attribute" or "System.EventArgs" &&
+        SymbolEqualityComparer.Default.Equals(ctor.ContainingAssembly, compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly);
+
     /// <summary>True when the member itself is safe. Use together with <see cref="Doubt"/>.</summary>
     public static bool Known(ISymbol member)
     {

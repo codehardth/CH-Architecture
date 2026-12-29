@@ -5,6 +5,10 @@ namespace Adversarial;
 public class Parent { public Parent() => Console.WriteLine(1); }
 public sealed class ImplicitChild : Parent { }
 public sealed class ExplicitChild : Parent { public ExplicitChild() { } }
+public sealed class SeededChild : Random { public SeededChild() { } }
+public class Two { public Two() { } public Two(int x = 1) => Console.WriteLine(x); }
+public sealed class TwoChild : Two { public TwoChild() { } }
+public sealed class Tag : Attribute { public Tag() { } }
 public class ParentArg(int value) { public int Value => value; }
 public sealed class Primary() : ParentArg(DateTime.UtcNow.Second) { }
 public sealed class Flag
@@ -19,6 +23,9 @@ public static partial class Cases
 {
     public static ImplicitChild Block_ImplicitBase() => new();
     public static ExplicitChild Block_ExplicitBase() => new();
+    public static SeededChild Block_LibraryBase() => new();
+    public static TwoChild Pass_OverloadWithoutParameters() => new();
+    public static Tag Pass_AttributeBase() => new();
     public static Primary Block_PrimaryBaseArgument() => new();
     public static Flag Block_ConditionalAnd(Flag a, Flag b) => a && b;
     public static Flag Block_ConditionalOr(Flag a, Flag b) => a || b;

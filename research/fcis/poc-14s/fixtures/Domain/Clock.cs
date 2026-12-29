@@ -13,3 +13,9 @@ public sealed class Account
     public int Units { get; set; }
     public static int Latest { get; set; }
 }
+
+public class Dated
+{
+    public int Year;
+    public Dated() { Year = DateTime.UtcNow.Year; } // @dated-in-domain
+}

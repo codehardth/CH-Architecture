@@ -66,7 +66,7 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                             {
                                 nodes.Add(key);
                                 if (type.TypeKind == TypeKind.Class && type.BaseType is { SpecialType: not SpecialType.System_Object } parent)
-                                    BaseConstructor(t, type, ctor, parent, key, spans);
+                                    BaseConstructor(compilation, t, ctor, parent, key, spans);
                             }
                             triggers.Add(new Link(key, Init(type,false), "instance-init", At(t.Identifier.GetLocation())));
                         }
@@ -170,18 +170,18 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                     findings.Add(new Finding(owner,"FC012U","Missing operation body", At(node.GetLocation()),false));
                     continue;
                 }
+                if (node is ConstructorDeclarationSyntax { Identifier: var name } && model.GetDeclaredSymbol(node) is IMethodSymbol ctor)
+                    ImplicitBase(owner, ctor, name.GetLocation(), direct);
                 if (body != null) Walk(owner,body,body,direct);
             }
         }
     }
 
-    // Explicit constructors have operation bodies. Synthesized ones need a base edge.
-    void BaseConstructor(TypeDeclarationSyntax declaration, INamedTypeSymbol type, IMethodSymbol ctor,
+    // Synthesized constructors have no operation body.
+    void BaseConstructor(CSharpCompilation compilation, TypeDeclarationSyntax declaration, IMethodSymbol ctor,
         INamedTypeSymbol parent, string key, List<(SyntaxNode Node, string Owner)> spans)
     {
-        bool copy = type.IsRecord && ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
-            SymbolEqualityComparer.Default.Equals(ctor.Parameters[0].Type, type);
-        if (!copy && !ctor.IsImplicitlyDeclared)
+        if (!ctor.IsImplicitlyDeclared)
         {
             if (!ctor.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == declaration.SyntaxTree && r.Span == declaration.Span)) return;
             if (declaration.BaseList?.Types.FirstOrDefault() is PrimaryConstructorBaseTypeSyntax initializer)
@@ -190,18 +190,35 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                 return;
             }
         }
+        if (!ImplicitCalls.ImplicitBase(ctor, out var target)) return;
         var site = At(declaration.Identifier.GetLocation());
-        var candidates = parent.InstanceConstructors.Where(c => copy
-            ? c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, parent)
-            : c.Parameters.All(p => p.IsOptional || p.IsParams)).ToArray();
-        if (candidates.Length == 1 && PureApi.IsFailure(candidates[0])) return; // class DomainError : Exception
-        if (candidates.Length != 1 || !sources.Contains(parent.ContainingAssembly.Identity.Name))
+        if (target != null && (PureApi.IsFailure(target) || PureApi.IsEmptyBase(target, compilation))) return; // class DomainError : Exception
+        if (target == null || !sources.Contains(parent.ContainingAssembly.Identity.Name))
         {
             findings.Add(new Finding(key, "FC012U", "Unresolved base constructor: " + parent, site, false));
             return;
         }
-        calls.Add(new Link(key, Key(candidates[0]), "base", site));
+        calls.Add(new Link(key, Key(target), "base", site));
         triggers.Add(new Link(key, Init(parent, true), "type-init", site));
+    }
+
+    // An explicit constructor without : base(). CoreAnalyzer judges a base outside the sources at the same place.
+    void ImplicitBase(string owner, IMethodSymbol ctor, Location location, Dictionary<(string,int,int), List<Finding>> direct)
+    {
+        if (!ImplicitCalls.ImplicitBase(ctor, out var target)) return;
+        var parent = ctor.ContainingType.BaseType!;
+        if (!sources.Contains(parent.ContainingAssembly.Identity.Name)) return;
+        var site = At(location);
+        if (target == null)
+        {
+            findings.Add(new Finding(owner, "FC012U", "Unresolved base constructor: " + parent, site, false));
+            return;
+        }
+        calls.Add(new Link(owner, Key(target), "base", site));
+        triggers.Add(new Link(owner, Init(parent, true), "type-init", site));
+        foreach (var finding in direct.GetValueOrDefault((owner, location.SourceSpan.Start, location.SourceSpan.Length)) ?? [])
+            if (finding.Id == "FC012U" && finding.Detail.StartsWith($"Outside analyzed source: {target.ToDisplayString()}.", StringComparison.Ordinal))
+                resolved.Add(finding);
     }
 
     void Walk(string owner, IOperation op, IOperation body,

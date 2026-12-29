@@ -48,6 +48,10 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                     "Mutable static or external declaration", c.Symbol.ToDisplayString(),
                     category: c.Symbol is IFieldSymbol or IPropertySymbol ? "mutable-static-declaration" : null));
         }, SymbolKind.Property, SymbolKind.Field, SymbolKind.Method);
+        context.RegisterSymbolAction(c =>
+        {
+            foreach (var ctor in ((INamedTypeSymbol)c.Symbol).InstanceConstructors) CheckBase(c, ctor);
+        }, SymbolKind.NamedType);
         context.RegisterCompilationAction(c =>
         {
             if (!Option(c.Options, "ChArchEntities", out var names)) return;
@@ -108,6 +112,20 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 null, properties.IsEmpty ? null : properties, why, detail);
         }
         return Diagnostic.Create(Generated, location, properties, d.Id, why + ": " + detail);
+    }
+
+    // class Dice : Random { public Dice() { } } seeds itself, but no operation says so. Judge the call like
+    // an explicit : base(). A base class in this project is analyzed where it is declared.
+    static void CheckBase(SymbolAnalysisContext c, IMethodSymbol ctor)
+    {
+        if (!ImplicitCalls.ImplicitBase(ctor, out var target)) return;
+        var parent = ctor.ContainingType.BaseType!;
+        if (SymbolEqualityComparer.Default.Equals(parent.ContainingAssembly, c.Compilation.Assembly)) return;
+        if (target != null && (PureApi.IsFailure(target) || PureApi.IsEmptyBase(target, c.Compilation) ||
+            ListOwnership.IsList(target, c.Compilation) && ListOwnership.Fresh(target))) return;
+        var forbidden = Forbidden(parent.ContainingNamespace.ToDisplayString(), parent.OriginalDefinition.ToDisplayString(), ".ctor");
+        c.ReportDiagnostic(Describe(forbidden ? Block : Review, c.Options, ctor, ctor.Locations.FirstOrDefault(),
+            forbidden ? "Restricted API" : "Outside analyzed source", (target ?? (ISymbol)parent).ToDisplayString()));
     }
 
     static bool Under(string ns, string root) => ns == root || ns.StartsWith(root + ".", StringComparison.Ordinal);
@@ -369,7 +387,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 c.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly))
             {
                 if (type is "System.Math" or "System.MathF" ||
-                    owner.SpecialType == SpecialType.System_Object && member.Name == ".ctor") return;
+                    member is IMethodSymbol made && PureApi.IsEmptyBase(made, c.Compilation)) return;
             }
             Flag(Review,"Outside analyzed source",display);
         }

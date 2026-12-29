@@ -208,8 +208,11 @@ def exercise(root, feed, demo=None):
     </Project>""")
     (graph / "Client.cs").write_text("public class Client : BaseType { }")
     for operation in ("adopt", "discover"):
-        doc = json.loads(run(tool, operation, "--project", "Client.csproj", "--format", "json", cwd=graph))
+        # Client calls the constructor of a base class in Lib, whose source this scan does not read.
+        code = 3 if operation == "adopt" else 0
+        doc = json.loads(run(tool, operation, "--project", "Client.csproj", "--format", "json", cwd=graph, code=code))
         if operation == "adopt":
+            assert "Outside analyzed source: BaseType.BaseType()" in json.dumps(doc), doc
             assert doc["assessment"]["references"] == ["Lib/Lib.csproj"]
             doc = doc["discovery"]
         assert [entity["type"] for entity in doc["entities"]] == ["Client"]

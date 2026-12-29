@@ -4705,6 +4705,283 @@
     }
    ],
    "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Dice.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 212,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "restricted-operation",
+     "operation": "System.Random.Random()",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 212,
+        "column": 6
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "restricted-operation",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 212,
+        "column": 19
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Receipt.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 219,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "clock-read",
+     "operation": "System.DateTime.UtcNow",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 219,
+        "column": 6
+       }
+      },
+      {
+       "kind": "base",
+       "member": "Core.Stamped.Stamped()",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 219,
+        "column": 5
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "clock-read",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 216,
+        "column": 67
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.BaseCalls.Library",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 225,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "restricted-operation",
+     "operation": "System.Random.Random()",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 225,
+        "column": 6
+       }
+      },
+      {
+       "kind": "new",
+       "member": "Core.SeededDice.SeededDice()",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 225,
+        "column": 46
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "restricted-operation",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 214,
+        "column": 43
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.BaseCalls.NoConstructor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 226,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "",
+     "detail": "not followed: call without a readable body",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 226,
+      "column": 52
+     },
+     "path": []
+    },
+    {
+     "id": "FC012U",
+     "detail": "Unresolved base constructor: System.Random",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 215,
+      "column": 14
+     },
+     "path": [
+      {
+       "kind": "new",
+       "member": "M:Core.ParameterlessDice.#ctor",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 226,
+        "column": 52
+       }
+      }
+     ]
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.BaseCalls.Framework",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 227,
+    "column": 6
+   },
+   "verdict": "Verified",
+   "effects": [],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Invoice.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 231,
+    "column": 6
+   },
+   "verdict": "Verified",
+   "effects": [],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Batch.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 235,
+    "column": 6
+   },
+   "verdict": "Unverified",
+   "effects": [],
+   "open": [
+    {
+     "id": "FC012U",
+     "detail": "Outside analyzed source: System.Collections.ObjectModel.Collection<int>.Collection(). Inspect the implementation or move the boundary to Shell",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 235,
+      "column": 19
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Shipped.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 239,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "clock-read",
+     "operation": "System.DateTime.UtcNow",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 239,
+        "column": 6
+       }
+      },
+      {
+       "kind": "base",
+       "member": "Domain.Dated.Dated()",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 239,
+        "column": 5
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "clock-read",
+       "site": {
+        "file": "fixtures/Domain/Clock.cs",
+        "line": 20,
+        "column": 29
+       }
+      }
+     ]
+    }
+   ],
+   "open": [],
+   "setAside": []
   }
  ],
  "ignored": [],
@@ -5621,6 +5898,76 @@
   },
   {
    "id": "FC012",
+   "detail": "Restricted API: System.Random.Random(). Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 212,
+    "column": 19
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.Random.Random(). Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 214,
+    "column": 43
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.Random.Random(). Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 215,
+    "column": 14
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 216,
+    "column": 67
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 221,
+    "column": 105
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Outside analyzed source: System.Collections.ObjectModel.Collection<int>.Collection(). Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 235,
+    "column": 19
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012U",
+   "detail": "Outside analyzed source: Domain.Dated.Dated(). Inspect the implementation or move the boundary to Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 239,
+    "column": 19
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
    "detail": "Mutable static or external declaration: Core.Order.counter. Pass values to Core and perform effects in Shell",
    "site": {
     "file": "fixtures/Core/Ownership.cs",
@@ -6026,6 +6373,16 @@
     "file": "fixtures/Domain/Clock.cs",
     "line": 14,
     "column": 23
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Domain/Clock.cs",
+    "line": 20,
+    "column": 29
    },
    "suppressed": false
   }

@@ -205,3 +205,36 @@ public static class K11 { public static readonly int X = K12.X + K12.Y; public s
 public static class K12 { public static readonly int X = K13.X + K13.Y; public static readonly int Y = K13.X + K13.Y; }
 public static class K13 { public static readonly int X = K14.X + K14.Y; public static readonly int Y = K14.X + K14.Y; }
 public static class K14 { public static readonly int X = 1; public static readonly int Y = 2; }
+
+// The compiler adds the call to a base constructor. No operation in the body shows it.
+public class Dice : Random
+{
+    [Pure] public Dice() { } // Violation restricted-operation@here
+}
+public class SeededDice : Random { public SeededDice() { } } // @dice-base
+public class ParameterlessDice : Random { }
+public class Stamped { public int Year; public Stamped() { Year = DateTime.UtcNow.Year; } } // @base-clock
+public class Receipt : Stamped
+{
+    [Pure] public Receipt() { } // Violation clock-read@base-clock base:Stamped
+}
+public class Numbered { public int Id; public Numbered() { Id = 1; } public Numbered(int id = 2) { Id = DateTime.UtcNow.Day; } }
+public class Tag : Attribute { public Tag() { } }
+public static class BaseCalls
+{
+    [Pure] public static object Library() => new SeededDice(); // Violation restricted-operation@dice-base new:SeededDice
+    [Pure] public static object NoConstructor() => new ParameterlessDice(); // Unverified gap FC012U
+    [Pure] public static object Framework() => new Tag(); // Verified
+}
+public class Invoice : Numbered
+{
+    [Pure] public Invoice() { } // Verified
+}
+public class Batch : System.Collections.ObjectModel.Collection<int>
+{
+    [Pure] public Batch() { } // Unverified FC012U
+}
+public class Shipped : Domain.Dated
+{
+    [Pure] public Shipped() { } // Violation clock-read@dated-in-domain base:Dated
+}

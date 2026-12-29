@@ -36,6 +36,31 @@ public static class ImplicitCalls
             .Select(v => (v.ToStringCall!, v.Exact ? "sealed-format" : "format"))
     };
 
+    /// <summary>
+    /// True when a constructor calls its base class and the source does not say so. The compiler gives this call no
+    /// operation, not even in the body of an explicit constructor. Target is null if several overloads could match.
+    /// </summary>
+    public static bool ImplicitBase(IMethodSymbol ctor, out IMethodSymbol? target)
+    {
+        target = null;
+        var type = ctor.ContainingType;
+        if (ctor is not { MethodKind: MethodKind.Constructor, IsExtern: false } || type is not { TypeKind: TypeKind.Class,
+            BaseType: { SpecialType: not SpecialType.System_Object, TypeKind: not TypeKind.Error } parent }) return false;
+        // A synthesized copy constructor calls the copy constructor of its base.
+        var copy = type.IsRecord && ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
+            SymbolEqualityComparer.Default.Equals(ctor.Parameters[0].Type, type);
+        foreach (var part in new[] { ctor, ctor.PartialImplementationPart, ctor.PartialDefinitionPart }.OfType<IMethodSymbol>())
+            foreach (var syntax in part.IsImplicitlyDeclared ? [] : part.DeclaringSyntaxReferences.Select(r => r.GetSyntax()))
+                if (syntax is ConstructorDeclarationSyntax { Initializer: not null } or
+                    TypeDeclarationSyntax { BaseList.Types: [PrimaryConstructorBaseTypeSyntax, ..] }) return false;
+        var candidates = parent.InstanceConstructors.Where(c => copy
+            ? c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, parent)
+            : c.Parameters.All(p => p.IsOptional || p.IsParams)).ToArray();
+        // An overload without parameters wins over one that needs default values.
+        target = candidates.FirstOrDefault(c => c.Parameters.IsEmpty) ?? (candidates.Length == 1 ? candidates[0] : null);
+        return true;
+    }
+
     static IEnumerable<(IMethodSymbol, string)> Deconstruct(DeconstructionInfo info)
     {
         if (info.Conversion?.MethodSymbol is { } conversion) yield return (conversion, "element-conversion");
