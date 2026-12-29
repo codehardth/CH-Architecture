@@ -20,7 +20,7 @@ SAME_CAUSE = {
     "S4056": r"string\.ToUpper\(\)",
     "S2245": r"System\.Random\.",
 }
-# Every other rule in the evidence, reviewed as reporting something ch-arch does not restrict.
+# Every other rule in the evidence, reviewed as not stating the cause of a labeled violation.
 OTHER_CAUSE = {
     "S121": "Missing braces",
     "S1451": "File header",
@@ -110,12 +110,12 @@ def study(evidence):
     levels = {}
     for name in ("default", "comprehensive", "all"):
         matched = pairs(native[name], ch)
-        near = [(n, c) for n in native[name] for c in ch if n[:2] == c[:2]]
+        lines = {(n[0], n[1]) for n in native[name]}
         # A rule about a restricted cause that ch-arch did not report there is a gap in ch-arch.
         alone = [n for n in native[name] if rule(n) in SAME_CAUSE and not any(n is m for m, _ in matched)]
         levels[name] = dict(
             issues=len(native[name]),
-            sameLine=len({tuple(c) for _, c in near}),
+            sameLine=sum((c[0], c[1]) in lines for c in ch),
             sameCause=len({tuple(c) for _, c in matched}),
             violations=len(detected(n for n, _ in matched) & violations),
             controls=len(detected(n for n, _ in matched) & controls),

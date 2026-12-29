@@ -10,13 +10,13 @@
 
 The code is the 109 labeled C# cases of [POC-01](../../fcis/poc-01/README.md) and [POC-06](../../fcis/poc-06/README.md), one file each in one Core project. The lab scans it seven times on a local server: three quality profiles without ch-arch, and four ways of adding ch-arch.
 
-A SonarQube finding counts for a violation only when its rule names the same cause on the same line. [match.py](match.py) lists each rule that was judged, with the text it must match. A new rule stops the comparison until someone reviews it. Messages from the .NET build that the scanner imports, such as CA2211, are counted separately because no SonarQube profile controls them. As in SQ01, a rule about a visible static field (S2223) is not counted as finding a read of that field. Both sources stay in the evidence.
+A SonarQube finding counts for a violation only when its rule names the same cause on the same line. [match.py](match.py) lists each rule that was judged, with the text it must match. A new rule stops the comparison until someone reviews it. Messages from the .NET build that the scanner imports, such as CA2211, are counted separately because no SonarQube profile controls them. As in SQ01, a rule about a visible static field (S2223) is not counted as finding a read of that field. SQ01 also matched S2223 to a visible static field that Core only declares. That case is a policy choice here, so it is not scored. Both sources stay in the evidence.
 
 ## What the results say
 
 - **The default profile found none of the violations.** SonarQube looks for bugs and code smells. Most Core rules are architecture choices that it does not have. With all 459 rules it found 10 violations. Eight of its 12 matched findings came from S6354, the clock rule. That rule is off in all three built-in profiles.
 - **This set cannot show a gap in ch-arch.** ch-arch already finds all 51 violations, so SonarQube cannot add one. SonarQube did report other problems, such as unnecessary imports and missing file headers. These are outside the ch-arch rules and are not scored.
-- **A shared line is weak evidence.** With all rules, 69 of 102 ch-arch findings share a line with a SonarQube finding, but only 12 share the cause.
+- **A shared line is weak evidence.** With all rules, 70 of 102 ch-arch findings share a line with a SonarQube finding, but only 12 share the cause.
 - **Importing kept SonarQube's own findings unchanged.** The SARIF report stored all 102. The finding in generated code lost its file and line and moved to the project.
 - **Use one route.** The analyzer package and the SARIF report together stored 101 findings twice.
 - **A blocking finding stops the SonarQube analysis** when the package is installed normally. The build fails and the scanner has no project to analyze. `-p:ChArchAdvisory=true` lowers the findings to information, so do this only when a separate `ch-arch` check still decides the pull request.

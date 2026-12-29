@@ -22,7 +22,7 @@ ch-arch blocked 49 of the 51 violations and sent 2 to review. On the 37 clean co
 |---|---:|---:|---:|---:|
 | Sonar way core | 2 | 11 | 2 of 102 | 2 |
 | Sonar way comprehensive | 119 | 11 | 17 of 102 | 2 |
-| all rules | 499 | 11 | 69 of 102 | 12 |
+| all rules | 499 | 11 | 70 of 102 | 12 |
 
 Rules with the same cause, all rules active: S106 (1), S1449 (1), S2245 (1), S4056 (1), S6354 (8).
 
