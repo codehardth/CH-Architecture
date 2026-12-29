@@ -2,7 +2,7 @@
 
 [Experiment](../README.md) · [Clients](../Clients.cs) · [Evidence](evidence.json)
 
-Verified 37 deployments on MongoDB 8.0.40. Pass 9, Block 25, Review 3. 14 controls. The live run judged 2848 documents the same as the server.
+Verified 40 deployments on MongoDB 8.0.40. Pass 9, Block 27, Review 4. 14 controls. The live run judged 3028 documents the same as the server.
 
 The last column is what a client saw after the snapshot, not a prediction. Each case expects exact findings and one exact outcome.
 
@@ -43,8 +43,11 @@ The last column is what a client saw after the snapshot, not a prediction. Each 
 | 33 | old version saves the whole document | Block | LostOnSave, SaveRejected | write rejected |
 | 34 | same save, version number rewritten | Block | LostOnSave | Currency lost |
 | 35 | new version saves an old document | Block | SaveRejected | write rejected |
-| 36 | old version keeps unknown fields | Pass | — | Currency kept |
-| 37 | old version updates one field | Pass | — | update accepted |
+| 36 | moderate rule and a whole save | Review | LegacyInvalid | Currency kept |
+| 37 | raised version meets a strict old reader | Block | UnknownField | read failed on an unknown field |
+| 38 | whole save beside a nested document | Block | NoValidator | Currency kept |
+| 39 | old version keeps unknown fields | Pass | — | Currency kept |
+| 40 | old version updates one field | Pass | — | update accepted |
 
 ## Checker controls
 
@@ -61,4 +64,4 @@ The last column is what a client saw after the snapshot, not a prediction. Each 
 - Validation switched off: Block
 - Stored order reversed: Pass
 - Empty collection: Pass
-- Driver and model agree on 21000 reads
+- Driver and model agree on 22644 reads

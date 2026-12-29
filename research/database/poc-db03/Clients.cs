@@ -110,7 +110,8 @@ public static class Clients
         {
             "int" => Number(shape, f, 3), "long" => (long)Number(shape, f, 3), "decimal" => new BsonDecimal128((decimal)Number(shape, f, 3)),
             "double" => f.Name == "SchemaVersion" ? (double)Number(shape, f, 3) : 3.5, "string" => "3",
-            "null" => BsonNull.Value, "bool" => true, "date" => new BsonDateTime(0), "objectId" => ObjectId.Empty, _ => throw new InvalidDataException(f.Type)
+            "null" => BsonNull.Value, "bool" => true, "date" => new BsonDateTime(0), "objectId" => ObjectId.Empty,
+            "object" => new BsonDocument(), "array" => new BsonArray(), "binData" => new BsonBinaryData([]), _ => throw new InvalidDataException(f.Type)
         })));
 
     private static int Number(Shape shape, Field field, int other) =>

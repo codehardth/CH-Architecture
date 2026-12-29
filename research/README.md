@@ -138,7 +138,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | Experiment | Question | Environment | Evidence |
 |---|---|---|---|
 | [POC-DB01 · Database access](database/poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](database/poc-db01/results/outcomes.md) |
-| [POC-DB03 · MongoDB document versions](database/poc-db03/README.md) | Do validators, stored documents and application versions agree? | .NET 10.0.405 + MongoDB 8.0.40 | [37 deployments](database/poc-db03/results/outcomes.md) |
+| [POC-DB03 · MongoDB document versions](database/poc-db03/README.md) | Do validators, stored documents and application versions agree? | .NET 10.0.405 + MongoDB 8.0.40 | [40 deployments](database/poc-db03/results/outcomes.md) |
 | [POC-DB05 · Cross-context ownership](database/poc-db05/README.md) | Can a permitted statement violate table ownership? | Phase 6 + SQLite | [Ten executions](database/poc-db05/ownership.py) |
 
 ## Messaging

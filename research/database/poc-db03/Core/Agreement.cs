@@ -148,6 +148,13 @@ public static class Agreement
 
     private static Finding[] Read(Declaration d, Shape shape) => d.Readers.SelectMany(r => Reading(r, shape)).ToArray();
 
+    // Other readers must also cope with what a whole save leaves behind.
+    private static Finding[] ReadSaved(Declaration d, Snapshot s) => d.Readers.Where(r => r.SavesWhole)
+        .SelectMany(r => r.Saves).Where(x => Stores(s, x.To)).SelectMany(x => Read(d, x.To)).ToArray();
+
+    private static bool Stores(Snapshot s, Shape shape) =>
+        s.Validator is not { Level: not "off", Action: not "warn", Schema: { } schema } || Accepts(schema, shape);
+
     private static Finding[] Sort(Finding[] findings) => findings.Distinct()
         .OrderBy(f => f.Code, StringComparer.Ordinal).ThenBy(f => f.Subject, StringComparer.Ordinal).ToArray();
 
@@ -159,7 +166,8 @@ public static class Agreement
         var violations = Sort([
             .. Validation(declared, actual),
             .. actual.Stored.SelectMany(x => Read(declared, x.Shape)).ToArray(),
-            .. declared.Writers.SelectMany(w => Read(declared, w.Shape)).ToArray()
+            .. declared.Writers.SelectMany(w => Read(declared, w.Shape)).ToArray(),
+            .. ReadSaved(declared, actual)
         ]);
         var reviews = Sort(Reviews(declared, actual));
         return new(violations.Length > 0 ? Verdict.Block : reviews.Length > 0 ? Verdict.Review : Verdict.Pass,

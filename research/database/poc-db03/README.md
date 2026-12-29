@@ -15,7 +15,7 @@ Three things have to agree: the shapes that active writers produce, the document
 
 Writers and readers are real classes mapped by the .NET driver. A writer's shape comes from serializing one object of its class, so the types follow the code. An optional field needs a second object with the field filled in. For a reader that saves whole documents, the driver loads and rewrites one document of each shape. The snapshot is grouped by an aggregation on the server. It returns field names, BSON types, document counts and the version number, and no other value.
 
-All 37 deployments on MongoDB 8.0.40 matched both the expected findings and the outcome of a real operation, with 9 passing, 25 blocked and 3 sent to review. Two independent comparisons back the rules. The server and the model judged 2,848 documents the same under `$jsonSchema`, and the driver agreed with every declared reader on the count listed in the [results](results/outcomes.md#checker-controls).
+All 40 deployments on MongoDB 8.0.40 matched both the expected findings and the outcome of a real operation, with 9 passing, 27 blocked and 4 sent to review. Two independent comparisons back the rules. The server and the model judged 3,028 documents the same under `$jsonSchema`, and the driver agreed with every declared reader on the count listed in the [results](results/outcomes.md#checker-controls).
 
 | Question | Findings |
 |---|---|
@@ -37,7 +37,7 @@ All 37 deployments on MongoDB 8.0.40 matched both the expected findings and the 
 - **`moderate` keeps old documents editable** and still checks inserts. It suits the period before a backfill ends, so old documents are reported for review.
 - **A writer with bypass rights ignores the validator.** The snapshot cannot see that privilege. It only sees the result afterwards.
 
-A safe order for this change was: make readers tolerate the new field, allow both shapes in the validator, deploy the new writer, backfill, then narrow the validator. The first two cases are the end and the middle of that path. During the middle, update old documents with `$set`, or raise their version number when saving them whole.
+A safe order for this change was: make readers tolerate the new field, allow both shapes in the validator, deploy the new writer, backfill, then narrow the validator. The first two cases are the end and the middle of that path. During the middle, update old documents with `$set`, or raise their version number when saving them whole once no strict old reader is left.
 
 ## Run it
 

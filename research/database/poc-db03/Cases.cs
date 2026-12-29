@@ -179,6 +179,17 @@ public static class Cases
             "LostOnSave:orders-1-ignore Currency in v2", "Currency lost", Save<Readers.V1Ignore>(o => (o.Customer, o.SchemaVersion) = ("Bob", 1)), SavedVersion: 1),
         new("new version saves an old document", [W1, W2], [Clients.V1Ignore, Saves(Clients.V2Default)], Validators.Both,
             [new Writers.V1(), new Writers.V2()], "SaveRejected:orders-2-default from v1", "write rejected", Save<Readers.V2Default>(o => o.Customer = "Bob")),
+        new("moderate rule and a whole save", [W2], [Saves(Clients.V2Default)], Validators.V2, [new Writers.V1(), new Writers.V2()],
+            "?LegacyInvalid:v1", "Currency kept", Save<Readers.V2Default>(o => o.Customer = "Bob"), "moderate"),
+        new("raised version meets a strict old reader", [W1], [Clients.V1Strict, Saves(Clients.V2Default)], Validators.Both, [new Writers.V1()],
+            "UnknownField:orders-1 Currency in v2", "read failed on an unknown field",
+            async orders =>
+            {
+                await Save<Readers.V2Default>(o => (o.Customer, o.SchemaVersion) = ("Bob", 2))(orders);
+                return await Read<Readers.V1Strict>(o => $"Total={o.Total}")(orders);
+            }, SavedVersion: 2),
+        new("whole save beside a nested document", [W2], [Saves(Clients.V1Keep)], null, [Raw(new Writers.V2(), d => d["Address"] = new BsonDocument("Zip", "10110"))],
+            "NoValidator:", "Currency kept", Save<Readers.V1Keep>(o => o.Customer = "Bob")),
         new("old version keeps unknown fields", [W2], [Saves(Clients.V1Keep), Clients.V2Default], Validators.Both, [new Writers.V2()],
             "", "Currency kept", Save<Readers.V1Keep>(o => o.Customer = "Bob")),
         new("old version updates one field", [W2], [Clients.V1Ignore, Clients.V2Default], Validators.Both, [new Writers.V2()],
