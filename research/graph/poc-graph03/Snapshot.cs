@@ -10,7 +10,11 @@ internal sealed record Snapshot(string Schema, string Sha256, Document Graph);
 
 internal static class Codec
 {
-    private const string Schema = "ch.architecture.graph/1";
+    static string Schema(Document graph) =>
+        graph.Nodes.Any(n => n.Kind is Kind.Contract or Kind.ExternalDto or Kind.Term or Kind.Command) ||
+        graph.Edges.Any(e => !Model.Legacy(e.From.Kind, e.Relation, e.To.Kind))
+            ? "ch.architecture.graph/2" : "ch.architecture.graph/1";
+
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -67,7 +71,7 @@ internal static class Codec
     {
         var graph = Normalize(input);
         var digest = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(graph, Options));
-        return new(Schema, Convert.ToHexStringLower(digest), graph);
+        return new(Schema(graph), Convert.ToHexStringLower(digest), graph);
     }
 
     public static Snapshot Join(Snapshot left, Snapshot right)
@@ -83,8 +87,8 @@ internal static class Codec
     public static Snapshot Load(string text)
     {
         var saved = Read<Snapshot>(text);
-        if (saved.Schema != Schema) throw new InvalidDataException("Unsupported schema");
         var expected = Pack(saved.Graph);
+        if (saved.Schema != expected.Schema) throw new InvalidDataException("Unsupported schema");
         if (saved.Sha256 != expected.Sha256 || !saved.Graph.Nodes.SequenceEqual(expected.Graph.Nodes) ||
             !saved.Graph.Edges.SequenceEqual(expected.Graph.Edges))
             throw new InvalidDataException("Snapshot changed or not canonical");

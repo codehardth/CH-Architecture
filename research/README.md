@@ -79,6 +79,10 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | Experiment | Question | Environment | Evidence |
 |---|---|---|---|
 | [POC-DDD01 · Bounded contexts](ddd/poc-ddd01/README.md) | Can a context span projects or share an assembly? | 10.0.1xx + Python 3.12 | [13 synthetic assignments](ddd/poc-ddd01/results/evidence.json) |
+| [POC-DDD02 · Dependency](ddd/poc-ddd02/README.md) | Which imports, helpers and storage routes bypass a reviewed contract? | 10.0.1xx + Python 3.12 | [Nine controls](ddd/poc-ddd03/results/evidence.json) |
+| [POC-DDD03 · Context mapping](ddd/poc-ddd03/README.md) | How does moving a contract or consumer change the candidate map? | Same Phase 6 run | [Six controls and a source survey](ddd/poc-ddd03/results/observations.md) |
+| [POC-DDD04 · Ubiquitous language](ddd/poc-ddd04/README.md) | Which meanings disagree with a scoped glossary? | Same Phase 6 run | [Eight identifiers](ddd/poc-ddd04/Names.cs) |
+| [POC-DDD05 · Anti-corruption layer](ddd/poc-ddd05/README.md) | Where do raw vendor values enter the model? | Same Phase 6 run | [Six controls](ddd/poc-ddd03/results/evidence.json) |
 | [POC-DDD06 · Aggregate roots](ddd/poc-ddd06/README.md) | What distinguishes a root from an identified child? | Same discovery run | [4 lifecycle cases](ddd/poc-ddd06/results/evidence.json) |
 | [POC-DDD06A · Root conventions](ddd/poc-ddd06a/README.md) | Can a marker find roots without Id? | 10.0.1xx | [Zero-configuration cases](ddd/poc-ddd01/phase1.py) |
 | [POC-DDD06B · Custom markers](ddd/poc-ddd06b/README.md) | When is a root explicitly declared? | Same discovery run | [YAML example](ddd/poc-ddd06b/fixtures/architecture.yaml) |
@@ -125,6 +129,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | Experiment | Question | Environment | Evidence |
 |---|---|---|---|
 | [POC-DB01 · Database access](database/poc-db01/README.md) | Can Core and Shell avoid direct database dependencies? | 11.0.101 + Node 24 | [48 probes](database/poc-db01/results/outcomes.md) |
+| [POC-DB05 · Cross-context ownership](database/poc-db05/README.md) | Can a permitted statement violate table ownership? | Phase 6 + SQLite | [Ten executions](database/poc-db05/ownership.py) |
 
 ## Messaging
 
