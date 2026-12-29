@@ -38,7 +38,7 @@ Upload artifacts in a separate CI step that also runs after a failure, for examp
 |---|---|
 | Pass, Block, Review, Check failed | Each repository counts once, under the result that needs attention first |
 | Check findings | Occurrences found by full scans, using `count` in summarized reports. Policies that cover the same code can count a finding twice |
-| PR additions | New findings from `gate.total.added`. A policy change alone can need review without any addition |
+| PR additions | New findings from `gate.total.added`. A policy change or [guardrail warning](agents.md#guarded-pr-comparison) can require review even with zero additions |
 | Dash | No completed report of that kind. Partial results of a failed check appear only in the details |
 
 A pull request that passes can still have existing findings. See `Head` and the number of existing findings in the details. The team and each repository use the same order: `check-failed` (2), `block` (1), `review` (3), then `pass` (0).
@@ -66,9 +66,9 @@ Or open `accuracy-demo.html` from the **product-self-check** artifact. Filter by
 
 To include the same panel below the repository list, copy the `accuracy` array into the existing `ch.architecture.team/1` manifest alongside `reports`. The repository verdict, counts and filters stay independent. Team input still requires at least one report. Omitting the array preserves the previous output.
 
-### Preview 1 and the preview 2 candidate
+### Preview 1 and the Preview 2 candidate
 
-The [second manifest](../tests/product/preview2.json) compares both versions on public controls. Both were built from source for this run, Preview 1 from its tag.
+The [Preview 2 publication](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) is separate from this earlier source comparison. The [second manifest](../tests/product/preview2.json) compares both versions on public controls. Both were built from source for this run, Preview 1 from its tag.
 
 | Controls | Policy | Preview 1 exact | Candidate exact | Preview 1 missed blocks | Candidate missed blocks |
 |---|---|---|---|---|---|

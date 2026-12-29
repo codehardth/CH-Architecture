@@ -20,12 +20,19 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 | `SPEC006` | Remove duplicate entities, generators, projects or allowed targets |
 | `SPEC007` | Check the full name and case of the entity in Pragmatic. A name that matches no supported type needs review |
 | `SPEC008` | A [temporary exception](policy-reference.md#time-limited-exceptions) expired. Remove it or review the reason and expiry again. Dates use UTC. |
-| `CLI001` | Check option names and order with `ch-arch --help`. For example, baseline supports only text and JSON |
+| `CLI001` | Check option names and order with `ch-arch --help`. `baseline create` and `update` accept text and JSON. `baseline diff` also accepts `--format llm` |
 | `CLI003` | Read the MSBuild message, and check file access, the target framework and version conflicts during init |
 | `CLI004` | Check that the baseline exists for diff or update, use a new file name for create, and check that the policy, project and rules match those it was created with |
 | `GATE001` | Check that Git works, the full history is available and both commits are given as full SHAs |
 | `GATE002` | Check that both commits have a policy at the same path with the same profile. When introducing a policy, use `check` in the first pull request |
 | `GATE003` | Review the policy diff, including comments and line endings. A changed rule can hide findings or report old ones as added. See [how to read a gate result](ci-cd.md#pull-request-gate) |
+| `GATE004` | Inspect the protected path, deletion, rename or Git mode change. Ask the owner to review the diff before merging |
+| `GATE005` | Inspect the changed C# file for suppressions, ambiguous encoding or size limits. [Guardrails](agents.md#guarded-pr-comparison) can flag a comment too |
+| `DISC001` | Check the Release build, target framework and discovery evidence for the selected project |
+| `DISC002` | Check that the policy targets this project, the type name matches and the candidate is selectable. Resolve marker and ownership conflicts |
+| `DISC003` | Review the latest YAML and repeat the preview. Only approve the current digest if the diff is safe |
+| `ADOPT001` | Check the selected policy, analyzer and initial scan. Retry with stable inputs and inspect the underlying diagnostics |
+| `ADOPT002` | Check that the baseline path is new, setup is complete and the preview still matches. Review the latest preview and any failed verification scan |
 | `DASH001` | The [team manifest](dashboard.md#contract) is unreadable or contradicts itself. Fix it first, because no dashboard is written |
 | `DASH002` | One report is missing, damaged or from another revision. The message names the reason. Generate that report again or correct its manifest entry |
 

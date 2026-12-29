@@ -50,7 +50,7 @@ ch-arch baseline diff [--policy path/to/policy.yaml] [--baseline path.json] [--f
 | `--project` | Required for `discover` and `adopt`. Selects the project for `init --template fcis`, especially in a repository with several Cores |
 | `--solution` | Required after `init --template solution` |
 | `--policy` | Selects one YAML file instead of `architecture.yaml`. Policies are never merged. Works with solution init, discover, adopt, validate, check, gate and baseline |
-| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF. Discovery and adoption also support HTML. Dashboard defaults to HTML and also accepts JSON |
+| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF. Discovery and adoption also support HTML. Dashboard defaults to HTML and also accepts JSON. Use `llm` with check, baseline diff or gate |
 | `--input` | Required for dashboard. The JSON file that [lists the repositories and their reports](dashboard.md) |
 | `--base` | Required for gate. The full SHA of a commit on the target branch. The tool finds the merge base |
 | `--head` | The full SHA of the commit to check with gate. HEAD by default |
@@ -68,7 +68,7 @@ Write paths from the repository root with `/`. Avoid symlinks, absolute paths an
 | `validate` | Valid file | — | Invalid or unreadable | — |
 | `check`, team dashboard | pass | block | check-failed | review |
 | Standalone accuracy dashboard | rendered | — | invalid input | — |
-| `gate` | No additions and the same policy | New blocking findings | Cannot compare | New warnings to review, or a changed policy without a block |
+| `gate` | No additions, policy change or guardrail warnings | New blocking findings | Cannot compare | New warnings, changed policy or guardrail warnings without a block |
 | `baseline create` | Created | — | Cannot create | — |
 | `baseline diff` | No additions | Additions | Cannot compare | — |
 | `baseline update` | Updated | Additions that are not accepted | Cannot update | — |
@@ -98,4 +98,4 @@ Set `BASE_SHA` to the full target commit ID. Run each command separately to pres
 
 Open the file offline. Search by path, rule or message, narrow by severity and select a location to link to that entry within this copy of the report. Project references link to the corresponding solution members. **Download JSON** saves the same scan without rebuilding. With JavaScript disabled, all entries remain readable.
 
-For `gate`, the diagnostics list covers additions and policy changes. See Comparison for the status of each snapshot. A passing gate can have a blocked head if those findings already existed. A `validate` report covers configuration only. Summarized entries show the first location and occurrence count. Review paths and messages before sharing the file.
+For `gate`, the diagnostics list covers additions, policy changes and optional [guardrail warnings](agents.md#guarded-pr-comparison). See Comparison for the status of each snapshot. A passing gate can have a blocked head if those findings already existed. A `validate` report covers configuration only. Summarized entries show the first location and occurrence count. Review paths and messages before sharing the file.

@@ -1,6 +1,6 @@
 # เริ่มใช้ CH.Architecture กับโปรเจกต์เดิม
 
-[English](adoption.md) · [คำสั่ง CLI](cli-reference.th.md) · [ตัวอย่างทดสอบ](../tests/product/adoption.py)
+[English](adoption.md) · [ตัวอย่างเทียบสอง policy](use-cases.md#stock) · [คำสั่ง CLI](cli-reference.th.md) · [ตัวอย่างทดสอบ](../tests/product/adoption.py)
 
 รันจาก root ของ repo ที่เชื่อถือได้ รองรับโปรเจกต์ C# แบบ SDK ที่มี target framework เดียว หากติดตั้งเป็น local tool ให้ใช้ `dotnet tool run ch-arch` แทน `ch-arch`
 

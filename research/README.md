@@ -17,6 +17,8 @@
 
 ดู [ลำดับงานวิจัย](../ROADMAP.md#research-sequence) สำหรับหัวข้อที่วางแผนไว้ รวมถึง [IAM](../ROADMAP.md#identity-and-access-management-track) และ [Discovery](../ROADMAP.md#architecture-discovery-track) หากต้องการนำ CLI ไปใช้กับโปรเจกต์ของทีม ให้เริ่มที่ [คู่มือใช้งาน](../docs/getting-started.th.md)
 
+สำหรับ [Preview 2](../docs/capability-matrix.md) ใช้ [discover](../docs/discovery.th.md) ตรวจ Entity และ [adopt](../docs/adoption.th.md) เทียบผลจากการเลือก Entity ในโปรเจกต์เดียว การหา Bounded Context ข้ามโปรเจกต์ การทดลอง `[Pure]` และการตรวจสิทธิ์ขณะรันมีวิธีทดสอบแยกด้านล่าง
+
 ## เลือกงานวิจัยจากปัญหา
 
 | ถ้าทีมพบว่า… | เริ่มจาก | สิ่งที่ตรวจเทียบ |
@@ -30,8 +32,25 @@
 | คิวเป็น durable แล้วรู้ได้ไหมว่าแอปบันทึก inbox ด้วย | [DISC05](discovery/poc-disc05/README.md) | เทียบ handler และโหมดประมวลผลกับ RabbitMQ และแถวใน PostgreSQL |
 | กฎทับกันหรือข้อยกเว้นติดไปกับ handler ตัวใหม่ | [DISC06](discovery/poc-disc06/README.md) | ดูขอบเขตกฎที่ตรงกัน ผลก่อนยกเว้น และวันหมดอายุของแต่ละรายการ |
 | แก้ policy แล้วผลตรวจที่เคยพบหายไป | [AI01](ai/poc-ai01/README.md) | ข้อกำหนดเดิมกับการเปลี่ยนแปลงที่ต้องรีวิว |
+| ระบบยอมให้เข้าถึงข้อมูลของผู้อื่น | [IAM05](iam/poc-iam05/README.md) · [IAM06](iam/poc-iam06/README.md) | เจ้าของทรัพยากรและการแยกข้อมูลผู้เช่า |
+| Agent แก้จนผ่านแต่พฤติกรรมเปลี่ยน | [AI03](ai/poc-ai03/README.md) · [AI05](ai/poc-ai05/README.md) | ผลตรวจสถาปัตยกรรมเทียบกับเทสต์แยกและการเปลี่ยนไฟล์ควบคุม |
+| ทีมไม่แน่ใจว่าขอบเขตโดเมนเปลี่ยนไปอย่างไร | [GRAPH05](graph/poc-graph05/README.md) · [DDD03A](ddd/poc-ddd03a/README.md) | สิ่งที่ต่างกันระหว่าง snapshot และข้อเสนอการแบ่ง Context |
 
 ผลที่บันทึกไว้ครอบคลุมชุดทดลองของแต่ละ POC เท่านั้น ดู [สิ่งที่ติดตั้งใช้ได้ใน Product](../README.md#capabilities) และ [งานถัดไป](../ROADMAP.md#research-sequence) แยกกัน
+
+### อ่านผล DDD และกราฟใน Phase 7
+
+```mermaid
+flowchart TD
+    Graph["กราฟจากโค้ด"] --> Cache["GRAPH04 · วิเคราะห์ส่วนที่เปลี่ยน"]
+    Graph --> Diff["GRAPH05 · เปรียบเทียบ snapshot"]
+    Graph --> Cost["GRAPH06 · วัดเวลาและหน่วยความจำ"]
+    Graph --> Context["DDD03A · เสนอการแบ่ง Context"]
+    Context --> Evaluation["DDD16A · เทียบกับข้อมูลอ้างอิง"]
+    Labels["คำตอบจากผู้ตรวจอิสระ"] --> Evaluation
+```
+
+ดู [ผลเปรียบเทียบและข้อจำกัด](ddd/poc-ddd03a/results/observations.md) ก่อนนำ Context Map ไปใช้ ข้อมูลจากโครงสร้างโฟลเดอร์ใช้เปรียบเทียบเชิงโครงสร้างได้ ส่วนความถูกต้องทางธุรกิจต้องมีผู้ตรวจยืนยัน
 
 ## วิธีรัน
 

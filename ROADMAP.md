@@ -15,7 +15,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) �
 | ID | Priority | Deliverable | Status |
 |---|---|---|---|
 | DEV-01 | Critical | Separate the pure policy Core, CLI shell and analyzer packaging. Build without POC sources. | Implemented for FCIS |
-| DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | [Internal Preview 1 published](https://github.com/codehardth/CH-Architecture/actions/runs/52493775715) · CLI and analyzer on GitHub Packages |
+| DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | [Internal Preview 2 published](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) · CLI and analyzer on GitHub Packages |
 | DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | [Purity and project references](docs/policy-reference.md#policy-selection) for one Core |
 | DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | [Schema v1](src/product/schemas/architecture.v1.schema.json), [VS Code and CLI validation](docs/policy-reference.md#editor-and-validation) |
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | [Direct references and cycles](docs/policy-reference.md#solution-dependencies) in .sln and .slnx |
@@ -45,7 +45,7 @@ The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC
 | ID | Priority | Deliverable | Acceptance criteria |
 |---|---|---|---|
 | DEV-17 | Critical | [AI coding agent integration and guardrails](docs/agents.md) | A · bounded deterministic LLM output. B · baseline additions and PR comparisons. C · protected files and suppression review. D · local hooks and at most three repair attempts. E · [packaged regression and workflow tests](tests/product/agent.py). |
-| DEV-18 | Critical | [Research integration and real-world validation](#dev-18-research-integration-and-real-world-validation) | Planned · integrate DDD discovery evidence, compare policies and validate the packaged experience in two pilot repositories. |
+| DEV-18 | Critical | [Research integration and real-world validation](#dev-18-research-integration-and-real-world-validation) | DEV-18A–E shipped in [Preview 2](https://github.com/codehardth/CH-Architecture/releases/tag/v0.1.0-preview.2). The two-repository pilot and independent labels are still open. |
 | DEV-19 | High | Performance and incremental analysis | Use pilot timings to select bottlenecks. Compare cold and warm scans on one runner. Require parity with full scans after source, policy, reference and toolchain changes. |
 | DEV-20 | High | Architecture Graph Explorer | Read-only navigation from project dependencies and calls to effect evidence. Show unresolved edges and coverage. Validate graph contracts before adoption. |
 | DEV-21 | High | DDD boundary enforcement | Validate ownership and cross-aggregate writes on reviewed cases before enabling opt-in rules. Keep uncertain ownership visible and Strict defaults intact. |
@@ -53,7 +53,7 @@ The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC
 
 ### DEV-18 research integration and real-world validation
 
-**Planned for the next internal preview.** Compare the installed CLI and analyzer with the [Preview 1 release](https://github.com/codehardth/CH-Architecture/releases/tag/v0.1.0-preview.1). Use research results to select regression cases. Measure the shipping packages independently.
+**Shipped in Preview 2. The pilot is open.** Compare the installed CLI and analyzer with the [Preview 1 release](https://github.com/codehardth/CH-Architecture/releases/tag/v0.1.0-preview.1). Use research results to select regression cases. Measure the shipping packages independently.
 
 | Work | Research inputs | Acceptance criteria |
 |---|---|---|

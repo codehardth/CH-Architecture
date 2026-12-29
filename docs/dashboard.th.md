@@ -38,7 +38,7 @@ ch-arch dashboard --input team.json --format json > dashboard.json
 |---|---|
 | Pass, Block, Review, Check failed | นับ repository ครั้งเดียวตามผลที่ต้องจัดการก่อน |
 | Check findings | จำนวนครั้งที่ตรวจพบจากการสแกนเต็ม นับตาม `count` ในรายงานที่ย่อแล้ว ถ้าหลาย policy ตรวจโค้ดส่วนเดียวกัน ผลอาจซ้ำกัน |
-| PR additions | จำนวนปัญหาใหม่จาก `gate.total.added` การเปลี่ยน policy เพียงอย่างเดียวอาจต้องรีวิวแม้ไม่มีปัญหาเพิ่ม |
+| PR additions | จำนวนปัญหาใหม่จาก `gate.total.added` การเปลี่ยน policy หรือ [คำเตือนจาก guardrails](ci-cd.th.md#guardrails) อาจทำให้ต้องรีวิวแม้ไม่มีปัญหาเพิ่ม |
 | เครื่องหมายขีด | ไม่มีรายงานประเภทนั้นที่ตรวจเสร็จ ผลบางส่วนจากการตรวจที่ล้มเหลวจะแสดงในรายละเอียดเท่านั้น |
 
 PR ที่ผ่านอาจยังมีปัญหาเดิม ดู `Head` และจำนวนปัญหาเดิมในรายละเอียด สถานะรวมของทีมและของแต่ละ repo ใช้ลำดับเดียวกัน เริ่มจาก `check-failed` (2) ตามด้วย `block` (1), `review` (3) และ `pass` (0)
@@ -65,7 +65,9 @@ ch-arch dashboard --input tests/product/accuracy.json --format json > results.js
 
 [ไฟล์ตัวอย่าง](../tests/product/accuracy.json) ใช้ผลเดิมจาก [POC-14H](../research/fcis/poc-14h/README.md#public-regression) จำนวน 40 เคสต่อ policy และ[ผลรวมจาก Domain ใน Phase 1](../research/fcis/poc-14e/README.md#real-domain-replay) โดยแยกเป็นคนละชุด ผล Domain มีเฉพาะจำนวนจุดที่ยังสรุปไม่ได้ เวลา และหน่วยความจำ จึงยังสรุปความแม่นยำของโครงการจริงไม่ได้ การเปิดรายงานนี้ไม่สั่งสแกนซ้ำ
 
-### เทียบ Preview 1 กับรุ่นถัดไป
+### เทียบ Preview 1 กับโค้ดก่อนเผยแพร่ Preview 2
+
+[Preview 2 เผยแพร่แล้ว](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) ตัวเลขด้านล่างมาจากการทดสอบก่อนออกรุ่น
 
 [ไฟล์เทียบสองรุ่น](../tests/product/preview2.json) วัดจากโค้ดตัวอย่างสาธารณะ ทั้งสองรุ่น build จาก source โดย Preview 1 ใช้ tag ของรุ่นนั้น ภายใต้ Strict ทั้งสองรุ่นให้ผลตรงทุกเคส ภายใต้ Pragmatic ชุดการเขียนค่าใน entity ตรงเพิ่มจาก 25 เป็น 34 จาก 34 เคส และจุดที่ควรบล็อกแต่พลาดลดจาก 2 เหลือ 0 จาก 24 เคส
 
