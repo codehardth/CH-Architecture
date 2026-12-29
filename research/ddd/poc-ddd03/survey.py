@@ -36,12 +36,12 @@ def site(row):
     return row['file'], f"L{row['line']}:{row.get('column', 1)}"
 
 
-def project(data, scope):
+def project(data, scope, resolve=None):
     trial = Trial(scope)
     seeds = defaultdict(Counter)
     assignment = {}
     for row in data['types']:
-        ctx, layer = seed(row['ns'])
+        ctx, layer = seed(row['ns']) if resolve is None else resolve(row)
         if ctx:
             seeds[ctx][layer] += 1
             assignment[row['name']] = (ctx, layer)

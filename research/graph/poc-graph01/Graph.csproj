@@ -4,7 +4,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="*.cs;../poc-graph03/Snapshot.cs" />
+    <Compile Include="*.cs;../poc-graph03/Snapshot.cs;../poc-graph06/Profile.cs" />
     <ProjectReference Include="Core/ArchitectureGraph.Core.csproj" />
   </ItemGroup>
 </Project>

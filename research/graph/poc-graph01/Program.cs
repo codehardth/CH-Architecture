@@ -6,6 +6,8 @@ try
 {
     object output = args switch
     {
+        ["profile", var file, var queries, var samples] => Profile.Measure(file,
+            Codec.Read<Query[]>(File.ReadAllText(queries)), int.Parse(samples)),
         ["pack", var file] => Codec.Pack(Codec.Read<Document>(File.ReadAllText(file))),
         ["unpack", var file] => Codec.Load(File.ReadAllText(file)).Graph,
         ["join", var a, var b] => Codec.Join(Codec.Load(File.ReadAllText(a)), Codec.Load(File.ReadAllText(b))),
@@ -13,7 +15,7 @@ try
             Codec.Read<Query[]>(File.ReadAllText(queries))),
         ["import", var provider, var file, var dataset, var revision] =>
             Codec.Pack(Imports.Read(provider, File.ReadAllBytes(file), dataset, revision)),
-        _ => throw new ArgumentException("pack INPUT | unpack SNAPSHOT | join LEFT RIGHT | query SNAPSHOT QUERIES | import 14o|ddd FILE DATASET REVISION")
+        _ => throw new ArgumentException("profile SNAPSHOT QUERIES SAMPLES | pack INPUT | unpack SNAPSHOT | join LEFT RIGHT | query SNAPSHOT QUERIES | import 14o|ddd FILE DATASET REVISION")
     };
     Console.WriteLine(Codec.Write(output));
     return 0;
@@ -39,9 +41,10 @@ internal static class QueryRunner
         return new(relation, reverse, repeat);
     }
 
-    public static object Execute(Snapshot snapshot, Query[] queries)
+    public static object Execute(Snapshot snapshot, Query[] queries) => Prepare(snapshot)(queries);
+
+    public static Func<Query[], Output> Prepare(Snapshot snapshot)
     {
-        if (queries.Length == 0) throw new InvalidDataException("No queries");
         var data = snapshot.Graph;
         var nodes = data.Nodes.Select((node, i) => (node, i)).ToDictionary(x => x.node, x => x.i);
         var outgoing = data.Nodes.Select(_ => new List<Arc>()).ToArray();
@@ -55,21 +58,23 @@ internal static class QueryRunner
         }
         var index = new ArchitectureGraph.Index(outgoing.Select(x => x.ToImmutableArray()).ToImmutableArray(),
             incoming.Select(x => x.ToImmutableArray()).ToImmutableArray());
-        var results = queries.Select(q =>
+        return queries =>
         {
-            if (q is null || !nodes.TryGetValue(q.Start, out var start) ||
-                q.Pattern.Length is < 1 or > 64 || q.MaxDepth is < 1 or > 128)
-                throw new InvalidDataException("Unknown start or invalid query bounds");
-            var search = Traversal.Find(index, start, q.Pattern.Select(Parse).ToImmutableArray(), q.MaxDepth);
-            return new
+            if (queries.Length == 0) throw new InvalidDataException("No queries");
+            var results = queries.Select(q =>
             {
-                query = q, search.Truncated,
-                matches = search.Matches.Select(m => new
-                {
-                    end = data.Nodes[m.End], m.Review, path = m.Edges.Select(i => data.Edges[i])
-                })
-            };
-        }).ToArray();
-        return new { snapshot.Sha256, data.Dataset, data.Revision, data.Complete, results };
+                if (q is null || !nodes.TryGetValue(q.Start, out var start) ||
+                    q.Pattern.Length is < 1 or > 64 || q.MaxDepth is < 1 or > 128)
+                    throw new InvalidDataException("Unknown start or invalid query bounds");
+                var search = Traversal.Find(index, start, q.Pattern.Select(Parse).ToImmutableArray(), q.MaxDepth);
+                return new Row(q, search.Truncated, search.Matches.Select(m => new Result(data.Nodes[m.End],
+                    m.Review, m.Edges.Select(i => data.Edges[i]).ToArray())).ToArray());
+            }).ToArray();
+            return new Output(snapshot.Sha256, data.Dataset, data.Revision, data.Complete, results);
+        };
     }
+
+    internal sealed record Result(Node End, bool Review, Edge[] Path);
+    internal sealed record Row(Query Query, bool Truncated, Result[] Matches);
+    internal sealed record Output(string Sha256, string Dataset, string Revision, bool Complete, Row[] Results);
 }

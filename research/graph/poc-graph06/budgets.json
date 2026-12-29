@@ -1,0 +1,12 @@
+{
+  "runner": "linux-x64",
+  "sdkBand": "10.0.1xx",
+  "coldProcesses": 3,
+  "warmSamples": 101,
+  "maxUpdateMs": 60000,
+  "maxColdMs": 120000,
+  "maxReloadMs": 60000,
+  "maxWarmP99Ms": 500,
+  "maxPeakMiB": 1024,
+  "denseSizes": [32, 128, 256]
+}

@@ -12,21 +12,21 @@ public static class Traversal
 {
     private sealed record State(int Node, int Position, bool Review, ImmutableArray<int> Path);
 
+    private static long Key(int node, int position, bool review, int length) =>
+        ((long)node * (length + 1) + position) * 2 + (review ? 1 : 0);
+
     // BFS over (vertex, pattern position, evidence class). A '+' consumes at least one
     // edge and branches to both the next token and another occurrence of this token.
     public static Search Find(Index graph, int start, ImmutableArray<Step> pattern, int maxDepth)
     {
         var pending = ImmutableQueue<State>.Empty.Enqueue(new(start, 0, false, []));
-        var seen = ImmutableHashSet<long>.Empty;
+        var seen = ImmutableHashSet<long>.Empty.Add(Key(start, 0, false, pattern.Length));
         var matches = ImmutableList<Match>.Empty;
         var cut = false;
         while (!pending.IsEmpty)
         {
             var state = pending.Peek();
             pending = pending.Dequeue();
-            long key = ((long)state.Node * (pattern.Length + 1) + state.Position) * 2 + (state.Review ? 1 : 0);
-            if (seen.Contains(key)) continue;
-            seen = seen.Add(key);
             if (state.Path.Length > maxDepth)
             {
                 cut = true;
@@ -43,9 +43,20 @@ public static class Traversal
             {
                 if (arc.Relation != step.Relation) continue;
                 var review = state.Review || arc.Status is Confidence.Inferred or Confidence.Unresolved;
-                var next = new State(arc.Target, state.Position + 1, review, state.Path.Add(arc.Edge));
-                pending = pending.Enqueue(next);
-                if (step.Repeat) pending = pending.Enqueue(next with { Position = state.Position });
+                // First enqueue already fixes the shortest witness. Avoid allocating duplicate paths
+                // for convergent edges in dense cycles, retaining advance-before-repeat order.
+                var end = Key(arc.Target, state.Position + 1, review, pattern.Length);
+                if (!seen.Contains(end))
+                {
+                    seen = seen.Add(end);
+                    pending = pending.Enqueue(new(arc.Target, state.Position + 1, review, state.Path.Add(arc.Edge)));
+                }
+                var repeat = Key(arc.Target, state.Position, review, pattern.Length);
+                if (step.Repeat && !seen.Contains(repeat))
+                {
+                    seen = seen.Add(repeat);
+                    pending = pending.Enqueue(new(arc.Target, state.Position, review, state.Path.Add(arc.Edge)));
+                }
             }
         }
         return new(cut, matches.ToImmutableArray());

@@ -1,0 +1,200 @@
+{
+  "runner": "Linux x64, .NET SDK 10.0.116",
+  "denseBefore": [
+    {
+      "sdk": "10.0.116",
+      "complete": true,
+      "nodes": 32,
+      "edges": 992,
+      "reloadMs": 250.0186,
+      "indexMs": 14.2646,
+      "batch": 1,
+      "samples": 101,
+      "p50Ms": 1.7673,
+      "p95Ms": 22.3058,
+      "p99Ms": 34.2899,
+      "matches": 32,
+      "coldMs": 1060.9655,
+      "slowestColdMs": 2038.0353,
+      "peakMiB": 64.4727,
+      "snapshotBytes": 252639,
+      "withinBudget": true
+    },
+    {
+      "sdk": "10.0.116",
+      "complete": true,
+      "nodes": 128,
+      "edges": 16256,
+      "reloadMs": 2770.455,
+      "indexMs": 164.8881,
+      "batch": 1,
+      "samples": 101,
+      "p50Ms": 32.9497,
+      "p95Ms": 137.6205,
+      "p99Ms": 205.7033,
+      "matches": 128,
+      "coldMs": 7676.0577,
+      "slowestColdMs": 9548.024,
+      "peakMiB": 158.2227,
+      "snapshotBytes": 4145292,
+      "withinBudget": true
+    },
+    {
+      "sdk": "10.0.116",
+      "complete": true,
+      "nodes": 256,
+      "edges": 65280,
+      "reloadMs": 7180.2419,
+      "indexMs": 196.302,
+      "batch": 1,
+      "samples": 101,
+      "p50Ms": 206.9284,
+      "p95Ms": 804.6749,
+      "p99Ms": 1655.458,
+      "matches": 256,
+      "coldMs": 10096.5873,
+      "slowestColdMs": 10331.1666,
+      "peakMiB": 379.0117,
+      "snapshotBytes": 16744204,
+      "withinBudget": false
+    }
+  ],
+  "denseAfter": [
+    {
+      "sdk": "10.0.116",
+      "complete": true,
+      "nodes": 32,
+      "edges": 992,
+      "reloadMs": 1153.1217,
+      "indexMs": 58.3314,
+      "batch": 1,
+      "samples": 101,
+      "p50Ms": 1.1869,
+      "p95Ms": 19.7078,
+      "p99Ms": 152.3081,
+      "matches": 32,
+      "coldMs": 1523.9943,
+      "slowestColdMs": 2265.5412,
+      "peakMiB": 63.5234,
+      "snapshotBytes": 252639,
+      "withinBudget": true
+    },
+    {
+      "sdk": "10.0.116",
+      "complete": true,
+      "nodes": 128,
+      "edges": 16256,
+      "reloadMs": 3123.8186,
+      "indexMs": 40.3441,
+      "batch": 1,
+      "samples": 101,
+      "p50Ms": 12.9406,
+      "p95Ms": 56.7796,
+      "p99Ms": 99.9591,
+      "matches": 128,
+      "coldMs": 5081.3512,
+      "slowestColdMs": 6802.0785,
+      "peakMiB": 142.0273,
+      "snapshotBytes": 4145292,
+      "withinBudget": true
+    },
+    {
+      "sdk": "10.0.116",
+      "complete": true,
+      "nodes": 256,
+      "edges": 65280,
+      "reloadMs": 33777.7875,
+      "indexMs": 755.9533,
+      "batch": 1,
+      "samples": 101,
+      "p50Ms": 27.2212,
+      "p95Ms": 204.0807,
+      "p99Ms": 412.0998,
+      "matches": 256,
+      "coldMs": 20491.2371,
+      "slowestColdMs": 29085.075,
+      "peakMiB": 343.6797,
+      "snapshotBytes": 16744204,
+      "withinBudget": true
+    }
+  ],
+  "incremental": {
+    "samples": [
+      {
+        "name": "noop",
+        "ms": 341.5,
+        "cleanMs": 2684.64,
+        "rebuilt": 0
+      },
+      {
+        "name": "rename",
+        "ms": 2820.98,
+        "cleanMs": 3352.81,
+        "rebuilt": 1
+      },
+      {
+        "name": "type-rename",
+        "ms": 1531.23,
+        "cleanMs": 2297.29,
+        "rebuilt": 2
+      },
+      {
+        "name": "signature",
+        "ms": 978.37,
+        "cleanMs": 2226.51,
+        "rebuilt": 1
+      },
+      {
+        "name": "lost-ref",
+        "ms": 1198.12,
+        "cleanMs": 4319.36,
+        "rebuilt": 1
+      },
+      {
+        "name": "generated",
+        "ms": 3642.57,
+        "cleanMs": 4900.45,
+        "rebuilt": 2
+      },
+      {
+        "name": "generator-change",
+        "ms": 6227.74,
+        "cleanMs": 3259.45,
+        "rebuilt": 2
+      },
+      {
+        "name": "deleted",
+        "ms": 2771.42,
+        "cleanMs": 1772.16,
+        "rebuilt": 1
+      },
+      {
+        "name": "unknown",
+        "ms": 2813.83,
+        "cleanMs": 2557.32,
+        "rebuilt": 2
+      }
+    ],
+    "peakMiB": 82.296875,
+    "withinBudget": true
+  },
+  "partial14O": {
+    "sdk": "10.0.116",
+    "complete": false,
+    "nodes": 7604,
+    "edges": 25229,
+    "reloadMs": 2857.2859,
+    "indexMs": 107.8786,
+    "batch": 1,
+    "samples": 101,
+    "p50Ms": 0.0136,
+    "p95Ms": 0.0217,
+    "p99Ms": 0.2162,
+    "matches": 1,
+    "coldMs": 4084.7665,
+    "slowestColdMs": 4218.6723,
+    "peakMiB": 294.5938,
+    "snapshotBytes": 17668598,
+    "withinBudget": true
+  }
+}
