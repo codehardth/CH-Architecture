@@ -1,0 +1,308 @@
+[
+  {
+    "name": "empty",
+    "intent": [],
+    "projected": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "accessible": [],
+    "finding": "Aligned"
+  },
+  {
+    "name": "read",
+    "intent": [
+      "order.read"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "GET /api/orders"
+    ],
+    "finding": "Aligned"
+  },
+  {
+    "name": "write",
+    "intent": [
+      "order.write"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.write"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.write"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "POST /api/orders"
+    ],
+    "finding": "Aligned"
+  },
+  {
+    "name": "both",
+    "intent": [
+      "order.read",
+      "order.write"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "GET /api/orders",
+      "POST /api/orders"
+    ],
+    "finding": "Aligned"
+  },
+  {
+    "name": "editor",
+    "intent": [
+      "order.read",
+      "order.write"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "GET /api/orders",
+      "POST /api/orders"
+    ],
+    "finding": "Aligned"
+  },
+  {
+    "name": "supervisor",
+    "intent": [
+      "order.read",
+      "order.write"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "GET /api/orders",
+      "POST /api/orders"
+    ],
+    "finding": "Aligned"
+  },
+  {
+    "name": "narrow",
+    "intent": [
+      "order.read"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "GET /api/orders"
+    ],
+    "finding": "Aligned"
+  },
+  {
+    "name": "composite-scope",
+    "intent": [
+      "order.write"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.write"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.write"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "POST /api/orders"
+    ],
+    "finding": "Aligned"
+  },
+  {
+    "name": "realm-only",
+    "intent": [],
+    "projected": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "accessible": [],
+    "finding": "Aligned"
+  },
+  {
+    "name": "billing-only",
+    "intent": [],
+    "projected": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "accessible": [],
+    "finding": "Aligned"
+  },
+  {
+    "name": "nested",
+    "intent": [
+      "order.read"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [],
+      "nested": [
+        "order.read"
+      ]
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [],
+      "nested": [
+        "order.read"
+      ]
+    },
+    "accessible": [],
+    "finding": "Missing"
+  },
+  {
+    "name": "disabled",
+    "intent": [
+      "order.write"
+    ],
+    "projected": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    },
+    "accessible": [],
+    "finding": "Missing"
+  },
+  {
+    "name": "wrong-source",
+    "intent": [],
+    "projected": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    },
+    "actual": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    },
+    "accessible": [
+      "GET /api/orders"
+    ],
+    "finding": "Excess"
+  },
+  {
+    "name": "wrong-audience",
+    "intent": [],
+    "projected": {
+      "accepted": false,
+      "permissions": [],
+      "nested": []
+    },
+    "actual": {
+      "accepted": false,
+      "permissions": [],
+      "nested": []
+    },
+    "accessible": [],
+    "finding": "Rejected"
+  }
+]

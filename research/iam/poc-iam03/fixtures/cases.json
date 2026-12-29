@@ -1,0 +1,16 @@
+[
+  {"name":"empty","orders":[],"intent":[]},
+  {"name":"read","orders":["order.read"],"intent":["order.read"]},
+  {"name":"write","orders":["order.write"],"intent":["order.write"]},
+  {"name":"both","orders":["order.read","order.write"],"intent":["order.read","order.write"]},
+  {"name":"editor","orders":["editor"],"intent":["order.read","order.write"]},
+  {"name":"supervisor","orders":[],"intent":["order.read","order.write"],"realm":["supervisor"]},
+  {"name":"narrow","orders":["editor"],"intent":["order.read"],"scope":["order.read"]},
+  {"name":"composite-scope","orders":["order.write"],"intent":["order.write"],"scope":["editor"]},
+  {"name":"realm-only","orders":[],"intent":[],"realm":["order.read"]},
+  {"name":"billing-only","orders":[],"intent":[],"billing":["order.read"]},
+  {"name":"nested","orders":["order.read"],"intent":["order.read"],"claim":"orders_access.roles","finding":"Missing"},
+  {"name":"disabled","orders":["order.write"],"intent":["order.write"],"access":false,"finding":"Missing"},
+  {"name":"wrong-source","orders":[],"intent":[],"billing":["order.read"],"source":"ch-billing","finding":"Excess"},
+  {"name":"wrong-audience","orders":["order.write"],"intent":[],"audience":"ch-billing","finding":"Rejected"}
+]
