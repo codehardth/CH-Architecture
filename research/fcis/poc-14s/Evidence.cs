@@ -444,9 +444,10 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     {
         Confirmed.Add(finding);
         var text = finding.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
-        var category = finding.Properties.GetValueOrDefault("chCategory") ??
-            (text.StartsWith("Non-local write", StringComparison.Ordinal) ? "external-write" :
-             text.StartsWith("Mutable global", StringComparison.Ordinal) ? "mutable-global-state" : "restricted-operation");
+        // The analyzer names what each write reaches. This experiment reports every one as external-write.
+        var category = text.StartsWith("Non-local write", StringComparison.Ordinal) ? "external-write" :
+            finding.Properties.GetValueOrDefault("chCategory") ??
+            (text.StartsWith("Mutable global", StringComparison.Ordinal) ? "mutable-global-state" : "restricted-operation");
         // A method group names the member and its category is decided by the call that runs it.
         if (category == "restricted-operation" && symbol is IMethodSymbol { Name: "NewGuid" or "CreateVersion7" } && symbol.ContainingType.ToDisplayString() == "System.Guid")
             category = "id-generation";
