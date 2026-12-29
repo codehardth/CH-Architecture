@@ -60,7 +60,7 @@ internal static class Adapter
     private static byte[] Encode(object reply) => JsonSerializer.SerializeToUtf8Bytes(reply, JsonSerializerOptions.Web);
 
     // Run as a built-in ch.analyzer/1 child. No executable is selected by YAML.
-    public static async Task<int> Serve(string policyFile, bool baseline)
+    public static async Task<int> Serve(string policyFile, bool baseline, string? expectedInputs = null)
     {
         var request = JsonSerializer.Deserialize<Request>(Console.In.ReadToEnd(), JsonSerializerOptions.Web)!;
         if (request is not { Protocol: "ch.analyzer/1", Plugin: Name, Slot: "purity" }) return 2;
@@ -77,7 +77,7 @@ internal static class Adapter
             {
                 var (policy, bytes) = Configuration.Read(policyFile);
                 if (Hash(bytes) != request.ManifestSha256) throw new Problem("AR006", "Policy changed during scan.");
-                var receipt = await Compiler.Build(policy, baseline);
+                var receipt = await Compiler.Build(policy, baseline, expectedInputs);
                 var decision = Decide(policy.Unresolved, Findings(policy, receipt));
                 exit = decision.Exit;
                 reply["status"] = decision.Status;
@@ -117,11 +117,13 @@ internal static class Adapter
         return exit;
     }
 
-    public static async Task<Report> Check(Policy policy, byte[] bytes, bool baseline)
+    public static async Task<Report> Check(Policy policy, byte[] bytes, bool baseline, string? expectedInputs = null)
     {
         var policyFile = policy.PolicyFile;
         string[] args = [typeof(Adapter).Assembly.Location, "--adapter", policyFile];
-        var plugin = new Plugin(Name, "dotnet", baseline ? [.. args, "--baseline"] : args, Environment.CurrentDirectory);
+        if (baseline) args = [.. args, "--baseline"];
+        if (expectedInputs != null) args = [.. args, "--verify-inputs", expectedInputs];
+        var plugin = new Plugin(Name, "dotnet", args, Environment.CurrentDirectory);
         Receipt? receipt = null;
         void Verify(string slot, string status, JsonElement evidence)
         {
@@ -157,10 +159,16 @@ internal static class Adapter
                 error.GetString() : result.Failure;
             return Report.Failure(new("AR006", "error", reason ?? "Incomplete purity check."), policy.Project);
         }
+        return Evaluate(policy, receipt, result.Covered);
+    }
+
+    // Use the same projection for a verified compiler receipt from the adoption scan.
+    internal static Report Evaluate(Policy policy, Receipt receipt, string[] rules)
+    {
         // The adapter proves purity coverage. Only the host applies the project-reference policy.
         Diagnostic[] findings = [.. Findings(policy, receipt), .. Dependencies(policy, receipt)];
         var decision = Decide(policy.Unresolved, findings);
-        string[] covered = policy.AllowedProjects == null ? result.Covered : [.. result.Covered, "AR004"];
+        string[] covered = policy.AllowedProjects == null ? rules : [.. rules, "AR004"];
         return new(decision.Status, decision.Exit, policy.Project, covered, findings,
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
                 new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))],

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../../../ddd/poc-ddd08/Invoice.cs;../../../ddd/poc-ddd13/Rules.cs" />
+    <ProjectReference Include="../../../../src/CH.Purity/CH.Purity.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

@@ -9,6 +9,7 @@
 | `version`, `profile` | `1` และ `fcis-core` | `1` และ `solution` |
 | `project`, `unresolved` | ต้องระบุ path ของ Core และ `review` หรือ `block` | ห้ามใส่ |
 | `dependencies.allowProjects` | ไม่ใส่ทั้งส่วนเพื่อปิด AR004 หรือใส่ `[]` เพื่อห้ามทุก direct reference | ใช้กฎใน `projects` แทน |
+| [`ddd.aggregateRoots`](discovery.md) | เลือกกำหนด marker สำหรับ discover ได้ ไม่มีผลต่อการตัดสินของ check | ห้ามใส่ |
 | `purity`, `acceptedGenerators` | เลือกได้ ดูตัวอย่างด้านล่าง | ห้ามใส่ |
 | `solution`, `projects` | ห้ามใส่ | ต้องระบุไฟล์ solution และสมาชิกทุกตัว |
 | `projects[].project`, `projects[].allowProjects` | ห้ามใส่ | ต้องระบุทั้งสองคีย์ต่อสมาชิกหนึ่งตัว |

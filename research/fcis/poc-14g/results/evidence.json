@@ -1,0 +1,357 @@
+{
+  "14G": {
+    "UTC": {
+      "ambientMismatchIndices": [],
+      "inside": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "Asia/Bangkok": {
+      "ambientMismatchIndices": [
+        0,
+        3
+      ],
+      "inside": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    }
+  },
+  "14Q": {
+    "UTC": {
+      "reread/before": {
+        "reads": 2,
+        "booked": "2026-03-31",
+        "effective": "2026-04-01",
+        "period": 202604
+      },
+      "reread/at": {
+        "reads": 2,
+        "booked": "2026-04-01",
+        "effective": "2026-04-01",
+        "period": 202604
+      },
+      "utc/at": {
+        "reads": 1,
+        "booked": "2026-04-01",
+        "effective": "2026-03-31",
+        "period": 202603
+      },
+      "host/at": {
+        "reads": 1,
+        "booked": "2026-04-01",
+        "effective": "2026-03-31",
+        "period": 202603
+      },
+      "reread/after": {
+        "reads": 2,
+        "booked": "2026-04-01",
+        "effective": "2026-04-01",
+        "period": 202604
+      },
+      "utc/after": {
+        "reads": 1,
+        "booked": "2026-04-01",
+        "effective": "2026-03-31",
+        "period": 202603
+      },
+      "host/after": {
+        "reads": 1,
+        "booked": "2026-04-01",
+        "effective": "2026-03-31",
+        "period": 202603
+      }
+    },
+    "Asia/Bangkok": {
+      "reread/before": {
+        "reads": 2,
+        "booked": "2026-03-31",
+        "effective": "2026-04-01",
+        "period": 202604
+      },
+      "reread/at": {
+        "reads": 2,
+        "booked": "2026-04-01",
+        "effective": "2026-04-01",
+        "period": 202604
+      },
+      "utc/at": {
+        "reads": 1,
+        "booked": "2026-04-01",
+        "effective": "2026-03-31",
+        "period": 202603
+      },
+      "reread/after": {
+        "reads": 2,
+        "booked": "2026-04-01",
+        "effective": "2026-04-01",
+        "period": 202604
+      },
+      "utc/after": {
+        "reads": 1,
+        "booked": "2026-04-01",
+        "effective": "2026-03-31",
+        "period": 202603
+      }
+    }
+  },
+  "DDD09-consumer": "VOG009",
+  "DDD09": {
+    "handwritten": {
+      "accepted": [
+        1,
+        41
+      ],
+      "equal": true,
+      "sameHash": true,
+      "distinct": true,
+      "keys": 2
+    },
+    "generated": {
+      "accepted": [
+        1,
+        41
+      ],
+      "equal": true,
+      "sameHash": true,
+      "distinct": true,
+      "keys": 2
+    },
+    "useSite": "rejected",
+    "beforeKeys": 1,
+    "copyStable": true,
+    "aliasChanged": true
+  },
+  "DDD13": {
+    "api/-1": "amount",
+    "api/0": "amount",
+    "api/1": "accepted",
+    "api/50": "accepted",
+    "api/100000": "accepted",
+    "api/100001": "amount",
+    "import/-1": "amount",
+    "import/0": "amount",
+    "import/1": "accepted",
+    "import/50": "accepted",
+    "import/100000": "accepted",
+    "import/100001": "amount",
+    "unsafe/-1": "bypass",
+    "unsafe/0": "bypass",
+    "unsafe/1": "accepted",
+    "unsafe/50": "accepted",
+    "unsafe/100000": "accepted",
+    "unsafe/100001": "bypass"
+  },
+  "DDD08": {
+    "absent": {
+      "result": "missing",
+      "calls": [
+        "load"
+      ],
+      "row": [],
+      "events": 0
+    },
+    "invalid-id": {
+      "result": "identity",
+      "calls": [
+        "load"
+      ],
+      "row": [],
+      "events": 0
+    },
+    "created": {
+      "result": "accepted",
+      "calls": [
+        "load",
+        "save",
+        "enqueue"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 50,
+          "stage": "draft",
+          "revision": 1
+        }
+      ],
+      "events": 1
+    },
+    "duplicate-create": {
+      "result": "transition",
+      "calls": [
+        "load"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 50,
+          "stage": "draft",
+          "revision": 1
+        }
+      ],
+      "events": 1
+    },
+    "changed-id": {
+      "result": "identity",
+      "calls": [
+        "load"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 50,
+          "stage": "draft",
+          "revision": 1
+        }
+      ],
+      "events": 1
+    },
+    "early-close": {
+      "result": "transition",
+      "calls": [
+        "load"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 50,
+          "stage": "draft",
+          "revision": 1
+        }
+      ],
+      "events": 1
+    },
+    "invalid-edit": {
+      "result": "amount",
+      "calls": [
+        "load"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 50,
+          "stage": "draft",
+          "revision": 1
+        }
+      ],
+      "events": 1
+    },
+    "edited-fault": {
+      "result": "interrupted",
+      "calls": [
+        "load",
+        "save"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 50,
+          "stage": "draft",
+          "revision": 1
+        }
+      ],
+      "events": 1
+    },
+    "edited": {
+      "result": "accepted",
+      "calls": [
+        "load",
+        "save",
+        "enqueue"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 60,
+          "stage": "draft",
+          "revision": 2
+        }
+      ],
+      "events": 2
+    },
+    "rollover": {
+      "result": "period",
+      "calls": [
+        "load"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 60,
+          "stage": "draft",
+          "revision": 2
+        }
+      ],
+      "events": 2
+    },
+    "issued": {
+      "result": "accepted",
+      "calls": [
+        "load",
+        "save",
+        "enqueue"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 60,
+          "stage": "issued",
+          "revision": 3
+        }
+      ],
+      "events": 3
+    },
+    "closed": {
+      "result": "accepted",
+      "calls": [
+        "load",
+        "save",
+        "enqueue"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 60,
+          "stage": "closed",
+          "revision": 4
+        }
+      ],
+      "events": 4
+    },
+    "closed-edit": {
+      "result": "transition",
+      "calls": [
+        "load"
+      ],
+      "row": [
+        {
+          "id": 41,
+          "period": 202603,
+          "amount": 60,
+          "stage": "closed",
+          "revision": 4
+        }
+      ],
+      "events": 4
+    }
+  }
+}

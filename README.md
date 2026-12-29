@@ -14,8 +14,10 @@
 | เทสต์ผ่านบางวัน เพราะกฎธุรกิจอ่านนาฬิกาเอง | [ตรวจ Core หนึ่งโปรเจกต์](docs/getting-started.th.md#demo) | `FC012` ชี้จุดอ่านเวลา ส่วน callback ที่วิเคราะห์ไม่ได้จะได้ `FC012U` |
 | Core อ้างถึงโปรเจกต์ที่ไม่ได้รับอนุญาต | [เพิ่ม dependencies.allowProjects](docs/getting-started.th.md#dependencies) | `AR004` ระบุ reference ที่ผิดกฎ แม้ยังไม่มีโค้ดเรียกใช้ |
 | ต้องการให้ทุกโปรเจกต์มีทิศทางการอ้างอิงที่ชัดเจน | [ตรวจ Solution](docs/use-cases.md#solution) | `AR004` ระบุเส้นที่ผิดกฎ และ `AR002` แสดงเส้นทางที่วนกลับมา |
+| ต้องเริ่มใช้กับโปรเจกต์เดิม | [สำรวจด้วย adopt](docs/adoption.th.md) | ตรวจครั้งแรก รีวิว Entity และดูหนี้เดิมก่อนอนุมัติ baseline |
 | ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.th.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
 | อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.th.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
+| ต้องเทียบ Analyzer หลายรุ่น | [ดูความแม่นยำของ Analyzer](docs/dashboard.th.md#accuracy) | เทียบคำตอบกับเคสที่ตรวจแล้ว ดูจุดที่พลาด เวลา และหน่วยความจำแยกตาม policy |
 | ต้องติดตามผลหลาย repo ของทีม | [สร้าง Team Dashboard](docs/dashboard.th.md) | ดูสถานะราย repo ค้นหา rule และแยกปัญหาทั้งหมดจากรายการที่ PR เพิ่ม |
 | อยากดูผลตรวจใน VS Code และเปิดบรรทัดที่ผิด | [ติดตั้งส่วนขยาย CH.Architecture](docs/getting-started.th.md#vscode) | ดู rule ใน Problems และตรวจ policy ตอนบันทึกได้ |
 | อยากตรวจ YAML ก่อนรอ build | [ตั้งค่า IntelliSense และ validate](docs/getting-started.th.md#editor) | ตรวจรูปแบบไฟล์และ path ได้โดยไม่ต้อง build |
@@ -32,6 +34,10 @@ flowchart TD
 ```
 
 **ใช้ทั้งสองแบบได้ใน repo เดียว** เก็บ `architecture.yaml` สำหรับ Core และ `solution.yaml` สำหรับ Solution แล้วรันแยกกัน การตรวจ Solution อ่านเฉพาะ reference โดยตรงของโปรเจกต์ C# ใน `.sln` หรือ `.slnx` โดยไม่คอมไพล์โค้ด การตรวจว่า Core เรียก API อะไรบ้างต้องใช้ `fcis-core`
+
+## ใช้กับ AI Coding Agent
+
+หลังสร้าง baseline แล้ว ใช้ `ch-arch baseline diff --format llm --include-warnings` ระหว่างแก้โค้ด และใช้ `gate --guardrails` ตรวจ commit ใน CI ดู [คำสั่งสำหรับ Agent, hook และตัวอย่างการจำกัดรอบแก้ไข](docs/agents.md)
 
 ## เริ่มใช้งาน
 

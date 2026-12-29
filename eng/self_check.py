@@ -16,10 +16,11 @@ CORE = "src/product/Core/CH.Architecture.Core.csproj"
 CLI = "src/product/Cli/CH.Architecture.csproj"
 PURITY = "src/product/Purity/CH.Architecture.Purity.csproj"
 SOLUTION = f"{POLICIES}/Product.slnx"
-GRAPH = {CLI: [CORE], CORE: [], PURITY: []}
+DISCOVERY = "src/product/Discovery/CH.Architecture.Discovery.csproj"
+GRAPH = {CLI: [CORE], CORE: [], PURITY: [], DISCOVERY: []}
 RULES = {"core": ["FC012", "FC012U", "AR004"], "solution": ["AR002", "AR004"]}
 # Files that decide how Product is built or verified. A (glob) star stops at a slash.
-INFRASTRUCTURE = ["src/CH.Purity", "src/product/Purity", POLICIES, "eng", ".github/workflows", ":(glob)src/*",
+INFRASTRUCTURE = ["src/CH.Purity", "src/product/Purity", "src/product/Discovery", POLICIES, "eng", ".github/workflows", ":(glob)src/*",
                   ":(glob)src/product/*", ":(glob)Directory.Build.*", "Directory.Packages.props", "global.json",
                   ":(icase)nuget.config", ".editorconfig", ".globalconfig"]
 
@@ -116,7 +117,7 @@ def validate(scope, action, json_result, sarif_result, ids=None):
     elif scope == "solution":
         require(doc["projects"] == props["projects"] and len(doc["projects"]) == len(GRAPH) and
                 {row["project"]: row["references"] for row in doc["projects"]} == GRAPH,
-                "Expected just the three Product projects and CLI -> Core")
+                "Expected just the four Product projects and CLI -> Core")
     return review
 
 
@@ -256,6 +257,15 @@ def check(repo, feed, out, base, head, temp):
         print(f"::warning title=Review needed::{review}")
     require(not errors, "\n".join(errors))
     if not base:
+        # Exercise adoption under the same custom analyzer import as the regular Product check.
+        code, adoption = report("core-adoption", "core", "adopt", "--project", CORE,
+                                "--baseline", f"{POLICIES}/core.baseline.json")
+        require(code == adoption["exit"] == 0 and adoption["status"] == "pass" and
+                adoption["assessment"]["analyzerInstalled"] and adoption["assessment"]["profile"] == "strict" and
+                adoption["baseline"]["mode"] == "compare" and adoption["baseline"]["written"] is False and
+                adoption["baseline"]["changes"] == [] and adoption["discovery"]["entities"] and
+                sorted(adoption["covered"]) == sorted(RULES["core"]),
+                "Adoption lost coverage or disagreed with the Product Core baseline")
         probe(tree, report)
 
 

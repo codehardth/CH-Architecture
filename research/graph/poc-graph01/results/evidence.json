@@ -1,0 +1,176 @@
+{
+  "patterns": [
+    {
+      "pattern": [
+        "Persists",
+        "<Owns"
+      ],
+      "matches": [
+        [
+          "Invoice",
+          false,
+          2
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "pattern": [
+        "Persists",
+        "<Owns"
+      ],
+      "matches": [],
+      "truncated": false
+    },
+    {
+      "pattern": [
+        "Owns"
+      ],
+      "matches": [
+        [
+          "Line",
+          false,
+          1
+        ],
+        [
+          "Line",
+          true,
+          1
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "pattern": [
+        "Raises",
+        "<Handles",
+        "Calls+",
+        "HasEffect"
+      ],
+      "matches": [
+        [
+          "io",
+          true,
+          4
+        ],
+        [
+          "io",
+          false,
+          5
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "pattern": [
+        "Raises",
+        "<Handles",
+        "Calls+",
+        "HasEffect"
+      ],
+      "matches": [],
+      "truncated": true
+    },
+    {
+      "pattern": [
+        "Calls+"
+      ],
+      "matches": [
+        [
+          "Log",
+          false,
+          1
+        ],
+        [
+          "Charge",
+          false,
+          2
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "pattern": [
+        "Calls+",
+        "Calls",
+        "HasEffect"
+      ],
+      "matches": [
+        [
+          "io",
+          false,
+          3
+        ],
+        [
+          "io",
+          true,
+          4
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "pattern": [
+        "<HasEffect",
+        "<Calls+"
+      ],
+      "matches": [
+        [
+          "PostCharge",
+          true,
+          2
+        ],
+        [
+          "Log",
+          true,
+          2
+        ],
+        [
+          "Charge",
+          false,
+          2
+        ],
+        [
+          "Charge",
+          true,
+          3
+        ],
+        [
+          "PostCharge",
+          false,
+          3
+        ],
+        [
+          "Log",
+          false,
+          3
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "pattern": [
+        "Owns"
+      ],
+      "matches": [],
+      "truncated": false
+    }
+  ],
+  "rejected": 25,
+  "producers": {
+    "14o": {
+      "nodes": 30,
+      "edges": 23,
+      "complete": true,
+      "relations": {
+        "Calls": 17,
+        "HasEffect": 4,
+        "DependsOn": 2
+      },
+      "paths": 5,
+      "starts": 5
+    },
+    "ownershipEvidence": 20,
+    "joinedComplete": false
+  }
+}

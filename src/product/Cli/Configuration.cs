@@ -158,7 +158,8 @@ internal static class Configuration
 
     internal static Policy Core(Node root, string path)
     {
-        root.Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies", "exceptions");
+        root.Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies", "exceptions", "ddd");
+        DiscoveryPolicy.Markers(root);
         root["version"].Version();
         root["profile"].Require("fcis-core");
         var accepted = new List<string>();
@@ -319,10 +320,17 @@ internal static class Configuration
         return (text, updated);
     }
 
+    private static Task<Packages> InspectReference(string project)
+    {
+        Reference(Load(project).Root);
+        return Evaluate(project);
+    }
+
+    internal static async Task<bool> HasReference(string project) => (await InspectReference(project)).HasReference;
+
     public static async Task RequireReference(Policy policy)
     {
-        Reference(Load(policy.Project).Root);
-        var packages = await Evaluate(policy.Project);
+        var packages = await InspectReference(policy.Project);
         if (packages.HasReference) return;
         if (policy.PolicyFile == FileName)
             throw new Problem("AR006", $"Missing {Package}. Run ch-arch init --template fcis.");

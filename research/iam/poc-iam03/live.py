@@ -63,8 +63,8 @@ def run(packet, args):
                        input=json.dumps(packet), text=True, check=True, timeout=90)
 
 
-def verify(home, work, args):
-    data, clients = configure()
+def verify(home, work, args, setup, consume, *, startup_timeout=180):
+    data, clients = setup()
     packet = {"config": copy.deepcopy(data)}
     for client in clients:
         client["secret"] = secrets.token_hex(32)
@@ -83,7 +83,7 @@ def verify(home, work, args):
                f"--http-port={port}", f"--hostname={base}", "--cache=local"]
     server = subprocess.Popen(command, cwd=work, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        deadline = time.monotonic() + 180
+        deadline = time.monotonic() + startup_timeout
         while time.monotonic() < deadline:
             if server.poll() is not None:
                 raise RuntimeError("Disposable Keycloak failed to start")
@@ -99,7 +99,7 @@ def verify(home, work, args):
         packet.update(issuer=metadata["issuer"], jwks=request(port, protocol + "/certs"),
                       tokens={c["clientId"]: request(port, protocol + "/token", c)["access_token"]
                               for c in clients})
-        run(packet, args)
+        consume(packet, args, port, protocol)
     finally:
         server.terminate()
         try:
@@ -109,7 +109,7 @@ def verify(home, work, args):
             server.wait()
 
 
-def main():
+def main(setup=configure, consume=None, *, startup_timeout=180):
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
@@ -118,6 +118,8 @@ def main():
     parser.add_argument("--with-worker", action="store_true")
     parser.add_argument("--archive")
     args = parser.parse_args()
+    if consume is not None and (args.offline or args.with_worker):
+        parser.error("This study uses the live issuer only")
     if args.offline:
         return run({"config": configure()[0]}, args)
     os.umask(0o077)
@@ -134,7 +136,9 @@ def main():
                 raise ValueError("Unexpected Keycloak distribution digest")
         with tarfile.open(archive) as tar:
             tar.extractall(work, filter="data")
-        verify(work / f"keycloak-{VERSION}", work, args)
+        verify(work / f"keycloak-{VERSION}", work, args, setup,
+               consume or (lambda packet, args, port, protocol: run(packet, args)),
+               startup_timeout=startup_timeout)
 
 
 if __name__ == "__main__":

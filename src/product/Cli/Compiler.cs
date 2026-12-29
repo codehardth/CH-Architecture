@@ -1,4 +1,6 @@
+using Architecture.Discovery;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace ChArch;
@@ -37,10 +39,72 @@ internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
-    public static async Task<Receipt> Build(Policy policy, bool baseline)
+    // Consumers (including our own self-check) may already import a custom target.
+    // Replacing it can silently change references or the set of files under review.
+    internal static async Task AddExtension(ProcessStartInfo build, string project, string targets)
     {
-        var (project, entities, checkReferences) = (policy.Project, policy.ReviewEntities, policy.AllowedProjects != null);
+        string[] hooks = ["CustomAfterMicrosoftCSharpTargets", "CustomAfterMicrosoftCommonTargets"];
+        using var child = Process.Start(new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
+            ArgumentList = { "msbuild", project, "-nologo", "-p:Configuration=Release",
+                "-getProperty:" + string.Join(',', hooks) }
+        }) ?? throw new Problem("AR006", "Cannot inspect MSBuild imports.");
+        var output = child.StandardOutput.ReadToEndAsync();
+        var error = ReadError(child.StandardError);
+        await Task.WhenAll(output, error, child.WaitForExitAsync());
+        if (child.ExitCode != 0) throw new Problem("AR006", await error ?? "Cannot inspect MSBuild imports.");
+        using var doc = JsonDocument.Parse(await output);
+        var directory = Path.GetDirectoryName(Path.GetFullPath(project))!;
+        foreach (var hook in hooks)
+        {
+            var current = doc.RootElement.GetProperty("Properties").GetProperty(hook).GetString();
+            if (!string.IsNullOrEmpty(current) && File.Exists(Path.Combine(directory, current.Replace('\\', '/'))))
+                continue;
+            // An MSBuild command-line property is global and would override a referenced
+            // project's own import. An environment default lets each project set its hook.
+            build.Environment[hook] = targets;
+            return;
+        }
+        throw new Problem("AR006", "Both custom MSBuild imports are in use. Cannot inject discovery without replacing one.");
+    }
+
+    internal sealed record Assessment(Receipt Receipt, Inventory? Inventory, string Framework, string? Inputs);
+
+    public static async Task<Receipt> Build(Policy policy, bool baseline, string? expectedInputs)
+    {
         await Configuration.RequireReference(policy);
+        var build = await Compile(policy, baseline, null, false, expectedInputs != null);
+        if (build.Inputs != expectedInputs)
+            throw new Problem("ADOPT002", "Adoption and baseline build inputs disagree. Review the build configuration.");
+        return build.Receipt;
+    }
+
+    // Adoption is observational. Never use its bundled analyzer for check, gate or baseline.
+    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled, bool compareInputs) =>
+        Compile(policy, true, markers, bundled, compareInputs);
+
+    // Compare the selected project's Release inputs even if a conditional import changes
+    // only files with no findings. The ordinary recheck does not load discovery.
+    private static string Inputs(JsonElement properties, JsonElement items, ProjectInventory references)
+    {
+        var sources = items.GetProperty("Compile").EnumerateArray()
+            .Select(i => i.GetProperty("FullPath").GetString()!).Order(StringComparer.Ordinal)
+            .Select(path =>
+            {
+                using var file = File.OpenRead(path);
+                return new { path, hash = Convert.ToHexStringLower(SHA256.HashData(file)) };
+            });
+        return Baseline.Digest(properties.GetProperty("TargetFramework").GetString()!,
+            properties.GetProperty("AssemblyName").GetString()!, properties.GetProperty("DefineConstants").GetString()!,
+            JsonSerializer.Serialize(references.Paths), JsonSerializer.Serialize(sources));
+    }
+
+    private static async Task<Assessment> Compile(Policy policy, bool baseline, Marker[]? markers, bool bundled,
+        bool compareInputs)
+    {
+        var (project, entities) = (policy.Project, policy.ReviewEntities);
+        var checkReferences = policy.AllowedProjects != null || markers != null || compareInputs;
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
         try
         {
@@ -53,11 +117,19 @@ internal static class Compiler
                     "--nologo", "--verbosity", "quiet", "-m:1", "-p:UseSharedCompilation=false",
                     "-p:ChArchProject=" + Path.GetFullPath(project), "-p:ChArchReport=" + report,
                     "-p:ChArchEntities=" + string.Join('|', entities.Select(e => e.Name)),
-                    "-getProperty:ChArchGeneratedPath",
+                    compareInputs ? "-getProperty:ChArchGeneratedPath,TargetFramework,AssemblyName,DefineConstants"
+                        : "-getProperty:ChArchGeneratedPath,TargetFramework",
                     checkReferences ? "-getItem:Compile,Analyzer,ProjectReference" : "-getItem:Compile,Analyzer",
                     "-getResultOutputFile:" + evaluated }
             };
             if (baseline) info.ArgumentList.Add("-p:ChArchBaseline=true");
+            if (markers != null)
+            {
+                File.WriteAllText(Path.Combine(temp.FullName, "ch-arch-markers.json"), JsonSerializer.Serialize(markers));
+                await AddExtension(info, project, Path.Combine(AppContext.BaseDirectory, "adoption", "Adoption.targets"));
+                info.ArgumentList.Add("-p:ChDiscoveryDir=" + temp.FullName);
+                info.ArgumentList.Add("-p:ChAdoptBundled=" + (bundled ? "true" : "false"));
+            }
             using var child = Process.Start(info) ?? throw new Problem("AR006", "Could not start dotnet build.");
             // Build output may contain arbitrary text and must never enter the JSON channel as is.
             var output = ReadError(child.StandardOutput);
@@ -72,12 +144,17 @@ internal static class Compiler
             if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time analyzer inventory.");
             using var inventory = JsonDocument.Parse(File.ReadAllText(evaluated));
             var items = inventory.RootElement.GetProperty("Items");
-            RequireAnalyzer(items.GetProperty("Analyzer"));
-            return receipt with
+            RequireAnalyzer(items.GetProperty("Analyzer"), bundled);
+            var discovery = markers == null ? null : DiscoveryCommand.ReadInventory(
+                run.GetProperty("results").EnumerateArray(), new Problem("ADOPT001", "Missing discovery evidence."));
+            var properties = inventory.RootElement.GetProperty("Properties");
+            var framework = properties.GetProperty("TargetFramework").GetString();
+            var references = checkReferences ? References(items) : null;
+            return new(receipt with
             {
                 Generators = Generators(run, inventory.RootElement, baseline),
-                References = checkReferences ? References(items) : null
-            };
+                References = references
+            }, discovery, framework ?? "", compareInputs ? Inputs(properties, items, references!) : null);
         }
         finally { temp.Delete(recursive: true); }
     }
@@ -103,12 +180,19 @@ internal static class Compiler
     }
 
     // A later import or target can override the version seen during project evaluation.
-    private static void RequireAnalyzer(JsonElement analyzers)
+    private static void RequireAnalyzer(JsonElement analyzers, bool bundled)
     {
         var matches = analyzers.EnumerateArray().Where(item =>
             Configuration.Package.Equals(Configuration.Metadata(item, "NuGetPackageId"), StringComparison.OrdinalIgnoreCase) ||
             (Configuration.Package + ".dll").Equals(Path.GetFileName(Configuration.Metadata(item, "Identity")),
                 StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (bundled)
+        {
+            var expected = Path.Combine(AppContext.BaseDirectory, "adoption", Configuration.Package + ".dll");
+            if (matches is not [var local] || Configuration.Metadata(local, "FullPath") != expected)
+                throw new Problem("AR006", "Expected exactly the bundled adoption analyzer.");
+            return;
+        }
         if (matches is not [var analyzer] ||
             !Configuration.Package.Equals(Configuration.Metadata(analyzer, "NuGetPackageId"), StringComparison.OrdinalIgnoreCase))
             throw new Problem("AR006", $"Expected one resolved analyzer from {Configuration.Package} {Configuration.Version}.");

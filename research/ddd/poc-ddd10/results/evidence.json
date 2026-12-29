@@ -1,0 +1,775 @@
+{
+  "graph": {
+    "nodes": 203,
+    "edges": 169,
+    "queries": 115,
+    "cases": 48
+  },
+  "cases": {
+    "DDD10": {
+      "root": {
+        "verdict": "root-save",
+        "revision": 2,
+        "amounts": [
+          60,
+          80
+        ]
+      },
+      "projection": {
+        "verdict": "projection",
+        "revision": 1,
+        "amounts": [
+          50,
+          80
+        ]
+      },
+      "direct": {
+        "verdict": "child-commit",
+        "revision": 1,
+        "amounts": [
+          60,
+          80
+        ]
+      },
+      "generic": {
+        "verdict": "child-commit",
+        "revision": 1,
+        "amounts": [
+          60,
+          80
+        ]
+      },
+      "rolled": {
+        "verdict": "child-attempt",
+        "revision": 1,
+        "amounts": [
+          50,
+          80
+        ]
+      },
+      "unconfirmed": {
+        "verdict": "review-owner",
+        "revision": 1,
+        "amounts": [
+          60,
+          80
+        ]
+      },
+      "insert": {
+        "verdict": "projection-write",
+        "revision": 1,
+        "amounts": [
+          50,
+          80
+        ],
+        "writes": [
+          "invoices"
+        ],
+        "invoiceIds": [
+          41,
+          99
+        ]
+      },
+      "delete": {
+        "verdict": "projection-write",
+        "revision": 1,
+        "amounts": [
+          50
+        ],
+        "writes": [
+          "lines"
+        ],
+        "invoiceIds": [
+          41
+        ]
+      }
+    },
+    "DDD11": {
+      "Calculate": {
+        "verdict": "calculation",
+        "scope": "decision",
+        "probe": "pass"
+      },
+      "Persist": {
+        "verdict": "persistence",
+        "scope": "shell",
+        "probe": "pass"
+      },
+      "Coordinate": {
+        "verdict": "orchestration",
+        "scope": "shell",
+        "probe": "pass"
+      },
+      "Fixed": {
+        "verdict": "calculation",
+        "scope": "decision",
+        "probe": "pass"
+      },
+      "Hidden": {
+        "verdict": "review-hidden-io",
+        "scope": "decision",
+        "probe": "block"
+      },
+      "Mixed": {
+        "verdict": "review-mixed",
+        "scope": "decision",
+        "probe": "block"
+      },
+      "Unknown": {
+        "verdict": "review-unresolved",
+        "scope": "decision",
+        "probe": "review"
+      },
+      "Recursive": {
+        "verdict": "review-unresolved",
+        "scope": "decision",
+        "probe": "review"
+      }
+    },
+    "DDD12": {
+      "normal": {
+        "verdict": "delivered",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 0,
+        "history": [
+          "raise",
+          "collect",
+          "commit",
+          "clear",
+          "publish"
+        ],
+        "payments": [
+          [
+            "issue-41/v1",
+            41,
+            50
+          ]
+        ],
+        "outbox": [
+          "issue-41/v1"
+        ],
+        "mq06": []
+      },
+      "rejected": {
+        "verdict": "rejected",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 0,
+        "history": [],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "rollback": {
+        "verdict": "rollback",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "rollback"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "early": {
+        "verdict": "premature-publication",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "publish",
+          "rollback"
+        ],
+        "payments": [
+          [
+            "issue-41/v1",
+            41,
+            50
+          ]
+        ],
+        "outbox": [],
+        "mq06": []
+      },
+      "lost": {
+        "verdict": "lost",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 0,
+        "history": [
+          "raise",
+          "collect",
+          "commit",
+          "clear"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "uncleared": {
+        "verdict": "not-cleared",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "commit",
+          "publish"
+        ],
+        "payments": [
+          [
+            "issue-41/v1",
+            41,
+            50
+          ]
+        ],
+        "outbox": [
+          "issue-41/v1"
+        ],
+        "mq06": []
+      },
+      "owner": {
+        "verdict": "ownership",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 0,
+        "history": [
+          "raise",
+          "collect",
+          "commit",
+          "clear",
+          "publish"
+        ],
+        "payments": [
+          [
+            "issue-41/v1",
+            41,
+            50
+          ]
+        ],
+        "outbox": [
+          "issue-41/v1"
+        ],
+        "mq06": [
+          "WrongPublisher"
+        ]
+      },
+      "leak": {
+        "verdict": "internal-leak",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 0,
+        "history": [
+          "raise",
+          "collect",
+          "commit",
+          "clear",
+          "publish"
+        ],
+        "payments": [
+          [
+            "issue-41/v1",
+            41,
+            50
+          ]
+        ],
+        "outbox": [
+          "issue-41/v1"
+        ],
+        "mq06": [
+          "NotObserved",
+          "UnknownEvent"
+        ]
+      },
+      "redelivery": {
+        "verdict": "delivered",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 0,
+        "history": [
+          "raise",
+          "collect",
+          "commit",
+          "clear",
+          "publish",
+          "publish"
+        ],
+        "payments": [
+          [
+            "issue-41/v1",
+            41,
+            50
+          ]
+        ],
+        "outbox": [
+          "issue-41/v1"
+        ],
+        "mq06": []
+      },
+      "duplicate": {
+        "verdict": "duplicate-effect",
+        "invoice": [
+          2,
+          "issued"
+        ],
+        "pending": 0,
+        "history": [
+          "raise",
+          "collect",
+          "commit",
+          "clear",
+          "publish",
+          "publish"
+        ],
+        "payments": [
+          [
+            "issue-41/v1",
+            41,
+            50
+          ],
+          [
+            "issue-41/v1",
+            41,
+            50
+          ]
+        ],
+        "outbox": [
+          "issue-41/v1"
+        ],
+        "mq06": []
+      },
+      "wrong-id": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "wrong-revision": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "missing-row": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "stale": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      }
+    },
+    "DDD14": {
+      "forward": {
+        "verdict": "forward",
+        "role": "command",
+        "authority": true,
+        "ignored": [],
+        "drift": []
+      },
+      "alias": {
+        "verdict": "forward",
+        "role": "command",
+        "authority": true,
+        "ignored": [],
+        "drift": []
+      },
+      "duplicate": {
+        "verdict": "review-duplicate",
+        "role": "command",
+        "authority": false,
+        "ignored": [
+          -1,
+          0,
+          1,
+          50,
+          99999,
+          100000,
+          100001
+        ],
+        "drift": []
+      },
+      "override": {
+        "verdict": "review-override",
+        "role": "command",
+        "authority": true,
+        "ignored": [
+          100000
+        ],
+        "drift": []
+      },
+      "drift": {
+        "verdict": "review-duplicate",
+        "role": "command",
+        "authority": false,
+        "ignored": [
+          -1,
+          0,
+          1,
+          50,
+          99999,
+          100000,
+          100001
+        ],
+        "drift": [
+          100000
+        ]
+      },
+      "catalog": {
+        "verdict": "exempt",
+        "role": "crud",
+        "authority": false,
+        "ignored": [
+          -1,
+          0,
+          1,
+          50,
+          99999,
+          100000,
+          100001
+        ],
+        "drift": [
+          100001
+        ]
+      },
+      "report": {
+        "verdict": "exempt",
+        "role": "read-model",
+        "authority": false,
+        "ignored": [
+          -1,
+          0,
+          1,
+          50,
+          99999,
+          100000,
+          100001
+        ],
+        "drift": []
+      },
+      "settle": {
+        "verdict": "exempt",
+        "role": "transaction-script",
+        "authority": false,
+        "ignored": [
+          -1,
+          0,
+          1,
+          50,
+          99999,
+          100000,
+          100001
+        ],
+        "drift": [
+          -1,
+          0,
+          100000
+        ]
+      }
+    },
+    "DDD15": {
+      "single": {
+        "verdict": "single",
+        "stopped": [
+          2,
+          60,
+          0,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          0,
+          0
+        ],
+        "commits": [
+          [
+            "Invoice"
+          ]
+        ]
+      },
+      "joint": {
+        "verdict": "unapproved-joint",
+        "stopped": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Customer",
+            "Invoice"
+          ]
+        ]
+      },
+      "atomic": {
+        "verdict": "atomic",
+        "stopped": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Customer",
+            "Invoice"
+          ]
+        ]
+      },
+      "split": {
+        "verdict": "partial-commit",
+        "stopped": [
+          2,
+          60,
+          0,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Invoice"
+          ],
+          [
+            "Customer"
+          ]
+        ]
+      },
+      "same-connection": {
+        "verdict": "partial-commit",
+        "stopped": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Invoice"
+          ],
+          [
+            "Customer"
+          ]
+        ]
+      },
+      "same-label": {
+        "verdict": "partial-commit",
+        "stopped": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Invoice"
+          ],
+          [
+            "Customer"
+          ]
+        ]
+      },
+      "rollback": {
+        "verdict": "atomic",
+        "stopped": [
+          1,
+          50,
+          0,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Customer",
+            "Invoice"
+          ]
+        ]
+      },
+      "workflow": {
+        "verdict": "recovered",
+        "stopped": [
+          2,
+          60,
+          0,
+          1
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Invoice"
+          ],
+          [
+            "Customer"
+          ]
+        ]
+      },
+      "guarded": {
+        "verdict": "stale-rejected",
+        "stopped": [
+          2,
+          60,
+          0,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          0,
+          0
+        ],
+        "staleWrites": 0,
+        "commits": [
+          [
+            "Invoice"
+          ]
+        ]
+      },
+      "unguarded": {
+        "verdict": "lost-update",
+        "stopped": [
+          2,
+          60,
+          0,
+          0
+        ],
+        "final": [
+          3,
+          70,
+          0,
+          0
+        ],
+        "staleWrites": 1,
+        "commits": [
+          [
+            "Invoice"
+          ],
+          [
+            "Invoice"
+          ]
+        ]
+      }
+    }
+  }
+}

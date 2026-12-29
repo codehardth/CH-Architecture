@@ -1,0 +1,225 @@
+{
+  "synthetic": {
+    "contexts": {
+      "correct": 13,
+      "falsePositive": 2,
+      "miss": 0,
+      "unresolved": 4,
+      "trueNegative": 0,
+      "unlabeled": 0
+    },
+    "rootMarkers": {
+      "correct": 6,
+      "falsePositive": 1,
+      "miss": 1,
+      "unresolved": 0,
+      "trueNegative": 5,
+      "unlabeled": 1
+    },
+    "rootLifecycle": {
+      "correct": 1,
+      "falsePositive": 0,
+      "miss": 6,
+      "unresolved": 0,
+      "trueNegative": 6,
+      "unlabeled": 1
+    },
+    "ownership": {
+      "correct": 4,
+      "falsePositive": 0,
+      "miss": 0,
+      "unresolved": 0,
+      "trueNegative": 2,
+      "unlabeled": 0
+    },
+    "writes": {
+      "Review": 6
+    },
+    "writesAfterReview": {
+      "Allowed": 3,
+      "Review": 3
+    }
+  },
+  "private": {
+    "labels": {
+      "child": 21,
+      "neither": 1,
+      "root": 17,
+      "unknown": 41
+    },
+    "generatedSites": 16,
+    "baseline": {
+      "contexts": {
+        "correct": 21,
+        "falsePositive": 2,
+        "miss": 0,
+        "unresolved": 5,
+        "trueNegative": 0,
+        "unlabeled": 1696
+      },
+      "rootMarkers": {
+        "correct": 14,
+        "falsePositive": 0,
+        "miss": 3,
+        "unresolved": 0,
+        "trueNegative": 22,
+        "unlabeled": 41
+      },
+      "rootLifecycle": {
+        "correct": 0,
+        "falsePositive": 0,
+        "miss": 17,
+        "unresolved": 0,
+        "trueNegative": 22,
+        "unlabeled": 41
+      },
+      "ownership": {
+        "correct": 3,
+        "falsePositive": 0,
+        "miss": 1,
+        "unresolved": 17,
+        "trueNegative": 0,
+        "unlabeled": 6
+      },
+      "writes": {
+        "Review": 55
+      },
+      "writesAfterReview": {
+        "Allowed": 7,
+        "Review": 48
+      }
+    },
+    "current": {
+      "contexts": {
+        "correct": 21,
+        "falsePositive": 2,
+        "miss": 0,
+        "unresolved": 5,
+        "trueNegative": 0,
+        "unlabeled": 1696
+      },
+      "rootMarkers": {
+        "correct": 14,
+        "falsePositive": 0,
+        "miss": 3,
+        "unresolved": 0,
+        "trueNegative": 22,
+        "unlabeled": 41
+      },
+      "rootLifecycle": {
+        "correct": 15,
+        "falsePositive": 0,
+        "miss": 2,
+        "unresolved": 0,
+        "trueNegative": 22,
+        "unlabeled": 41
+      },
+      "ownership": {
+        "correct": 16,
+        "falsePositive": 0,
+        "miss": 1,
+        "unresolved": 4,
+        "trueNegative": 0,
+        "unlabeled": 6
+      },
+      "writes": {
+        "Review": 55
+      },
+      "writesAfterReview": {
+        "Allowed": 20,
+        "Review": 35
+      }
+    }
+  },
+  "privateSecond": {
+    "labels": {
+      "child": 13,
+      "neither": 2,
+      "root": 13,
+      "unknown": 3
+    },
+    "generatedSites": 1,
+    "baseline": {
+      "contexts": {
+        "correct": 0,
+        "falsePositive": 0,
+        "miss": 0,
+        "unresolved": 0,
+        "trueNegative": 0,
+        "unlabeled": 1123
+      },
+      "rootMarkers": {
+        "correct": 10,
+        "falsePositive": 0,
+        "miss": 3,
+        "unresolved": 0,
+        "trueNegative": 15,
+        "unlabeled": 3
+      },
+      "rootLifecycle": {
+        "correct": 0,
+        "falsePositive": 0,
+        "miss": 13,
+        "unresolved": 0,
+        "trueNegative": 15,
+        "unlabeled": 3
+      },
+      "ownership": {
+        "correct": 7,
+        "falsePositive": 0,
+        "miss": 0,
+        "unresolved": 6,
+        "trueNegative": 1,
+        "unlabeled": 1
+      },
+      "writes": {
+        "Review": 25
+      },
+      "writesAfterReview": {
+        "Allowed": 14,
+        "Review": 11
+      }
+    },
+    "current": {
+      "contexts": {
+        "correct": 0,
+        "falsePositive": 0,
+        "miss": 0,
+        "unresolved": 0,
+        "trueNegative": 0,
+        "unlabeled": 1123
+      },
+      "rootMarkers": {
+        "correct": 10,
+        "falsePositive": 0,
+        "miss": 3,
+        "unresolved": 0,
+        "trueNegative": 15,
+        "unlabeled": 3
+      },
+      "rootLifecycle": {
+        "correct": 12,
+        "falsePositive": 0,
+        "miss": 1,
+        "unresolved": 0,
+        "trueNegative": 15,
+        "unlabeled": 3
+      },
+      "ownership": {
+        "correct": 12,
+        "falsePositive": 0,
+        "miss": 0,
+        "unresolved": 1,
+        "trueNegative": 1,
+        "unlabeled": 1
+      },
+      "writes": {
+        "Review": 25
+      },
+      "writesAfterReview": {
+        "Allowed": 18,
+        "Review": 7
+      }
+    }
+  }
+}

@@ -8,6 +8,8 @@ Run from the root of an application repository that you trust. The examples use 
 
 Square brackets mark optional parts and `|` separates choices. See the [argument parser of this version](../src/product/Cli/Program.cs), or run `ch-arch --help` on the installed tool.
 
+[Agent hooks](agents.md) · Only `--format llm` accepts `--max-items 1..100` (default 15) and `--include-warnings`. Repeat `--protect` for each custom path with `gate --guardrails`.
+
 ```text
 ch-arch --help
 ch-arch --version
@@ -15,10 +17,13 @@ ch-arch init --template fcis [--project path/to/Core.csproj]
 ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
 ch-arch schema
 ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
-ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
-ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html|llm]
+ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--guardrails [--protect path ...]] [--format text|json|sarif|html|llm]
+ch-arch adopt --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--baseline path.json] [--entity Namespace.Type ... | --approve-baseline digest] [--format text|json|html]
+ch-arch discover --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--entity Namespace.Type ...] [--approve digest] [--format text|json|html]
 ch-arch dashboard --input team.json [--format html|json]
-ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
+ch-arch baseline create|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
+ch-arch baseline diff [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json|llm]
 ```
 
 | Command | What it does | Files it affects |
@@ -29,7 +34,9 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `validate` | Reads the policy and checks paths and solution members | Runs no MSBuild or restore |
 | `check` | Checks the Core code or the project graph, depending on the profile | Can create build output for a Core. Never changes the policy or baseline |
 | `gate` | Compares findings between the [merge base and the head](ci-cd.md#pull-request-gate) | Uses files from Git in temporary folders. Ignores the baseline and uncommitted changes |
-| [`dashboard`](dashboard.md) | Combines saved check and gate reports from several repositories, listed in the `--input` file | Only reads the reports and prints HTML or JSON |
+| [`adopt`](adoption.md) | Assess a project, review entities and preview debt | Can create a first baseline only with matching approval |
+| [`discover`](discovery.md) | Build and inspect entities, aggregate roots and ownership | Only a matching `--approve` can update the policy |
+| [`dashboard`](dashboard.md) | Combines saved check and gate reports or [compares analyzer benchmarks](dashboard.md#accuracy) | Only reads the reports and prints HTML or JSON |
 | `baseline create` | Scans and records the current findings, including warnings | Creates a new file and never overwrites one |
 | `baseline diff` | Scans and compares with the recorded findings | Never writes the snapshot |
 | `baseline update` | Scans and removes resolved findings. Any addition refuses the whole update | Writes only when the update is allowed |
@@ -38,10 +45,12 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 
 | Option | Meaning |
 |---|---|
-| `--project` | Selects the project for `init --template fcis`, especially in a repository with several Cores |
+| `--approve-baseline` | Use the digest from adopt to create the first snapshot. Cannot be combined with `--entity` |
+| `--entity`, `--approve` | Repeat the exact type selector to preview a set. Supply the preview digest to approve it |
+| `--project` | Required for `discover` and `adopt`. Selects the project for `init --template fcis`, especially in a repository with several Cores |
 | `--solution` | Required after `init --template solution` |
-| `--policy` | Selects one YAML file instead of `architecture.yaml`. Policies are never merged. Works with solution init, validate, check, gate and baseline |
-| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF and HTML. Dashboard defaults to HTML and also accepts JSON |
+| `--policy` | Selects one YAML file instead of `architecture.yaml`. Policies are never merged. Works with solution init, discover, adopt, validate, check, gate and baseline |
+| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF. Discovery and adoption also support HTML. Dashboard defaults to HTML and also accepts JSON |
 | `--input` | Required for dashboard. The JSON file that [lists the repositories and their reports](dashboard.md) |
 | `--base` | Required for gate. The full SHA of a commit on the target branch. The tool finds the merge base |
 | `--head` | The full SHA of the commit to check with gate. HEAD by default |
@@ -54,8 +63,11 @@ Write paths from the repository root with `/`. Avoid symlinks, absolute paths an
 
 | Command | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
+| `adopt` | pass | block | scan failed or write refused | review |
+| `discover` | Completed | — | Failed or refused | — |
 | `validate` | Valid file | — | Invalid or unreadable | — |
-| `check`, `dashboard` | pass | block | check-failed | review |
+| `check`, team dashboard | pass | block | check-failed | review |
+| Standalone accuracy dashboard | rendered | — | invalid input | — |
 | `gate` | No additions and the same policy | New blocking findings | Cannot compare | New warnings to review, or a changed policy without a block |
 | `baseline create` | Created | — | Cannot create | — |
 | `baseline diff` | No additions | Additions | Cannot compare | — |

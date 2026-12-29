@@ -20,9 +20,10 @@ dotnet build -c Release --no-restore
 dotnet bin/Release/net10.0/Discovery.dll fixtures > /tmp/ddd-review.json
 python3 verify.py
 python3 phase1.py
+python3 phase2.py
 ```
 
-The executable accepts a source directory and an optional [research policy](../poc-ddd06b/README.md). It reads architecture.yaml there if present. The verifier loads labels separately and exercises [DDD06](../poc-ddd06/README.md) in the same run. A malformed compilation returns exit 2 with no map. Policy inputs affect the new entity and mutation previews only. The verifier checks that discovery never writes them.
+The executable accepts a source directory and an optional [research policy](../poc-ddd06b/README.md). It reads architecture.yaml there if present. The verifier loads labels separately and exercises [DDD06](../poc-ddd06/README.md) in the same run. A malformed compilation returns exit 2 with no map. The optional [reviewed model](../poc-ddd07/README.md) supplies confirmed boundaries separately from marker and purity settings. [Ownership evidence](../poc-ddd06d/README.md) and [root conflicts](../poc-ddd06e/README.md) remain available without a model. The verifier checks that discovery never writes them.
 
 [Program.cs](Program.cs) builds simple project references in memory. [Extract.cs](Extract.cs) binds symbols with Roslyn and records the relative file and physical line of each observation. [Contexts.Infer](Core/Contexts.cs) ranks explicit namespace terms, storage contracts and dependencies. A store in a competing context triggers review. The same report includes the aggregate candidates. Like DISC01, keep evidence distinct from policy. These DDD relations use a separate experimental schema.
 

@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs"/>
+    <Compile Include="../poc-ddd06d/*.cs;../poc-ddd07/*.cs"/>
+    <Compile Include="../../../src/CH.Purity/ListOwnership.cs;../../../src/CH.Purity/Formatting.cs;../../../src/CH.Purity/PureApi.cs"/>
     <Compile Include="../poc-ddd06a/Markers.cs;../poc-ddd06b/Settings.cs;../poc-ddd06c/Resolution.cs"/>
     <Compile Include="../../fcis/poc-14f/Storage.cs"/>
     <PackageReference Include="YamlDotNet" Version="[18.1.2]" />

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs"/>
+    <Compile Include="../poc-ddd01/Extract.cs;../poc-ddd06d/*.cs;../poc-ddd07/*.cs"/>
+    <Compile Include="../../../src/CH.Purity/ListOwnership.cs;../../../src/CH.Purity/Formatting.cs;../../../src/CH.Purity/PureApi.cs"/>
+    <Compile Include="../poc-ddd06a/Markers.cs;../poc-ddd06b/Settings.cs;../poc-ddd06c/Resolution.cs"/>
+    <Compile Include="../../fcis/poc-14f/Storage.cs"/>
+    <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
+    <ProjectReference Include="../poc-ddd01/Core/Discovery.Core.csproj"/>
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll"/>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll"/>
+  </ItemGroup>
+</Project>

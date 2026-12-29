@@ -8,10 +8,15 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Html/report.css;Html/report.js;Html/dashboard.css;Html/dashboard.js" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Html/report.css;Html/report.js;Html/dashboard.css;Html/dashboard.js;Html/accuracy.css;Html/accuracy.js" LogicalName="%(Filename)%(Extension)" />
     <!-- The tool reads its published copy. Packing the item itself would add two unused ones. -->
     <Content Include="../schemas/architecture.v1.schema.json" Link="schemas/architecture.v1.schema.json"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
+    <Compile Include="../Discovery/Evidence.cs" Link="Evidence.cs" />
+    <Content Include="../Discovery/bin/$(Configuration)/net10.0/CH.Architecture.Discovery.dll;../Discovery/Discovery.targets"
+             Link="discovery/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
+    <Content Include="../Purity/bin/$(Configuration)/net10.0/CH.Architecture.Purity.dll;../Purity/CH.Architecture.Purity.targets;Adoption.targets"
+             Link="adoption/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
     <ProjectReference Include="../Core/CH.Architecture.Core.csproj" />
     <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
     <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" Version="[1.0.52]" />

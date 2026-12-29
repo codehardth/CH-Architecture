@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;../poc-ddd14/Handlers.cs" />
+    <Compile Include="../../messaging/poc-mq06/Policy.cs;../../messaging/poc-mq06/Topic.cs" />
+    <ProjectReference Include="Core/Phase5.Core.csproj" />
+  </ItemGroup>
+</Project>

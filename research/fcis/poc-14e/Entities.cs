@@ -12,11 +12,11 @@ public static class Entities
 
     static Entity Assess(string type, Fact[] facts, Aggregate? previous)
     {
-        var evidence = facts.Where(f => f.Type == type || f.Target == type && f.Kind is "store" or "persist" or "owns").ToArray();
+        var evidence = facts.Where(f => f.Type == type || f.Target == type && f.Kind is "store" or "repository" or "persist" or "owns").ToArray();
         bool Has(string kind) => evidence.Any(f => f.Type == type && f.Kind == kind);
         var owners = evidence.Where(f => f.Kind == "owns" && f.Target == type)
             .Select(f => f.Type).Distinct().ToArray();
-        var stored = evidence.Any(f => f.Kind == "store" && f.Target == type);
+        var stored = evidence.Any(f => f.Kind is "store" or "repository" && f.Target == type);
         var declared = Has("declared");
         var conventional = Has("convention");
         var inferred = previous?.Status == "root-candidate";

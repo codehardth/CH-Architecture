@@ -1,0 +1,41 @@
+name: Graph evolution and context validation
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/graph/**'
+      - 'research/ddd/**'
+      - 'research/fcis/poc-14[efko]/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-evolution.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: research/ddd/poc-ddd03a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.1xx
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet build ../../graph/poc-graph01 -c Release -m:1
+      - run: dotnet build ../poc-ddd03 -c Release -m:1
+      - run: dotnet restore ../poc-ddd16 --locked-mode
+      - run: dotnet build ../poc-ddd16 -c Release -m:1 --no-restore
+      - run: python3 -B ../../graph/poc-graph06/benchmark.py --smoke
+      - run: python3 -B ../../graph/poc-graph05/verify.py
+      - run: python3 -B ../../graph/poc-graph04/verify.py
+      - run: python3 -B verify.py -v

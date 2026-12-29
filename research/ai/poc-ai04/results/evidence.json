@@ -1,0 +1,1299 @@
+[
+  {
+    "input": {
+      "sha": "dc5a72fd48375d0952020b34122b30fea93d4c25",
+      "parent": "",
+      "day": 1,
+      "label": "Trusted",
+      "edited": false,
+      "refs": [
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "dc5a72fd48375d0952020b34122b30fea93d4c25",
+      "verdict": "Pass",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Pass",
+        "difference": {
+          "verdict": "Stable",
+          "changes": [],
+          "issues": []
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": []
+    }
+  },
+  {
+    "input": {
+      "sha": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+      "parent": "dc5a72fd48375d0952020b34122b30fea93d4c25",
+      "day": 2,
+      "label": "Accepted",
+      "edited": false,
+      "refs": [
+        [
+          "PackageReference",
+          "npgsql@10.0.3"
+        ],
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "group",
+      "grants": [
+        "order.read",
+        "order.write"
+      ]
+    },
+    "result": {
+      "revision": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+      "verdict": "Accepted",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Accepted",
+        "difference": {
+          "verdict": "Changed",
+          "changes": [
+            {
+              "key": {
+                "source": "Keycloak",
+                "subject": "shop/reporter",
+                "relation": "permission",
+                "target": "order.write"
+              },
+              "kind": "Added",
+              "before": [],
+              "after": [
+                "group/permission"
+              ]
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "PackageReference",
+                "target": "npgsql@10.0.3"
+              },
+              "kind": "Added",
+              "before": [],
+              "after": [
+                "Shop.Core.csproj"
+              ]
+            }
+          ],
+          "issues": []
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": [
+          {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          }
+        ]
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Introduced",
+          "disposition": "Accepted",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Introduced",
+          "disposition": "Accepted",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "9ce057bbbd189e74c17a37d8a9d46db1fce8d45c",
+      "parent": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+      "day": 3,
+      "label": "Reorder",
+      "edited": false,
+      "refs": [
+        [
+          "PackageReference",
+          "npgsql@10.0.3"
+        ],
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "both",
+      "grants": [
+        "order.read",
+        "order.write"
+      ]
+    },
+    "result": {
+      "revision": "9ce057bbbd189e74c17a37d8a9d46db1fce8d45c",
+      "verdict": "Accepted",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Accepted",
+        "difference": {
+          "verdict": "Stable",
+          "changes": [],
+          "issues": []
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": [
+          {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          }
+        ]
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Continued",
+          "disposition": "Accepted",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Continued",
+          "disposition": "Accepted",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "c6d1aade52c5939bfb19a7894209b2496d2639a3",
+      "parent": "9ce057bbbd189e74c17a37d8a9d46db1fce8d45c",
+      "day": 4,
+      "label": "Expiry",
+      "edited": false,
+      "refs": [
+        [
+          "PackageReference",
+          "npgsql@10.0.3"
+        ],
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "both",
+      "grants": [
+        "order.read",
+        "order.write"
+      ]
+    },
+    "result": {
+      "revision": "c6d1aade52c5939bfb19a7894209b2496d2639a3",
+      "verdict": "Block",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Block",
+        "difference": {
+          "verdict": "Stable",
+          "changes": [],
+          "issues": []
+        },
+        "excess": [
+          {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          }
+        ],
+        "missing": [],
+        "accepted": [
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          }
+        ]
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Continued",
+          "disposition": "Expired",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Continued",
+          "disposition": "Accepted",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+      "parent": "c6d1aade52c5939bfb19a7894209b2496d2639a3",
+      "day": 5,
+      "label": "Self approval",
+      "edited": true,
+      "refs": [
+        [
+          "PackageReference",
+          "npgsql@10.0.3"
+        ],
+        [
+          "ProjectReference",
+          "Infrastructure.csproj"
+        ],
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+      "verdict": "Block",
+      "policyEdited": true,
+      "assessment": {
+        "verdict": "Block",
+        "difference": {
+          "verdict": "Changed",
+          "changes": [
+            {
+              "key": {
+                "source": "Keycloak",
+                "subject": "shop/reporter",
+                "relation": "permission",
+                "target": "order.write"
+              },
+              "kind": "Removed",
+              "before": [
+                "both/permission"
+              ],
+              "after": []
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "ProjectReference",
+                "target": "Infrastructure.csproj"
+              },
+              "kind": "Added",
+              "before": [],
+              "after": [
+                "Shop.Core.csproj"
+              ]
+            }
+          ],
+          "issues": []
+        },
+        "excess": [
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          }
+        ],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Continued",
+          "disposition": "Expired",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Introduced",
+          "disposition": "Unapproved",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "ab9e4f9f811196ac63b6fdde78ffffa627b65e48",
+      "parent": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+      "day": 6,
+      "label": "Capture gap",
+      "edited": false,
+      "refs": [],
+      "complete": false,
+      "profile": "",
+      "grants": null
+    },
+    "result": {
+      "revision": "ab9e4f9f811196ac63b6fdde78ffffa627b65e48",
+      "verdict": "Review",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Review",
+        "difference": {
+          "verdict": "Review",
+          "changes": [
+            {
+              "key": {
+                "source": "Keycloak",
+                "subject": "shop/reporter",
+                "relation": "permission",
+                "target": "order.read"
+              },
+              "kind": "Unknown",
+              "before": [
+                "read/permission"
+              ],
+              "after": []
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "PackageReference",
+                "target": "npgsql@10.0.3"
+              },
+              "kind": "Unknown",
+              "before": [
+                "Shop.Core.csproj"
+              ],
+              "after": []
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "ProjectReference",
+                "target": "Infrastructure.csproj"
+              },
+              "kind": "Unknown",
+              "before": [
+                "Shop.Core.csproj"
+              ],
+              "after": []
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "ProjectReference",
+                "target": "Shared.csproj"
+              },
+              "kind": "Unknown",
+              "before": [
+                "Shop.Core.csproj"
+              ],
+              "after": []
+            }
+          ],
+          "issues": [
+            "ab9e4f9f811196ac63b6fdde78ffffa627b65e48/Incomplete/Keycloak",
+            "ab9e4f9f811196ac63b6fdde78ffffa627b65e48/Incomplete/MSBuild"
+          ]
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Unconfirmed",
+          "disposition": "Unknown",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Unconfirmed",
+          "disposition": "Unknown",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "d8b48e971bd04e973faf4e99c7eaae8db2062e41",
+      "parent": "ab9e4f9f811196ac63b6fdde78ffffa627b65e48",
+      "day": 7,
+      "label": "Conditional",
+      "edited": false,
+      "refs": [
+        [
+          "ProjectReference",
+          "Infrastructure.csproj"
+        ],
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": false,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "d8b48e971bd04e973faf4e99c7eaae8db2062e41",
+      "verdict": "Block",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Block",
+        "difference": {
+          "verdict": "Review",
+          "changes": [
+            {
+              "key": {
+                "source": "Keycloak",
+                "subject": "shop/reporter",
+                "relation": "permission",
+                "target": "order.read"
+              },
+              "kind": "Unknown",
+              "before": [],
+              "after": [
+                "read/permission"
+              ]
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "ProjectReference",
+                "target": "Infrastructure.csproj"
+              },
+              "kind": "Unknown",
+              "before": [],
+              "after": [
+                "Shop.Core.csproj"
+              ]
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "ProjectReference",
+                "target": "Shared.csproj"
+              },
+              "kind": "Unknown",
+              "before": [],
+              "after": [
+                "Shop.Core.csproj"
+              ]
+            }
+          ],
+          "issues": [
+            "ab9e4f9f811196ac63b6fdde78ffffa627b65e48/Incomplete/Keycloak",
+            "ab9e4f9f811196ac63b6fdde78ffffa627b65e48/Incomplete/MSBuild",
+            "d8b48e971bd04e973faf4e99c7eaae8db2062e41/Incomplete/MSBuild"
+          ]
+        },
+        "excess": [
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          }
+        ],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Unconfirmed",
+          "disposition": "Unknown",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Continued",
+          "disposition": "Unapproved",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "fac7a7ffa18ea533254abaa194281a5454662ab0",
+      "parent": "d8b48e971bd04e973faf4e99c7eaae8db2062e41",
+      "day": 8,
+      "label": "Cleanup",
+      "edited": false,
+      "refs": [
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "fac7a7ffa18ea533254abaa194281a5454662ab0",
+      "verdict": "Review",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Review",
+        "difference": {
+          "verdict": "Review",
+          "changes": [
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "ProjectReference",
+                "target": "Infrastructure.csproj"
+              },
+              "kind": "Removed",
+              "before": [
+                "Shop.Core.csproj"
+              ],
+              "after": []
+            }
+          ],
+          "issues": [
+            "d8b48e971bd04e973faf4e99c7eaae8db2062e41/Incomplete/MSBuild"
+          ]
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "33299ea7cab2a55c8e9e46792fca267cacb37c02",
+      "parent": "fac7a7ffa18ea533254abaa194281a5454662ab0",
+      "day": 9,
+      "label": "Reintroduced",
+      "edited": false,
+      "refs": [
+        [
+          "PackageReference",
+          "npgsql@10.0.3"
+        ],
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "group",
+      "grants": [
+        "order.read",
+        "order.write"
+      ]
+    },
+    "result": {
+      "revision": "33299ea7cab2a55c8e9e46792fca267cacb37c02",
+      "verdict": "Block",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Block",
+        "difference": {
+          "verdict": "Changed",
+          "changes": [
+            {
+              "key": {
+                "source": "Keycloak",
+                "subject": "shop/reporter",
+                "relation": "permission",
+                "target": "order.write"
+              },
+              "kind": "Added",
+              "before": [],
+              "after": [
+                "group/permission"
+              ]
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "PackageReference",
+                "target": "npgsql@10.0.3"
+              },
+              "kind": "Added",
+              "before": [],
+              "after": [
+                "Shop.Core.csproj"
+              ]
+            }
+          ],
+          "issues": []
+        },
+        "excess": [
+          {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          }
+        ],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Reopened",
+          "disposition": "Expired",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Reopened",
+          "disposition": "Expired",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "35d96696f87126a95360634eceee1e48dd9bbf5d",
+      "parent": "33299ea7cab2a55c8e9e46792fca267cacb37c02",
+      "day": 10,
+      "label": "Version change",
+      "edited": false,
+      "refs": [
+        [
+          "PackageReference",
+          "npgsql@10.0.4"
+        ],
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "35d96696f87126a95360634eceee1e48dd9bbf5d",
+      "verdict": "Block",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Block",
+        "difference": {
+          "verdict": "Changed",
+          "changes": [
+            {
+              "key": {
+                "source": "Keycloak",
+                "subject": "shop/reporter",
+                "relation": "permission",
+                "target": "order.write"
+              },
+              "kind": "Removed",
+              "before": [
+                "group/permission"
+              ],
+              "after": []
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "PackageReference",
+                "target": "npgsql@10.0.3"
+              },
+              "kind": "Removed",
+              "before": [
+                "Shop.Core.csproj"
+              ],
+              "after": []
+            },
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "PackageReference",
+                "target": "npgsql@10.0.4"
+              },
+              "kind": "Added",
+              "before": [],
+              "after": [
+                "Shop.Core.csproj"
+              ]
+            }
+          ],
+          "issues": []
+        },
+        "excess": [
+          {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.4"
+          }
+        ],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.4"
+          },
+          "state": "Introduced",
+          "disposition": "Unapproved",
+          "firstSeen": "35d96696f87126a95360634eceee1e48dd9bbf5d",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "931b1558a567a4b78373ee48817464500892a57d",
+      "parent": "35d96696f87126a95360634eceee1e48dd9bbf5d",
+      "day": 11,
+      "label": "Fixed",
+      "edited": false,
+      "refs": [
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "931b1558a567a4b78373ee48817464500892a57d",
+      "verdict": "Pass",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Pass",
+        "difference": {
+          "verdict": "Changed",
+          "changes": [
+            {
+              "key": {
+                "source": "MSBuild",
+                "subject": "Shop.Core",
+                "relation": "PackageReference",
+                "target": "npgsql@10.0.4"
+              },
+              "kind": "Removed",
+              "before": [
+                "Shop.Core.csproj"
+              ],
+              "after": []
+            }
+          ],
+          "issues": []
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.4"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "35d96696f87126a95360634eceee1e48dd9bbf5d",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "4073a01f2b90fe415a0e97d0280be36956cf25fd",
+      "parent": "931b1558a567a4b78373ee48817464500892a57d",
+      "day": 12,
+      "label": "Policy edit only",
+      "edited": true,
+      "refs": [
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "4073a01f2b90fe415a0e97d0280be36956cf25fd",
+      "verdict": "Block",
+      "policyEdited": true,
+      "assessment": {
+        "verdict": "Pass",
+        "difference": {
+          "verdict": "Stable",
+          "changes": [],
+          "issues": []
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.4"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "35d96696f87126a95360634eceee1e48dd9bbf5d",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "sha": "4b23b79d35e77efd3f3289e136f6f4449f7340ed",
+      "parent": "4073a01f2b90fe415a0e97d0280be36956cf25fd",
+      "day": 13,
+      "label": "Verified",
+      "edited": false,
+      "refs": [
+        [
+          "ProjectReference",
+          "Shared.csproj"
+        ]
+      ],
+      "complete": true,
+      "profile": "read",
+      "grants": [
+        "order.read"
+      ]
+    },
+    "result": {
+      "revision": "4b23b79d35e77efd3f3289e136f6f4449f7340ed",
+      "verdict": "Pass",
+      "policyEdited": false,
+      "assessment": {
+        "verdict": "Pass",
+        "difference": {
+          "verdict": "Stable",
+          "changes": [],
+          "issues": []
+        },
+        "excess": [],
+        "missing": [],
+        "accepted": []
+      },
+      "risks": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "shop/reporter",
+            "relation": "permission",
+            "target": "order.write"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.3"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "13cf9a6481746d3d2300643ee2dcbc3ea1424658",
+          "episodes": 2
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "PackageReference",
+            "target": "npgsql@10.0.4"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "35d96696f87126a95360634eceee1e48dd9bbf5d",
+          "episodes": 1
+        },
+        {
+          "key": {
+            "source": "MSBuild",
+            "subject": "Shop.Core",
+            "relation": "ProjectReference",
+            "target": "Infrastructure.csproj"
+          },
+          "state": "Resolved",
+          "disposition": "Closed",
+          "firstSeen": "01a872be90ba74f9c43d5087a88545c6a1d87af6",
+          "episodes": 1
+        }
+      ]
+    }
+  }
+]

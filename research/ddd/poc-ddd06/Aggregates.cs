@@ -11,7 +11,7 @@ public static class Aggregates
     {
         var evidence = facts.Where(f => f.Type == type || f.Target == type).ToArray();
         var owners = evidence.Where(f => f.Kind == "owns" && f.Target == type).Select(f => f.Type).Distinct().ToArray();
-        var stored = evidence.Any(f => f.Kind == "store" && f.Target == type);
+        var stored = evidence.Any(f => f.Kind is "store" or "repository" && f.Target == type);
         var changes = evidence.Any(f => f.Kind == "transition" && f.Type == type);
         var status = owners.Length > 1 || owners.Length > 0 && stored ? "conflict" :
             owners.Length == 1 ? "child" : stored && changes ? "root-candidate" : "uncertain";

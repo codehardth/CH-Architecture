@@ -8,6 +8,9 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eng"))
 import release
+import discovery
+import adoption
+import agent
 
 
 class ReleaseTests(unittest.TestCase):
@@ -17,6 +20,18 @@ class ReleaseTests(unittest.TestCase):
         self.feed = Path(work.name) / "feed"
         shutil.copytree(FEED, self.feed)
         self.commit = json.loads((self.feed / "manifest.json").read_text())["commit"]
+
+    def test_installed_agent(self):
+        agent.exercise(self.feed.parent, self.feed)
+
+    def test_agent_retries(self):
+        agent.retries(self.feed.parent)
+
+    def test_installed_adoption(self):
+        adoption.exercise(self.feed.parent, self.feed)
+
+    def test_installed_discovery(self):
+        discovery.exercise(self.feed.parent, self.feed)
 
     def test_version_contract(self):
         prefix = release.PREFIX

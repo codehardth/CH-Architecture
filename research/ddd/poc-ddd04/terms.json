@@ -1,0 +1,61 @@
+{
+  "glossary": {
+    "Billing": {
+      "Account": "ledger",
+      "Invoice": "receivable"
+    },
+    "Access": {
+      "Account": "identity"
+    }
+  },
+  "uses": [
+    [
+      "Billing",
+      "Command",
+      "OpenAccount",
+      "ledger"
+    ],
+    [
+      "Billing",
+      "DomainEvent",
+      "AccountClosed",
+      "identity"
+    ],
+    [
+      "Billing",
+      "Type",
+      "Invoice",
+      "receivable"
+    ],
+    [
+      "Access",
+      "Type",
+      "Account",
+      "identity"
+    ],
+    [
+      "Billing",
+      "Type",
+      "Account",
+      "identity"
+    ],
+    [
+      "Billing",
+      "Command",
+      "PayInvoice",
+      "order"
+    ],
+    [
+      "Billing",
+      "DomainEvent",
+      "CreditIssued",
+      "refund"
+    ],
+    [
+      "Access",
+      "Command",
+      "LockAccount",
+      null
+    ]
+  ]
+}

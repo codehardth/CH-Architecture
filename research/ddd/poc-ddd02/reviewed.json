@@ -1,0 +1,4 @@
+{
+  "contexts": ["Shop.Billing", "Shop.Sales", "Shop.Shipping"],
+  "contracts": [["Shop.Billing", "Shop.Sales", "Shop.Sales.Contracts.Submitted"]]
+}

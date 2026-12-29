@@ -15,7 +15,7 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) �
 | ID | Priority | Deliverable | Status |
 |---|---|---|---|
 | DEV-01 | Critical | Separate the pure policy Core, CLI shell and analyzer packaging. Build without POC sources. | Implemented for FCIS |
-| DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | Pipeline implemented, first publication pending |
+| DEV-02 | Critical | Version and verify a matched NuGet tool and analyzer. Test clean installs on .NET 10 and 11 before publishing. | [Internal Preview 1 published](https://github.com/codehardth/CH-Architecture/actions/runs/52493775715) · CLI and analyzer on GitHub Packages |
 | DEV-03 | Critical | Provide one CLI for policy selection, consistent diagnostics and exit codes across rule families. | [Purity and project references](docs/policy-reference.md#policy-selection) for one Core |
 | DEV-04 | Critical | Publish an `architecture.yaml` schema with validation and editor IntelliSense. | [Schema v1](src/product/schemas/architecture.v1.schema.json), [VS Code and CLI validation](docs/policy-reference.md#editor-and-validation) |
 | DEV-05 | Critical | Check multiple projects in a solution and enforce dependency direction across them. | [Direct references and cycles](docs/policy-reference.md#solution-dependencies) in .sln and .slnx |
@@ -34,11 +34,44 @@ The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC
 
 | ID | Priority | Deliverable | Acceptance criteria |
 |---|---|---|---|
-| DEV-13 | High | Automatic entity discovery | Show candidate types and evidence without configuration. Preview the exact policy diff and require approval before writing it. Rejected or ambiguous candidates leave enforcement unchanged. |
+| DEV-13 | High | Automatic entity discovery | [DEV-13A–E](docs/discovery.md) · Entity and value object ranking, configurable roots, ownership and conflicts, digest-approved YAML preview, offline HTML and JSON. [Packaged regression cases](tests/product/discovery.py). Independent benchmark validation pending. |
 | DEV-14 | High | Actionable diagnostics and remediation | Show rule, category, member, location, operation and evidence. Separate confirmed calls from possible impact. Include a fix and a test. [Clock reads](docs/diagnostics.md#clock-read) implemented for CLI, JSON, SARIF, HTML and VS Code. Cross-project validation pending. |
 | DEV-14B | High | Explain ID generation, random draws, external mutations, mutable global state and unresolved calls. | [Five guidance categories](docs/diagnostics.md#effect-guidance) in the same outputs, with executable fixes and controls. Cross-project validation pending. |
-| DEV-15 | Medium | Analyzer accuracy dashboard | Extend DEV-12 with comparisons by analyzer version, policy and fixture revision. Show reviewed counts, false positives, missed violations, unresolved cases and performance. Mark missing evidence explicitly. |
-| DEV-16 | Medium | Legacy project adoption assistant | Guide a team through a first scan, entity review, baseline preview and a PR gate using DEV-06 and DEV-07. Show existing debt separately from new violations. Test that a new external write still blocks and that a preview never updates the baseline. |
+| DEV-15 | Medium | Analyzer accuracy dashboard | [Offline HTML and JSON](docs/dashboard.md#accuracy) compare analyzer versions per policy and fixture revision. Includes reviewed counts, false positives, missed violations, unresolved findings, elapsed time, peak memory and missing evidence. Standalone or embedded in DEV-12. |
+| DEV-16 | Medium | Legacy project adoption assistant | [DEV-16A–E](docs/adoption.md) · Project readiness and first scan, entity review, guarded first baseline, comparison and PR gate guidance in text, JSON and offline HTML. [Packaged regression](tests/product/adoption.py) covers new external writes and read-only previews. |
+
+### Agent integration and product validation
+
+| ID | Priority | Deliverable | Acceptance criteria |
+|---|---|---|---|
+| DEV-17 | Critical | [AI coding agent integration and guardrails](docs/agents.md) | A · bounded deterministic LLM output. B · baseline additions and PR comparisons. C · protected files and suppression review. D · local hooks and at most three repair attempts. E · [packaged regression and workflow tests](tests/product/agent.py). |
+| DEV-18 | Critical | [Research integration and real-world validation](#dev-18-research-integration-and-real-world-validation) | Planned · integrate DDD discovery evidence, compare policies and validate the packaged experience in two pilot repositories. |
+| DEV-19 | High | Performance and incremental analysis | Use pilot timings to select bottlenecks. Compare cold and warm scans on one runner. Require parity with full scans after source, policy, reference and toolchain changes. |
+| DEV-20 | High | Architecture Graph Explorer | Read-only navigation from project dependencies and calls to effect evidence. Show unresolved edges and coverage. Validate graph contracts before adoption. |
+| DEV-21 | High | DDD boundary enforcement | Validate ownership and cross-aggregate writes on reviewed cases before enabling opt-in rules. Keep uncertain ownership visible and Strict defaults intact. |
+| DEV-22 | High | Public release and community adoption | English and Thai quick starts, reviewed public NuGet distribution, verified upgrade and rollback, example agent repair and an approved pilot case study. |
+
+### DEV-18 research integration and real-world validation
+
+**Planned for the next internal preview.** Compare the installed CLI and analyzer with the [Preview 1 release](https://github.com/codehardth/CH-Architecture/releases/tag/v0.1.0-preview.1). Use research results to select regression cases. Measure the shipping packages independently.
+
+| Work | Research inputs | Acceptance criteria |
+|---|---|---|
+| DEV-18A · Aggregate root discovery | [DDD06](research/ddd/poc-ddd06/README.md) and [DDD06A–C](#aggregate-root-recognition) | Report marker, inheritance, identity, state transition and repository lifecycle evidence separately. Exercise custom markers, generic bases, roots without markers and marker-only controls. Explain conflicts and show which projects were analyzed. |
+| DEV-18B · Collection ownership | [DDD06D](research/ddd/poc-ddd06d/README.md), [DDD06E](research/ddd/poc-ddd06e/README.md) and [DDD16](research/ddd/poc-ddd16/README.md) | Trace allocation, factory returns, local aliases, private helpers and insertion into the owner. Show why an edge remains unresolved. Test borrowed children, escapes, reassignment and shared ownership. Reduce unresolved cases without introducing false ownership claims. |
+| DEV-18C · Entity mutation | [14F](research/fcis/poc-14f/README.md), [14J](research/fcis/poc-14j/README.md) and [DDD07](research/ddd/poc-ddd07/README.md) | Distinguish self-writes, inherited storage, child writes and external mutations. Only proven self-writes on explicitly approved entities qualify for Pragmatic review. Preserve blocks on external and cross-aggregate writes. Keep broader boundary enforcement in DEV-21. |
+| DEV-18D · Strict and Pragmatic preview | [14H](research/fcis/poc-14h/README.md) and [DDD16 evidence](research/ddd/poc-ddd16/results/evidence.json) | Compare the same revision with a proposed entity selection. Explain each severity change and count additions, removals and unresolved findings separately. Leave project files, policy, baseline and the active gate verdict unchanged. |
+| DEV-18E · Adoption reports and packaged regressions | [DEV-15](docs/dashboard.md#accuracy), [DEV-16](docs/adoption.md) and [benchmark criteria](#benchmark-and-acceptance-criteria) | Show rule and category together, keep counts legible on narrow screens and explain why a high-scoring type still needs review. Test HTML and JSON parity, including repeated writes and a clock read on the same line as a state change. Report per-version deltas and the pilot decision. |
+
+**Release checks.** Keep Strict as the default. On the frozen inputs no Strict block may disappear. Each review that disappears needs a recorded reason and a regression test, for example a copied list that FC012U could not verify. Discovery alone grants no exceptions. Confirm that clock reads, ID generation and previously blocked mutations remain visible and blocking. Run positive and negative controls with the installed package pair on .NET 10 and 11. Publish `v0.1.0-preview.2` separately through the [DEV-02 release process](docs/product.md#release-procedure) after review.
+
+#### DEV-18 pilot
+
+Replay both private solutions against Preview 1 and the candidate on the same runner. Pin source revisions, policies, SDKs and package hashes. Record build and binding coverage, elapsed time and peak memory. Have domain reviewers independently label flagged and unflagged sites, roots and ownership edges. Report misses, false alarms, unresolved cases and unlabeled cases per rule and profile. Keep private names and source evidence outside the public repository. A move from block to review alone does not establish a false positive.
+
+**Proposed DEV-18 pilot criteria** over 4–8 weeks, at least 50 PRs across two repositories and 30 agent repair cases. Target less than 10% false alarms among reviewed findings, zero missed required blocks on labeled critical cases, all seeded control changes detected, at least 70% verified repairs within three attempts without weakening controls, at least 99% complete scans and setup within 10 minutes. Measure p95 fast and deep checks against 2 and 30 seconds on the same runner. Record sample sizes, team willingness to adopt again and exceptions. Missing evidence stays unknown. These are targets, not measured results.
+
+Keep IAM, messaging, database and external integrations in R&D. Defer additional editor, dashboard and MCP features until pilot feedback supports them.
 
 ### Release targets
 
@@ -50,13 +83,13 @@ These versions describe planned scope. A completed development item can be avail
 | v0.2.0 | Solution checks and dependency rules across projects |
 | v0.3.0 | Baselines, PR gate and consumer CI templates |
 | v0.4.0 | HTML reports and time-limited exceptions |
-| v0.5.0 | Plugin SDK and agent integration after research validation |
+| v0.5.0 | Plugin SDK after research validation. CLI agent output and local hooks shipped in Preview 1 with DEV-17 |
 | v1.0.0 | Stable API, policy compatibility and production support criteria |
 
 <a id="research"></a>
 ## R&D
 
-[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Cross-layer FCIS](#cross-layer-fcis-validation) · [Method purity](#method-purity-contracts-and-inference) · [DDD](#domain-driven-design-track) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
+[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Cross-layer FCIS](#cross-layer-fcis-validation) · [Method purity](#method-purity-contracts-and-inference) · [DDD](#domain-driven-design-track) · [Graph](#architecture-graph-track) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
 
 ### Research sequence
 
@@ -79,6 +112,16 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 13 | [POC-DISC07 · Cross-source architecture matching](research/discovery/poc-disc07/README.md) | [24 comparisons](research/discovery/poc-disc07/results/outcomes.md) retain unmatched route, role, listener and queue evidence. |
 | 14 | [POC-IAM03 · Keycloak configuration and role mapping](research/iam/poc-iam03/README.md) | [14 service accounts](research/iam/poc-iam03/results/outcomes.md) test real tokens against projected grants and intended permissions. |
 | 15 | [POC-IAM04 · Cross-layer permission consistency](research/iam/poc-iam04/README.md) | [150 paired calls](research/iam/poc-iam04/results/outcomes.md) compare ASP.NET Core and Wolverine authorization, including controls where both paths are too permissive. |
+| 16 | [POC-IAM05 · Resource ownership and authorization](research/iam/poc-iam05/README.md) | [12 pairs](research/iam/poc-iam05/results/outcomes.md) compare HTTP and broker-backed observations. |
+| 17 | [POC-IAM06 · Multi-tenant isolation](research/iam/poc-iam06/README.md) | [18 pairs](research/iam/poc-iam06/results/outcomes.md) compare HTTP and broker-backed observations. |
+| 18 | [POC-IAM07 · Service-to-service authorization](research/iam/poc-iam07/README.md) | [11 pairs](research/iam/poc-iam07/results/outcomes.md) compare HTTP and broker-backed observations. |
+| 19 | [POC-DISC08 · Architecture snapshot and drift detection](research/discovery/poc-disc08/README.md) | [19 comparisons](research/discovery/poc-disc08/results/outcomes.md) distinguish moved origins, scoped changes and evidence gaps across four providers. |
+| 20 | [POC-IAM09 · Privilege escalation and permission drift detection](research/iam/poc-iam09/README.md) | [21 transitions](research/iam/poc-iam09/results/outcomes.md) compare effective grants across 16 Keycloak profiles with reviewed exceptions. |
+| 21 | [POC-AI04 · Architecture drift detection](research/ai/poc-ai04/README.md) | [13 Git revisions](research/ai/poc-ai04/results/outcomes.md) track direct dependencies, grants and approved risk episodes across a synthetic history. |
+| 22 | [POC-IAM08 · OAuth 2.0 and OIDC client configuration](research/iam/poc-iam08/README.md) | [26 registration checks](research/iam/poc-iam08/results/outcomes.md) test grant and callback settings. Live controls include a browser S256 exchange. |
+| 23 | [POC-IAM10 · Runtime policy validation with Keycloak](research/iam/poc-iam10/README.md) | [24 HTTP requests](research/iam/poc-iam10/results/outcomes.md) separate challenges, forbids and handler calls. Two weaker write controls admitted unintended callers. |
+| 24 | [POC-IAM11 · Fine-grained authorization and ABAC](research/iam/poc-iam11/README.md) | [21 approval cases](research/iam/poc-iam11/results/outcomes.md) cover subject, invoice and environment evidence including missing values and boundary amounts. |
+| 25 | [POC-IAM12 · Identity provider abstraction](research/iam/poc-iam12/README.md) | [43 paired decisions](research/iam/poc-iam12/results/outcomes.md) compare Keycloak and OpenIddict with missing capability and extra scope controls. |
 
 ### Research status
 
@@ -123,7 +166,7 @@ flowchart TD
 | [POC-14J · Collection ownership and escape analysis](research/fcis/poc-14j/README.md) | High | 26 fixture cases passed under both policies. Direct external writes block, while captures, live views and uncertain aliases need review. |
 | [POC-14E · Entity discovery and classification](research/fcis/poc-14e/README.md) · Research verified | High | Rank candidates using base types, interfaces, identity, state changes, aggregate structure and available ORM mappings. Compare with reviewed entities and value objects. Measure missed candidates and incorrect suggestions. Require explicit approval for policy changes. |
 | [POC-14F · Inheritance and aggregate mutation](research/fcis/poc-14f/README.md) · Research verified | High | Trace storage from the receiver to the declaring type. Contrast inherited fields and auto-properties with virtual setters, nested references and writes to other instances. Only proven, approved entity writes may move to review under Pragmatic. Keep Strict as the default. |
-| POC-14G · Temporal dependencies and time zones | Medium | Replay a fixed UTC interval under UTC and Asia/Bangkok. Compare ambient local time with an explicit instant before, at and after both boundaries. Distinguish UTC instants from business calendar dates and verify the caller's contract before recommending a conversion. |
+| [POC-14G · Temporal dependencies and time zones](research/fcis/poc-14g/README.md) · Synthetic replay verified | Medium | Replay a fixed UTC interval under UTC and Asia/Bangkok. Compare ambient local time with an explicit instant before, at and after both boundaries. Distinguish UTC instants from business calendar dates and verify the caller's contract before recommending a conversion. |
 
 The [Phase 1 replay](research/fcis/poc-14e/README.md#real-domain-replay) found 30 candidate entities, including all 27 on the larger experimental list. The [14F preview](research/fcis/poc-14f/README.md) matched all 566 writes and proposed ten additional inherited reviews under either Pragmatic list. Strict and Product enforcement are unchanged. Candidate precision on real projects still needs owner review.
 
@@ -146,17 +189,19 @@ All 864 findings remained visible in each run. Adding one candidate moved 48 wri
 
 #### Cross-layer FCIS validation
 
-A handler can supply a fixed timestamp while a nested domain method reads the clock again. A permitted project reference alone cannot explain the resulting change. These planned experiments follow decisions and effects across calls, then share their evidence with the [DDD track](#domain-driven-design-track).
+A handler can supply a fixed timestamp while a nested domain method reads the clock again. A permitted project reference alone cannot explain the resulting change. These experiments follow decisions and effects across calls, then share their evidence with the [DDD track](#domain-driven-design-track).
 
-| Planned experiment | Priority | Acceptance criteria | Related DDD work |
+| Experiment | Priority | Acceptance criteria | Related DDD work |
 |---|---|---|---|
-| POC-14K · Cross-layer Purity Analysis | High | Follow a decision across project boundaries to a clock or write. Report the entry point, intervening calls and source locations. Keep a pure call chain and legitimate shell I/O as controls. | DDD02, DDD07 |
-| POC-14L · Delegate & Hidden Effect Detection | High | Pass a fixed value provider and an ID generator through the same delegate signature. Distinguish their call targets, trace captured mutable state and mark unresolved dispatch for review. | DDD11 |
-| POC-14M · Business Logic Leakage Detection | High | Reuse [POC-AI02](research/ai/poc-ai02/README.md). Change a decision while holding its inputs fixed. Detect a handler or UI that recomputes it and accept a consumer that forwards it unchanged. | DDD13, DDD14 |
-| POC-14N · End-to-End Side Effect Tracing | High | Correlate a command, domain event, outbox write, delivery and consumer effect across a retry. Reuse [POC-DISC05](research/discovery/poc-disc05/README.md) routes. Report any gap between a declared route and observed delivery. | DDD12 |
-| POC-14O · Real-world Solution Architecture Validation | High | Extend POC-14H to a complete solution. Compare evaluated references with observed type usage and call paths. Report coverage, restore failures and missed violations separately for each layer. | DDD16 |
-| POC-14P · Transaction & Persistence Boundary Analysis | High | Inject a failure between delete and insert, then retry. Verify persisted rows and outbox state after rollback and commit. Compare with [POC-MQ03](research/messaging/poc-mq03/README.md) and [POC-DB06](#database-track). A save call alone cannot prove a commit. | DDD10, DDD15 |
-| POC-14Q · Temporal Consistency Across Layers | Medium | Extend POC-14G with a fixed command instant and stable IDs. Replay across a business month boundary in two host zones. Detect a second clock read and verify each date against its declared calendar. | DDD13 |
+| [POC-14K · Cross-layer Purity Analysis](research/fcis/poc-14k/README.md) · Research verified | High | Follow a decision across project boundaries to a clock or write. Report the entry point, intervening calls and source locations. Keep a pure call chain and legitimate shell I/O as controls. | DDD02, DDD07 |
+| [POC-14L · Delegate & Hidden Effect Detection](research/fcis/poc-14l/README.md) · Research verified | High | Pass a fixed value provider and an ID generator through the same delegate signature. Distinguish their call targets, trace captured mutable state and mark unresolved dispatch for review. | DDD11 |
+| [POC-14M · Business Logic Leakage Detection](research/fcis/poc-14m/README.md) · Research verified | High | Reuse [POC-AI02](research/ai/poc-ai02/README.md). Change a decision while holding its inputs fixed. Detect a handler or UI that recomputes it and accept a consumer that forwards it unchanged. | DDD13, DDD14 |
+| [POC-14N · End-to-End Side Effect Tracing](research/fcis/poc-14n/README.md) · Research verified | High | Correlate a command, domain event, outbox write, delivery and consumer effect across a retry. Reuse [POC-DISC05](research/discovery/poc-disc05/README.md) routes. Report any gap between a declared route and observed delivery. | DDD12 |
+| [POC-14O · Real-world Solution Architecture Validation](research/fcis/poc-14o/README.md) · Partial coverage | High | Extend POC-14H to a complete solution. Compare evaluated references with observed type usage and call paths. Report coverage, restore failures and missed violations separately for each layer. | DDD16 |
+| [POC-14P · Transaction & Persistence Boundary Analysis](research/fcis/poc-14p/README.md) · Research verified | High | Inject a failure between delete and insert, then retry. Verify persisted rows and outbox state after rollback and commit. Compare with [POC-MQ03](research/messaging/poc-mq03/README.md) and [POC-DB06](#database-track). A save call alone cannot prove a commit. | DDD10, DDD15 |
+| [POC-14Q · Temporal Consistency Across Layers](research/fcis/poc-14q/README.md) · Synthetic replay verified | Medium | Extend POC-14G with a fixed command instant and stable IDs. Replay across a business month boundary in two host zones. Detect a second clock read and verify each date against its declared calendar. | DDD13 |
+
+[Phase 3](research/fcis/poc-14k/README.md) exercises eleven reference entries, eight additional call and callback controls, five quote handlers, four recorded routes with ten fault controls, and six transaction cases. The [solution replay](research/fcis/poc-14o/README.md) reports incomplete coverage separately. Product enforcement stays unchanged.
 
 #### Method purity contracts and inference
 
@@ -220,10 +265,13 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 | Experiment | Priority | Acceptance criteria and evidence |
 |---|---|---|
 | [POC-DDD01 · Bounded Context Discovery](research/ddd/poc-ddd01/README.md) | Critical | 13 synthetic assignments verified, including shared and split assemblies. Domain-owner confirmation remains open. |
-| POC-DDD02 · Bounded Context Dependency | Critical | Check allowed directions against the reviewed map. Detect a direct model import, an indirect call and a data access path that bypass the declared contract. Reuse [POC-DB05](#database-track) for storage ownership. |
-| POC-DDD03 · Context Mapping | High | Draw upstream and downstream relationships with their contracts and source evidence. Change a producer or consumer and show the affected edges. Leave relationship types unknown when the code cannot establish them. |
-| POC-DDD04 · Ubiquitous Language Consistency | Medium | Compare commands, events and types with a per-context glossary. Flag conflicting meanings within a context and preserve intentional differences between contexts. Have a domain owner label the suggestions. |
-| POC-DDD05 · Anti-Corruption Layer Validation | High | Trace external DTOs and vendor codes into the model. Detect a bypass of the agreed translation boundary, accept an explicit mapping and test the handling of an unknown external value. |
+| [POC-DDD02 · Bounded Context Dependency](research/ddd/poc-ddd02/README.md) · Fixture verified | Critical | Check allowed directions against the reviewed map. Detect a direct model import, an indirect call and a data access path that bypass the declared contract. Reuse [POC-DB05](#database-track) for storage ownership. |
+| [POC-DDD03 · Context Mapping](research/ddd/poc-ddd03/README.md) · Fixture verified | High | Draw upstream and downstream relationships with their contracts and source evidence. Change a producer or consumer and show the affected edges. Leave relationship types unknown when the code cannot establish them. |
+| [POC-DDD03A · Enhanced context discovery](research/ddd/poc-ddd03a/README.md) · Survey recorded | High | Compare namespace seeds, graph communities and repository or child evidence. Keep unconfirmed context proposals in review and preserve weak signals. |
+| [POC-DDD04 · Ubiquitous Language Consistency](research/ddd/poc-ddd04/README.md) · Fixture verified | Medium | Compare commands, events and types with a per-context glossary. Flag conflicting meanings within a context and preserve intentional differences between contexts. Have a domain owner label the suggestions. |
+| [POC-DDD05 · Anti-Corruption Layer Validation](research/ddd/poc-ddd05/README.md) · Fixture verified | High | Trace external DTOs and vendor codes into the model. Detect a bypass of the agreed translation boundary, accept an explicit mapping and test the handling of an unknown external value. |
+
+[Phase 6](research/ddd/poc-ddd03/README.md) exercises 39 cases in DDD02–05 and DB05. GRAPH01–03 preserve version 1 snapshots and support the extended version 2 model. The [private survey summary](research/ddd/poc-ddd03/results/observations.md) reports candidate dependencies only. Domain review, effective server permissions and real glossary labels remain open.
 
 #### Tactical design and benchmark
 
@@ -233,18 +281,19 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 | [POC-DDD06A · Aggregate Root Convention Discovery](research/ddd/poc-ddd06a/README.md) · Research verified | Critical | With no configuration, report concrete types that implement `IAggregateRoot` or derive from `AggregateRoot` as candidates. Show the marker and source location. Include a marked type without an `Id` property and a similarly named unmarked class. Only the marked type should be a candidate. |
 | [POC-DDD06B · Configurable Aggregate Root Recognition](research/ddd/poc-ddd06b/README.md) · Research verified | Critical | Accept optional lists of fully qualified marker interfaces and base classes. Test a custom marker on a type without `Id`, an unrelated marker with the same short name and two assemblies defining the same fully qualified name. Only an unambiguous match can establish a declaration. |
 | [POC-DDD06C · Inheritance & Generic Type Resolution](research/ddd/poc-ddd06c/README.md) · Research verified | High | Use Roslyn symbols to follow inherited interfaces and indirect base classes across projects. Match `AggregateRoot<OrderId>` to the configured `AggregateRoot<>` definition. Exclude the abstract intermediate class, an unrelated generic type and a same-name type of different arity. |
-| POC-DDD06D · Aggregate Ownership Graph | Critical | Map each root to its children and collections. Trace a factory-created child added to a private list and persisted through its root. Compare a read-only wrapper with a getter that leaks the list. Keep shared references unresolved. Verify the persistence cases below. |
-| POC-DDD06E · Declaration & Behavioral Conflict Detection | High | Compare declarations with the ownership graph and repository calls. Flag a declared root managed as another root’s child. Check that adding a declaration to a convention match changes its status without losing evidence. Test an independent root as a control. Route conflicts to the domain owner before DDD07. |
-| POC-DDD07 · Aggregate Boundary Enforcement | Critical | Compare a child update through its root with direct mutation through a leaked reference or collection. Reuse POC-14J. Apply cross-aggregate reference restrictions only where the approved model requires them. |
-| POC-DDD08 · Entity Identity & Lifecycle | High | Follow identity through creation, persistence, reload and state transitions. Detect an illegal identity change and a forbidden transition. Include a permitted rehydration path. |
-| POC-DDD09 · Value Object Semantics | High | Check construction guards, equality, hashing and mutation through nested collections. Compare handwritten and generated typed IDs. Keep generator findings separate from use-site findings. |
-| POC-DDD10 · Repository Boundary | High | For a root-only write policy, detect a repository that persists a child independently. Accept a root save and a declared read-only projection. Verify the effective write path through the adapter. |
-| POC-DDD11 · Domain Service Classification | High | Contrast a domain calculation with orchestration and persistence. Use POC-14L to identify I/O hidden behind a callback. Record why a mixed service needs review. |
-| POC-DDD12 · Domain Event Lifecycle | High | Trace raise, collection, dispatch and clearing through success, rollback and redelivery. Distinguish an internal event from its integration message and verify ownership against [POC-MQ06](research/messaging/poc-mq06/README.md). |
-| POC-DDD13 · Domain Invariant Enforcement | Critical | Define an executable invariant with a domain owner. Replay valid, invalid and boundary inputs through multiple entry points. Detect an alternate path that bypasses the guard and verify rejected commands leave state unchanged. |
-| POC-DDD14 · Anemic Domain Model Detection | Medium | Compare duplicated decisions in handlers with behavior owned by a domain model. Include intentional CRUD, read models and transaction scripts as controls. Return review evidence and measure false alarms. |
-| POC-DDD15 · Cross-Aggregate Transaction Boundary | High | Map the roots changed by one command and compare the observed commit scope with the approved consistency boundary. Exercise an allowed atomic update and a retryable workflow with partial failure. |
-| POC-DDD16 · Real-world DDD Benchmark | Critical | Replay the reviewed strategic and tactical cases on the same revisions as POC-14O. Publish synthetic reproductions and per-rule counts of correct findings, false positives, misses and unresolved cases. Keep private evidence internal. |
+| [POC-DDD06D · Aggregate Ownership Graph](research/ddd/poc-ddd06d/README.md) · Research verified | Critical | Map each root to its children and collections. Trace a factory-created child added to a private list and persisted through its root. Compare a read-only wrapper with a getter that leaks the list. Keep shared references unresolved. Verify the persistence cases below. |
+| [POC-DDD06E · Declaration & Behavioral Conflict Detection](research/ddd/poc-ddd06e/README.md) · Research verified | High | Compare declarations with the ownership graph and repository calls. Flag a declared root managed as another root’s child. Check that adding a declaration to a convention match changes its status without losing evidence. Test an independent root as a control. Route conflicts to the domain owner before DDD07. |
+| [POC-DDD07 · Aggregate Boundary Enforcement](research/ddd/poc-ddd07/README.md) · Research verified | Critical | Compare a child update through its root with direct mutation through a leaked reference or collection. Reuse POC-14J. Apply cross-aggregate reference restrictions only where the approved model requires them. |
+| [POC-DDD08 · Entity Identity & Lifecycle](research/ddd/poc-ddd08/README.md) · Synthetic replay verified | High | Follow identity through creation, persistence, reload and state transitions. Detect an illegal identity change and a forbidden transition. Include a permitted rehydration path. |
+| [POC-DDD09 · Value Object Semantics](research/ddd/poc-ddd09/README.md) · Synthetic replay verified | High | Check construction guards, equality, hashing and mutation through nested collections. Compare handwritten and generated typed IDs. Keep generator findings separate from use-site findings. |
+| [POC-DDD10 · Repository Boundary](research/ddd/poc-ddd10/README.md) · Synthetic replay verified | High | For a root-only write policy, detect a repository that persists a child independently. Accept a root save and a declared read-only projection. Verify the effective write path through the adapter. |
+| [POC-DDD11 · Domain Service Classification](research/ddd/poc-ddd11/README.md) · Synthetic replay verified | High | Contrast a domain calculation with orchestration and persistence. Use POC-14L to identify I/O hidden behind a callback. Record why a mixed service needs review. |
+| [POC-DDD12 · Domain Event Lifecycle](research/ddd/poc-ddd12/README.md) · Synthetic replay verified | High | Trace raise, collection, dispatch and clearing through success, rollback and redelivery. Distinguish an internal event from its integration message and verify ownership against [POC-MQ06](research/messaging/poc-mq06/README.md). |
+| [POC-DDD13 · Domain Invariant Enforcement](research/ddd/poc-ddd13/README.md) · Synthetic replay verified | Critical | Define an executable invariant with a domain owner. Replay valid, invalid and boundary inputs through multiple entry points. Detect an alternate path that bypasses the guard and verify rejected commands leave state unchanged. |
+| [POC-DDD14 · Anemic Domain Model Detection](research/ddd/poc-ddd14/README.md) · Synthetic replay verified | Medium | Compare duplicated decisions in handlers with behavior owned by a domain model. Include intentional CRUD, read models and transaction scripts as controls. Return review evidence and measure false alarms. |
+| [POC-DDD15 · Cross-Aggregate Transaction Boundary](research/ddd/poc-ddd15/README.md) · Synthetic replay verified | High | Map the roots changed by one command and compare the observed commit scope with the approved consistency boundary. Exercise an allowed atomic update and a retryable workflow with partial failure. |
+| [POC-DDD16 · Real-world DDD Benchmark](research/ddd/poc-ddd16/README.md) · Two private samples | Critical | Replay the reviewed strategic and tactical cases on the same revisions as POC-14O. Publish synthetic reproductions and per-rule counts of correct findings, false positives, misses and unresolved cases. Keep private evidence internal. |
+| [POC-DDD16A · Strategic DDD validation](research/ddd/poc-ddd16a/README.md) · Structural proxy measured | Critical | Separate module co-membership on a second codebase from reviewed DDD02–05 and DB05 outcomes. Track unassigned pairs and missing labels. Domain review remains open. |
 
 #### Aggregate root recognition
 
@@ -279,6 +328,8 @@ Test a missing marker and an ambiguous marker. If an entry resolves to zero or m
 
 Replay one type with lifecycle evidence, a conventional marker and a matching configuration entry. Expect `Declared` with all three evidence paths. Introduce conflicting ownership and expect `Conflict` with those paths still visible. Discovery never grants a Pragmatic purity exception. DDD07 uses only boundaries the domain owner has confirmed.
 
+The [Phase 2 controls](research/ddd/poc-ddd07/README.md) matched ten decisions across two synthetic projects. The Domain replay proposed seven child relationships from 15 collections. Eight remained unresolved. All 25 observed writes require review until ownership and boundaries are confirmed. The installed CLI is unchanged.
+
 #### Shared validation sequence
 
 Freeze the two private C# samples in POC-14H. Use the Domain-only sample for local rules and the full solution for cross-layer claims. Record an unavailable layer as untested. Keep source, identifiers and raw reports private.
@@ -304,7 +355,24 @@ flowchart TD
 
 For each experiment, pair a known violation with an allowed control. Record the expected decision, observed result, coverage and evidence for a reviewer. Reuse the [benchmark criteria](#benchmark-and-acceptance-criteria) for regression and cost. Require a packaged consumer test before moving a rule into the product.
 
-A shared billing fixture should exercise two runs with the same IDs and time, an edited draft carried into the next period and a failure between persistence steps. Have the domain owner specify the expected treatment of that draft. Check the handler's repository calls separately from the rows committed in an isolated database.
+[Phase 4](research/fcis/poc-14g/README.md) replays Billing commands twice with the same IDs and time on two hosts. It checks repository calls and committed SQLite rows separately, including an interrupted save and a prior-period draft. The fixture rejects editing the carried draft. [Domain-owner confirmation](research/ddd/poc-ddd13/README.md) of that assumption is pending. The [14O comparison](research/fcis/poc-14o/README.md#phase-4-comparison) measures solution coverage separately.
+
+[Phase 5](research/ddd/poc-ddd10/README.md) uses GRAPH01–03 for 48 synthetic cases and 115 queries. It checks the saved child against the approved owner, traces delegated I/O, separates domain events from integration messages, probes handler decisions and replays partial commits. [Recorded results](research/ddd/poc-ddd10/results/evidence.json) cover the fixture only. [DDD16](research/ddd/poc-ddd16/README.md) covers roots, ownership and boundary writes on two private solutions, and contexts on one. The second was scanned without further rule changes. Real cases for DDD02–05 and DDD08–15 remain open.
+
+### Architecture graph track
+
+Use one in-memory model for call, ownership and persistence evidence. Reuse the scoped identity and provenance conventions from [DISC01](research/discovery/poc-disc01/README.md). A graph path can support a review. Runtime delivery, transaction commits and business ownership need independent evidence.
+
+| Experiment | Priority | Acceptance criteria and evidence |
+|---|---|---|
+| [POC-GRAPH01 · Unified Architecture Graph Model](research/graph/poc-graph01/README.md) · Fixture verified | Critical | Import 14O and DDD06D evidence into typed nodes and directed edges. Preserve distinct origins, role uncertainty and scoped names. Reject invalid endpoints. |
+| [POC-GRAPH02 · Graph Traversal & Pattern Matching](research/graph/poc-graph02/README.md) · Fixture verified | Critical | Match forward, reverse and repeated relations. Return deterministic shortest witnesses with source locations. Distinguish confirmed or observed paths from review candidates. Terminate on cycles and expose depth limits. |
+| [POC-GRAPH03 · Graph Serialization & Snapshot](research/graph/poc-graph03/README.md) · Fixture verified | High | Save and reload a versioned canonical graph. Check integrity and repeatability under input permutation. Reject incompatible datasets, revisions and malformed snapshots. Preserve incomplete coverage. |
+| [POC-GRAPH04 · Incremental Graph Analysis](research/graph/poc-graph04/README.md) · Project replay verified | High | Invalidate affected facts after edits, renames, removals, reference changes and generated inputs. Compare against a clean rebuild at each revision, including deletion of stale witnesses. Fall back to a full rebuild when dependencies are unknown. |
+| [POC-GRAPH05 · Graph Diff & Architecture Evolution](research/graph/poc-graph05/README.md) · Snapshot controls verified | Critical | Compare base and head snapshots within the same dataset. Explain added and removed dependencies, ownership changes, new effect paths and transaction scope changes. Separate location-only drift and missing coverage from confirmed changes. Coordinate with DISC08 for provider drift. |
+| [POC-GRAPH06 · Performance & Memory Benchmark](research/graph/poc-graph06/README.md) · Baseline recorded | Critical | Freeze runner, input revisions and budgets. Measure repeated cold builds, warm queries, reload and incremental updates with elapsed time, peak memory, graph size and result parity. Include a dense cyclic fixture and the private 14O sample. Report incomplete runs separately. |
+
+[GRAPH01–03 controls](research/graph/poc-graph01/results/evidence.json) establish the foundation for DDD10–12 and DDD14–15. [Phase 7](research/ddd/poc-ddd03a/results/observations.md) records the GRAPH06 baseline and replays project-level edits and graph differences. File-level incremental compilation and domain-owner validation remain open. Keep private graph snapshots local and publish only aggregate measurements.
 
 ### Framework implementation
 
@@ -338,7 +406,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 | [POC-AI01](research/ai/poc-ai01/README.md) | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
 | [POC-AI02](research/ai/poc-ai02/README.md) | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
 | POC-AI03 | AI-generated code adversarial testing | High | Which plausible generated changes pass unit tests yet violate architecture? |
-| POC-AI04 | Architecture drift detection | High | Can we trace changes in dependencies and accepted risks over successive revisions? |
+| [POC-AI04](research/ai/poc-ai04/README.md) | Architecture drift detection | High | [13 Git revisions](research/ai/poc-ai04/results/outcomes.md) · An expired write grant blocked with no fact change. A candidate could not extend its own approval. |
 | POC-AI05 | Agent feedback and automated repair | High | Can agents repair findings and verify the result without weakening the policy? |
 
 ### Database track
@@ -350,7 +418,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 | POC-DB02 | RDBMS schema and migration compatibility | Can PostgreSQL and other relational migrations preserve constraints and support old and new readers and writers? |
 | POC-DB03 | NoSQL document and schema validation | Do MongoDB collection validators, stored documents and writers agree across versions? |
 | POC-DB04 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
-| POC-DB05 | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
+| [POC-DB05](research/database/poc-db05/README.md) · SQLite fixture verified | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
 | POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
 
 ### Messaging track
@@ -382,14 +450,14 @@ Use Keycloak as the first identity provider. Start with application registration
 | [POC-IAM02](research/iam/poc-iam02/README.md) | Endpoint authorization coverage | Critical | Discovery reports role and permission restrictions without YAML. [Optional rules](research/iam/poc-iam02/conventions.example.yaml) caught a write policy that also admitted readers. [Keycloak tests](research/iam/poc-iam02/keycloak_access.py) verified the correction. |
 | [POC-IAM03](research/iam/poc-iam03/README.md) | Keycloak configuration and role mapping | Critical | [14 service accounts](research/iam/poc-iam03/results/outcomes.md) reproduced the projected token grants. Two permissions were missing and one came from the wrong client. One audience was rejected. |
 | [POC-IAM04](research/iam/poc-iam04/README.md) | Cross-layer permission consistency | Critical | [150 paired calls](research/iam/poc-iam04/results/outcomes.md) exposed 15 extra operations when only the handler checked login instead of the required permission. Three mapping differences persisted under equal guards. |
-| POC-IAM05 | Resource ownership and authorization | Critical | Can a user with the right action permission access another owner's resource? |
-| POC-IAM06 | Multi-tenant isolation | Critical | Can a conflicting tenant in a route, token or message cross the storage boundary? |
-| POC-IAM07 | Service-to-service authorization | High | Are service accounts limited to the intended audiences, scopes and operations? |
-| POC-IAM08 | OAuth 2.0 and OIDC client configuration | High | Do grants, redirect URIs, PKCE and client authentication match each client type? |
-| POC-IAM09 | Privilege escalation and permission drift detection | High | Which changes to roles, groups or mappers expand effective access without approval? |
-| POC-IAM10 | Runtime policy validation with Keycloak | High | Do real tokens from an isolated realm produce the expected allow, challenge and forbid outcomes? |
-| POC-IAM11 | Fine-grained authorization and ABAC | High | Do subject, resource and environment attributes enforce the expected decisions, including missing attributes? |
-| POC-IAM12 | Identity provider abstraction | Medium | Can a second provider supply equivalent evidence while keeping unsupported capabilities visible? |
+| [POC-IAM05](research/iam/poc-iam05/README.md) | Resource ownership and authorization | Critical | [12 pairs](research/iam/poc-iam05/results/outcomes.md) verify owner checks using signed subjects. Two controls exposed a foreign read and write. |
+| [POC-IAM06](research/iam/poc-iam06/README.md) | Multi-tenant isolation | Critical | [18 pairs](research/iam/poc-iam06/results/outcomes.md) compare tenant claims, routes, commands and stored orders. Even identical subjects and order IDs need tenant checks. |
+| [POC-IAM07](research/iam/poc-iam07/README.md) | Service-to-service authorization | High | [11 pairs](research/iam/poc-iam07/results/outcomes.md) test client, scope and operation restrictions with real RabbitMQ deliveries. Ten invalid ticket deliveries committed no changes. |
+| [POC-IAM08](research/iam/poc-iam08/README.md) | OAuth 2.0 and OIDC client configuration | High | [26 registration checks](research/iam/poc-iam08/results/outcomes.md) · [Method and limits](research/iam/poc-iam08/README.md) |
+| [POC-IAM09](research/iam/poc-iam09/README.md) | Privilege escalation and permission drift detection | High | [21 transitions](research/iam/poc-iam09/results/outcomes.md) · Group grants and unchanged excess permissions still required review against the intended contract. |
+| [POC-IAM10](research/iam/poc-iam10/README.md) | Runtime policy validation with Keycloak | High | [24 HTTP requests](research/iam/poc-iam10/results/outcomes.md) · [Method and limits](research/iam/poc-iam10/README.md) |
+| [POC-IAM11](research/iam/poc-iam11/README.md) | Fine-grained authorization and ABAC | High | [21 approval cases](research/iam/poc-iam11/results/outcomes.md) · [Method and limits](research/iam/poc-iam11/README.md) |
+| [POC-IAM12](research/iam/poc-iam12/README.md) | Identity provider abstraction | Medium | [43 paired decisions](research/iam/poc-iam12/results/outcomes.md) · [Method and limits](research/iam/poc-iam12/README.md) |
 
 ### Architecture discovery track
 
@@ -404,7 +472,7 @@ Collect observed facts separately from the rules that define expected behavior. 
 | [POC-DISC05](research/discovery/poc-disc05/README.md) | Wolverine and MassTransit discovery | High | [Both adapters](research/discovery/poc-disc05/results/outcomes.md) identified publisher, handler and routing changes. A PostgreSQL row confirmed the Wolverine inbox. The legacy adapter leaves processing mode unknown even for a durable queue. |
 | [POC-DISC06](research/discovery/poc-disc06/README.md) | Convention and exception resolution | Critical | [Replay](research/discovery/poc-disc06/results/outcomes.md) retained IAM02 and DISC05 defaults without YAML. Conflicting scopes require review. Exact exceptions name an owner, reason, rule and last valid UTC day. A replacement handler lost the old exception. |
 | [POC-DISC07](research/discovery/poc-disc07/README.md) | Cross-source architecture matching | Critical | [24 comparisons](research/discovery/poc-disc07/results/outcomes.md) connect route requirements to scoped role candidates and publications to reachable queues. All 85 needs and unused definitions remain visible. |
-| POC-DISC08 | Architecture snapshot and drift detection | High | Can CI distinguish material changes from unstable identifiers and incomplete snapshots? |
+| [POC-DISC08](research/discovery/poc-disc08/README.md) | Architecture snapshot and drift detection | High | [19 comparisons](research/discovery/poc-disc08/results/outcomes.md) · Incomplete captures preserve unknowns and known changes. |
 | POC-DISC09 | OPA vs CH policy engine benchmark | Medium | How do identical facts and policies compare on correctness, explainability, execution cost and maintenance? |
 
 ### SonarQube Community Build track
