@@ -52,15 +52,16 @@ public static partial class Engine
     }
 
     // Say what stops a list from proving ownership. The kinds come from the discovery evidence.
-    public static ImmutableArray<string> ExplainOwnership(ImmutableHashSet<string> kinds, bool analyzed, bool shared)
+    public static ImmutableArray<string> ExplainOwnership(ImmutableHashSet<string> kinds, bool external, bool ranked, bool shared)
     {
         ImmutableArray<(bool Applies, string Text)> reasons =
         [
-            (!analyzed, "The element type is outside the analyzed project."),
+            (external, "The element type is outside the analyzed project."),
+            (!external && !ranked, "Discovery does not review this kind of element type."),
             (shared, "More than one list holds this type."),
             (kinds.Contains("ownership-cycle"), "The relationship leads back to its owner."),
             (kinds.Contains("ownership-conflict"), "The element has its own root evidence or another owner."),
-            (kinds.Contains("unknown-list"), "The list does not start as a new empty list."),
+            (kinds.Contains("unknown-list"), "The list does not start as a new empty list that only this owner holds."),
             (kinds.Contains("unresolved-use"), "The list is replaced, aliased or handed to other code."),
             (kinds.Contains("caller-supplied"), "A caller supplies the element."),
             (kinds.Contains("retained-child"), "Another reference may keep the new element."),

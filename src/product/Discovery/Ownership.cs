@@ -22,7 +22,7 @@ internal sealed partial class Reader
                     Type: INamedTypeSymbol { TypeArguments: [INamedTypeSymbol child] } list } ||
                 !Same(list.OriginalDefinition, compilation.GetTypeByMetadataName("System.Collections.Generic.List`1")) ||
                 list.ContainingAssembly.Name is not ("System.Collections" or "System.Private.CoreLib" or "mscorlib") ||
-                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class || child.SpecialType != SpecialType.None ||
+                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class || child.SpecialType is not (SpecialType.None or SpecialType.System_Object) ||
                 field.DeclaringSyntaxReferences.SingleOrDefault()?.GetSyntax(cancel) is not VariableDeclaratorSyntax v) continue;
             if (stored.Contains(child))
             {
@@ -32,6 +32,8 @@ internal sealed partial class Reader
             var fresh = v.Initializer?.Value is { } value && compilation.GetSemanticModel(v.SyntaxTree)
                 .GetOperation(value, cancel) is IObjectCreationOperation { Initializer: null, Arguments: [] }
                     or ICollectionExpressionOperation { Elements: [] };
+            // A with expression copies the reference, so two owners can share one list.
+            if (owner.IsRecord) fresh = false;
             fields.Add(field, [At(fresh ? "fresh-list" : "unknown-list", Key(child), v.Identifier.GetLocation())]);
         }
     }
@@ -43,7 +45,16 @@ internal sealed partial class Reader
         var child = ((INamedTypeSymbol)field.Field.Type).TypeArguments[0];
         IOperation use = field;
         while (use.Parent is IConversionOperation { OperatorMethod: null, Conversion.IsIdentity: true }) use = use.Parent;
-        switch (use.Parent)
+        if (use.Parent is IConditionalAccessOperation access && access.Operation == use &&
+            access.WhenNotNull.DescendantsAndSelf().OfType<IConditionalAccessInstanceOperation>().FirstOrDefault() is { } receiver) use = receiver;
+        // An extension member receives the list as an ordinary value.
+        var member = use.Parent switch
+        {
+            IPropertyReferenceOperation p => p.Property.ContainingType,
+            IInvocationOperation c when c.Instance == use => c.TargetMethod.ContainingType,
+            _ => null
+        };
+        if (member == null || Same(member, field.Field.Type)) switch (use.Parent)
         {
             case INameOfOperation or IForEachLoopOperation:
                 return;
@@ -51,7 +62,7 @@ internal sealed partial class Reader
                 return;
             // Reading a slot is safe. Replacing one can store a borrowed element.
             case IPropertyReferenceOperation or IImplicitIndexerReferenceOperation
-                when use.Parent.Parent is not (IAssignmentOperation or ITupleOperation) ||
+                when use.Parent.Parent is not (IAssignmentOperation or ITupleOperation or IIncrementOrDecrementOperation) ||
                     use.Parent.Parent is ISimpleAssignmentOperation { IsRef: false } a && a.Value == use.Parent:
                 return;
             // These interfaces expose no way to insert. A cast back to the list is outside this analysis.
@@ -70,7 +81,7 @@ internal sealed partial class Reader
                     facts.Add(At(method.Name == "AsReadOnly" ? "read-only-view" : "shallow-copy", Name(method), site));
                 return;
         }
-        // Includes aliases, direct exposure, by-reference uses and constructor reassignments.
+        // Includes extension members, aliases, direct exposure, by-reference uses and constructor reassignments.
         facts.Add(At("unresolved-use", Name(field.Field), site));
     }
 

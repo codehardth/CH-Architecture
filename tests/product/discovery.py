@@ -278,6 +278,88 @@ public sealed class Publisher { // the child hands itself out
     public void New() { var post = new Post(); post.Publish(); posts.Add(post); }
 }
 public sealed class Post { public void Publish() => Archive.Keep(this); }
+public sealed class Batch1 { // the local is new on each call of the lambda, and the guard keeps nothing
+    private readonly List<Item1> pieces = new();
+    public void New(List<int> xs) => xs.ForEach(x => { var item = new Item1(); ArgumentNullException.ThrowIfNull(item); pieces?.Add(item); });
+}
+public sealed class Item1 {}
+public sealed class Bag : System.Collections.IEnumerable { // a collection initializer calls Add
+    private readonly List<Pebble> pebbles = new();
+    void Add(Pebble pebble) => pebbles.Add(pebble);
+    public void New() => Add(new Pebble());
+    public static Bag Of(Pebble shared) => new Bag { shared };
+    public System.Collections.IEnumerator GetEnumerator() => pebbles.GetEnumerator();
+}
+public sealed class Pebble {}
+public sealed class Late { // a dynamic argument picks the overload at run time
+    private readonly List<Guest> guests = new();
+    public void New() => Put(new Guest());
+    public void Any(dynamic guest) => Put(guest);
+    void Put(Guest guest) => guests.Add(guest);
+    void Put(string name) {}
+}
+public sealed class Guest {}
+public sealed class Query { // the query adds one child for each row
+    private readonly List<Hit> hits = new();
+    bool Put(Hit hit) { hits.Add(hit); return true; }
+    public int New(int[] xs) { var hit = new Hit(); return (from x in xs where Put(hit) select x).Count(); }
+}
+public sealed class Hit {}
+public sealed class Lazy1 { // each enumeration adds the same child
+    private readonly List<Frame> frames = new();
+    IEnumerable<int> Put(Frame frame) { frames.Add(frame); yield return 1; }
+    public IEnumerable<int> New() => Put(new Frame());
+}
+public sealed class Frame {}
+public static class Extensions {
+    extension(Badge badge) { public void Hold() => Archive.Keep(badge); }
+    extension(List<Coin> coins) { public void Push(Coin coin) => coins.Add(coin); public void Insert() {} }
+}
+public sealed class Lapel { // an extension member keeps the child
+    private readonly List<Badge> badges = new();
+    public void New() { var badge = new Badge(); badge.Hold(); badges.Add(badge); }
+}
+public sealed class Badge {}
+public sealed class Purse { // an extension member receives the list
+    private readonly List<Coin> coins = new();
+    public void New() => coins.Add(new Coin());
+    public void Take(Coin coin) { coins.Push(coin); coins.Insert(); }
+}
+public sealed class Coin {}
+public sealed class Board { // the partial property shares the child
+    private readonly List<Card> cards = new();
+    public void New() { var card = new Card(); card.Name = "x"; cards.Add(card); }
+}
+public sealed partial class Card { public partial string Name { get; set; } }
+public sealed partial class Card { string name = ""; public partial string Name { get => name; set { name = value; Archive.Keep(this); } } }
+public sealed class Meter { // the operator returns a shared instance
+    private readonly List<Dial> dials = new();
+    public void New() => dials.Add(new Dial());
+    public void Turn() => dials[0]++;
+}
+public sealed class Dial { static readonly Dial One = new(); public static Dial operator ++(Dial dial) => One; }
+public sealed class Tray { // the helper returns the child to code that keeps it
+    private readonly List<Cup> cups = new();
+    Cup Put(Cup cup) { cups.Add(cup); return cup; }
+    public void New() => Archive.Keep(Put(new Cup()));
+}
+public sealed class Cup {}
+public sealed class Rack { // the initializer runs a setter that shares the child
+    private readonly List<Hat> hats = new();
+    public void New() => hats.Add(new Hat { Size = 1 });
+}
+public sealed class Hat { public int Size { init => Archive.Keep(this); } }
+public sealed record Folder { // a with expression shares the list
+    private readonly List<Page> pages = new();
+    public void New() => pages.Add(new Page());
+}
+public sealed class Page {}
+public sealed class Outer {
+    private readonly List<Inner> inners = new();
+    private readonly List<object> anything = new();
+    public void New(object other) { inners.Add(new Inner()); anything.Add(other); }
+    public sealed class Inner {}
+}
 """
 
 SETTINGS = """ddd:
@@ -412,8 +494,8 @@ public abstract class Base<T,U> {}
     assert any(f["kind"] == "inherits" and f["detail"] == "Contracts::Contracts.Base<int>"
                for f in rows["Shop.Payment"]["evidence"])
     owned = {e["owner"].removeprefix("Shop.Owned."): e for e in report["ownership"] if e["owner"].startswith("Shop.Owned.")}
-    assert {name for name, e in owned.items() if e["status"] == "ChildCandidate"} == {"Visit", "Referral", "Bill"}
-    assert not any(owned[name]["reasons"] for name in ("Visit", "Referral", "Bill"))
+    assert {name for name, e in owned.items() if e["status"] == "ChildCandidate"} == {"Visit", "Referral", "Bill", "Batch1"}
+    assert not any(owned[name]["reasons"] for name in ("Visit", "Referral", "Bill", "Batch1"))
     # A list of strings holds values, so it is no ownership relationship.
     assert not any(e["field"] == "tags" for e in report["ownership"])
     kinds = {name: {f["kind"] for f in e["evidence"]} for name, e in owned.items()}
@@ -427,8 +509,17 @@ public abstract class Base<T,U> {}
         "Crate": "The list is replaced, aliased or handed to other code.",
         "Fleet": "The list is replaced, aliased or handed to other code.",
         "Choir": "The origin of an added element is unknown.", "Silent": "No insertion was observed.",
+        "Bag": "A caller supplies the element.", "Late": "The origin of an added element is unknown.",
+        "Query": "The origin of an added element is unknown.", "Lazy1": "One element can be added more than once.",
+        "Lapel": "Another reference may keep the new element.", "Board": "Another reference may keep the new element.",
+        "Purse": "The list is replaced, aliased or handed to other code.",
+        "Meter": "The list is replaced, aliased or handed to other code.",
+        "Tray": "Another reference may keep the new element.", "Rack": "Another reference may keep the new element.",
+        "Folder": "The list does not start as a new empty list that only this owner holds.",
         "Publisher": "Another reference may keep the new element."}.items():
         assert owned[name]["reasons"] == [reason], (name, owned[name])
+    assert graph["inners"]["reasons"] == ["Discovery does not review this kind of element type."]
+    assert graph["anything"]["status"] == "Unresolved"
     assert graph["parts"]["reasons"] == ["One element can be added more than once."]
     assert graph["shared"]["reasons"][0] == "More than one list holds this type."
     assert "The element type is outside the analyzed project." in graph["foreign"]["reasons"]

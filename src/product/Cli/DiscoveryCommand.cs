@@ -98,7 +98,7 @@ internal static class DiscoveryCommand
         return new DiscoveryReport(project, inventory.Assembly, new Scope([project], references), path, inventory.Markers, candidates, relations, proposal);
     }
 
-    private static Relation[] Relations(Edge[] edges, Dictionary<string, EntitySignals> signals)
+    private static Relation[] Relations(string assembly, Edge[] edges, Dictionary<string, EntitySignals> signals)
     {
         // Only owners can participate in a cycle. Keep self-edges in the graph.
         var outgoing = edges.ToLookup(e => e.Owner);
@@ -118,7 +118,9 @@ internal static class DiscoveryCommand
             if (conflict) evidence = [.. evidence, new("ownership-conflict", e.Child, evidence[0].Site)];
             var candidate = e.Fresh && counts[e.Child] == 1 && !cycle && !conflict;
             return new Relation(e.Owner, e.Field, e.Child, candidate ? "ChildCandidate" : "Unresolved", candidate ? []
-                : [.. Engine.ExplainOwnership([.. evidence.Select(f => f.Kind)], signals.ContainsKey(e.Child), counts[e.Child] > 1)], evidence);
+                : [.. Engine.ExplainOwnership([.. evidence.Select(f => f.Kind)], 
+                    e.Child.Contains("::") && !e.Child.StartsWith(assembly + "::", StringComparison.Ordinal),
+                    signals.ContainsKey(e.Child), counts[e.Child] > 1)], evidence);
         })];
     }
 
@@ -136,7 +138,7 @@ internal static class DiscoveryCommand
                 kinds.Contains("repository"), kinds.Contains("save"),
                 false, Others(t.Type), false);
         });
-        var edges = Relations(inventory.Edges, signals);
+        var edges = Relations(inventory.Assembly, inventory.Edges, signals);
         var incoming = edges.ToLookup(e => e.Child);
         var outgoing = edges.ToLookup(e => e.Owner);
         var resolved = inventory.Markers.All(m => m.Status == "resolved");
