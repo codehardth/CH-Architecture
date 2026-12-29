@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <Compile Include="../../poc-ddd06/Aggregates.cs" />
+    <Compile Include="../../poc-ddd06e/*.cs"/>
     <Compile Include="../../../fcis/poc-14e/Entities.cs;../../../fcis/poc-14f/Preview.cs"/>
     <ProjectReference Include="../../../../src/CH.Purity/CH.Purity.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

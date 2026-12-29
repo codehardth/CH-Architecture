@@ -6,20 +6,24 @@ using Microsoft.CodeAnalysis.CSharp;
 
 try
 {
-    if (args.Length != 1 && args is not [_, "--policy", _])
-        throw new ArgumentException("Expected a source directory and optionally --policy <file>");
+    if (args.Length is not (1 or 3 or 5))
+        throw new ArgumentException("Expected a source directory, optionally --policy <file> and --model <file>");
     var root = Path.GetFullPath(args[0]);
-    if (args.Length == 3 && !File.Exists(args[2])) throw new InvalidDataException("Policy file not found");
-    Run(root, Settings.Read(args.Length == 3 ? args[2] : Path.Combine(root, "architecture.yaml")));
+    var options = new Dictionary<string, string>();
+    for (var i = 1; i < args.Length; i += 2)
+        if (args[i] is not ("--model" or "--policy") || !File.Exists(args[i + 1]) ||
+            !options.TryAdd(args[i], args[i + 1])) throw new InvalidDataException("Invalid option or missing file");
+    Run(root, Settings.Read(options.GetValueOrDefault("--policy") ?? Path.Combine(root, "architecture.yaml")),
+        options.GetValueOrDefault("--model"));
     return 0;
 }
-catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or System.Xml.XmlException or YamlDotNet.Core.YamlException)
+catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or JsonException or System.Xml.XmlException or YamlDotNet.Core.YamlException)
 {
     Console.Error.WriteLine(e.Message);
     return 2;
 }
 
-static void Run(string root, Settings policy)
+static void Run(string root, Settings policy, string? modelPath)
 {
     // The host's dependency list also includes Discovery, Roslyn and YamlDotNet.
     // Only the shared runtime belongs to a package-free input compilation.
@@ -43,13 +47,26 @@ static void Run(string root, Settings policy)
     if (facts.Length == 0) throw new InvalidDataException("No domain evidence");
     if (facts.Where(f => f.Kind == "term").GroupBy(f => f.Type).Any(g => g.Count() != 1))
         throw new InvalidDataException("Split type declarations need an explicit merge");
-    facts = facts.Distinct().OrderBy(f => f.File, StringComparer.Ordinal)
-        .ThenBy(f => f.Line).ThenBy(f => f.Kind, StringComparer.Ordinal).ThenBy(f => f.Target, StringComparer.Ordinal).ToArray();
     var ordered = builds.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Value).ToArray();
+    var collections = new Collections(ordered);
+    var sites = collections.Read();
+    var graph = Boundaries.Graph(sites);
+    var relations = Boundaries.Relations(graph, sites, facts);
+    var changes = sites.Where(s => s.Kind == "added").Select(s =>
+        facts.First(f => f.Kind == "term" && f.Type == s.Link.Owner) with
+        { Kind = "transition", Target = s.Detail, File = s.File, Line = s.Line }).ToArray();
+    facts = facts.Concat(relations).Concat(changes).Distinct().OrderBy(f => f.File, StringComparer.Ordinal)
+        .ThenBy(f => f.Line).ThenBy(f => f.Kind, StringComparer.Ordinal).ThenBy(f => f.Target, StringComparer.Ordinal).ToArray();
     var markers = policy.Markers.Select(m => Resolution.Resolve(m, ordered)).ToArray();
     var signals = ordered.SelectMany(c => Markers.Read(c, markers)).Distinct().ToArray();
     var aggregates = Aggregates.Infer(facts);
     var entities = Entities.Rank([..facts, ..signals], aggregates);
+    var reviewed = ReviewedModel.Load(modelPath, collections.Links, entities);
+    var mappings = reviewed.Cascades(root, Files(root, "*.hbm.xml"), collections.Links).ToArray();
+    var ownership = mappings.Length == 0 ? graph : Boundaries.Graph([..sites, ..mappings]);
+    var rootReviews = Boundaries.Review(entities, ownership);
+    var boundaries = Boundaries.Check([..sites, ..collections.References(rootReviews)], ownership, rootReviews,
+        reviewed.Boundaries, reviewed.ForbiddenReferences);
     var approvals = new List<string>();
     var unresolved = new List<string>();
     foreach (var name in policy.Approvals)
@@ -67,6 +84,7 @@ static void Run(string root, Settings policy)
     {
         schema = "ch.ddd.discovery/1", mode = "review-only",
         contexts = Contexts.Infer(facts), aggregates, markers, entities,
+        ownership, rootReviews, boundaries, reviewedBy = reviewed.ReviewedBy,
         approvedTypes = approvals, unresolvedApprovals = unresolved,
         mutations = Preview.Compare(writes, approvals.ToArray())
     }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true }));

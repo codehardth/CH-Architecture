@@ -1,0 +1,12 @@
+{
+  "reviewedBy": "synthetic-fixture",
+  "boundaries": [
+    {"owner": "Domain/Sales.Order", "collection": "lines", "child": "Domain/Sales.Line"}
+  ],
+  "forbiddenReferences": [
+    {"from": "Domain/Sales.Order", "to": "Domain/Sales.Invoice"}
+  ],
+  "mappings": [
+    {"file": "Domain/Order.hbm.xml", "sha256": "1ce8226b0acca3423b7a38d619983bf2b9e4f007799a88f4946c826b24634ebf"}
+  ]
+}

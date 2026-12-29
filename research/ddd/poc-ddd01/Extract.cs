@@ -63,18 +63,6 @@ static class Extract
                                 a.Parameter?.Ordinal == 0 && !a.IsImplicit)?.Value.Type is INamedTypeSymbol payload &&
                             payload.Locations.Any(l => l.IsInSource))
                             yield return At(call, op.TargetMethod.Name == "Save" ? "persist" : "publish", Key(payload));
-                        if (op is { TargetMethod.Name:"Add", Instance: IFieldReferenceOperation
-                                { Field: { IsReadOnly:true, DeclaredAccessibility:Accessibility.Private } field,
-                                  Instance:IInstanceReferenceOperation { ReferenceKind:InstanceReferenceKind.ContainingTypeInstance } },
-                                Arguments: [{ Value:IObjectCreationOperation { Type:INamedTypeSymbol child } }] } &&
-                            child.Locations.Any(l => l.IsInSource) &&
-                            SymbolEqualityComparer.Default.Equals(field.Type.OriginalDefinition,
-                                project.GetTypeByMetadataName("System.Collections.Generic.List`1")) &&
-                            !SymbolEqualityComparer.Default.Equals(field.Type.ContainingAssembly, project.Assembly))
-                        {
-                            yield return At(call, "owns", Key(child));
-                            yield return At(call, "transition", method.Name);
-                        }
                     }
                     foreach (var node in member.DescendantNodes(InBody).Where(n =>
                         n is AssignmentExpressionSyntax || n.IsKind(SyntaxKind.PreIncrementExpression) ||
