@@ -1,0 +1,46 @@
+[
+  {
+    "method": "Application/M:Shop.Handler.Pure",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.Shell",
+    "scope": "shell"
+  },
+  {
+    "method": "Application/M:Shop.Handler.HiddenClock",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.HiddenWrite",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.HiddenIo",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.Fixed",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.Generated",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.Wrapped",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.Captured",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.ReadCaptured",
+    "scope": "decision"
+  },
+  {
+    "method": "Application/M:Shop.Handler.Unknown(System.Func{System.Guid})",
+    "scope": "decision"
+  }
+]
