@@ -1,0 +1,38 @@
+name: Billing time and domain experiments
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/fcis/poc-14g/**'
+      - 'research/fcis/poc-14q/**'
+      - 'research/ddd/poc-ddd08/**'
+      - 'research/ddd/poc-ddd09/**'
+      - 'research/ddd/poc-ddd13/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-temporal-domain.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/fcis/poc-14g
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.1xx
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - run: python3 -B verify.py

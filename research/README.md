@@ -61,6 +61,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-14D · Central package management](fcis/poc-14d/README.md) | Can a .NET 10 consumer install the analyzer with centrally managed versions? | .NET 10 consumer | [20 cases](fcis/poc-14d/results/evidence.json) |
 | [POC-14E · Entity discovery](fcis/poc-14e/README.md) | Which classes have independent entity signals? | 10.0.1xx | [Labels](fcis/poc-14e/labels.json) and [replay](fcis/poc-14e/results/replay.json) |
 | [POC-14F · Inherited mutation](fcis/poc-14f/README.md) | Which writes use verified storage on the approved receiver? | 10.0.1xx | [566 matched writes per profile](fcis/poc-14f/README.md#verify-locally-against-poc-14h) |
+| [POC-14G · Time zones](fcis/poc-14g/README.md) | Can host time change a UTC interval decision? | 10.0.1xx + Python 3.12 | [Two hosts](fcis/poc-14g/results/evidence.json) |
 | [POC-14H · Real-world benchmark](fcis/poc-14h/README.md) | Does a packaged scan retain known effects under both profiles? | 11.0.101 + 10.0.1xx | [40 controls](fcis/poc-14h/results/controls.json) |
 | [POC-14I · Tuple and BCL](fcis/poc-14i/README.md) | Which reads and formatters can pass? | Same replay | [14 cases](fcis/poc-14i/Cases.cs) |
 | [POC-14J · Collection ownership](fcis/poc-14j/README.md) | Which concrete list mutations stay local? | Same replay | [26 cases](fcis/poc-14j/Cases.cs) |
@@ -68,8 +69,9 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-14L · Delegate effects](fcis/poc-14l/README.md) | Which targets can a shared delegate signature reach? | 10.0.1xx | [Callback controls](fcis/poc-14k/verify.py) |
 | [POC-14M · Logic leakage](fcis/poc-14m/README.md) | Does a handler follow a changed decision? | 10.0.1xx | [Five handlers](fcis/poc-14m/Program.cs) |
 | [POC-14N · Effect tracing](fcis/poc-14n/README.md) | Do retries duplicate effects or lose routes? | Python 3.12 + SQLite | [Offline replay](fcis/poc-14n/delivery.py) |
-| [POC-14O · Solution coverage](fcis/poc-14o/README.md) | Which evaluated references have bound calls? | 10.0.1xx + Python 3.12 | [Layer totals](fcis/poc-14o/results/coverage.json) |
+| [POC-14O · Solution coverage](fcis/poc-14o/README.md) | Which evaluated references have bound calls? | 10.0.1xx + Python 3.12 | [Phase 3 and 4](fcis/poc-14o/README.md#phase-4-comparison) |
 | [POC-14P · Transaction boundaries](fcis/poc-14p/README.md) | Does retry hide a partial commit? | Python 3.12 + SQLite | [Fault snapshots](fcis/poc-14k/results/evidence.json) |
+| [POC-14Q · Temporal consistency](fcis/poc-14q/README.md) | Can one command acquire two billing dates? | Same Billing run as 14G | [Month boundary replay](fcis/poc-14g/verify.py) |
 
 ## Domain-driven design
 
@@ -80,6 +82,9 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DDD06A · Root conventions](ddd/poc-ddd06a/README.md) | Can a marker find roots without Id? | 10.0.1xx | [Zero-configuration cases](ddd/poc-ddd01/phase1.py) |
 | [POC-DDD06B · Custom markers](ddd/poc-ddd06b/README.md) | When is a root explicitly declared? | Same discovery run | [YAML example](ddd/poc-ddd06b/fixtures/architecture.yaml) |
 | [POC-DDD06C · Generic inheritance](ddd/poc-ddd06c/README.md) | Does marker identity survive project boundaries? | Same discovery run | [Three projects](ddd/poc-ddd06c/fixtures/) |
+| [POC-DDD08 · Entity lifecycle](ddd/poc-ddd08/README.md) | Does identity survive reload and rollback? | Same Billing run as 14G | [13 steps](fcis/poc-14g/results/evidence.json) |
+| [POC-DDD09 · Value objects](ddd/poc-ddd09/README.md) | Where can construction and immutability fail? | Same run + Vogen 8.0.5 | [ID and collection controls](ddd/poc-ddd09/Values.cs) |
+| [POC-DDD13 · Domain invariants](ddd/poc-ddd13/README.md) | Can another writer bypass an amount guard? | Same Billing run as 14G | [Three routes](fcis/poc-14g/results/evidence.json) |
 
 ## Core
 

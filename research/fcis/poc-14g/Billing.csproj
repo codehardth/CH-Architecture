@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <OutputPath Condition="'$(InvalidUse)' == 'true'">.work/negative/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;../poc-14q/Handler.cs;../../ddd/poc-ddd09/Values.cs" />
+    <Compile Include="../../ddd/poc-ddd09/InvalidUse.cs" Condition="'$(InvalidUse)' == 'true'" />
+    <ProjectReference Include="Core/Billing.Core.csproj" />
+    <PackageReference Include="Vogen" Version="[8.0.5]" />
+  </ItemGroup>
+</Project>
