@@ -64,6 +64,12 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-14H · Real-world benchmark](fcis/poc-14h/README.md) | Does a packaged scan retain known effects under both profiles? | 11.0.101 + 10.0.1xx | [40 controls](fcis/poc-14h/results/controls.json) |
 | [POC-14I · Tuple and BCL](fcis/poc-14i/README.md) | Which reads and formatters can pass? | Same replay | [14 cases](fcis/poc-14i/Cases.cs) |
 | [POC-14J · Collection ownership](fcis/poc-14j/README.md) | Which concrete list mutations stay local? | Same replay | [26 cases](fcis/poc-14j/Cases.cs) |
+| [POC-14K · Cross-layer purity](fcis/poc-14k/README.md) | Can a decision hide an effect in a referenced project? | 10.0.1xx | [Path witnesses](fcis/poc-14k/results/evidence.json) |
+| [POC-14L · Delegate effects](fcis/poc-14l/README.md) | Which callback ran through a shared signature? | 10.0.1xx | [Six cases](fcis/poc-14k/verify.py) |
+| [POC-14M · Logic leakage](fcis/poc-14m/README.md) | Does a handler follow a changed decision? | 10.0.1xx | [Five handlers](fcis/poc-14m/Program.cs) |
+| [POC-14N · Effect tracing](fcis/poc-14n/README.md) | Do retries duplicate effects or lose routes? | Python 3.12 + SQLite | [Offline replay](fcis/poc-14n/delivery.py) |
+| [POC-14O · Solution coverage](fcis/poc-14o/README.md) | Which evaluated references have bound calls? | 10.0.1xx + Python 3.12 | [Layer totals](fcis/poc-14o/results/coverage.json) |
+| [POC-14P · Transaction boundaries](fcis/poc-14p/README.md) | Does retry hide a partial commit? | Python 3.12 + SQLite | [Fault snapshots](fcis/poc-14k/results/evidence.json) |
 
 ## Domain-driven design
 

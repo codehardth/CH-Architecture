@@ -1,0 +1,499 @@
+{
+  "handlers": [
+    {
+      "ignored": [],
+      "inputs": 10,
+      "name": "forward",
+      "ordinary": [],
+      "verdict": "pass"
+    },
+    {
+      "ignored": [],
+      "inputs": 10,
+      "name": "alias",
+      "ordinary": [],
+      "verdict": "pass"
+    },
+    {
+      "ignored": [
+        0,
+        1,
+        99,
+        100,
+        101,
+        99999,
+        100000,
+        100001,
+        9007199254740990,
+        9007199254740991
+      ],
+      "inputs": 10,
+      "name": "recompute",
+      "ordinary": [],
+      "verdict": "block"
+    },
+    {
+      "ignored": [
+        100000
+      ],
+      "inputs": 10,
+      "name": "one-branch",
+      "ordinary": [],
+      "verdict": "block"
+    },
+    {
+      "ignored": [
+        0,
+        1,
+        99,
+        100,
+        101,
+        99999,
+        100000,
+        100001,
+        9007199254740990,
+        9007199254740991
+      ],
+      "inputs": 10,
+      "name": "wrong-threshold",
+      "ordinary": [
+        100000
+      ],
+      "verdict": "block"
+    }
+  ],
+  "messaging": {
+    "route": {
+      "command": {
+        "amount": 42,
+        "key": "c-42"
+      },
+      "deliveries": [
+        [
+          1,
+          "order/c-42",
+          "audit",
+          "Shop.AuditHandler",
+          42
+        ],
+        [
+          1,
+          "order/c-42",
+          "stock",
+          "Shop.StockHandler",
+          42
+        ],
+        [
+          2,
+          "order/c-42",
+          "audit",
+          "Shop.AuditHandler",
+          42
+        ],
+        [
+          2,
+          "order/c-42",
+          "stock",
+          "Shop.StockHandler",
+          42
+        ]
+      ],
+      "domain": {
+        "amount": 42,
+        "command": "c-42",
+        "contract": "Shop.OrderPlaced",
+        "event": "order/c-42"
+      },
+      "effects": [
+        [
+          "order/c-42",
+          "audit",
+          "Shop.AuditHandler",
+          42
+        ],
+        [
+          "order/c-42",
+          "stock",
+          "Shop.StockHandler",
+          42
+        ]
+      ],
+      "outbox": {
+        "amount": 42,
+        "command": "c-42",
+        "contract": "Shop.OrderPlaced",
+        "event": "order/c-42"
+      },
+      "receipts": [
+        {
+          "contract": "Shop.OrderPlaced",
+          "handler": "Shop.AuditHandler",
+          "queue": "audit",
+          "service": "accounting"
+        },
+        {
+          "contract": "Shop.OrderPlaced",
+          "handler": "Shop.StockHandler",
+          "queue": "stock",
+          "service": "inventory"
+        }
+      ],
+      "sent": {
+        "contract": "Shop.OrderPlaced",
+        "exchange": "orders"
+      }
+    },
+    "transactions": [
+      {
+        "point": "delete",
+        "recovered": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": [
+            {
+              "amount": 42,
+              "command": "c-42",
+              "contract": "Shop.OrderPlaced",
+              "event": "order/c-42"
+            }
+          ]
+        },
+        "split": null,
+        "stable": true,
+        "stopped": {
+          "lines": [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": []
+        },
+        "verdict": "pass"
+      },
+      {
+        "point": "insert",
+        "recovered": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": [
+            {
+              "amount": 42,
+              "command": "c-42",
+              "contract": "Shop.OrderPlaced",
+              "event": "order/c-42"
+            }
+          ]
+        },
+        "split": null,
+        "stable": true,
+        "stopped": {
+          "lines": [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": []
+        },
+        "verdict": "pass"
+      },
+      {
+        "point": "outbox",
+        "recovered": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": [
+            {
+              "amount": 42,
+              "command": "c-42",
+              "contract": "Shop.OrderPlaced",
+              "event": "order/c-42"
+            }
+          ]
+        },
+        "split": null,
+        "stable": true,
+        "stopped": {
+          "lines": [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": []
+        },
+        "verdict": "pass"
+      },
+      {
+        "point": "commit",
+        "recovered": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": [
+            {
+              "amount": 42,
+              "command": "c-42",
+              "contract": "Shop.OrderPlaced",
+              "event": "order/c-42"
+            }
+          ]
+        },
+        "split": null,
+        "stable": true,
+        "stopped": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": [
+            {
+              "amount": 42,
+              "command": "c-42",
+              "contract": "Shop.OrderPlaced",
+              "event": "order/c-42"
+            }
+          ]
+        },
+        "verdict": "pass"
+      },
+      {
+        "point": "delete",
+        "recovered": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": [
+            {
+              "amount": 42,
+              "command": "c-42",
+              "contract": "Shop.OrderPlaced",
+              "event": "order/c-42"
+            }
+          ]
+        },
+        "split": "delete",
+        "stable": true,
+        "stopped": {
+          "lines": [
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": []
+        },
+        "verdict": "block"
+      },
+      {
+        "point": "insert",
+        "recovered": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": [
+            {
+              "amount": 42,
+              "command": "c-42",
+              "contract": "Shop.OrderPlaced",
+              "event": "order/c-42"
+            }
+          ]
+        },
+        "split": "insert",
+        "stable": true,
+        "stopped": {
+          "lines": [
+            [
+              1,
+              42
+            ],
+            [
+              2,
+              20
+            ]
+          ],
+          "outbox": []
+        },
+        "verdict": "block"
+      }
+    ]
+  },
+  "paths": {
+    "decisions": {
+      "Captured": "block",
+      "Fixed": "pass",
+      "Generated": "block",
+      "HiddenClock": "block",
+      "HiddenIo": "block",
+      "HiddenWrite": "block",
+      "Pure": "pass",
+      "ReadCaptured": "review",
+      "Shell": "pass",
+      "Unknown": "review",
+      "Wrapped": "block"
+    },
+    "witnesses": {
+      "HiddenClock": [
+        {
+          "column": 5,
+          "file": "Application/Handler.cs",
+          "line": 5,
+          "member": "Application/M:Shop.Handler.HiddenClock"
+        },
+        {
+          "column": 45,
+          "file": "Application/Handler.cs",
+          "line": 5,
+          "member": "Shop.Service.Clock()"
+        },
+        {
+          "column": 39,
+          "file": "Adapter/Service.cs",
+          "line": 5,
+          "member": "Shop.Pricing.Read()"
+        },
+        {
+          "column": 38,
+          "file": "Domain/Rules.cs",
+          "line": 6,
+          "member": "System.DateTime.UtcNow"
+        }
+      ],
+      "Pure": [
+        {
+          "column": 5,
+          "file": "Application/Handler.cs",
+          "line": 7,
+          "member": "Application/M:Shop.Handler.Pure"
+        },
+        {
+          "column": 33,
+          "file": "Application/Handler.cs",
+          "line": 7,
+          "member": "Shop.Service.Calculate(int)"
+        },
+        {
+          "column": 43,
+          "file": "Adapter/Service.cs",
+          "line": 7,
+          "member": "Shop.Pricing.Double(int)"
+        },
+        {
+          "column": 5,
+          "file": "Domain/Rules.cs",
+          "line": 8,
+          "member": "definition"
+        }
+      ],
+      "Wrapped": [
+        {
+          "column": 5,
+          "file": "Application/Handler.cs",
+          "line": 12,
+          "member": "Application/M:Shop.Handler.Wrapped"
+        },
+        {
+          "column": 37,
+          "file": "Application/Handler.cs",
+          "line": 12,
+          "member": "Shop.Service.Provide(System.Func<System.Guid>)"
+        },
+        {
+          "column": 56,
+          "file": "Adapter/Service.cs",
+          "line": 8,
+          "member": "Shop.Pricing.Forward(System.Func<System.Guid>)"
+        },
+        {
+          "column": 52,
+          "file": "Domain/Rules.cs",
+          "line": 14,
+          "member": "Shop.Pricing.Decide(System.Func<System.Guid>)"
+        },
+        {
+          "column": 54,
+          "file": "Domain/Rules.cs",
+          "line": 13,
+          "member": "delegate.Invoke"
+        },
+        {
+          "column": 53,
+          "file": "Application/Handler.cs",
+          "line": 12,
+          "member": "lambda"
+        },
+        {
+          "column": 59,
+          "file": "Application/Handler.cs",
+          "line": 12,
+          "member": "System.Guid.NewGuid()"
+        }
+      ]
+    }
+  }
+}

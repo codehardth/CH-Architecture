@@ -1,0 +1,37 @@
+name: Cross-layer FCIS experiments
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/fcis/poc-14[k-p]/**'
+      - 'research/ai/poc-ai02/Domain.cs'
+      - 'research/discovery/poc-disc05/results/evidence.json'
+      - 'research/messaging/poc-mq03/results/evidence.json'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-cross-layer.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: research/fcis/poc-14k
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.1xx
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet build -c Release
+      - run: dotnet build ../poc-14m -c Release
+      - run: python3 -B verify.py

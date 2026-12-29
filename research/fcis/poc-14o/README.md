@@ -1,0 +1,44 @@
+# POC-14O · Real-world solution architecture validation
+
+[Project capture](solution.py) · [Roslyn graph](Graph.cs) · [Comparison](report.py) · [Aggregate evidence](results/coverage.json) · [14H protocol](../poc-14h/README.md)
+
+## Measure a trusted checkout
+
+Run only on trusted input in an isolated workspace. Restore and build execute project targets and source generators. Keep the checkout, archives, layer map, logs, manifest and named call traces outside Git. The layer map is a JSON object keyed by each C# project filename stem. Provide a reviewed layer label for every project. Without a map the local summary uses project names.
+
+After [building the probe](../poc-14k/README.md#run-all-six-experiments), run from this directory with an absolute path to a new private output directory. The solution directory needs its own matching SDK selection. The private run used .NET 10.0.116 in Release with NuGet audit enabled.
+
+```sh
+python3 solution.py "$SOLUTION" "$PRIVATE" --layers "$LAYERS"
+dotnet ../poc-14k/bin/Release/net10.0/Probe.dll "$PRIVATE/manifest.json" > "$PRIVATE/observed.json" 2> "$PRIVATE/binding.log"
+python3 report.py "$PRIVATE/manifest.json" "$PRIVATE/observed.json" \
+    --archive "$SOURCE_ZIP" --evidence "$REFERENCE_ZIP" > "$PRIVATE/totals.json"
+```
+
+A complete measurement exits 0 from the probe. Exit 2 with a report means incomplete coverage. Inspect that report before running the summary. A failure without JSON supplies no measurements. Omit both archive options for an unlabeled local run. The verifier compares the original archive checksum with the 14H evidence, checks the extracted source and project files, and requires the original C# inputs to appear in the capture.
+
+## Definitions
+
+- MSBuild evaluates each solution member and the active Release items. The capture records the solution restore result, per-project assets errors and individual builds in dependency order. It excludes project references marked `ReferenceOutputAssembly=false` from code dependencies.
+- Roslyn reconstructs each compilation from source, SDK-generated files, emitted generator outputs and resolved external binaries. It links project compilations in memory. Build-time constants control conditional compilation, including generated code that depends on target framework symbols. The synthetic fixture fails compilation if those symbols are missing. A failed project can provide partial observations from evaluated files and runtime metadata. Report its build and binding status separately.
+- Direct use and direct calls count project pairs, respectively by explicit type symbol and invocation target. A pair may appear in both. Indirect calls reach another solution assembly outside the caller's direct references. Cross calls count physical invocations. An unobserved reference may support generated code, configuration or dynamic dispatch.
+- A path is one shortest observed suffix to a supported clock, ID or I/O operation from a cross-project call. The bounded search follows statically bound methods for up to 24 additional call edges. Paths are potential reachability, with no assertion that the call ran or violated a layer policy.
+- The syntax baseline counts clock and ID clues by file, line, kind and multiplicity. The archived Domain subset also checks the exact column for ten known FC012 findings. An unmatched clue needs investigation. A null missed count means no independent violation labels were available for that layer.
+
+The scope is a single target per C# project in a traditional solution. Conditional references, build-time rewrites, implicit operations, reflection, DI dispatch, generated code and parser differences can affect coverage. The graph is a research reconstruction. The original Release builds remain the authority on compilation success.
+
+## Private replay
+
+All 2,188 original C# files in the checksum-matched archive appeared in the evaluated inputs. MSBuild evaluated 17 projects. Sixteen restored and built individually. All sixteen compiled in Roslyn without binding errors. Eight invocation expressions in tests still lacked a bound invocation. AppHost restore returned NU1904 and NU1902. The solution therefore remains incomplete. An AppHost project dependency with ReferenceOutputAssembly disabled is excluded from the 22 code references.
+
+| Layer | Built / evaluated | Direct references | Direct pairs with type use | Direct pairs with calls | Cross-project calls | Paths to effects | Original clock or ID clues matched | Missed / labeled |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| AppHost | 0 / 1 | 0 | 0 | 0 | 0 | 0 | 0 | Untested |
+| Domain | 1 / 1 | 0 | 0 | 0 | 0 | 0 | 10 | 0 / 10 |
+| Application | 1 / 1 | 2 | 2 | 1 | 262 | 5 | 123 | Unlabeled |
+| Infrastructure | 1 / 1 | 2 | 2 | 1 | 485 | 3 | 20 | Unlabeled |
+| Web | 1 / 1 | 2 | 1 | 2 | 1,823 | 130 | 122 | Unlabeled |
+| Adapters | 5 / 5 | 4 | 4 | 4 | 27 | 1 | 4 | Unlabeled |
+| Tests | 7 / 7 | 12 | 12 | 11 | 20,245 | 2,097 | 1,632 | Unlabeled |
+
+The [aggregate evidence](results/coverage.json) separates binding errors from build and restore outcomes. All 1,911 original syntax clues matched by file, line, kind and multiplicity. The web compilation contained another 122 clock or ID sites in generated sources. Clues include legitimate shell and test code. Only the ten archived Domain findings have an exact labeled comparison. The 2,236 potential effect paths include 2,097 starting in test projects. Cross-project counts include generated code, indirect dependencies and repeated call sites. The unbound count includes invocation syntax that does not yield a Roslyn IInvocationOperation after excluding nameof. No recall or purity claim applies to the full solution.

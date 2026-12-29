@@ -146,17 +146,19 @@ All 864 findings remained visible in each run. Adding one candidate moved 48 wri
 
 #### Cross-layer FCIS validation
 
-A handler can supply a fixed timestamp while a nested domain method reads the clock again. A permitted project reference alone cannot explain the resulting change. These planned experiments follow decisions and effects across calls, then share their evidence with the [DDD track](#domain-driven-design-track).
+A handler can supply a fixed timestamp while a nested domain method reads the clock again. A permitted project reference alone cannot explain the resulting change. These experiments follow decisions and effects across calls, then share their evidence with the [DDD track](#domain-driven-design-track).
 
-| Planned experiment | Priority | Acceptance criteria | Related DDD work |
+| Experiment | Priority | Acceptance criteria | Related DDD work |
 |---|---|---|---|
-| POC-14K · Cross-layer Purity Analysis | High | Follow a decision across project boundaries to a clock or write. Report the entry point, intervening calls and source locations. Keep a pure call chain and legitimate shell I/O as controls. | DDD02, DDD07 |
-| POC-14L · Delegate & Hidden Effect Detection | High | Pass a fixed value provider and an ID generator through the same delegate signature. Distinguish their call targets, trace captured mutable state and mark unresolved dispatch for review. | DDD11 |
-| POC-14M · Business Logic Leakage Detection | High | Reuse [POC-AI02](research/ai/poc-ai02/README.md). Change a decision while holding its inputs fixed. Detect a handler or UI that recomputes it and accept a consumer that forwards it unchanged. | DDD13, DDD14 |
-| POC-14N · End-to-End Side Effect Tracing | High | Correlate a command, domain event, outbox write, delivery and consumer effect across a retry. Reuse [POC-DISC05](research/discovery/poc-disc05/README.md) routes. Report any gap between a declared route and observed delivery. | DDD12 |
-| POC-14O · Real-world Solution Architecture Validation | High | Extend POC-14H to a complete solution. Compare evaluated references with observed type usage and call paths. Report coverage, restore failures and missed violations separately for each layer. | DDD16 |
-| POC-14P · Transaction & Persistence Boundary Analysis | High | Inject a failure between delete and insert, then retry. Verify persisted rows and outbox state after rollback and commit. Compare with [POC-MQ03](research/messaging/poc-mq03/README.md) and [POC-DB06](#database-track). A save call alone cannot prove a commit. | DDD10, DDD15 |
+| [POC-14K · Cross-layer Purity Analysis](research/fcis/poc-14k/README.md) · Research verified | High | Follow a decision across project boundaries to a clock or write. Report the entry point, intervening calls and source locations. Keep a pure call chain and legitimate shell I/O as controls. | DDD02, DDD07 |
+| [POC-14L · Delegate & Hidden Effect Detection](research/fcis/poc-14l/README.md) · Research verified | High | Pass a fixed value provider and an ID generator through the same delegate signature. Distinguish their call targets, trace captured mutable state and mark unresolved dispatch for review. | DDD11 |
+| [POC-14M · Business Logic Leakage Detection](research/fcis/poc-14m/README.md) · Research verified | High | Reuse [POC-AI02](research/ai/poc-ai02/README.md). Change a decision while holding its inputs fixed. Detect a handler or UI that recomputes it and accept a consumer that forwards it unchanged. | DDD13, DDD14 |
+| [POC-14N · End-to-End Side Effect Tracing](research/fcis/poc-14n/README.md) · Research verified | High | Correlate a command, domain event, outbox write, delivery and consumer effect across a retry. Reuse [POC-DISC05](research/discovery/poc-disc05/README.md) routes. Report any gap between a declared route and observed delivery. | DDD12 |
+| [POC-14O · Real-world Solution Architecture Validation](research/fcis/poc-14o/README.md) · Partial coverage | High | Extend POC-14H to a complete solution. Compare evaluated references with observed type usage and call paths. Report coverage, restore failures and missed violations separately for each layer. | DDD16 |
+| [POC-14P · Transaction & Persistence Boundary Analysis](research/fcis/poc-14p/README.md) · Research verified | High | Inject a failure between delete and insert, then retry. Verify persisted rows and outbox state after rollback and commit. Compare with [POC-MQ03](research/messaging/poc-mq03/README.md) and [POC-DB06](#database-track). A save call alone cannot prove a commit. | DDD10, DDD15 |
 | POC-14Q · Temporal Consistency Across Layers | Medium | Extend POC-14G with a fixed command instant and stable IDs. Replay across a business month boundary in two host zones. Detect a second clock read and verify each date against its declared calendar. | DDD13 |
+
+[Phase 3](research/fcis/poc-14k/README.md) exercises eleven call and callback entries, five quote handlers, four recorded routes with nine fault controls, and six transaction cases. The [solution replay](research/fcis/poc-14o/README.md) reports incomplete coverage separately. Product enforcement stays unchanged.
 
 ### Domain-driven design track
 
