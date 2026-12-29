@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Disc08.Core.csproj" />
+    <Compile Include="*.cs" />
+    <ProjectReference Include="../poc-disc01/Core/Discovery.Core.csproj" />
+    <Compile Include="../poc-disc01/Wire.cs" Link="Wire.cs" />
+  </ItemGroup>
+</Project>

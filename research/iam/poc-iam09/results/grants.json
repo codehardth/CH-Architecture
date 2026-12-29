@@ -1,0 +1,156 @@
+[
+  {
+    "name": "empty",
+    "grants": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    }
+  },
+  {
+    "name": "read",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "write",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.write"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "both",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "editor",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "supervisor",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "narrow",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "composite-scope",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.write"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "realm-only",
+    "grants": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    }
+  },
+  {
+    "name": "billing-only",
+    "grants": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    }
+  },
+  {
+    "name": "nested",
+    "grants": {
+      "accepted": true,
+      "permissions": [],
+      "nested": [
+        "order.read"
+      ]
+    }
+  },
+  {
+    "name": "disabled",
+    "grants": {
+      "accepted": true,
+      "permissions": [],
+      "nested": []
+    }
+  },
+  {
+    "name": "wrong-source",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.read"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "wrong-audience",
+    "grants": {
+      "accepted": false,
+      "permissions": [],
+      "nested": []
+    }
+  },
+  {
+    "name": "group",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.read",
+        "order.write"
+      ],
+      "nested": []
+    }
+  },
+  {
+    "name": "constant",
+    "grants": {
+      "accepted": true,
+      "permissions": [
+        "order.write"
+      ],
+      "nested": []
+    }
+  }
+]

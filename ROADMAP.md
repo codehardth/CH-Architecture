@@ -82,6 +82,9 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 16 | [POC-IAM05 · Resource ownership and authorization](research/iam/poc-iam05/README.md) | [12 pairs](research/iam/poc-iam05/results/outcomes.md) compare HTTP and broker-backed observations. |
 | 17 | [POC-IAM06 · Multi-tenant isolation](research/iam/poc-iam06/README.md) | [18 pairs](research/iam/poc-iam06/results/outcomes.md) compare HTTP and broker-backed observations. |
 | 18 | [POC-IAM07 · Service-to-service authorization](research/iam/poc-iam07/README.md) | [11 pairs](research/iam/poc-iam07/results/outcomes.md) compare HTTP and broker-backed observations. |
+| 19 | [POC-DISC08 · Architecture snapshot and drift detection](research/discovery/poc-disc08/README.md) | [19 comparisons](research/discovery/poc-disc08/results/outcomes.md) distinguish moved origins, scoped changes and evidence gaps across four providers. |
+| 20 | [POC-IAM09 · Privilege escalation and permission drift detection](research/iam/poc-iam09/README.md) | [21 transitions](research/iam/poc-iam09/results/outcomes.md) compare effective grants across 16 Keycloak profiles with reviewed exceptions. |
+| 21 | [POC-AI04 · Architecture drift detection](research/ai/poc-ai04/README.md) | [13 Git revisions](research/ai/poc-ai04/results/outcomes.md) track direct dependencies, grants and approved risk episodes across a synthetic history. |
 
 ### Research status
 
@@ -307,7 +310,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 | [POC-AI01](research/ai/poc-ai01/README.md) | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
 | [POC-AI02](research/ai/poc-ai02/README.md) | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
 | POC-AI03 | AI-generated code adversarial testing | High | Which plausible generated changes pass unit tests yet violate architecture? |
-| POC-AI04 | Architecture drift detection | High | Can we trace changes in dependencies and accepted risks over successive revisions? |
+| [POC-AI04](research/ai/poc-ai04/README.md) | Architecture drift detection | High | [13 Git revisions](research/ai/poc-ai04/results/outcomes.md) · An expired write grant blocked with no fact change. A candidate could not extend its own approval. |
 | POC-AI05 | Agent feedback and automated repair | High | Can agents repair findings and verify the result without weakening the policy? |
 
 ### Database track
@@ -355,7 +358,7 @@ Use Keycloak as the first identity provider. Start with application registration
 | [POC-IAM06](research/iam/poc-iam06/README.md) | Multi-tenant isolation | Critical | [18 pairs](research/iam/poc-iam06/results/outcomes.md) compare tenant claims, routes, commands and stored orders. Even identical subjects and order IDs need tenant checks. |
 | [POC-IAM07](research/iam/poc-iam07/README.md) | Service-to-service authorization | High | [11 pairs](research/iam/poc-iam07/results/outcomes.md) test client, scope and operation restrictions with real RabbitMQ deliveries. Ten invalid ticket deliveries committed no changes. |
 | POC-IAM08 | OAuth 2.0 and OIDC client configuration | High | Do grants, redirect URIs, PKCE and client authentication match each client type? |
-| POC-IAM09 | Privilege escalation and permission drift detection | High | Which changes to roles, groups or mappers expand effective access without approval? |
+| [POC-IAM09](research/iam/poc-iam09/README.md) | Privilege escalation and permission drift detection | High | [21 transitions](research/iam/poc-iam09/results/outcomes.md) · Group grants and unchanged excess permissions still required review against the intended contract. |
 | POC-IAM10 | Runtime policy validation with Keycloak | High | Do real tokens from an isolated realm produce the expected allow, challenge and forbid outcomes? |
 | POC-IAM11 | Fine-grained authorization and ABAC | High | Do subject, resource and environment attributes enforce the expected decisions, including missing attributes? |
 | POC-IAM12 | Identity provider abstraction | Medium | Can a second provider supply equivalent evidence while keeping unsupported capabilities visible? |
@@ -373,7 +376,7 @@ Collect observed facts separately from the rules that define expected behavior. 
 | [POC-DISC05](research/discovery/poc-disc05/README.md) | Wolverine and MassTransit discovery | High | [Both adapters](research/discovery/poc-disc05/results/outcomes.md) identified publisher, handler and routing changes. A PostgreSQL row confirmed the Wolverine inbox. The legacy adapter leaves processing mode unknown even for a durable queue. |
 | [POC-DISC06](research/discovery/poc-disc06/README.md) | Convention and exception resolution | Critical | [Replay](research/discovery/poc-disc06/results/outcomes.md) retained IAM02 and DISC05 defaults without YAML. Conflicting scopes require review. Exact exceptions name an owner, reason, rule and last valid UTC day. A replacement handler lost the old exception. |
 | [POC-DISC07](research/discovery/poc-disc07/README.md) | Cross-source architecture matching | Critical | [24 comparisons](research/discovery/poc-disc07/results/outcomes.md) connect route requirements to scoped role candidates and publications to reachable queues. All 85 needs and unused definitions remain visible. |
-| POC-DISC08 | Architecture snapshot and drift detection | High | Can CI distinguish material changes from unstable identifiers and incomplete snapshots? |
+| [POC-DISC08](research/discovery/poc-disc08/README.md) | Architecture snapshot and drift detection | High | [19 comparisons](research/discovery/poc-disc08/results/outcomes.md) · Incomplete captures preserve unknowns and known changes. |
 | POC-DISC09 | OPA vs CH policy engine benchmark | Medium | How do identical facts and policies compare on correctness, explainability, execution cost and maintenance? |
 
 ### SonarQube Community Build track
