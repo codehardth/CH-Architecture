@@ -182,7 +182,7 @@ def exercise(app, feed, major):
     report = gate(base, code=1, counts=(1, 1, 0))
     issue, = report["diagnostics"]
     assert issue["id"] == "FC012" and issue["file"] == "Domain/เวลา.cs" and issue["line"] == 1
-    assert "anchor" not in issue and "clock" not in issue
+    assert "anchor" not in issue and "clock" not in issue and "site" not in issue
     assert issue["guidance"]["member"] == "Clock.Day()" and issue["guidance"]["operation"] == "System.DateTime.UtcNow"
     assert git("status", "--porcelain") == state and git("rev-parse", "HEAD") == duplicate
     assert policy.read_text() == "invalid working tree" and source.read_text() == "public class Clean {}"
@@ -197,6 +197,9 @@ def exercise(app, feed, major):
     assert warning["diagnostics"][0]["id"] == "FC012U" and warning["gate"]["headStatus"] == "block"
     blocked = gate(shifted, "--policy", "strict.yaml", code=1, counts=(1, 1, 0))
     assert blocked["diagnostics"][0]["id"] == "FC012U"
+    guide = warning["diagnostics"][0]["guidance"]
+    assert guide["category"] == "unresolved-call" and guide["operation"] == "System.Func<int>.Invoke()"
+    assert blocked["diagnostics"][0]["guidance"] == guide
     sarif = json.loads(run(tool, "gate", "--base", shifted, "--head", duplicate, "--format", "sarif", code=1))["runs"][0]
     assert sarif["properties"]["gate"]["head"] == duplicate and sarif["properties"]["operation"] == "gate"
     assert [d["ruleId"] for d in sarif["results"]] == ["FC012"]

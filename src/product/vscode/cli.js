@@ -42,14 +42,40 @@ function command(tool, action, policy) {
 }
 
 function validGuidance(d) {
-  if (d.clock != null) return false // Internal adapter metadata is never a public finding.
+  if (d.clock != null || d.site != null) return false // Internal adapter metadata.
   const g = d.guidance
-  return g == null || (d.id === 'FC012' && d.severity === 'error' && g.category === 'clock-read' &&
-    ['System.DateTime.Now', 'System.DateTime.UtcNow', 'System.DateTime.Today',
-      'System.DateTimeOffset.Now', 'System.DateTimeOffset.UtcNow'].includes(g.operation) &&
-    typeof d.message === 'string' && d.message.startsWith(`Restricted API: ${g.operation}. `) &&
-    ['member', 'evidence', 'possibleImpact', 'suggestedFix', 'example', 'suggestedTest']
-      .every(key => typeof g[key] === 'string' && g[key].trim()))
+  if (g == null) return true
+  if (typeof d.message !== 'string' || !['member', 'operation', 'evidence', 'possibleImpact',
+    'suggestedFix', 'example', 'suggestedTest'].every(key => typeof g[key] === 'string' && g[key].trim())) return false
+  const matches = reason => d.message.startsWith(`${reason}: ${g.operation}. `)
+  if (g.category === 'unresolved-call') {
+    return d.id === 'FC012U' && matches('Runtime dispatch') && g.operation.endsWith(')')
+  }
+  if (d.id !== 'FC012' || d.severity !== 'error') return false
+  switch (g.category) {
+    case 'clock-read':
+      return matches('Restricted API') && ['System.DateTime.Now', 'System.DateTime.UtcNow', 'System.DateTime.Today',
+        'System.DateTimeOffset.Now', 'System.DateTimeOffset.UtcNow'].includes(g.operation)
+    case 'id-generation':
+      return matches('Restricted API') && ['System.Guid.NewGuid()', 'System.Guid.CreateVersion7()',
+        'System.Guid.CreateVersion7(System.DateTimeOffset)'].includes(g.operation)
+    case 'randomness':
+      return matches('Restricted API') && [
+        'System.Random.Next()', 'System.Random.Next(int)', 'System.Random.Next(int, int)',
+        'System.Random.NextInt64()', 'System.Random.NextInt64(long)', 'System.Random.NextInt64(long, long)',
+        'System.Random.NextSingle()', 'System.Random.NextDouble()',
+        'System.Random.NextBytes(byte[])', 'System.Random.NextBytes(System.Span<byte>)'
+      ].includes(g.operation)
+    case 'external-mutation':
+      // Mirror ListOwnership.Mutates, including lists of nested generics and tuples.
+      return matches('External collection mutation') && g.operation.endsWith(')') &&
+        /^System\.Collections\.Generic\.List<.+>\.(Add|AddRange|Insert|InsertRange|Clear|Remove|RemoveAt|RemoveRange|RemoveAll|Reverse|Sort|TrimExcess|EnsureCapacity)\(/.test(g.operation)
+    case 'mutable-global-state':
+      return matches('Mutable global read') ||
+        (matches('Mutable static or external declaration') && g.member === g.operation && !g.operation.endsWith(')'))
+    default:
+      return false
+  }
 }
 
 function guidanceText(guide) {
@@ -72,7 +98,8 @@ function parse(stdout, exit, action, policy) {
       : !doc.operation && (exit === 2 || doc.covered.length > 0)) &&
     Array.isArray(doc.diagnostics) && (exit === 0 ? !doc.diagnostics.length : doc.diagnostics.length > 0) &&
     doc.diagnostics.every(d => d && validGuidance(d) && typeof d.id === 'string' && d.id && typeof d.message === 'string' &&
-      ['warning', 'error'].includes(d.severity) && (d.file == null || typeof d.file === 'string') &&
+      ['warning', 'error'].includes(d.severity) && (exit !== 3 || d.severity === 'warning') &&
+      (d.file == null || typeof d.file === 'string') &&
       [d.line, d.column].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 2147483647) &&
       (d.count == null || Number.isSafeInteger(d.count) && d.count > 0))
   if (!valid) throw new Error('Missing or inconsistent ch-arch JSON. Check the tool version and installation.')

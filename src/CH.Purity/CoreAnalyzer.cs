@@ -45,7 +45,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 || c.Symbol is IPropertySymbol { IsStatic:true, SetMethod:not null }
                 || c.Symbol is IMethodSymbol { IsExtern:true })
                 c.ReportDiagnostic(Describe(Block, c.Options, c.Symbol, c.Symbol.Locations.FirstOrDefault(),
-                    "Mutable static or external declaration", c.Symbol.ToDisplayString()));
+                    "Mutable static or external declaration", c.Symbol.ToDisplayString(),
+                    category: c.Symbol is IFieldSymbol or IPropertySymbol ? "mutable-static-declaration" : null));
         }, SymbolKind.Property, SymbolKind.Field, SymbolKind.Method);
         context.RegisterCompilationAction(c =>
         {
@@ -80,7 +81,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     }
 
     static Diagnostic Describe(DiagnosticDescriptor d, AnalyzerOptions options, ISymbol owner, Location? location, string why, string detail,
-        string? selfType = null, string? identity = null, string? clockMember = null)
+        string? selfType = null, string? identity = null, string? category = null, string? member = null)
     {
         var properties = ImmutableDictionary<string, string?>.Empty;
         if (Option(options, "ChArchBaseline", out var mode) && mode == "true")
@@ -99,8 +100,9 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         if (!generated)
         {
             // Attach the symbol resolved by Roslyn. Keep the baseline identity and message stable.
-            if (clockMember != null)
-                properties = properties.Add("chClock", detail).Add("chClockMember", clockMember);
+            if (category != null)
+                properties = properties.Add("chCategory", category).Add("chOperation", detail)
+                    .Add("chSiteMember", member ?? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat));
             if (selfType != null) properties = properties.Add("chSelfType", selfType);
             return Diagnostic.Create(d, location, Option(options, "ChArchAdvisory", out _) ? DiagnosticSeverity.Info : d.DefaultSeverity,
                 null, properties.IsEmpty ? null : properties, why, detail);
@@ -189,21 +191,36 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         return direct ? owner.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat) : null;
     }
 
+    // Only actual reads and invocations of framework symbols qualify. In
+    // particular a method group, Random.Shared or a constructor is not a draw.
+    static string? RestrictedCategory(OperationAnalysisContext context, ISymbol member)
+    {
+        var dateTime = context.Compilation.GetSpecialType(SpecialType.System_DateTime);
+        var framework = dateTime.ContainingAssembly;
+        var type = member.ContainingType;
+        if (context.Operation is IPropertyReferenceOperation property &&
+            member is IPropertySymbol { IsStatic: true, Name: "Now" or "UtcNow" or "Today" } &&
+            SymbolEqualityComparer.Default.Equals(member, property.Property) &&
+            (SymbolEqualityComparer.Default.Equals(type, dateTime) ||
+             SymbolEqualityComparer.Default.Equals(type, framework.GetTypeByMetadataName("System.DateTimeOffset"))))
+            return "clock-read";
+        if (context.Operation is not IInvocationOperation call ||
+            !SymbolEqualityComparer.Default.Equals(member, call.TargetMethod)) return null;
+        if (member.Name is "NewGuid" or "CreateVersion7" &&
+            SymbolEqualityComparer.Default.Equals(type, framework.GetTypeByMetadataName("System.Guid")))
+            return "id-generation";
+        if (member.Name is "Next" or "NextInt64" or "NextSingle" or "NextDouble" or "NextBytes" &&
+            SymbolEqualityComparer.Default.Equals(type, framework.GetTypeByMetadataName("System.Random")))
+            return "randomness";
+        return null;
+    }
+
     // Keep the original owner for policy and baseline identity. The guidance also
     // identifies nested functions, whose bodies can execute long after the caller.
-    static string? ClockMember(OperationAnalysisContext context, ISymbol member)
+    static string? SiteMember(OperationAnalysisContext context)
     {
-        if (context.Operation is not IPropertyReferenceOperation property ||
-            member is not IPropertySymbol { IsStatic: true, Name: "Now" or "UtcNow" or "Today" } ||
-            !SymbolEqualityComparer.Default.Equals(member, property.Property)) return null;
-        var dateTime = context.Compilation.GetSpecialType(SpecialType.System_DateTime);
-        var type = member.ContainingType;
-        if (!SymbolEqualityComparer.Default.Equals(type, dateTime) &&
-            !SymbolEqualityComparer.Default.Equals(type, dateTime.ContainingAssembly.GetTypeByMetadataName("System.DateTimeOffset")))
-            return null;
-
         var nested = "";
-        for (var parent = property.Parent; parent != null; parent = parent.Parent)
+        for (var parent = context.Operation.Parent; parent != null; parent = parent.Parent)
         {
             if (parent is INameOfOperation) return null;
             // Quoted lambdas describe an expression. A provider may translate the
@@ -243,8 +260,12 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     {
         var op = c.Operation;
         if (op.Syntax.FirstAncestorOrSelf<Microsoft.CodeAnalysis.CSharp.Syntax.AttributeSyntax>() != null) return;
-        void Flag(DiagnosticDescriptor d, string why, string? detail=null) =>
-            c.ReportDiagnostic(Describe(d, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(), why, detail ?? op.Kind.ToString()));
+        void Flag(DiagnosticDescriptor d, string why, string? detail=null, string? category=null)
+        {
+            var site = category == null ? null : SiteMember(c);
+            c.ReportDiagnostic(Describe(d, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(), why,
+                detail ?? op.Kind.ToString(), category: site == null ? null : category, member: site));
+        }
         foreach (var (method, _) in ImplicitCalls.Of(op)) Classify(method.AssociatedSymbol ?? method);
         foreach (var value in Formatting.Values(op))
             if (value.Doubt != null && !(value.Doubt == Formatting.Culture && PureApi.IsPinned(op))) Flag(Review,value.Doubt);
@@ -304,23 +325,31 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             { if (PureApi.Doubt(op,member) is { } custom) Flag(Review,custom,display); return; }
             if (Forbidden(ns,type,member.Name))
             {
-                c.ReportDiagnostic(Describe(Block, c.Options, c.ContainingSymbol, op.Syntax.GetLocation(),
-                    "Restricted API", display, clockMember: ClockMember(c, member)));
+                Flag(Block, "Restricted API", display, RestrictedCategory(c, member));
                 return;
             }
             if (member is IFieldSymbol { IsStatic:true, IsReadOnly:false })
-            { Flag(Block,"Mutable global read",display); return; }
+            { Flag(Block,"Mutable global read",display,"mutable-global-state"); return; }
             if (op is IPropertyReferenceOperation { Property.Name:"Key" } key && PureApi.IsGrouping(key.Instance)) return;
             if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
                 member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
-            { Flag(Review,"Runtime dispatch",display); return; }
+            {
+                // The existing policy also flags base.M() and concrete static interface
+                // methods. Their targets are fixed, so don't suggest tracing dispatch.
+                var dispatch = op is IInvocationOperation callSite &&
+                    SymbolEqualityComparer.Default.Equals(callSite.TargetMethod, member) &&
+                    (callSite.IsVirtual || callSite.TargetMethod.MethodKind == MethodKind.DelegateInvoke ||
+                     callSite.ConstrainedToType != null);
+                Flag(Review, "Runtime dispatch", display, dispatch ? "unresolved-call" : null);
+                return;
+            }
             if (member is IMethodSymbol list && ListOwnership.IsList(list, c.Compilation))
             {
                 if (ListOwnership.Fresh(list) && op is IObjectCreationOperation or ICollectionExpressionOperation { Elements.Length:0 }) return;
                 if (op is IInvocationOperation call && ListOwnership.Mutates(list))
                 {
                     var origin = ListOwnership.Of(call, c.Compilation);
-                    if (origin == ListOwnership.Origin.External) Flag(Block,"External collection mutation",display);
+                    if (origin == ListOwnership.Origin.External) Flag(Block,"External collection mutation",display,"external-mutation");
                     if (origin == ListOwnership.Origin.Unknown || !ListOwnership.Simple(call))
                         Flag(Review,"Unverified collection ownership or callback",display);
                     return;

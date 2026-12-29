@@ -106,12 +106,14 @@ def exercise(folder, tool, reports):
 
     # Validate optional guidance at import. Old reports have no extension.
     probe = read(block["file"])
-    clock = next(d for d in probe["diagnostics"] if "guidance" in d)
+    clock = next(d for d in probe["diagnostics"] if d["id"] == "FC012")
+    unresolved = next(d for d in probe["diagnostics"] if d["id"] == "FC012U")
+    assert unresolved.pop("guidance")["category"] == "unresolved-call"
     guide = clock.pop("guidance")
     save(block["file"], probe)
     assert run([block], 1)["added"] == 2
     assert guide["operation"] == "System.DateTime.UtcNow"
-    for extra in [dict(clock={}), dict(guidance={}), dict(guidance=guide, id="FC012U"),
+    for extra in [dict(clock={}), dict(site={}), dict(guidance={}), dict(guidance=guide, id="FC012U"),
                   dict(guidance=guide, severity="warning"),
                   dict(guidance=guide, message=clock["message"].replace(guide["operation"], "System.Guid.NewGuid()")),
                   dict(guidance=dict(guide, operation="System.DateTime.Now")),

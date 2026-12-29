@@ -88,10 +88,10 @@ internal static class Adapter
                     reply["evidence"] = candidate;
                     if (Encode(reply).Length <= limit) return true;
                     // Optional advice must not force grouping or invalidate a baseline.
-                    if (!candidate.Diagnostics.Any(d => d.Clock != null)) return false;
+                    if (!candidate.Diagnostics.Any(d => d.Site != null)) return false;
                     reply["evidence"] = candidate with
                     {
-                        Diagnostics = [.. candidate.Diagnostics.Select(d => d with { Clock = null })]
+                        Diagnostics = [.. candidate.Diagnostics.Select(d => d with { Site = null })]
                     };
                     return Encode(reply).Length <= limit;
                 }

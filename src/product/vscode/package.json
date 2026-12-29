@@ -2,7 +2,7 @@
   "name": "ch-architecture",
   "displayName": "CH.Architecture",
   "description": "Check C# architecture and validate policy YAML with the installed ch-arch CLI.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "codehardth",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/codehardth/CH-Architecture.git" },

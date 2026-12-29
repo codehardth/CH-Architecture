@@ -2,7 +2,7 @@
 
 Open a trusted repository folder, run **CH.Architecture: Check Architecture** and select a rule in **Problems** to jump to the source. For example, `FC012` on `DateTime.UtcNow` in Core means the caller should read the clock and pass the value into Core.
 
-With a matching CLI, clock findings include the containing member, evidence, possible impact, a fix, an example and a boundary test in the diagnostic message. Check the caller's time zone and cutoff semantics before applying the example. The extension does not edit the project.
+With a matching CLI, version 0.1.2 shows guidance for clock reads, GUID generation, random draws, external list mutations, mutable static state and unresolved runtime calls. Problems includes the member, operation, evidence, possible impact, suggested fix, example and test. For FC012U, inspect the actual implementation before moving any work. Older reports can omit guidance. The extension does not edit the project.
 
 ## Set up
 

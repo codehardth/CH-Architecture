@@ -30,12 +30,13 @@ Check a C# solution graph or one Core project. [Product sources](src/product/) Â
 
 ### FCIS adoption
 
-The first [DEV-14 clock guidance](docs/diagnostics.md#clock-read) uses existing FC012 decisions. Evaluate it against the [FCIS benchmark](#fcis-validation) before claiming accuracy on existing domains. Each capability needs a packaged consumer test before release.
+The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC012U decisions. Evaluate it against the [FCIS benchmark](#fcis-validation) before claiming accuracy on existing domains. Each capability needs a packaged consumer test before release.
 
 | ID | Priority | Deliverable | Acceptance criteria |
 |---|---|---|---|
 | DEV-13 | High | Automatic entity discovery | Show candidate types and evidence without configuration. Preview the exact policy diff and require approval before writing it. Rejected or ambiguous candidates leave enforcement unchanged. |
 | DEV-14 | High | Actionable diagnostics and remediation | Show rule, category, member, location, operation and evidence. Separate confirmed calls from possible impact. Include a fix and a test. [Clock reads](docs/diagnostics.md#clock-read) implemented for CLI, JSON, SARIF, HTML and VS Code. Cross-project validation pending. |
+| DEV-14B | High | Explain ID generation, random draws, external mutations, mutable global state and unresolved calls. | [Five guidance categories](docs/diagnostics.md#effect-guidance) in the same outputs, with executable fixes and controls. Cross-project validation pending. |
 | DEV-15 | Medium | Analyzer accuracy dashboard | Extend DEV-12 with comparisons by analyzer version, policy and fixture revision. Show reviewed counts, false positives, missed violations, unresolved cases and performance. Mark missing evidence explicitly. |
 | DEV-16 | Medium | Legacy project adoption assistant | Guide a team through a first scan, entity review, baseline preview and a PR gate using DEV-06 and DEV-07. Show existing debt separately from new violations. Test that a new external write still blocks and that a preview never updates the baseline. |
 

@@ -168,6 +168,10 @@ internal static class Dashboard
                 !rootElement.TryGetProperty("schema", out var schema) || schema.ValueKind != JsonValueKind.String || !schema.ValueEquals("ch.architecture/1") ||
                 !rootElement.TryGetProperty("exit", out _))
                 return Missing("Expected a versioned ch.architecture/1 JSON report with an exit code.");
+            // Older adapters used "clock" for internal metadata. Never import it as public data.
+            if (rootElement.TryGetProperty("diagnostics", out var diagnostics) &&
+                diagnostics.EnumerateArray().Any(d => d.TryGetProperty("clock", out var clock) && clock.ValueKind != JsonValueKind.Null))
+                return Missing("Internal adapter metadata in report.");
             // Reject missing gate counters rather than letting absent integers default to zero.
             if (rootElement.TryGetProperty("gate", out var gate)) gate.Deserialize<GateResult>(Required);
             var report = rootElement.Deserialize<Report>(Input);
@@ -193,7 +197,7 @@ internal static class Dashboard
             r.Covered == null || !r.Covered.All(Label) || r.Diagnostics == null ||
             (r.Exit == 0) != (r.Diagnostics.Length == 0) ||
             r.Diagnostics.Any(d => d == null || !Label(d.Id) || string.IsNullOrWhiteSpace(d.Message) ||
-                d.Clock != null || d.Guidance?.ValidFor(d) == false ||
+                d.Site != null || d.Guidance?.ValidFor(d) == false ||
                 d.Severity is not ("error" or "warning") || d.Count <= 0 || d.Line < 0 || d.Column < 0 ||
                 r.Exit == 3 && d.Severity == "error") ||
             r.Exceptions?.Any(e => e == null || e.Key == null || !Label(e.Key.Rule) ||

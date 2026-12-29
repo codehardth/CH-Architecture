@@ -58,7 +58,26 @@ For a nested function, `member` includes the containing member and the local fun
 
 The guidance uses resolved symbols. Generated code, unresolved dispatch, `nameof` and lambdas quoted into expression trees receive no clock advice. A query provider may translate the expression without invoking the CLR getter. The original policy can still report FC012. Baseline identities and allowed exceptions are unchanged.
 
-The dashboard and VS Code accept older reports without guidance and accept clock advice only for an FC012 error whose message names the same clock property. Incomplete or mismatched advice fails report import. If optional clock data exceeds the adapter budget or raises the JSON report above the dashboard’s 16 MiB limit, the CLI omits that guidance across formats to preserve findings. The usual [large report limits](#large-reports) still apply.
+The dashboard and VS Code accept older reports without guidance and accept clock advice only for an FC012 error whose message names the same clock property. Incomplete or mismatched advice fails report import. If optional guidance exceeds the adapter budget or raises the JSON report above the dashboard’s 16 MiB limit, the CLI omits that guidance across formats to preserve findings. The usual [large report limits](#large-reports) still apply.
+
+<a id="effect-guidance"></a>
+## Guidance for five more operations
+
+Use the same JSON and SARIF fields as the [clock example](#clock-read). The rule and exit code come from the existing policy. The CLI adds advice after comparing the baseline, applying exceptions and selecting PR findings.
+
+| Category | Evidence in Core | What to try |
+|---|---|---|
+| `id-generation` | `Guid.NewGuid()` or either `Guid.CreateVersion7` overload | Generate the ID in Shell. Retry one command with its original ID. |
+| `randomness` | A call to `System.Random.Next`, `NextInt64`, `NextSingle`, `NextDouble` or `NextBytes` | Pass the draw into Core. Check both sides of a threshold. Reading `Random.Shared` alone supplies no draw. |
+| `external-mutation` | A mutating `List<T>` call traced to external storage | Return a proposed change. Check that planning it twice leaves inputs intact before Shell applies it once. Local or uncertain owners receive no mutation advice. |
+| `mutable-global-state` | A mutable static field declaration or reference, or a static property declared with a setter | Pass a snapshot into Core. Alternate two rates and repeat the first calculation. |
+| `unresolved-call` | An FC012U invocation with runtime dispatch, including an interface or delegate | Inspect the target and captures. If the provider performs effects, fetch the value in Shell only when needed. |
+
+FC012U alone cannot establish an effect. The same advice applies under `unresolved: review` and `unresolved: block`. The policy can flag both `base.Price()` and `source.Price()` for a virtual method. Only the virtual call through `source` gets dispatch advice. A direct call to a concrete static interface method also has a fixed target.
+
+Method groups, quoted lambdas, `nameof` and generated code receive no invocation advice. For example, saving `Guid.NewGuid` as a delegate and invoking `Guid.NewGuid()` can both trigger FC012. Only the invocation gets ID guidance.
+
+Use a matching dashboard and VS Code 0.1.2 or later to import these categories. Reports without guidance remain valid. [Packaged tests](../tests/product/effect_guidance.py) exercise controls and compile the emitted examples with the same policy.
 
 <a id="large-reports"></a>
 ## Reports with thousands of findings
