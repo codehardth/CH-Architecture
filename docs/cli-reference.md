@@ -17,6 +17,7 @@ ch-arch schema
 ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
 ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
 ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch discover --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--entity Namespace.Type ...] [--approve digest] [--format text|json|html]
 ch-arch dashboard --input team.json [--format html|json]
 ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
 ```
@@ -29,6 +30,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `validate` | Reads the policy and checks paths and solution members | Runs no MSBuild or restore |
 | `check` | Checks the Core code or the project graph, depending on the profile | Can create build output for a Core. Never changes the policy or baseline |
 | `gate` | Compares findings between the [merge base and the head](ci-cd.md#pull-request-gate) | Uses files from Git in temporary folders. Ignores the baseline and uncommitted changes |
+| [`discover`](discovery.md) | Build and inspect entities, aggregate roots and ownership | Only a matching `--approve` can update the policy |
 | [`dashboard`](dashboard.md) | Combines saved check and gate reports or [compares analyzer benchmarks](dashboard.md#accuracy) | Only reads the reports and prints HTML or JSON |
 | `baseline create` | Scans and records the current findings, including warnings | Creates a new file and never overwrites one |
 | `baseline diff` | Scans and compares with the recorded findings | Never writes the snapshot |
@@ -38,10 +40,11 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 
 | Option | Meaning |
 |---|---|
-| `--project` | Selects the project for `init --template fcis`, especially in a repository with several Cores |
+| `--entity`, `--approve` | Repeat the exact type selector to preview a set. Supply the preview digest to approve it |
+| `--project` | Required for `discover`. Selects the project for `init --template fcis`, especially in a repository with several Cores |
 | `--solution` | Required after `init --template solution` |
-| `--policy` | Selects one YAML file instead of `architecture.yaml`. Policies are never merged. Works with solution init, validate, check, gate and baseline |
-| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF and HTML. Dashboard defaults to HTML and also accepts JSON |
+| `--policy` | Selects one YAML file instead of `architecture.yaml`. Policies are never merged. Works with solution init, discover, validate, check, gate and baseline |
+| `--format` | `text` by default. Use `json` for scripts or `sarif` for review tools. Use `html` for an offline report. Only validate, check and gate support SARIF. Discovery also supports HTML. Dashboard defaults to HTML and also accepts JSON |
 | `--input` | Required for dashboard. The JSON file that [lists the repositories and their reports](dashboard.md) |
 | `--base` | Required for gate. The full SHA of a commit on the target branch. The tool finds the merge base |
 | `--head` | The full SHA of the commit to check with gate. HEAD by default |
@@ -54,6 +57,7 @@ Write paths from the repository root with `/`. Avoid symlinks, absolute paths an
 
 | Command | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
+| `discover` | Completed | — | Failed or refused | — |
 | `validate` | Valid file | — | Invalid or unreadable | — |
 | `check`, team dashboard | pass | block | check-failed | review |
 | Standalone accuracy dashboard | rendered | — | invalid input | — |

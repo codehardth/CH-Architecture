@@ -19,7 +19,8 @@ TOOL = "tools/net10.0/any/"
 SCHEMA = "schemas/architecture.v1.schema.json"
 ASSETS = {
     CLI: {TOOL + name for name in ("CH.Architecture.dll", "CH.Architecture.Core.dll",
-                                    "YamlDotNet.dll", "Microsoft.VisualStudio.SolutionPersistence.dll", "DotnetToolSettings.xml", SCHEMA)},
+                                    "YamlDotNet.dll", "Microsoft.VisualStudio.SolutionPersistence.dll", "DotnetToolSettings.xml",
+                                    "discovery/CH.Architecture.Discovery.dll", "discovery/Discovery.targets", SCHEMA)},
     ANALYZER: {"analyzers/dotnet/cs/CH.Architecture.Purity.dll", "build/CH.Architecture.Purity.targets"},
 }
 
@@ -86,13 +87,17 @@ def pack(destination, release, commit):
             shutil.copy2(file, shared)
         feed = root / "feed"
         sdks = {}
-        for folder, expected in (("Purity", r"10\.0\.1[0-9]{2}"), ("Cli", r"11\.0\.101")):
+        for folder, expected in (("Purity", r"10\.0\.1[0-9]{2}"), ("Discovery", r"10\.0\.1[0-9]{2}"),
+                                 ("Cli", r"11\.0\.101")):
             cwd = source / folder
             sdk = subprocess.check_output(["dotnet", "--version"], cwd=cwd, text=True).strip()
             require(re.fullmatch(expected, sdk), f"Unexpected {folder} SDK {sdk}")
             sdks[folder] = sdk
             props = [f"-p:Version={release}", f"-p:RepositoryCommit={commit}"]
             subprocess.run(["dotnet", "restore", "--locked-mode", *props], cwd=cwd, check=True)
+            if folder == "Discovery":
+                subprocess.run(["dotnet", "build", "-c", "Release", "--no-restore", *props], cwd=cwd, check=True)
+                continue
             subprocess.run(["dotnet", "pack", "-c", "Release", "--no-restore", "-o", feed, *props],
                            cwd=cwd, check=True)
         manifest = dict(version=release, commit=commit, sdks=sdks, sha256=inspect(feed, release))

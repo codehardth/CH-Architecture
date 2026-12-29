@@ -136,6 +136,7 @@ async function verify() {
   }
   await compare({ ...base, solution: 'Shop.slnx' }, false)
   for (const extra of [
+    { ddd: { aggregateRoots: { interfaces: [{ type: 'Shop.IRoot', assembly: 'Shop' }], baseClasses: ['Shop.Root<>'] } } },
     { project: 'My Domain/App.csproj' }, { acceptedGenerators: ['MyTeam.A-2', 'X_3'] },
     { purity: { profile: 'strict' } }, { purity: pragmatic }, { dependencies: { allowProjects: [] } }
   ]) await compare({ ...base, ...extra }, true)
@@ -145,6 +146,8 @@ async function verify() {
     await compare(policy, false)
   }
   for (const entry of [
+    { ddd: { aggregateRoots: { interfaces: ['IRoot'] } } }, { ddd: { aggregateRoots: { baseClasses: ['Shop.Root<int>'] } } },
+    { ddd: { aggregateRoots: { unknown: [] } } }, { ddd: { aggregateRoots: { interfaces: ['Shop.I', 'Shop.I'] } } },
     { version: '1' }, { version: 2 }, { profile: 'fcis' }, { unresolved: 'ignore' }, { typo: true },
     { acceptedGenerators: ['Bad Name'] }, { acceptedGenerators: ['Gen', 'Gen'] }, { acceptedGenerators: 'Gen' },
     { purity: { profile: 'strict', entities: [] } }, { purity: { profile: 'pragmatic' } },

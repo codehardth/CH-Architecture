@@ -10,7 +10,7 @@
     "required": ["solution", "projects"],
     "properties": {
       "exceptions": { "type": "array", "items": { "type": "object", "properties": { "rule": { "const": "AR004" } } } },
-      "project": false, "unresolved": false, "purity": false, "acceptedGenerators": false, "dependencies": false
+      "ddd": false, "project": false, "unresolved": false, "purity": false, "acceptedGenerators": false, "dependencies": false
     }
   },
   "else": {
@@ -18,6 +18,20 @@
     "properties": { "solution": false, "projects": false }
   },
   "properties": {
+    "ddd": {
+      "description": "Optional discovery hints. A marker does not grant a purity exception.",
+      "examples": [{"aggregateRoots": {"interfaces": ["Shop.IRoot"], "baseClasses": ["Shop.Root<>"]}}],
+      "type": "object", "additionalProperties": false, "required": ["aggregateRoots"],
+      "properties": {
+        "aggregateRoots": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "interfaces": { "$ref": "#/definitions/markers" },
+            "baseClasses": { "$ref": "#/definitions/markers" }
+          }
+        }
+      }
+    },
     "version": {
       "description": "Policy format version. Write the unquoted integer 1.",
       "type": "integer",
@@ -136,6 +150,21 @@
     }
   },
   "definitions": {
+    "markerType": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z_0-9]*(?:\\.[A-Za-z_][A-Za-z_0-9]*)+(?:<,*>)?$" },
+    "markers": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/markerType" },
+          { "type": "object", "additionalProperties": false, "required": ["type", "assembly"],
+            "properties": {
+              "type": { "$ref": "#/definitions/markerType" },
+              "assembly": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" }
+            }
+          }
+        ]
+      }
+    },
     "exception": {
       "type": "object",
       "additionalProperties": false,

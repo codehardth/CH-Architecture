@@ -34,7 +34,7 @@ The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC
 
 | ID | Priority | Deliverable | Acceptance criteria |
 |---|---|---|---|
-| DEV-13 | High | Automatic entity discovery | Show candidate types and evidence without configuration. Preview the exact policy diff and require approval before writing it. Rejected or ambiguous candidates leave enforcement unchanged. |
+| DEV-13 | High | Automatic entity discovery | [DEV-13A–E](docs/discovery.md) · Entity and value object ranking, configurable roots, ownership and conflicts, digest-approved YAML preview, offline HTML and JSON. [Packaged regression cases](tests/product/discovery.py). Independent benchmark validation pending. |
 | DEV-14 | High | Actionable diagnostics and remediation | Show rule, category, member, location, operation and evidence. Separate confirmed calls from possible impact. Include a fix and a test. [Clock reads](docs/diagnostics.md#clock-read) implemented for CLI, JSON, SARIF, HTML and VS Code. Cross-project validation pending. |
 | DEV-14B | High | Explain ID generation, random draws, external mutations, mutable global state and unresolved calls. | [Five guidance categories](docs/diagnostics.md#effect-guidance) in the same outputs, with executable fixes and controls. Cross-project validation pending. |
 | DEV-15 | Medium | Analyzer accuracy dashboard | [Offline HTML and JSON](docs/dashboard.md#accuracy) compare analyzer versions per policy and fixture revision. Includes reviewed counts, false positives, missed violations, unresolved findings, elapsed time, peak memory and missing evidence. Standalone or embedded in DEV-12. |

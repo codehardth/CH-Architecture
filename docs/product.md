@@ -9,6 +9,7 @@ This guide is for maintainers building the package pair. For applications, see [
 | [VS Code](../src/product/vscode/) | Invoke the installed tool in trusted folders and convert CLI JSON to editor diagnostics. |
 | [Core](../src/product/Core/) | Compare finding counts, find project cycles, match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
 | [Cli](../src/product/Cli/) | Initialize the project, read YAML, invoke the compiler and render text, JSON, SARIF or HTML. Ships the Core assembly inside the `CH.Architecture` tool. |
+| [Discovery](../src/product/Discovery/) | Collect source and symbol evidence for [discover](discovery.md) only. The tool carries the compiler extension and its MSBuild target. |
 | [Purity](../src/product/Purity/) | Package the [shared analyzer sources](../src/CH.Purity/) and MSBuild targets as `CH.Architecture.Purity`. The analyzer also checks the product Core. |
 
 The POC directories retain their own experiments and evidence. Changes to promoted behavior need product tests. The build copies only the product and shared analyzer sources into a temporary directory.
@@ -47,7 +48,7 @@ python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 
 ## Product self-hosting
 
-For Product changes, CI checks our own code with the installed packages. The [solution policy](../tests/product/ci/solution.yaml) allows only CLI → Core across the three Product projects. The [Core policy](../tests/product/ci/core.yaml) blocks restricted effects and unresolved calls. CLI and analyzer implementation code are outside the purity scope.
+For Product changes, CI checks our own code with the installed packages. The [solution policy](../tests/product/ci/solution.yaml) allows only CLI → Core across the four Product projects. The [Core policy](../tests/product/ci/core.yaml) blocks restricted effects and unresolved calls. CLI and analyzer implementation code are outside the purity scope.
 
 Run from a clean checkout with the feed built above. The runner verifies the manifest against HEAD and scans committed files in a disposable clone. It imports [SelfCheck.targets](../eng/SelfCheck.targets) only in that environment to replace Core's build-time analyzer DLL with the exact packaged analyzer. It leaves the original project and lock files untouched.
 

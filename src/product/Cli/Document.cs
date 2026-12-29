@@ -19,6 +19,9 @@ internal sealed class Node(string path, ParsingEvent token)
     private readonly List<Node> items = [];
     public Node this[string key] => fields[key];
     public Mark At => token.Start;
+    public Mark End => token.End;
+    public bool IsMapping => token is MappingStart;
+    public bool Flow => token is MappingStart { Style: MappingStyle.Flow } or SequenceStart { Style: SequenceStyle.Flow };
     public SpecError Error(string code, string message) => new(code, path, token.Start, message);
     private string Child(string key) => path == "$" ? key : path + "." + key;
 
@@ -83,7 +86,7 @@ internal sealed class Node(string path, ParsingEvent token)
     public Node Map(string required, params string[] optional)
     {
         if (token is not MappingStart) throw Error("SPEC004", "Expected mapping");
-        var names = required.Split(' ');
+        var names = required.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         foreach (var (key, mark) in keys)
             if (!names.Contains(key) && !optional.Contains(key)) throw new SpecError("SPEC003", Child(key), mark, "Unknown key");
         foreach (var name in names)

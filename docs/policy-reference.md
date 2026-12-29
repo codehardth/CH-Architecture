@@ -9,6 +9,7 @@ Use one policy file for each scope and always run from the repository root. The 
 | `version`, `profile` | `1` and `fcis-core` | `1` and `solution` |
 | `project`, `unresolved` | Required. The path of the Core, and `review` or `block` | Not allowed |
 | `dependencies.allowProjects` | Omit the whole section to turn AR004 off, or use `[]` to forbid every direct reference | Use the rules in `projects` instead |
+| [`ddd.aggregateRoots`](discovery.md) | Optional discovery markers. No effect on check decisions | Not allowed |
 | `purity`, `acceptedGenerators` | Optional. See the example below | Not allowed |
 | `solution`, `projects` | Not allowed | Required. The solution file and every member |
 | `projects[].project`, `projects[].allowProjects` | Not allowed | Both keys are required for each member |
