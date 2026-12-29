@@ -137,6 +137,20 @@ public sealed class MemoryParcels : IParcelRepository {
     private readonly List<Parcel> parcels = new();
     public Task AddAsync(Parcel item) { parcels.Add(item); return Task.CompletedTask; }
 }
+public interface IDraftHolder { void Save(Draft draft); }
+public sealed class Document : IAggregateRoot, IDraftHolder {
+    private readonly List<Draft> drafts = new();
+    public void Save(Draft draft) => drafts.Add(new Draft());
+}
+public sealed class Draft { public int Id { get; } public bool Sent { get; private set; } public void Send() => Sent = true; }
+public interface IRepository<T> { void Add(T item); }
+public sealed class Trip { public int Id { get; } public bool Over { get; private set; } public void End() => Over = true; }
+public sealed class TripStore : IRepository<Trip> {
+    private readonly List<Trip> trips = new();
+    public void Add(Trip item) => trips.Add(item);
+}
+public sealed class สินค้า { public int Id { get; } }
+public interface Iสินค้าRepository { void Add(in สินค้า item); }
 public sealed class Loose { public int Id { get; } }
 public interface ILooseRepository { private void Add(Loose loose) {} }
 public interface IOutRepository { void Add(out Loose loose); }
@@ -214,7 +228,7 @@ public abstract class Base<T,U> {}
     create("Other", "namespace Contracts { public interface IShared {} } namespace Shop { public class External {} }")
     create("Shop.Domain", MODEL, '<ProjectReference Include="../Contracts/Contracts.csproj"/>'
            '<ProjectReference Include="../Other/Other.csproj" Aliases="other"/>')
-    (root / "Shop.Domain/Lifecycle.cs").write_text(LIFECYCLE)
+    (root / "Shop.Domain/Lifecycle.cs").write_text(LIFECYCLE, encoding="utf-8")
     csproj = root / project
     original = csproj.read_bytes()
     # The compiler extension must work with both supported SDKs in the release job.
@@ -270,6 +284,12 @@ public abstract class Base<T,U> {}
     assert life("Parcel") == ("Inferred", 4, {"identity", "transition", "repository"})
     assert sum(f["kind"] == "repository" for f in rows["Shop.Lifecycle.Parcel"]["evidence"]) == 1
     assert not any(e["field"] == "parcels" for e in report["ownership"])
+    assert life("MemoryParcels")[2] == life("TripStore")[2] == {"storage"}
+    assert life("Trip") == ("Inferred", 4, {"identity", "transition", "repository"})
+    assert life("สินค้า") == ("Uncertain", 3, {"identity", "repository"})
+    # A marked aggregate stays an owner even when it implements a save contract for its own child.
+    assert graph["drafts"]["status"] == "Unresolved" and life("Draft")[0] == "Conflict"
+    assert not rows["Shop.Lifecycle.Draft"]["selectable"] and not rows["Shop.Lifecycle.Document"]["selectable"]
     assert life("Loose") == ("Uncertain", 2, {"identity"})
     assert life("Tally")[0] == "Uncertain" and "Not observed: own state transition" in reasons["Shop.Lifecycle.Tally"]
     branch = rows["Shop.Lifecycle.Branch"]

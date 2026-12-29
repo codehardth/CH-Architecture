@@ -37,6 +37,7 @@ public sealed class Collector : DiagnosticAnalyzer
 internal sealed partial class Reader(Compilation compilation, CancellationToken cancel)
 {
     private readonly Dictionary<ISymbol, List<Fact>> types = new(SymbolEqualityComparer.Default);
+    private readonly HashSet<ISymbol> contracts = new(SymbolEqualityComparer.Default);
     private readonly HashSet<ISymbol> declared = new(SymbolEqualityComparer.Default);
     private static bool Same(ISymbol? left, ISymbol? right) => SymbolEqualityComparer.Default.Equals(left, right);
     private static string Name(ISymbol symbol) => symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
@@ -117,7 +118,9 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
             foreach (var syntax in tree.GetRoot(cancel).DescendantNodes())
             {
                 cancel.ThrowIfCancellationRequested();
-                if (syntax is InterfaceDeclarationSyntax store) Contracts(model.GetDeclaredSymbol(store, cancel)!, store);
+                if (syntax is InterfaceDeclarationSyntax or ClassDeclarationSyntax or RecordDeclarationSyntax &&
+                    model.GetDeclaredSymbol(syntax, cancel) is INamedTypeSymbol store && contracts.Add(store))
+                    Contracts(store, ((BaseTypeDeclarationSyntax)syntax).Identifier.GetLocation());
                 if (fields.Count != 0 && syntax is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax &&
                     model.GetOperation(syntax, cancel) is IFieldReferenceOperation field) Observe(field);
                 if (syntax is InvocationExpressionSyntax invocation &&
@@ -154,29 +157,26 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
             .OrderBy(t => t.Type, StringComparer.Ordinal).ToArray(), Edges(), digest);
     }
 
-    // Read the members an interface declares here and those it inherits, such as IOrderRepository : IRepository<Order>.
-    private void Contracts(INamedTypeSymbol store, InterfaceDeclarationSyntax syntax)
+    // Read the members a contract declares and inherits, such as IOrderRepository : IRepository<Order>.
+    // A repository class can also name the type directly through IRepository<Order>.
+    private void Contracts(INamedTypeSymbol type, Location site)
     {
-        foreach (var method in syntax.Members.OfType<MethodDeclarationSyntax>())
-            if (store.GetMembers(method.Identifier.ValueText).OfType<IMethodSymbol>().FirstOrDefault(m =>
-                m.DeclaringSyntaxReferences.Any(r => r.Span == method.Span && r.SyntaxTree == method.SyntaxTree)) is { } own)
-                Contract(own, store, method.Identifier.GetLocation());
-        // A partial interface inherits its members once.
-        if (store.DeclaringSyntaxReferences[0] is var first && (first.SyntaxTree != syntax.SyntaxTree || first.Span != syntax.Span)) return;
-        foreach (var method in store.AllInterfaces.Where(i => i.IsGenericType).SelectMany(i => i.GetMembers()).OfType<IMethodSymbol>())
-            Contract(method, store, syntax.Identifier.GetLocation());
+        IEnumerable<INamedTypeSymbol> stores = type.TypeKind == TypeKind.Interface ? [type] :
+            type.AllInterfaces.Where(i => i.IsGenericType);
+        foreach (var method in stores.SelectMany(Lifecycles).Distinct<IMethodSymbol>(SymbolEqualityComparer.Default))
+            if (types.TryGetValue(method.Parameters[0].Type, out var facts))
+                facts.Add(At(method.Name == "Save" ? "contract" : "repository", Name(method),
+                    method.Locations.FirstOrDefault(l => l.IsInSource && Same(method.ContainingType, type)) ?? site));
     }
 
-    private void Contract(IMethodSymbol method, INamedTypeSymbol store, Location site)
-    {
-        if (Lifecycle(method, store) is { } kind && types.TryGetValue(method.Parameters[0].Type, out var facts))
-            facts.Add(At(kind, Name(method), site));
-    }
+    private static IEnumerable<IMethodSymbol> Lifecycles(INamedTypeSymbol store) =>
+        store.AllInterfaces.Prepend(store).SelectMany(i => i.GetMembers()).OfType<IMethodSymbol>()
+            .Where(m => Lifecycle(m, store.Name));
 
     // Save stands alone. Add is too common, so it needs the repository naming convention on the interface.
-    private static string? Lifecycle(IMethodSymbol method, INamedTypeSymbol store) => method is not
-        { IsStatic: false, DeclaredAccessibility: Accessibility.Public, Parameters: [{ RefKind: RefKind.None }, ..] } ? null
-        : method.Name == "Save" ? "contract"
-        : method.Name is "Add" or "AddAsync" or "SaveAsync" && store.Name is ['I', >= 'A' and <= 'Z', ..] &&
-            store.Name.EndsWith("Repository", StringComparison.Ordinal) ? "repository" : null;
+    // A private helper or an out parameter hands nothing over to be stored.
+    private static bool Lifecycle(IMethodSymbol method, string store) => method is
+        { IsStatic: false, DeclaredAccessibility: not Accessibility.Private, Parameters: [{ RefKind: not RefKind.Out }, ..] } &&
+        (method.Name == "Save" || method.Name is "Add" or "AddAsync" or "SaveAsync" && store is ['I', var second, ..] &&
+            !char.IsLower(second) && store.EndsWith("Repository", StringComparison.Ordinal));
 }

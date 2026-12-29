@@ -11,17 +11,24 @@ internal sealed partial class Reader
 
     private void Fields(INamedTypeSymbol owner)
     {
-        // An in-memory repository stores aggregates. It does not own them.
-        var stored = owner.AllInterfaces.SelectMany(i => i.AllInterfaces.Prepend(i).SelectMany(p => p.GetMembers())
-            .OfType<IMethodSymbol>().Where(m => Lifecycle(m, i) != null).Select(m => m.Parameters[0].Type)).ToHashSet(SymbolEqualityComparer.Default);
+        // An in-memory repository stores aggregates. It does not own them. A holder with an identity
+        // or a marker can be an aggregate itself, so its lists stay in the ownership graph.
+        var facts = types[owner];
+        var stored = facts.Any(f => f.Kind is "identity" or "declared" or "convention" or "entity-marker" or "mapping") ? []
+            : owner.AllInterfaces.SelectMany(i => Lifecycles(i).Select(m => m.Parameters[0].Type)).ToHashSet(SymbolEqualityComparer.Default);
         foreach (var field in owner.GetMembers().OfType<IFieldSymbol>())
         {
             if (field is not { IsReadOnly: true, IsStatic: false, DeclaredAccessibility: Accessibility.Private,
                     Type: INamedTypeSymbol { TypeArguments: [INamedTypeSymbol child] } list } ||
                 !Same(list.OriginalDefinition, compilation.GetTypeByMetadataName("System.Collections.Generic.List`1")) ||
                 list.ContainingAssembly.Name is not ("System.Collections" or "System.Private.CoreLib" or "mscorlib") ||
-                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class || stored.Contains(child) ||
+                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class ||
                 field.DeclaringSyntaxReferences.SingleOrDefault()?.GetSyntax(cancel) is not VariableDeclaratorSyntax v) continue;
+            if (stored.Contains(child))
+            {
+                facts.Add(At("storage", Key(child), v.Identifier.GetLocation()));
+                continue;
+            }
             var fresh = v.Initializer?.Value is { } value && compilation.GetSemanticModel(v.SyntaxTree)
                 .GetOperation(value, cancel) is IObjectCreationOperation { Initializer: null, Arguments: [] }
                     or ICollectionExpressionOperation { Elements: [] };
