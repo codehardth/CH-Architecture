@@ -1,0 +1,20 @@
+{
+  "source": "synthetic design",
+  "types": {
+    "Clinic/Clinic.Care.Patient": {"role": "root"},
+    "Clinic/Clinic.Care.Allergy": {"role": "child", "owner": "Clinic/Clinic.Care.Patient"},
+    "Clinic/Clinic.Care.Visit": {"role": "root"},
+    "Clinic/Clinic.Care.Note": {"role": "child", "owner": "Clinic/Clinic.Care.Visit"},
+    "Clinic/Clinic.Care.Referral": {"role": "root"},
+    "Clinic/Clinic.Care.Step": {"role": "child", "owner": "Clinic/Clinic.Care.Referral"},
+    "Clinic/Clinic.Care.Roster": {"role": "root"},
+    "Clinic/Clinic.Care.Shift": {"role": "root"},
+    "Clinic/Clinic.Care.Plan": {"role": "root"},
+    "Clinic/Clinic.Care.Exercise": {"role": "neither"},
+    "Clinic/Clinic.Care.AccessLog": {"role": "neither"},
+    "Clinic/Clinic.Care.Attachment": {"role": "unknown"},
+    "Clinic/Clinic.Billing.Bill": {"role": "root"},
+    "Clinic/Clinic.Billing.Charge": {"role": "child", "owner": "Clinic/Clinic.Billing.Bill"}
+  },
+  "contexts": {"Clinic/Clinic.Care": "Care", "Clinic/Clinic.Billing": "Billing"}
+}
