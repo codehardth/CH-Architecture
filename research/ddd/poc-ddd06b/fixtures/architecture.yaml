@@ -1,0 +1,11 @@
+ddd:
+  aggregateRoots:
+    interfaces:
+      - Domain.ICustom
+      - Domain.IRoot<>
+      - Domain.IShared
+      - Domain.IMissing
+    baseClasses:
+      - Domain.CustomRoot
+      - type: Domain.AggregateRoot<>
+        assembly: Contracts

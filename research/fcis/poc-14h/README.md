@@ -25,6 +25,8 @@ A missed block includes a warning where the label requires an error. The five ca
 
 ## Private replay
 
+[Phase 1 replay on fc71a8d](../poc-14e/README.md#real-domain-replay) repeats the installed scans and compares [inherited writes](../poc-14f/README.md) separately. The table below preserves the initial experiment.
+
 The Domain sample contains 160 source files. The analyzer package changes between stages. The CLI package stays fixed at 0.1.0-preview.0. The SDK for the consumer and analyzer was 10.0.116 and the CLI build used 11.0.101. Hashes for source, original reports, exact package bytes and policies remain in the local manifests. Raw reports and project identifiers must stay outside Git.
 
 | Stage | Strict errors | Pragmatic errors with 26 / 27 approved types | Entity reviews with 26 / 27 | Unresolved per profile |

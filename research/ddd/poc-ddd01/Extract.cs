@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Operations;
 // Shell adapter. Bind each reference before emitting a fact. Never execute the input project.
 static class Extract
 {
-    static string Key(INamedTypeSymbol t) => t.ContainingAssembly.Name + "/" + t.OriginalDefinition.ToDisplayString();
+    internal static string Key(INamedTypeSymbol t) => t.ContainingAssembly.Name + "/" + t.OriginalDefinition.ToDisplayString();
 
     // A nested function has its own body. Its declarations alone cannot establish
     // that the enclosing method changes state or publishes an event.
@@ -16,7 +16,7 @@ static class Extract
     static bool WritesThis(IOperation? target) => target is IMemberReferenceOperation
         { Instance:IInstanceReferenceOperation { ReferenceKind:InstanceReferenceKind.ContainingTypeInstance } };
 
-    static string Term(INamedTypeSymbol t) =>
+    internal static string Term(INamedTypeSymbol t) =>
         t.ContainingNamespace.ToDisplayString().Split('.').Reverse()
             .FirstOrDefault(s => s is not ("Domain" or "Application" or "Infrastructure" or "Contracts"))
             is { } part && part != "Shared" && t.ContainingNamespace.ToDisplayString().Contains('.') ? part : "";

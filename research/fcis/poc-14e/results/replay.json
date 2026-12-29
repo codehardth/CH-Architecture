@@ -1,0 +1,241 @@
+{
+  "baseline": {
+    "pragmatic": {
+      "counts": {
+        "FC012": 269,
+        "FC012M": 413,
+        "FC012U": 182
+      },
+      "limits": [
+        17.93,
+        739.5
+      ],
+      "median": [
+        11.954,
+        493.0
+      ],
+      "samples": [
+        [
+          11.116,
+          493.0
+        ],
+        [
+          11.954,
+          484.7
+        ],
+        [
+          12.49,
+          497.5
+        ]
+      ],
+      "withinBudget": true
+    },
+    "pragmatic-plus": {
+      "counts": {
+        "FC012": 221,
+        "FC012M": 461,
+        "FC012U": 182
+      },
+      "limits": [
+        16.4,
+        726.0
+      ],
+      "median": [
+        10.933,
+        484.0
+      ],
+      "samples": [
+        [
+          10.136,
+          485.8
+        ],
+        [
+          10.933,
+          484.0
+        ],
+        [
+          11.028,
+          483.9
+        ]
+      ],
+      "withinBudget": true
+    },
+    "strict": {
+      "counts": {
+        "FC012": 682,
+        "FC012U": 182
+      },
+      "limits": [
+        16.38,
+        726.45
+      ],
+      "median": [
+        10.918,
+        484.3
+      ],
+      "samples": [
+        [
+          12.531,
+          492.0
+        ],
+        [
+          8.803,
+          484.3
+        ],
+        [
+          10.918,
+          483.3
+        ]
+      ],
+      "withinBudget": true
+    }
+  },
+  "classification": {
+    "EntityCandidate": 30,
+    "Uncertain": 51,
+    "ValueObject": 17
+  },
+  "current": {
+    "pragmatic": {
+      "counts": {
+        "FC012": 300,
+        "FC012M": 413,
+        "FC012U": 107
+      },
+      "limits": [
+        17.93,
+        739.5
+      ],
+      "median": [
+        11.56,
+        484.2
+      ],
+      "samples": [
+        [
+          11.56,
+          484.1
+        ],
+        [
+          10.37,
+          484.2
+        ],
+        [
+          12.672,
+          497.4
+        ]
+      ],
+      "withinBudget": true
+    },
+    "pragmatic-plus": {
+      "counts": {
+        "FC012": 252,
+        "FC012M": 461,
+        "FC012U": 107
+      },
+      "limits": [
+        16.4,
+        726.0
+      ],
+      "median": [
+        13.378,
+        490.7
+      ],
+      "samples": [
+        [
+          11.082,
+          497.1
+        ],
+        [
+          13.378,
+          484.9
+        ],
+        [
+          14.574,
+          490.7
+        ]
+      ],
+      "withinBudget": true
+    },
+    "strict": {
+      "counts": {
+        "FC012": 713,
+        "FC012U": 107
+      },
+      "limits": [
+        16.38,
+        726.45
+      ],
+      "median": [
+        12.996,
+        492.6
+      ],
+      "samples": [
+        [
+          12.996,
+          492.6
+        ],
+        [
+          11.479,
+          483.9
+        ],
+        [
+          14.066,
+          498.1
+        ]
+      ],
+      "withinBudget": true
+    }
+  },
+  "inputs": {
+    "base": "fc71a8d",
+    "benchmarkAnalyzer": "c67f7f8",
+    "cli": "0.1.0-preview.0",
+    "cliSdk": "11.0.101",
+    "sdk": "10.0.116",
+    "sourceFiles": 160
+  },
+  "markerTrial": {
+    "candidateWithoutYaml": 10,
+    "declaredWithMarker": 10,
+    "purityChanges": 0
+  },
+  "profiles": {
+    "pragmatic": {
+      "additional": 4,
+      "approved": 26,
+      "inheritedDelta": 10,
+      "installedErrors": 300,
+      "installedReviews": 413,
+      "matched": 26,
+      "projectedErrors": 290,
+      "proposedReviews": 423,
+      "writes": 566
+    },
+    "pragmatic-plus": {
+      "additional": 3,
+      "approved": 27,
+      "inheritedDelta": 10,
+      "installedErrors": 252,
+      "installedReviews": 461,
+      "matched": 27,
+      "projectedErrors": 242,
+      "proposedReviews": 471,
+      "writes": 566
+    },
+    "strict": {
+      "additional": 30,
+      "approved": 0,
+      "inheritedDelta": 0,
+      "installedErrors": 713,
+      "installedReviews": 0,
+      "matched": 0,
+      "projectedErrors": 713,
+      "proposedReviews": 0,
+      "writes": 566
+    }
+  },
+  "rootStatus": {
+    "Candidate": 10,
+    "Uncertain": 88
+  }
+}

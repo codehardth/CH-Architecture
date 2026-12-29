@@ -2,9 +2,13 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs"/>
+    <Compile Include="../poc-ddd06a/Markers.cs;../poc-ddd06b/Settings.cs;../poc-ddd06c/Resolution.cs"/>
+    <Compile Include="../../fcis/poc-14f/Storage.cs"/>
+    <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
     <ProjectReference Include="Core/Discovery.Core.csproj"/>
     <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll"/>
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll"/>

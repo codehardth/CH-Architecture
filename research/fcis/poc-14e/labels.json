@@ -1,0 +1,5 @@
+{
+  "scope": "synthetic",
+  "entities": ["Cart", "Ledger", "Mapped", "Shipment", "NoIdentity", "Standard", "Ticket", "Order"],
+  "nonEntities": ["Money", "Address", "View", "AlmostAggregateRoot", "WrongArity"]
+}
