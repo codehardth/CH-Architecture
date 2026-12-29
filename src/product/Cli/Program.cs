@@ -9,6 +9,8 @@ const string help = """
     ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
     ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
     ch-arch gate --base <commit-sha> [--head <commit-sha>] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+    check, gate and baseline diff also accept --format llm [--include-warnings] [--max-items 1..100].
+    gate --guardrails reviews protected changes. Repeat --protect path for custom files.
     Use --format html > report.html to save an offline report with downloadable JSON.
     gate compares the committed HEAD, or --head, with its merge base with --base and reports added findings only.
     gate returns at least 3 when the policy differs between the two commits.
@@ -48,7 +50,8 @@ string? selectedPolicy = null;
 // Read the format first, so that a usage error is still reported in the requested form.
 var format = "text";
 for (var i = 1; i + 1 < args.Length && args[0] is "check" or "validate" or "baseline" or "gate"; i++)
-    if (args[i] == "--format" && args[i + 1] is "text" or "json" or "sarif" or "html") { format = args[i + 1]; break; }
+    if (args[i] == "--format" && args[i + 1] is "text" or "json" or "sarif" or "html" or "llm") { format = args[i + 1]; break; }
+var agent = new AgentReport();
 Report report;
 try
 {
@@ -80,8 +83,23 @@ try
     string? destination = null;
     var acceptNew = false;
     var formatted = false;
+    var limited = false;
+    var guardrails = false;
+    var protect = new HashSet<string>(StringComparer.Ordinal);
+    if (format == "llm" && args is not (["check" or "gate", ..] or ["baseline", "diff", ..]))
+        throw new Problem("CLI001", "LLM output requires check, gate or baseline diff.");
     for (var i = baseline ? 2 : 1; i < args.Length; i++)
     {
+        if (gate && args[i] == "--guardrails" && !guardrails)
+        {
+            guardrails = true;
+            continue;
+        }
+        if (format == "llm" && args[i] == "--include-warnings" && !agent.IncludeWarnings)
+        {
+            agent = agent with { IncludeWarnings = true };
+            continue;
+        }
         if (baseline && args[1] == "update" && args[i] == "--accept-new" && !acceptNew)
         {
             acceptNew = true;
@@ -89,8 +107,16 @@ try
         }
         if (i + 1 == args.Length) throw new Problem("CLI001", help);
         var value = args[i + 1];
-        if (args[i] == "--format" && !formatted && value is "text" or "json" or "sarif" or "html")
+        if (args[i] == "--format" && !formatted && value is "text" or "json" or "sarif" or "html" or "llm")
             formatted = true;
+        else if (format == "llm" && args[i] == "--max-items" && !limited &&
+            int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture,
+                out var limit) && limit is >= 1 and <= 100)
+        {
+            limited = true;
+            agent = agent with { Limit = limit };
+        }
+        else if (gate && args[i] == "--protect" && Guardrails.ValidPath(value) && protect.Add(value)) { }
         else if (args[i] == "--policy" && selectedPolicy == null && !value.StartsWith('-'))
             selectedPolicy = value;
         else if (gate && args[i] == "--base" && basis == null) basis = value;
@@ -105,8 +131,8 @@ try
     var fileName = selectedPolicy ?? Configuration.FileName;
     if (gate)
     {
-        if (basis == null) throw new Problem("CLI001", help);
-        report = await Gate.Run(basis, head, fileName, today);
+        if (basis == null || !guardrails && protect.Count != 0) throw new Problem("CLI001", help);
+        report = await Gate.Run(basis, head, fileName, today, guardrails ? protect : null);
     }
     else
     {
@@ -131,6 +157,7 @@ try
         if (snapshot != null && report.Exit != 2)
         {
             if (!bytes.SequenceEqual(File.ReadAllBytes(fileName))) throw new Problem("AR006", "Policy changed during scan.");
+            if (format == "llm") return snapshot.PrintDiff(report, fileName, agent);
             return snapshot.Finish(report, fileName, acceptNew, format);
         }
     }
@@ -157,5 +184,6 @@ if (validating)
 else if (selectedPolicy != null) report = report with { Policy = selectedPolicy };
 if (gate) report = report with { Operation = "gate", Policy = selectedPolicy ?? Configuration.FileName };
 if (baseline) report = report with { Operation = "baseline" };
-report.Print(format);
+if (format == "llm") agent.Print(report);
+else report.Print(format);
 return report.Exit;

@@ -40,6 +40,21 @@ The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC
 | DEV-15 | Medium | Analyzer accuracy dashboard | [Offline HTML and JSON](docs/dashboard.md#accuracy) compare analyzer versions per policy and fixture revision. Includes reviewed counts, false positives, missed violations, unresolved findings, elapsed time, peak memory and missing evidence. Standalone or embedded in DEV-12. |
 | DEV-16 | Medium | Legacy project adoption assistant | [DEV-16A–E](docs/adoption.md) · Project readiness and first scan, entity review, guarded first baseline, comparison and PR gate guidance in text, JSON and offline HTML. [Packaged regression](tests/product/adoption.py) covers new external writes and read-only previews. |
 
+### Agent integration and product validation
+
+| ID | Priority | Deliverable | Acceptance criteria |
+|---|---|---|---|
+| DEV-17 | Critical | [AI coding agent integration and guardrails](docs/agents.md) | A · bounded deterministic LLM output. B · baseline additions and PR comparisons. C · protected files and suppression review. D · local hooks and at most three repair attempts. E · [packaged regression and workflow tests](tests/product/agent.py). |
+| DEV-18 | Critical | Real-world product validation | A · pin revisions, SDKs and package pairs. B · independently label flagged and unflagged sites. C · run two pilot repositories. D · measure agent success, accuracy, unresolved sites, time and memory. E · report through DEV-15 and decide whether to proceed. |
+| DEV-19 | High | Performance and incremental analysis | Use pilot timings to select bottlenecks. Compare cold and warm scans on one runner. Require parity with full scans after source, policy, reference and toolchain changes. |
+| DEV-20 | High | Architecture Graph Explorer | Read-only navigation from project dependencies and calls to effect evidence. Show unresolved edges and coverage. Validate graph contracts before adoption. |
+| DEV-21 | High | DDD boundary enforcement | Validate ownership and cross-aggregate writes on reviewed cases before enabling opt-in rules. Keep uncertain ownership visible and Strict defaults intact. |
+| DEV-22 | High | Public release and community adoption | English and Thai quick starts, reviewed public NuGet distribution, verified upgrade and rollback, example agent repair and an approved pilot case study. |
+
+**After DEV-17** use the existing [DEV-02 release process](docs/product.md#release-procedure) for an approved internal GitHub Packages preview of the matched CLI and analyzer. Publication is a separate manual step. Use that pair for DEV-18. Keep IAM, messaging, database and external integrations in R&D. Defer additional editor, dashboard and MCP features until pilot feedback supports them.
+
+**Proposed DEV-18 pilot criteria** over 4–8 weeks, at least 50 PRs across two repositories and 30 agent repair cases. Target less than 10% false alarms among reviewed findings, zero missed required blocks on labeled critical cases, all seeded control changes detected, at least 70% verified repairs within three attempts without weakening controls, at least 99% complete scans and setup within 10 minutes. Measure p95 fast and deep checks against 2 and 30 seconds on the same runner. Record sample sizes, team willingness to adopt again and exceptions. Missing evidence stays unknown. These are targets, not measured results.
+
 ### Release targets
 
 These versions describe planned scope. A completed development item can be available as a CI artifact before a tagged release. See the [distribution guide](docs/product.md#release-procedure).
@@ -50,7 +65,7 @@ These versions describe planned scope. A completed development item can be avail
 | v0.2.0 | Solution checks and dependency rules across projects |
 | v0.3.0 | Baselines, PR gate and consumer CI templates |
 | v0.4.0 | HTML reports and time-limited exceptions |
-| v0.5.0 | Plugin SDK and agent integration after research validation |
+| v0.5.0 | Plugin SDK after research validation. CLI agent output and local hooks enter preview with DEV-17 |
 | v1.0.0 | Stable API, policy compatibility and production support criteria |
 
 <a id="research"></a>

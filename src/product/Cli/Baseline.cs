@@ -223,6 +223,18 @@ internal sealed class Baseline
             initial ? new(0, 0, 0) : analysis.Comparison.Total, changes, approval, false);
     }
 
+    public int PrintDiff(Report report, string policy, AgentReport output)
+    {
+        var (_, groups, keys, counts, comparison) = Analyze(report, policy, false);
+        if (action != "diff" || original == null || !original.SequenceEqual(File.ReadAllBytes(path)))
+            throw Invalid("Expected an unchanged baseline for diff.");
+        Diagnostic[] added = [.. keys.SelectMany((key, i) => groups[key].Skip(counts[i].Previous))];
+        var exit = comparison.MayUpdate ? 0 : 1;
+        output.Print(report with { Exit = exit, Status = exit == 0 ? "pass" : "additions", Diagnostics = added },
+            comparison.Total);
+        return exit;
+    }
+
     public int Finish(Report report, string policy, bool acceptNew, string format)
     {
         var analysis = Analyze(report, policy, acceptNew);

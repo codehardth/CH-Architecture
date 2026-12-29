@@ -8,6 +8,8 @@ Run from the root of an application repository that you trust. The examples use 
 
 Square brackets mark optional parts and `|` separates choices. See the [argument parser of this version](../src/product/Cli/Program.cs), or run `ch-arch --help` on the installed tool.
 
+[Agent hooks](agents.md) · Only `--format llm` accepts `--max-items 1..100` (default 15) and `--include-warnings`. Repeat `--protect` for each custom path with `gate --guardrails`.
+
 ```text
 ch-arch --help
 ch-arch --version
@@ -15,12 +17,13 @@ ch-arch init --template fcis [--project path/to/Core.csproj]
 ch-arch init --template solution --solution path/to/App.slnx [--policy path/to/solution.yaml]
 ch-arch schema
 ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
-ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
-ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html|llm]
+ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--guardrails [--protect path ...]] [--format text|json|sarif|html|llm]
 ch-arch adopt --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--baseline path.json] [--entity Namespace.Type ... | --approve-baseline digest] [--format text|json|html]
 ch-arch discover --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--entity Namespace.Type ...] [--approve digest] [--format text|json|html]
 ch-arch dashboard --input team.json [--format html|json]
-ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
+ch-arch baseline create|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
+ch-arch baseline diff [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json|llm]
 ```
 
 | Command | What it does | Files it affects |

@@ -95,8 +95,9 @@ internal static class GitSnapshot
         return size;
     }
 
-    public static async Task Extract(string commit, string destination)
+    public static async Task<Dictionary<string, string>> Extract(string commit, string destination)
     {
+        var files = new Dictionary<string, string>(StringComparer.Ordinal);
         var tree = await Read("ls-tree", "--full-tree", "-r", "-z", commit);
         Directory.CreateDirectory(destination);
         var (git, error) = Start("cat-file", "--batch");
@@ -115,6 +116,7 @@ internal static class GitSnapshot
                 if (Path.IsPathRooted(name) || name.Any(c => c is '\\' or ':' || char.IsControl(c)) ||
                     name.Split('/').Any(p => p is "" or "." or ".." || p.Equals(".git", StringComparison.OrdinalIgnoreCase)))
                     throw Invalid("Unsupported path in Git tree.");
+                files.Add(name, mode + id);
                 var path = Path.Combine(destination, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 git.StandardInput.Write(id + "\n");
@@ -136,5 +138,6 @@ internal static class GitSnapshot
             if (git.ExitCode != 0) throw Invalid($"Could not read the full Git tree. {await error}");
         }
         finally { if (!git.HasExited) git.Kill(entireProcessTree: true); }
+        return files;
     }
 }

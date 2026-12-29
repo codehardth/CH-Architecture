@@ -46,6 +46,10 @@ python3 tests/product/gate.py ../ch-feed 10
 python3 research/fcis/poc-14d/verify.py --feed ../ch-feed
 ```
 
+## Agent regression
+
+Run `python3 tests/product/agent.py ../ch-feed` from the repository root. The release tests also run these fixtures. They install the tool, exercise a disposable consumer and Git history, then verify repair limits with local processes. They do not contact an AI provider. See [agent hooks](agents.md).
+
 ## Product self-hosting
 
 For Product changes, CI checks our own code with the installed packages. The [solution policy](../tests/product/ci/solution.yaml) allows only CLI → Core across the four Product projects. The [Core policy](../tests/product/ci/core.yaml) blocks restricted effects and unresolved calls. CLI and analyzer implementation code are outside the purity scope.
