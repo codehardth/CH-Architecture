@@ -6,16 +6,23 @@ namespace Lab;
 public sealed record RegistrationRow(string Case, Finding Finding);
 public static class Inspect
 {
+    private const string Pkce = "pkce.code.challenge.method";
+    // Keycloak stores these switches as attributes. They are off when absent.
+    private static readonly string[] Grants = ["oauth2.device.authorization.grant.enabled", "oidc.ciba.grant.enabled",
+        "standard.token.exchange.enabled", "oauth2.jwt.authorization.grant.enabled"];
+    public static readonly string[] Attributes = [Pkce, .. Grants];
+
     public static Client Read(JsonElement element)
     {
         bool? Flag(string name) => element.TryGetProperty(name, out var flag) ? flag.GetBoolean() : null;
         string? auth = element.TryGetProperty("clientAuthenticatorType", out var kind) ? kind.GetString() : null;
-        string? pkce = element.TryGetProperty("attributes", out var attributes) &&
-            attributes.TryGetProperty("pkce.code.challenge.method", out var method) ? method.GetString() : null;
+        string? Attribute(string name) => element.TryGetProperty("attributes", out var attributes) &&
+            attributes.TryGetProperty(name, out var value) ? value.GetString() : null;
         string[]? urls = element.TryGetProperty("redirectUris", out var list) ? list.Deserialize<string[]>() : null;
         return new(Flag("enabled"), Flag("publicClient"), Flag("standardFlowEnabled"), Flag("serviceAccountsEnabled"),
-            Flag("implicitFlowEnabled"), Flag("directAccessGrantsEnabled"), auth, pkce, urls?.Any(),
-            urls?.All(url => url == "https://portal.example.invalid/callback"));
+            Flag("implicitFlowEnabled"), Flag("directAccessGrantsEnabled"), auth, Attribute(Pkce), urls?.Any(),
+            urls?.All(url => url == "https://portal.example.invalid/callback"),
+            Grants.Any(name => string.Equals(Attribute(name), "true", StringComparison.OrdinalIgnoreCase)));
     }
 
     public static RegistrationRow[] Run(JsonElement[] clients)

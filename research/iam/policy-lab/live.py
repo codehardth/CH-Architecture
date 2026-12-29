@@ -102,6 +102,9 @@ def observe(port, protocol):
     status, location, _ = local(auth + urlencode(query))
     if status != 302 or location.split("?")[0] != CALLBACK or parse_qs(urlsplit(location).query).get("error") != ["invalid_request"]:
         raise RuntimeError(f"Unexpected missing-PKCE outcome {status}")
+    status, location, _ = local(auth + urlencode({**query, "code_challenge": verifier, "code_challenge_method": "plain"}))
+    if status != 302 or location.split("?")[0] != CALLBACK or parse_qs(urlsplit(location).query).get("error") != ["invalid_request"]:
+        raise RuntimeError(f"Unexpected plain-PKCE outcome {status}")
     status, location, _ = local(auth + urlencode({**query, **pkce, "redirect_uri": CALLBACK + "/unlisted"}))
     if status != 400 or location:
         raise RuntimeError("Unexpected redirect outcome")
@@ -116,11 +119,24 @@ def observe(port, protocol):
     params = parse_qs(urlsplit(location).query)
     if status != 302 or location.split("?")[0] != CALLBACK or params.get("state") != [state] or len(params.get("code", [])) != 1:
         raise RuntimeError(f"Unexpected fixture callback {status}")
-    status, _, body = local(protocol + "/token", dict(client_id="portal", grant_type="authorization_code",
-                            redirect_uri=CALLBACK, code=params["code"][0], code_verifier=verifier))
+
+    def exchange(code, proof):
+        status, _, body = local(protocol + "/token", dict(client_id="portal", grant_type="authorization_code",
+                                redirect_uri=CALLBACK, code=code, code_verifier=proof))
+        return status, json.loads(body)
+
+    status, body = exchange(params["code"][0], verifier)
     if status != 200:
         raise RuntimeError(f"Authorization code exchange failed {status}")
-    token = json.loads(body)["access_token"]
+    # The signed-in session returns a second code, so only the verifier differs from the exchange above.
+    _, location, _ = local(auth + urlencode({**query, **pkce}))
+    codes = parse_qs(urlsplit(location).query).get("code", [])
+    if location.split("?")[0] != CALLBACK or len(codes) != 1:
+        raise RuntimeError("Second authorization code was not issued")
+    status, failure = exchange(codes[0], secrets.token_urlsafe(48))
+    if status != 400 or failure.get("error") != "invalid_grant" or "access_token" in failure:
+        raise RuntimeError(f"Unexpected wrong-verifier outcome {status} {failure.get('error')}")
+    token = body["access_token"]
     status, _, body = local(protocol + "/token", dict(client_id="reader", grant_type="client_credentials"))
     failure = json.loads(body)
     if status != 401 or failure.get("error") != "unauthorized_client" or "access_token" in failure:
@@ -131,7 +147,7 @@ def observe(port, protocol):
 def consume(packet, args, port, protocol):
     packet["tokens"]["portal"] = observe(port, protocol)
     packet["clients"] = packet.pop("config")["clients"]
-    print("IAM08 verified S256 exchange, missing challenge, unlisted redirect and missing client authentication", flush=True)
+    print("IAM08 verified S256 exchange, wrong verifier, missing and plain challenge, unlisted redirect and missing client authentication", flush=True)
     subprocess.run(["dotnet", "bin/Release/net10.0/PolicyLab.dll", "--write" if args.write else "--live"],
                    input=json.dumps(packet), text=True, check=True, cwd=ROOT, timeout=120)
 

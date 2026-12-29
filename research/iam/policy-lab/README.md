@@ -16,7 +16,8 @@ dotnet run -c Release --no-build -- --check
 python3 live.py
 ```
 
-* `--check` replays saved registrations and receipts and compares regenerated reports with the committed files. It makes no issuer requests and cannot prove that a token was authentic.
+* `--check` replays saved registrations and receipts and compares regenerated reports with the committed files. It makes no issuer requests and cannot prove that a saved receipt came from an authentic token.
+* Every mode also runs [the controls](Controls.cs), which test the decision rules directly and send locally signed tokens to the API.
 * `python3 live.py` exercises temporary Keycloak and OpenIddict instances and a loopback ASP.NET Core API with fresh tokens. It checks the live results against the committed evidence. The [IAM03 launcher](../poc-iam03/live.py) verifies the pinned distribution before extraction. This suite allows up to nine minutes for initial database setup on slow hosts. To reuse an archive, add `--archive /absolute/path/to/keycloak-26.8.4.tar.gz`.
 * `dotnet run -c Release --no-build -- --openiddict` runs the 21 approval probes with OpenIddict independently.
 * `python3 live.py --write` regenerates the result files. Review the diff and repeat both verification commands after changing a fixture.

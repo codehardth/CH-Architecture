@@ -44,6 +44,8 @@ StringBuilder Report(string id, string title, string header) => new StringBuilde
     .AppendLine($"# IAM{id} · {title}").AppendLine().AppendLine("[Method](../README.md) · [Evidence](evidence.json)")
     .AppendLine().AppendLine(header).AppendLine("|" + string.Concat(Enumerable.Repeat("---|", header.Count(c => c == '|') - 1)));
 
+Console.WriteLine($"Policy lab verified {Controls.Rules()} rule controls and {await Controls.Tokens()} token controls.");
+
 var packet = offline ? null : JsonSerializer.Deserialize<Packet>(Console.In.ReadToEnd(), json)!;
 // Persist only the small registration allowlist, never protocol mapper values or credentials.
 string[] exported = ["clientId", "enabled", "publicClient", "standardFlowEnabled", "serviceAccountsEnabled",
@@ -51,7 +53,7 @@ string[] exported = ["clientId", "enabled", "publicClient", "standardFlowEnabled
 var apps = packet == null ? Read<JsonElement[]>("08", "registrations.json") :
     packet.Clients.Select(x => JsonSerializer.SerializeToElement(x.EnumerateObject()
         .Where(p => exported.Contains(p.Name)).ToDictionary(p => p.Name, p => p.Name == "attributes"
-            ? JsonSerializer.SerializeToElement(p.Value.EnumerateObject().Where(a => a.Name == "pkce.code.challenge.method")
+            ? JsonSerializer.SerializeToElement(p.Value.EnumerateObject().Where(a => Inspect.Attributes.Contains(a.Name))
                 .ToDictionary(a => a.Name, a => a.Value)) : p.Value))).ToArray();
 var registrations = Inspect.Run(apps);
 Save("08", "registrations.json", JsonSerializer.Serialize(apps, json) + "\n");
@@ -122,9 +124,9 @@ EvidenceFor("11", outcomes);
 Save("11", "outcomes.md", abac.ToString());
 Console.WriteLine($"IAM11 verified {outcomes.Count} ABAC decisions.");
 
-Require(Parity.Compare(403, 200, 200, true) == "BaselineMismatch" &&
-    Parity.Compare(200, 200, 200, false) == "UnsupportedDecision" &&
-    Parity.Compare(200, 200, 403, true) == "Diverged", "Parity controls");
+Require(Parity.Compare(403, 200, 200, true, true) == "BaselineMismatch" &&
+    Parity.Compare(200, 200, 200, false, true) == "UnsupportedDecision" &&
+    Parity.Compare(200, 200, 403, true, false) == "Diverged", "Parity controls");
 var pairs = new List<Pair>();
 var history = offline ? Read<Pair[]>("12", "evidence.json") : [];
 var comparisons = Report("12", "Provider equivalence", "| Case | Keycloak | OpenIddict | Result |");
@@ -133,9 +135,9 @@ async Task PairWith(string label, string name, string action, int expected, Rece
 {
     var other = api == null ? history.Single(p => p.Label == label).Other :
         await api.Request("OpenIddict", Token(second!, name), action, scenario);
-    var result = Parity.Compare(expected, baseline.Status, other.Status, name != "partial");
+    var result = Parity.Compare(expected, baseline.Status, other.Status, name != "partial", baseline == other);
     Require(Access.Evaluate(expected, other.Status, other.Challenge, other.Calls) != "InvalidEvidence" &&
-        result == intended && (result != "Equivalent" || baseline == other) &&
+        result == intended &&
         (result != "Review" || other.Reason == "MissingSubject") &&
         (result != "Excess" || other.Reason == "Allow"),
         $"Parity {label} observed {other.Status} {other.Reason}, {result}");
