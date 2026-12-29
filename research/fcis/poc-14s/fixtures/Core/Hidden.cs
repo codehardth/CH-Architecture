@@ -157,6 +157,51 @@ public static class Chains
     const bool Debugging = false;
     [Pure] public static bool And(bool flag) => Debugging && flag && DateTime.Now.Day > 1; // Unverified FC012
     [Pure] public static int Choice(bool flag) => Debugging && flag ? DateTime.Now.Day : 0; // Unverified FC012
+    [Pure] public static int NonShort(bool flag) => Debugging & flag ? DateTime.Now.Day : 0; // Unverified FC012
+    [Pure] public static int NestedChoice(bool flag) => (Debugging ? flag : false) ? DateTime.Now.Day : 0; // Unverified FC012
+    [Pure] public static int ConstantPattern() => Debugging is true ? DateTime.Now.Day : 0; // Unverified FC012
     [Pure] public static int StructSetter(Pq p) { p.Setter = new Order(); p.Ref.Rank = 1; return 1; } // Unverified FC012 FC012 FC012
     [Pure] public static int ReadOnlyMember(ref Pq p) { p.MoveCopy(); return p.X; } // Unverified FC012
 }
+
+// Static initializers that read each other, alone, in a cycle and through many paths.
+public static class Limits
+{
+    public static readonly int Min = 1;
+    public static readonly int Max = Min + 9;
+    public static int Free(int x) => x + 1;
+    [Pure] public static int Top() => Max; // Verified
+}
+public static class Left { public static readonly int X = Right.Y + 1; public static readonly int Z = 2; }
+public static class Right { public static readonly int Y = Left.Z; }
+public static class LeftBad { public static readonly int X = RightBad.Y + 1; public static readonly int Z = State.Current; }
+public static class RightBad { public static readonly int Y = LeftBad.Z; }
+public class Raised
+{
+    event Action Changed = Boot();
+    static Action Boot() { State.Hits++; return () => { }; }
+    public void Raise() => Changed();
+}
+public static class Initializers
+{
+    [Pure] public static int CallOnly() => Limits.Free(1); // Verified
+    [Pure] public static int Cycle() => Left.X + Right.Y; // Verified
+    [Pure] public static int CycleWithState() => RightBad.Y + LeftBad.X; // Unverified gap
+    [Pure] public static int ManyPaths() => K0.X; // Verified
+    [Pure] public static object Event() => new Raised(); // Unverified gap
+}
+public static class K0 { public static readonly int X = K1.X + K1.Y; public static readonly int Y = K1.X + K1.Y; }
+public static class K1 { public static readonly int X = K2.X + K2.Y; public static readonly int Y = K2.X + K2.Y; }
+public static class K2 { public static readonly int X = K3.X + K3.Y; public static readonly int Y = K3.X + K3.Y; }
+public static class K3 { public static readonly int X = K4.X + K4.Y; public static readonly int Y = K4.X + K4.Y; }
+public static class K4 { public static readonly int X = K5.X + K5.Y; public static readonly int Y = K5.X + K5.Y; }
+public static class K5 { public static readonly int X = K6.X + K6.Y; public static readonly int Y = K6.X + K6.Y; }
+public static class K6 { public static readonly int X = K7.X + K7.Y; public static readonly int Y = K7.X + K7.Y; }
+public static class K7 { public static readonly int X = K8.X + K8.Y; public static readonly int Y = K8.X + K8.Y; }
+public static class K8 { public static readonly int X = K9.X + K9.Y; public static readonly int Y = K9.X + K9.Y; }
+public static class K9 { public static readonly int X = K10.X + K10.Y; public static readonly int Y = K10.X + K10.Y; }
+public static class K10 { public static readonly int X = K11.X + K11.Y; public static readonly int Y = K11.X + K11.Y; }
+public static class K11 { public static readonly int X = K12.X + K12.Y; public static readonly int Y = K12.X + K12.Y; }
+public static class K12 { public static readonly int X = K13.X + K13.Y; public static readonly int Y = K13.X + K13.Y; }
+public static class K13 { public static readonly int X = K14.X + K14.Y; public static readonly int Y = K14.X + K14.Y; }
+public static class K14 { public static readonly int X = 1; public static readonly int Y = 2; }

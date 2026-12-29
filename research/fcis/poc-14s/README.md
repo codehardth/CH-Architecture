@@ -19,7 +19,7 @@ A finding is set aside in two situations. The reference can never run, as in `na
 
 ## Results
 
-All 126 labeled contracts match: 20 verified, 40 violations and 66 unverified. Each label names the open findings, the ones set aside, the first effect and every call before it. Many fixtures come from an independent review that looked for wrong verdicts.
+All 135 labeled contracts match: 24 verified, 40 violations and 71 unverified. Each label names the open findings, the ones set aside, the first effect and every call before it. Many fixtures come from an independent review that looked for wrong verdicts.
 
 | Roadmap case | Verdict | First violation |
 |---|---|---|

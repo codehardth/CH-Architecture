@@ -223,8 +223,10 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
         { ConstantValue: { HasValue: true, Value: bool value } } => value,
         IParenthesizedOperation p => Truth(p.Operand),
         IUnaryOperation { OperatorKind: UnaryOperatorKind.Not, OperatorMethod: null } n => !Truth(n.Operand),
-        IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalAnd, OperatorMethod: null } b => Truth(b.LeftOperand) & Truth(b.RightOperand),
-        IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalOr, OperatorMethod: null } b => Truth(b.LeftOperand) | Truth(b.RightOperand),
+        IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalAnd or BinaryOperatorKind.And, OperatorMethod: null } b => Truth(b.LeftOperand) & Truth(b.RightOperand),
+        IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalOr or BinaryOperatorKind.Or, OperatorMethod: null } b => Truth(b.LeftOperand) | Truth(b.RightOperand),
+        IConditionalOperation { WhenFalse: { } otherwise } c => Truth(c.Condition) is { } taken ? Truth(taken ? c.WhenTrue : otherwise) : null,
+        IIsPatternOperation { Pattern: IConstantPatternOperation { Value.ConstantValue: { HasValue: true, Value: bool wanted } } } i => Truth(i.Value) is { } value ? value == wanted : null,
         _ => null
     };
 
@@ -612,13 +614,36 @@ sealed class Walk(Workspace workspace, Dictionary<string, Body> bodies, ILookup<
     // Initializers that need more than the analyzer's own findings. The policy trace reports those findings.
     public bool HasInitializers(INamedTypeSymbol type, bool instance)
     {
+        type = type.OriginalDefinition;
+        if (initializers.TryGetValue((type, instance), out var known)) return known;
+        // Static members can read each other in a cycle. A type that is already being scanned adds nothing new to that scan.
+        if (scanning.Contains((type, instance))) return false;
+        if (!System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack()) return true;
+        var outermost = scanning.Count == 0;
+        scanning.Add((type, instance));
+        var found = ScanInitializers(type, instance);
+        // Finding code is final. Finding none holds only once everything that the outermost type reads was scanned too.
+        if (found) initializers[(type, instance)] = true;
+        else if (outermost) foreach (var clean in scanning) initializers[clean] = false;
+        if (outermost) scanning.Clear();
+        return found;
+    }
+
+    readonly Dictionary<(INamedTypeSymbol, bool), bool> initializers = new(TypeKeys);
+    readonly HashSet<(INamedTypeSymbol, bool)> scanning = new(TypeKeys);
+    static readonly IEqualityComparer<(INamedTypeSymbol, bool)> TypeKeys = EqualityComparer<(INamedTypeSymbol, bool)>.Create(
+        (a, b) => a.Item2 == b.Item2 && SymbolEqualityComparer.Default.Equals(a.Item1, b.Item1),
+        a => HashCode.Combine(SymbolEqualityComparer.Default.GetHashCode(a.Item1), a.Item2));
+
+    bool ScanInitializers(INamedTypeSymbol type, bool instance)
+    {
         if (type.StaticConstructors.Any(c => !c.IsImplicitlyDeclared)) return true;
         foreach (var declaration in type.DeclaringSyntaxReferences.Select(r => r.GetSyntax()).OfType<TypeDeclarationSyntax>())
             foreach (var member in declaration.Members)
             {
                 EqualsValueClauseSyntax?[] values = member switch
                 {
-                    FieldDeclarationSyntax f when !f.Modifiers.Any(SyntaxKind.ConstKeyword) && (instance || f.Modifiers.Any(SyntaxKind.StaticKeyword)) =>
+                    BaseFieldDeclarationSyntax f when !f.Modifiers.Any(SyntaxKind.ConstKeyword) && (instance || f.Modifiers.Any(SyntaxKind.StaticKeyword)) =>
                         [.. f.Declaration.Variables.Select(v => v.Initializer)],
                     PropertyDeclarationSyntax p when instance || p.Modifiers.Any(SyntaxKind.StaticKeyword) => [p.Initializer],
                     _ => []
