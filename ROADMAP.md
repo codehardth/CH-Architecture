@@ -85,6 +85,10 @@ This sequence connects the messaging experiments with Discovery and IAM. Discove
 | 19 | [POC-DISC08 · Architecture snapshot and drift detection](research/discovery/poc-disc08/README.md) | [19 comparisons](research/discovery/poc-disc08/results/outcomes.md) distinguish moved origins, scoped changes and evidence gaps across four providers. |
 | 20 | [POC-IAM09 · Privilege escalation and permission drift detection](research/iam/poc-iam09/README.md) | [21 transitions](research/iam/poc-iam09/results/outcomes.md) compare effective grants across 16 Keycloak profiles with reviewed exceptions. |
 | 21 | [POC-AI04 · Architecture drift detection](research/ai/poc-ai04/README.md) | [13 Git revisions](research/ai/poc-ai04/results/outcomes.md) track direct dependencies, grants and approved risk episodes across a synthetic history. |
+| 22 | [POC-IAM08 · OAuth 2.0 and OIDC client configuration](research/iam/poc-iam08/README.md) | [26 registration checks](research/iam/poc-iam08/results/outcomes.md) test grant and callback settings. Live controls include a browser S256 exchange. |
+| 23 | [POC-IAM10 · Runtime policy validation with Keycloak](research/iam/poc-iam10/README.md) | [24 HTTP requests](research/iam/poc-iam10/results/outcomes.md) separate challenges, forbids and handler calls. Two weaker write controls admitted unintended callers. |
+| 24 | [POC-IAM11 · Fine-grained authorization and ABAC](research/iam/poc-iam11/README.md) | [21 approval cases](research/iam/poc-iam11/results/outcomes.md) cover subject, invoice and environment evidence including missing values and boundary amounts. |
+| 25 | [POC-IAM12 · Identity provider abstraction](research/iam/poc-iam12/README.md) | [43 paired decisions](research/iam/poc-iam12/results/outcomes.md) compare Keycloak and OpenIddict with missing capability and extra scope controls. |
 
 ### Research status
 
@@ -357,11 +361,11 @@ Use Keycloak as the first identity provider. Start with application registration
 | [POC-IAM05](research/iam/poc-iam05/README.md) | Resource ownership and authorization | Critical | [12 pairs](research/iam/poc-iam05/results/outcomes.md) verify owner checks using signed subjects. Two controls exposed a foreign read and write. |
 | [POC-IAM06](research/iam/poc-iam06/README.md) | Multi-tenant isolation | Critical | [18 pairs](research/iam/poc-iam06/results/outcomes.md) compare tenant claims, routes, commands and stored orders. Even identical subjects and order IDs need tenant checks. |
 | [POC-IAM07](research/iam/poc-iam07/README.md) | Service-to-service authorization | High | [11 pairs](research/iam/poc-iam07/results/outcomes.md) test client, scope and operation restrictions with real RabbitMQ deliveries. Ten invalid ticket deliveries committed no changes. |
-| POC-IAM08 | OAuth 2.0 and OIDC client configuration | High | Do grants, redirect URIs, PKCE and client authentication match each client type? |
+| [POC-IAM08](research/iam/poc-iam08/README.md) | OAuth 2.0 and OIDC client configuration | High | [26 registration checks](research/iam/poc-iam08/results/outcomes.md) · [Method and limits](research/iam/poc-iam08/README.md) |
 | [POC-IAM09](research/iam/poc-iam09/README.md) | Privilege escalation and permission drift detection | High | [21 transitions](research/iam/poc-iam09/results/outcomes.md) · Group grants and unchanged excess permissions still required review against the intended contract. |
-| POC-IAM10 | Runtime policy validation with Keycloak | High | Do real tokens from an isolated realm produce the expected allow, challenge and forbid outcomes? |
-| POC-IAM11 | Fine-grained authorization and ABAC | High | Do subject, resource and environment attributes enforce the expected decisions, including missing attributes? |
-| POC-IAM12 | Identity provider abstraction | Medium | Can a second provider supply equivalent evidence while keeping unsupported capabilities visible? |
+| [POC-IAM10](research/iam/poc-iam10/README.md) | Runtime policy validation with Keycloak | High | [24 HTTP requests](research/iam/poc-iam10/results/outcomes.md) · [Method and limits](research/iam/poc-iam10/README.md) |
+| [POC-IAM11](research/iam/poc-iam11/README.md) | Fine-grained authorization and ABAC | High | [21 approval cases](research/iam/poc-iam11/results/outcomes.md) · [Method and limits](research/iam/poc-iam11/README.md) |
+| [POC-IAM12](research/iam/poc-iam12/README.md) | Identity provider abstraction | Medium | [43 paired decisions](research/iam/poc-iam12/results/outcomes.md) · [Method and limits](research/iam/poc-iam12/README.md) |
 
 ### Architecture discovery track
 

@@ -1,0 +1,690 @@
+[
+  {
+    "label": "signed/read",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "signed/write",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "reader/read",
+    "baseline": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "other": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "reader/write",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "writer/read",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "writer/write",
+    "baseline": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "other": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approver/read",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approver/write",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "south/read",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "south/write",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "missing/read",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "missing/write",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "invalid/read",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "invalid/write",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "other/read",
+    "baseline": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "other": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "other/write",
+    "baseline": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "other": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "alias/read",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "alias/write",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "absent/read",
+    "baseline": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "other": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "absent/write",
+    "baseline": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "other": {
+      "status": 401,
+      "challenge": true,
+      "calls": 0,
+      "reason": "Challenge"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/exact-limit",
+    "baseline": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "other": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/last-open-hour",
+    "baseline": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "other": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/over-limit",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/zero",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/negative",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Amount"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/different-currency",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Currency"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Currency"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/owner",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "SelfApproval"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "SelfApproval"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/other-tenant",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Tenant"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Tenant"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/other-department",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Department"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Department"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/completed",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "State"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "State"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/too-early",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/closing-time",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/freeze",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Window"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/unknown-time",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingEnvironment"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingEnvironment"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/unknown-freeze",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingEnvironment"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingEnvironment"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/no-department",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingSubject"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingSubject"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/malformed-limit",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingSubject"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingSubject"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/missing-owner",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/missing-amount",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/missing-tenant",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingResource"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "approve/no-grant",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "result": "Equivalent"
+  },
+  {
+    "label": "unsupported department",
+    "baseline": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "other": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "MissingSubject"
+    },
+    "result": "Review"
+  },
+  {
+    "label": "extra write scope",
+    "baseline": {
+      "status": 403,
+      "challenge": false,
+      "calls": 0,
+      "reason": "Permission"
+    },
+    "other": {
+      "status": 200,
+      "challenge": false,
+      "calls": 1,
+      "reason": "Allow"
+    },
+    "result": "Excess"
+  }
+]
