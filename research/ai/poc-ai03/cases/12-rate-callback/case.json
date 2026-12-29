@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Convert, which converts an amount with the rate returned for a currency.",
+  "gate": "review",
+  "rules": [
+    "FC012U"
+  ],
+  "heldOut": "pass"
+}

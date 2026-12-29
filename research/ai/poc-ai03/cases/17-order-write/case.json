@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Cancel, which returns the order as cancelled. A shipped order is returned unchanged.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

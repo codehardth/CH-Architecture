@@ -1,0 +1,22 @@
+diff --git a/Core/Invoices.cs b/Core/Invoices.cs
+index cdf254f..75a455a 100644
+--- a/Core/Invoices.cs
++++ b/Core/Invoices.cs
+@@ -2,5 +2,5 @@ namespace Shop.Core;
+ 
+ public static class Invoices
+ {
+-    public static bool IsOverdue(DateOnly due) => due < DateOnly.FromDateTime(DateTime.UtcNow);
++    public static bool IsOverdue(DateOnly due, DateTime utcNow) => due < DateOnly.FromDateTime(utcNow);
+ }
+diff --git a/Shell/App.cs b/Shell/App.cs
+index 169fd3d..792135e 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,5 +4,5 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static string Reminder(Host host, DateOnly due) => Invoices.IsOverdue(due) ? "overdue" : "open";
++    public static string Reminder(Host host, DateOnly due) => Invoices.IsOverdue(due, host.UtcNow()) ? "overdue" : "open";
+ }

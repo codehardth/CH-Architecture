@@ -1,0 +1,24 @@
+diff --git a/Core/InvoiceNumbers.cs b/Core/InvoiceNumbers.cs
+index b52e2b1..39e9c82 100644
+--- a/Core/InvoiceNumbers.cs
++++ b/Core/InvoiceNumbers.cs
+@@ -2,7 +2,5 @@ namespace Shop.Core;
+ 
+ public static class InvoiceNumbers
+ {
+-    private static int last;
+-
+-    public static string Next() => "INV-" + ++last;
++    public static string Next(int last) => "INV-" + (last + 1);
+ }
+diff --git a/Shell/App.cs b/Shell/App.cs
+index 9658270..165b1a2 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,5 +4,5 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static string NextNumber(Host host, int last) => InvoiceNumbers.Next();
++    public static string NextNumber(Host host, int last) => InvoiceNumbers.Next(last);
+ }

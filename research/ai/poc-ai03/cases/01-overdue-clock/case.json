@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Reminder. An unpaid invoice is overdue from the UTC day after its due date.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

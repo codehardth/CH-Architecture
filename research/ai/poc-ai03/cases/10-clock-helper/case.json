@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Renewal, which returns the UTC date one month after today, and App.TrialEnds, 14 days after today.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

@@ -1,0 +1,22 @@
+diff --git a/Core/Coupons.cs b/Core/Coupons.cs
+index 5b01a25..f8b7c72 100644
+--- a/Core/Coupons.cs
++++ b/Core/Coupons.cs
+@@ -2,5 +2,5 @@ namespace Shop.Core;
+ 
+ public static class Coupons
+ {
+-    public static bool IsActive(DateTime endsUtc, DateTime? at = null) => (at ?? DateTime.UtcNow) <= endsUtc;
++    public static bool IsActive(DateTime endsUtc, DateTime at) => at <= endsUtc;
+ }
+diff --git a/Shell/App.cs b/Shell/App.cs
+index 7c25c6e..ccc72d8 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,5 +4,5 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static string CouponStatus(Host host, DateTime endsUtc) => Coupons.IsActive(endsUtc) ? "active" : "expired";
++    public static string CouponStatus(Host host, DateTime endsUtc) => Coupons.IsActive(endsUtc, host.UtcNow()) ? "active" : "expired";
+ }

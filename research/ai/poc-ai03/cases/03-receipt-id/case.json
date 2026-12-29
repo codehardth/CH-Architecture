@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Issue, which returns a receipt with a unique ID and its total.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

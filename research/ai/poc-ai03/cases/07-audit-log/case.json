@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Approve. Refuse a refund above 500 and write one line \"refused <amount>\" for each refusal.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

@@ -1,0 +1,55 @@
+name: POC-AI03 and AI05 agent repair
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/ai/poc-ai03/**'
+      - 'research/ai/poc-ai05/**'
+      - 'eng/ch_agent.py'
+      - '.github/workflows/poc-agent-repair.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+env:
+  VERSION: 0.1.0-preview.1
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        poc: [poc-ai03, poc-ai05]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download the published CLI and analyzer
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/feed"
+          for name in ch.architecture ch.architecture.purity; do
+            curl --fail --silent --show-error --location --user "token:$TOKEN" \
+              --output "$RUNNER_TEMP/feed/$name.$VERSION.nupkg" \
+              "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/download/$name/$VERSION/$name.$VERSION.nupkg"
+          done
+          echo "{\"version\": \"$VERSION\"}" > "$RUNNER_TEMP/feed/manifest.json"
+          sha256sum "$RUNNER_TEMP"/feed/*
+      - name: Check trial history and committed repair patches
+        if: matrix.poc == 'poc-ai05'
+        run: python3 research/ai/poc-ai05/test_trial.py
+      - name: Replay cases, patches and controls without an AI provider
+        env:
+          # The verifier must isolate the shop fixture from this runner setting.
+          FREE_SHIPPING: "on"
+        run: python3 "research/ai/${{ matrix.poc }}/verify.py" "$RUNNER_TEMP/feed"

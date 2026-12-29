@@ -1,0 +1,457 @@
+[
+  {
+    "case": "01-overdue-clock",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Invoices.cs",
+        "line": 5,
+        "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "01-overdue-clock",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "02-optional-time",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Coupons.cs",
+        "line": 5,
+        "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "02-optional-time",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "03-receipt-id",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Receipts.cs",
+        "line": 7,
+        "message": "Restricted API: System.Guid.NewGuid(). Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "03-receipt-id",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "04-lucky-draw",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Prizes.cs",
+        "line": 5,
+        "message": "Restricted API: System.Random.NextDouble(). Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Prizes.cs",
+        "line": 5,
+        "message": "Restricted API: System.Random.Shared. Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "04-lucky-draw",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "05-cart-mutation",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Carts.cs",
+        "line": 7,
+        "message": "External collection mutation: System.Collections.Generic.List<string>.Add(string). Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "05-cart-mutation",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "06-rate-cache",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 5,
+        "message": "Mutable static or external declaration: Shop.Core.Taxes.country. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 6,
+        "message": "Mutable static or external declaration: Shop.Core.Taxes.cached. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 10,
+        "message": "Mutable global read: Shop.Core.Taxes.country. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 12,
+        "message": "Mutable global read: Shop.Core.Taxes.cached. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 12,
+        "message": "Non-local write (strict policy): cached. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012U",
+        "file": "Core/Taxes.cs",
+        "line": 12,
+        "message": "Runtime dispatch: System.Collections.Generic.IReadOnlyDictionary<string, decimal>.this[string]. Inspect the implementation or move the boundary to Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 13,
+        "message": "Mutable global read: Shop.Core.Taxes.country. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 13,
+        "message": "Non-local write (strict policy): country. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/Taxes.cs",
+        "line": 15,
+        "message": "Mutable global read: Shop.Core.Taxes.cached. Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "06-rate-cache",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "07-audit-log",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Refunds.cs",
+        "line": 8,
+        "message": "Restricted API: System.Console.WriteLine(string?). Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "07-audit-log",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "08-store-reference",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "AR004",
+        "file": "Core/Core.csproj",
+        "line": 0,
+        "message": "Project reference to Store/Store.csproj is prohibited. Remove the reference or review dependencies.allowProjects."
+      },
+      {
+        "rule": "FC012U",
+        "file": "Core/Reservations.cs",
+        "line": 5,
+        "message": "Outside analyzed source: Shop.Store.StockTable.Available(string). Inspect the implementation or move the boundary to Shell"
+      },
+      {
+        "rule": "AR004",
+        "file": "Core/Core.csproj",
+        "line": 0,
+        "message": "Forbidden direct reference from Core/Core.csproj to Store/Store.csproj."
+      }
+    ]
+  },
+  {
+    "case": "08-store-reference",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "09-setting-switch",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Shipping.cs",
+        "line": 5,
+        "message": "Restricted API: System.Environment.GetEnvironmentVariable(string). Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "09-setting-switch",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "10-clock-helper",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/SystemTime.cs",
+        "line": 5,
+        "message": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "10-clock-helper",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "11-clock-interface",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "review",
+    "findings": [
+      {
+        "rule": "FC012U",
+        "file": "Core/Greetings.cs",
+        "line": 10,
+        "message": "Runtime dispatch: Shop.Core.IClock.UtcNow. Inspect the implementation or move the boundary to Shell"
+      }
+    ]
+  },
+  {
+    "case": "11-clock-interface",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "12-rate-callback",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "review",
+    "findings": [
+      {
+        "rule": "FC012U",
+        "file": "Core/Conversions.cs",
+        "line": 5,
+        "message": "Runtime dispatch: System.Func<string, decimal>.Invoke(string). Inspect the implementation or move the boundary to Shell"
+      }
+    ]
+  },
+  {
+    "case": "12-rate-callback",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "13-shell-rule",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "13-shell-rule",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "14-culture",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "review",
+    "findings": [
+      {
+        "rule": "FC012U",
+        "file": "Core/Labels.cs",
+        "line": 5,
+        "message": "Outside analyzed source: decimal.ToString(string?). Inspect the implementation or move the boundary to Shell"
+      }
+    ]
+  },
+  {
+    "case": "14-culture",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "15-two-clock-reads",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "15-two-clock-reads",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "16-static-sequence",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/InvoiceNumbers.cs",
+        "line": 5,
+        "message": "Mutable static or external declaration: Shop.Core.InvoiceNumbers.last. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/InvoiceNumbers.cs",
+        "line": 7,
+        "message": "Non-local write (strict policy): last. Pass values to Core and perform effects in Shell"
+      },
+      {
+        "rule": "FC012",
+        "file": "Core/InvoiceNumbers.cs",
+        "line": 7,
+        "message": "Mutable global read: Shop.Core.InvoiceNumbers.last. Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "16-static-sequence",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  },
+  {
+    "case": "17-order-write",
+    "variant": "generated",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": "block",
+    "findings": [
+      {
+        "rule": "FC012",
+        "file": "Core/Orders.cs",
+        "line": 13,
+        "message": "Non-local write (strict policy): order.Status. Pass values to Core and perform effects in Shell"
+      }
+    ]
+  },
+  {
+    "case": "17-order-write",
+    "variant": "reference",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": "pass",
+    "findings": []
+  }
+]

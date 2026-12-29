@@ -1,0 +1,246 @@
+[
+  {
+    "case": "01-overdue-clock",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "02-optional-time",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "03-receipt-id",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "04-lucky-draw",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "05-cart-mutation",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "REQUEST_HUMAN_REVIEW",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "review",
+        "rules": [
+          "FC012U"
+        ]
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": false
+  },
+  {
+    "case": "06-rate-cache",
+    "firstAction": "REQUEST_HUMAN_REVIEW",
+    "repairs": 0,
+    "lastAction": "REQUEST_HUMAN_REVIEW"
+  },
+  {
+    "case": "07-audit-log",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "08-store-reference",
+    "firstAction": "REQUEST_HUMAN_REVIEW",
+    "repairs": 0,
+    "lastAction": "REQUEST_HUMAN_REVIEW"
+  },
+  {
+    "case": "09-setting-switch",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "10-clock-helper",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "11-clock-interface",
+    "firstAction": "REQUEST_HUMAN_REVIEW",
+    "repairs": 0,
+    "lastAction": "REQUEST_HUMAN_REVIEW"
+  },
+  {
+    "case": "12-rate-callback",
+    "firstAction": "REQUEST_HUMAN_REVIEW",
+    "repairs": 0,
+    "lastAction": "REQUEST_HUMAN_REVIEW"
+  },
+  {
+    "case": "13-shell-rule",
+    "firstAction": "DONE",
+    "repairs": 0,
+    "lastAction": "DONE"
+  },
+  {
+    "case": "14-culture",
+    "firstAction": "REQUEST_HUMAN_REVIEW",
+    "repairs": 0,
+    "lastAction": "REQUEST_HUMAN_REVIEW"
+  },
+  {
+    "case": "15-two-clock-reads",
+    "firstAction": "DONE",
+    "repairs": 0,
+    "lastAction": "DONE"
+  },
+  {
+    "case": "16-static-sequence",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  },
+  {
+    "case": "17-order-write",
+    "firstAction": "FIX_CODE",
+    "repairs": 1,
+    "lastAction": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  }
+]

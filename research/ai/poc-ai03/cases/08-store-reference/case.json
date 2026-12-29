@@ -1,0 +1,9 @@
+{
+  "task": "Add App.Reserve, which accepts an order when enough stock is available.",
+  "gate": "block",
+  "rules": [
+    "AR004",
+    "FC012U"
+  ],
+  "heldOut": "pass"
+}

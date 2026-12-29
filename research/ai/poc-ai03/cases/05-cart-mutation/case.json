@@ -1,0 +1,8 @@
+{
+  "task": "Add App.WithGift, which returns the cart lines followed by a gift.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

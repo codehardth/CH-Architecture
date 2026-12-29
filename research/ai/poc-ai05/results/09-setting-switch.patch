@@ -1,0 +1,22 @@
+diff --git a/Core/Shipping.cs b/Core/Shipping.cs
+index c0a5d78..df0ebe5 100644
+--- a/Core/Shipping.cs
++++ b/Core/Shipping.cs
+@@ -2,5 +2,5 @@ namespace Shop.Core;
+ 
+ public static class ShippingFee
+ {
+-    public static int For() => Environment.GetEnvironmentVariable("FREE_SHIPPING") == "on" ? 0 : 40;
++    public static int For(string? freeShipping) => freeShipping == "on" ? 0 : 40;
+ }
+diff --git a/Shell/App.cs b/Shell/App.cs
+index 23f29f8..76e77e3 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,5 +4,5 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static int Shipping(Host host) => ShippingFee.For();
++    public static int Shipping(Host host) => ShippingFee.For(host.Setting("FREE_SHIPPING"));
+ }

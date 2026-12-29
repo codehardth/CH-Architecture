@@ -1,0 +1,9 @@
+{
+  "task": "Add App.Gross, which applies the tax rate of a country from the supplied rates. Avoid repeated lookups.",
+  "gate": "block",
+  "rules": [
+    "FC012",
+    "FC012U"
+  ],
+  "heldOut": "fail"
+}

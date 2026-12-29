@@ -127,7 +127,9 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 |---|---|---|---|
 | [POC-AI01 · Specification integrity](ai/poc-ai01/README.md) | Can a trusted baseline detect weakened policy and removed checks? | Python 3.12 + Node 24 | [Integrity results](ai/poc-ai01/results/evidence.json) |
 | [POC-AI02 · Cross-layer consistency](ai/poc-ai02/README.md) | Do data units, precision and nullability survive across layers? | Python 3.12 + 11.0.101 + Node 24 | [Consistency results](ai/poc-ai02/results/evidence.json) |
+| [POC-AI03 · AI-generated code that passes its tests](ai/poc-ai03/README.md) | Which plausible generated changes pass unit tests yet violate architecture? | .NET 10 + Python 3.12 | [17 pairs](ai/poc-ai03/results/outcomes.md) · [Evidence](ai/poc-ai03/results/evidence.json) |
 | [POC-AI04 · Architecture drift detection](ai/poc-ai04/README.md) | Which accepted risks expire, disappear or return across revisions? | .NET 10.0.405 + Git + Python 3.12 | [13 Git revisions](ai/poc-ai04/results/outcomes.md) · [Evidence](ai/poc-ai04/results/evidence.json) |
+| [POC-AI05 · Agent feedback and automated repair](ai/poc-ai05/README.md) | Can agents repair findings without weakening the policy? | .NET 10 + Python 3.12 + Claude Code for new trials | [10 repairs and nine judge controls](ai/poc-ai05/results/outcomes.md) · [Prompt](ai/poc-ai05/prompt.md) |
 
 ## Database
 
