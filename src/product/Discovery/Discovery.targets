@@ -1,0 +1,13 @@
+<Project>
+  <Target Name="CollectArchitectureEvidence" BeforeTargets="CoreCompile"
+          Condition="'$(ChDiscoveryProject)' == '$(MSBuildProjectFullPath)'">
+    <Error Condition="'$(TargetFrameworks)' != ''" Text="Discovery requires one target framework." />
+    <ItemGroup>
+      <Analyzer Include="$(MSBuildThisFileDirectory)CH.Architecture.Discovery.dll" />
+      <AdditionalFiles Include="$(ChDiscoveryDir)/ch-arch-markers.json" />
+    </ItemGroup>
+    <PropertyGroup>
+      <ErrorLog>$(ChDiscoveryDir)/discovery.sarif,version=2.1</ErrorLog>
+    </PropertyGroup>
+  </Target>
+</Project>

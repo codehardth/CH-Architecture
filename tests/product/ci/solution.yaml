@@ -8,3 +8,5 @@ projects:
     allowProjects: []
   - project: src/product/Purity/CH.Architecture.Purity.csproj
     allowProjects: []
+  - project: src/product/Discovery/CH.Architecture.Discovery.csproj
+    allowProjects: []

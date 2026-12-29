@@ -12,6 +12,9 @@
     <!-- The tool reads its published copy. Packing the item itself would add two unused ones. -->
     <Content Include="../schemas/architecture.v1.schema.json" Link="schemas/architecture.v1.schema.json"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
+    <Compile Include="../Discovery/Evidence.cs" Link="Evidence.cs" />
+    <Content Include="../Discovery/bin/$(Configuration)/net10.0/CH.Architecture.Discovery.dll;../Discovery/Discovery.targets"
+             Link="discovery/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
     <ProjectReference Include="../Core/CH.Architecture.Core.csproj" />
     <PackageReference Include="YamlDotNet" Version="[18.1.2]" />
     <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" Version="[1.0.52]" />

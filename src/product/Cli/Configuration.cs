@@ -158,7 +158,8 @@ internal static class Configuration
 
     internal static Policy Core(Node root, string path)
     {
-        root.Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies", "exceptions");
+        root.Map("version profile project unresolved", "acceptedGenerators", "purity", "dependencies", "exceptions", "ddd");
+        DiscoveryPolicy.Markers(root);
         root["version"].Version();
         root["profile"].Require("fcis-core");
         var accepted = new List<string>();
