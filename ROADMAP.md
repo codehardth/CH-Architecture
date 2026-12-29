@@ -171,11 +171,11 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 | Experiment | Priority | Acceptance criteria and evidence |
 |---|---|---|
 | [POC-DDD06 · Aggregate Root Discovery](research/ddd/poc-ddd06/README.md) | Critical | Four synthetic lifecycle labels verified, including an inherited ID, a root without a base class and an identified child. Revisit with 14E, 14F and owner review. |
-| POC-DDD06A · Aggregate Root Convention Discovery | Critical | With no configuration, report concrete types that implement `IAggregateRoot` or derive from `AggregateRoot` as candidates. Show the marker and source location. Keep a similarly named class with no marker as a negative control. |
-| POC-DDD06B · Configurable Aggregate Root Recognition | Critical | Accept optional lists of fully qualified marker interfaces and base classes. Label matching concrete types as declared roots. Test a custom marker, an unrelated type with the same short name and an unresolved configuration entry. Report the unresolved entry for review. |
-| POC-DDD06C · Inheritance & Generic Type Resolution | High | Use Roslyn symbols to follow inherited interfaces and indirect base classes across projects. Match a closed generic base to its configured generic definition. Verify that an abstract intermediate class and an unrelated generic type produce no extra roots. |
-| POC-DDD06D · Aggregate Ownership Graph | Critical | Map each root to its children and collections. Cite creation, mutation and persistence sites for each proposed ownership edge. Compare a private list exposed through a read-only wrapper with a getter that returns the mutable list. Keep shared references unresolved until ownership is established. |
-| POC-DDD06E · Declaration & Behavioral Conflict Detection | High | Compare declarations with the ownership graph and repository calls. Flag a declared root that another aggregate creates and manages as a child. Show both evidence paths and test an independent root as a control. Route conflicts to the domain owner before DDD07. |
+| POC-DDD06A · Aggregate Root Convention Discovery | Critical | With no configuration, report concrete types that implement `IAggregateRoot` or derive from `AggregateRoot` as candidates. Show the marker and source location. Include a marked type without an `Id` property and a similarly named unmarked class. Only the marked type should be a candidate. |
+| POC-DDD06B · Configurable Aggregate Root Recognition | Critical | Accept optional lists of fully qualified marker interfaces and base classes. Test a custom marker on a type without `Id`, an unrelated marker with the same short name and two assemblies defining the same fully qualified name. Only an unambiguous match can establish a declaration. |
+| POC-DDD06C · Inheritance & Generic Type Resolution | High | Use Roslyn symbols to follow inherited interfaces and indirect base classes across projects. Match `AggregateRoot<OrderId>` to the configured `AggregateRoot<>` definition. Exclude the abstract intermediate class, an unrelated generic type and a same-name type of different arity. |
+| POC-DDD06D · Aggregate Ownership Graph | Critical | Map each root to its children and collections. Trace a factory-created child added to a private list and persisted through its root. Compare a read-only wrapper with a getter that leaks the list. Keep shared references unresolved. Verify the persistence cases below. |
+| POC-DDD06E · Declaration & Behavioral Conflict Detection | High | Compare declarations with the ownership graph and repository calls. Flag a declared root managed as another root’s child. Check that adding a declaration to a convention match changes its status without losing evidence. Test an independent root as a control. Route conflicts to the domain owner before DDD07. |
 | POC-DDD07 · Aggregate Boundary Enforcement | Critical | Compare a child update through its root with direct mutation through a leaked reference or collection. Reuse POC-14J. Apply cross-aggregate reference restrictions only where the approved model requires them. |
 | POC-DDD08 · Entity Identity & Lifecycle | High | Follow identity through creation, persistence, reload and state transitions. Detect an illegal identity change and a forbidden transition. Include a permitted rehydration path. |
 | POC-DDD09 · Value Object Semantics | High | Check construction guards, equality, hashing and mutation through nested collections. Compare handwritten and generated typed IDs. Keep generator findings separate from use-site findings. |
@@ -198,9 +198,27 @@ ddd:
       - Shop.Domain.IAggregateRoot
     baseClasses:
       - Shop.Domain.AggregateRoot
+      - type: Shop.Domain.AggregateRoot<>
+        assembly: Shop.Domain
 ```
 
-Record how each result was reached. Use `Declared` for an explicit configuration match, `Candidate` for a convention match and `Inferred` for lifecycle evidence alone. Use `Uncertain` for insufficient evidence. A `Conflict` takes precedence when the evidence disagrees. Discovery never grants a Pragmatic purity exception. DDD07 uses only boundaries the domain owner has confirmed.
+**Marker resolution (DDD06A–C).** Look for markers independently of the DDD06 identity scan. A missing `Id` alone neither excludes a match nor creates a conflict. Both lists accept a fully qualified type name or a `type` and `assembly` pair. Use the assembly’s simple name. `<>` denotes one generic parameter and `<,>` denotes two. Compare Roslyn original definitions, including assembly identity and arity. A fully qualified name without angle brackets matches only a non-generic type.
+
+Test a missing marker and an ambiguous marker. If an entry resolves to zero or multiple symbols, report the entry and any matching assemblies for review. Neither case grants `Declared` status. Repeat the ambiguous case with an assembly qualifier and verify that only the selected symbol matches. Keep convention and lifecycle evidence even when configuration is unresolved.
+
+**Ownership evidence (DDD06D).** For each proposed edge, cite the available creation, mutation and persistence sites. Test an `Order` that owns a factory-created `Line` and saves only through `Save(Order)`. With a verified ORM cascade, record the root save and mapping as the persistence path. Remove the mapping evidence and expect unknown persistence, even though the root save is still visible. Neither a factory call nor a root save alone proves ownership. Add an independent `Save(Line)` contract to the owned child and expect the existing DDD06 conflict.
+
+**Review status (DDD06E).** Use the first matching row for the primary root status. Keep the ownership role, all supporting and conflicting evidence, source locations and unresolved entries separately.
+
+| Priority | Status | Condition |
+|---|---|---|
+| 1 | `Conflict` | Evidence disagrees, for example a declared root is managed as a child. |
+| 2 | `Declared` | The concrete type matches an explicitly configured marker. |
+| 3 | `Candidate` | The type matches a marker convention, with or without lifecycle support. |
+| 4 | `Inferred` | Lifecycle evidence alone supports an independent root. |
+| 5 | `Uncertain` | The available evidence cannot establish a root. |
+
+Replay one type with lifecycle evidence, a conventional marker and a matching configuration entry. Expect `Declared` with all three evidence paths. Introduce conflicting ownership and expect `Conflict` with those paths still visible. Discovery never grants a Pragmatic purity exception. DDD07 uses only boundaries the domain owner has confirmed.
 
 #### Shared validation sequence
 
