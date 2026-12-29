@@ -76,7 +76,10 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
                 {
                     if (t.GetMembers("Id").Any(p => p is IPropertySymbol { IsStatic: false, IsIndexer: false }))
                         evidence.Add(At("identity", Key(t) + ".Id", site));
-                    if (!Same(type, t)) Ancestor(t);
+                    if (Same(type, t)) continue;
+                    // Name every base, so a reviewer can see which one to configure as a marker.
+                    if (t.SpecialType != SpecialType.System_Object) evidence.Add(At("inherits", Key(t), site));
+                    Ancestor(t);
                 }
                 foreach (var contract in type.AllInterfaces) Ancestor(contract);
                 void Ancestor(INamedTypeSymbol parent)
@@ -116,7 +119,13 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
                 cancel.ThrowIfCancellationRequested();
                 if (syntax is MethodDeclarationSyntax method &&
                     model.GetDeclaredSymbol(method, cancel) is { ContainingType.TypeKind: TypeKind.Interface } contract)
+                {
                     Save(contract, "contract", method.Identifier.GetLocation());
+                    // Add is too common to stand alone. Require the repository naming convention on the interface.
+                    if (contract is { Name: "Add" or "AddAsync" or "SaveAsync", ContainingType.Name: ['I', _, ..] name } &&
+                        name.EndsWith("Repository", StringComparison.Ordinal))
+                        Stored(contract, "repository", method.Identifier.GetLocation());
+                }
                 if (fields.Count != 0 && syntax is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax &&
                     model.GetOperation(syntax, cancel) is IFieldReferenceOperation field) Observe(field);
                 if (syntax is InvocationExpressionSyntax invocation &&
@@ -153,7 +162,12 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
 
     private void Save(IMethodSymbol method, string kind, Location site)
     {
-        if (method is { Name: "Save", IsStatic: false, Parameters: [var first, ..] } &&
+        if (method.Name == "Save") Stored(method, kind, site);
+    }
+
+    private void Stored(IMethodSymbol method, string kind, Location site)
+    {
+        if (method is { IsStatic: false, Parameters: [var first, ..] } &&
             types.TryGetValue(first.Type, out var facts)) facts.Add(At(kind, Name(method), site));
     }
 }

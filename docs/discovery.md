@@ -14,7 +14,7 @@ The offline report embeds the same `ch.architecture/discovery/1` JSON and can ex
 
 ## Read the evidence
 
-**A · Entity candidates.** Review concrete top-level, non-generic source classes in the selected project. Each signal contributes once. An inherited or local Id property adds 2, a recognized entity family adds 3, an instance transition adds 1, a Key or Table mapping adds 3, ownership adds 1, a Save interface contract adds 1 and a root marker adds 3. Three points suggest an entity. ValueObject, IValueObject or ComplexType suggests a value object. Competing signals or unresolved ownership require review. Scores are heuristics. The fixture results do not measure precision on other codebases.
+**A · Entity candidates.** Review concrete top-level, non-generic source classes in the selected project. Each signal contributes once. An inherited or local Id property adds 2, a recognized entity family adds 3, an instance transition adds 1, a Key or Table mapping adds 3, ownership adds 1, a Save or repository contract adds 1 and a root marker adds 3. Three points suggest an entity. ValueObject, IValueObject or ComplexType suggests a value object. Competing signals or unresolved ownership require review. Scores are heuristics. The fixture results do not measure precision on other codebases.
 
 **B · Aggregate roots.** The conventions are IAggregateRoot and AggregateRoot with zero or one base type parameter. To supplement them, add the following section to an existing `fcis-core` policy for this project. Use `--policy` for an alternate path. Discovery reads the default `architecture.yaml` if present.
 
@@ -32,6 +32,23 @@ ddd:
 
 Roslyn compares original definitions through inherited interfaces and base classes, including referenced assemblies. Specify open generic arity and a simple assembly name when needed. A missing or ambiguous marker prevents selection until resolved. The optional settings supply evidence only. They do not grant a purity exception.
 
+A lifecycle contract also supports a root. `Save` counts on any interface. `Add`, `AddAsync` and `SaveAsync` count only on an interface named `I…Repository`, because those names are too common elsewhere. The type must be the first parameter. Both contracts must be declared in the selected project. A generic `IRepository<T>` does not name the type, so it supplies no evidence.
+
+Each kind of evidence appears separately.
+
+| Kind | Meaning |
+|---|---|
+| `declared`, `convention` | A configured marker or a conventional one |
+| `inherits` | Each base class. An unrecognized base shows which name to configure as a marker |
+| `identity` | A local or inherited Id property |
+| `transition` | An instance method that changes the current instance |
+| `contract`, `repository` | A Save contract, or a method on an `I…Repository` interface |
+| `save` | A call that passes the type to Save |
+
+`reasons` states what supports the root status and what was not observed. A type with a marker alone stays a Candidate, and its reasons list the missing evidence. Check whether the marker was added for a technical purpose, such as a log or an attachment.
+
+`scope.analyzed` names the project that supplied the evidence. `scope.notAnalyzed` lists its direct project references. They can supply marker types, but their classes and repositories are not candidates. Run discovery on each of them separately. Projects that refer to the selected one are not listed.
+
 **C · Ownership.** Follow each private readonly BCL List field to its element type. A fresh field and a fresh child added directly or via a single-use local support a proposed edge. A simple static factory must return a new instance. The report distinguishes AsReadOnly views and shallow array copies. Borrowed elements, aliases, replacement, unknown uses and multiple possible collections stay unresolved. A local allocated outside a loop or callback may be reused on every insertion. The tool leaves that case unresolved too.
 
 An edge within a cycle, including a type owning itself, carries `ownership-cycle` evidence. An edge to a child with competing root or owner evidence carries `ownership-conflict`. Both cases need review before selecting either endpoint. External element types use the assembly-qualified form `Other::Shop.Line` to keep them distinct from local candidates. Unrecognized collection shapes, ORM cascades and runtime persistence are outside this analysis.
@@ -40,10 +57,10 @@ Root status uses the first applicable result.
 
 | Status | Evidence |
 |---|---|
-| Conflict | Multiple owners, or a proposed child with its own marker, Save contract or bound instance Save call |
+| Conflict | Multiple owners, or a proposed child with its own marker, Save or repository contract, or bound instance Save call |
 | Declared | Exact configured marker |
 | Candidate | Convention marker |
-| Inferred | Identity, transition and Save contract without an observed owner or unresolved relationship |
+| Inferred | Identity, transition and a Save or repository contract without an observed owner or unresolved relationship |
 | Uncertain | Insufficient evidence |
 
 ## Preview and approve

@@ -1,14 +1,16 @@
+using System.Collections.Immutable;
+
 namespace Architecture.Policy;
 
 public sealed record EntitySignals(bool Identity, bool EntityMarker, bool Transition, bool Mapping,
-    bool ValueMarker, bool Declared, bool Convention, bool Contract, bool Save, bool Owns,
+    bool ValueMarker, bool Declared, bool Convention, bool Contract, bool Repository, bool Save, bool Owns,
     int Owners, bool UnresolvedOwnership);
 public sealed record EntityReview(int Score, string Classification, string RootStatus);
 
 public static partial class Engine
 {
     public static bool OwnershipConflict(EntitySignals s) => s.Owners > 1 ||
-        s.Owners > 0 && (s.Declared || s.Convention || s.Contract || s.Save);
+        s.Owners > 0 && (s.Declared || s.Convention || s.Contract || s.Repository || s.Save);
 
     // A signal counts once, even for partial classes or multiple saves and declarations.
     // This is evidence for a human reviewer. No purity decision consumes the ranking.
@@ -18,11 +20,40 @@ public static partial class Engine
         var owned = s.Owners > 0;
         var conflict = OwnershipConflict(s);
         var score = (s.Identity ? 2 : 0) + (s.EntityMarker ? 3 : 0) + (s.Transition ? 1 : 0)
-            + (s.Mapping ? 3 : 0) + (marked ? 3 : 0) + (s.Owns || owned ? 1 : 0) + (s.Contract ? 1 : 0);
+            + (s.Mapping ? 3 : 0) + (marked ? 3 : 0) + (s.Owns || owned ? 1 : 0) + (s.Contract || s.Repository ? 1 : 0);
         var root = conflict ? "Conflict" : s.Declared ? "Declared" : s.Convention ? "Candidate"
-            : !owned && !s.UnresolvedOwnership && s.Contract && s.Transition && s.Identity ? "Inferred" : "Uncertain";
+            : !owned && !s.UnresolvedOwnership && (s.Contract || s.Repository) && s.Transition && s.Identity ? "Inferred" : "Uncertain";
         var classification = conflict || s.UnresolvedOwnership || s.ValueMarker && score >= 3 ? "Review"
             : s.ValueMarker ? "ValueObject" : score >= 3 ? "EntityCandidate" : "Uncertain";
         return new EntityReview(score, classification, root);
+    }
+
+    // Say what supports a root status and what is absent. Keep each kind of evidence separate,
+    // so that a marker alone never reads like an observed lifecycle.
+    public static ImmutableArray<string> ExplainRoot(EntitySignals s)
+    {
+        var marked = s.Declared || s.Convention;
+        var stored = s.Contract || s.Repository;
+        const string held = "Another type holds it in a collection";
+        ImmutableArray<(bool Applies, string Text)> reasons =
+        [
+            (s.Owners > 1, "More than one type holds it in a collection."),
+            (s.Owners == 1 && !marked && !stored && !s.Save, held + "."),
+            (s.Owners > 0 && marked, held + ", but it has its own root marker."),
+            (s.Owners > 0 && (stored || s.Save), held + ", but it is saved on its own."),
+            (s.UnresolvedOwnership, "An ownership relationship is unresolved."),
+            (s.Declared, "A marker configured in the policy identifies it."),
+            (s.Convention && !s.Declared, "A conventional marker identifies it."),
+            (s.Identity || s.Transition || stored, "Observed " + Listed(s.Identity, s.Transition, stored) + "."),
+            (!s.Identity || !s.Transition || !stored, "Not observed: " + Listed(!s.Identity, !s.Transition, !stored) + ".")
+        ];
+        return [.. reasons.Where(r => r.Applies).Select(r => r.Text)];
+    }
+
+    private static string Listed(bool identity, bool transition, bool contract)
+    {
+        ImmutableArray<(bool Applies, string Text)> kinds =
+            [(identity, "identity"), (transition, "state transition"), (contract, "save or repository contract")];
+        return string.Join(", ", kinds.Where(k => k.Applies).Select(k => k.Text));
     }
 }

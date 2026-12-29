@@ -103,6 +103,34 @@ public sealed class Container {
 public sealed class Content { public int Id { get; } }
 """
 
+# Each class isolates one kind of lifecycle evidence. Only an I...Repository contract may use a name as common as Add.
+LIFECYCLE = """using System.Collections.Generic;
+using System.Threading.Tasks;
+namespace Shop.Lifecycle;
+public sealed class Visit { public int Id { get; } public bool Closed { get; private set; } public void Close() => Closed = true; }
+public interface IVisitRepository { Task AddAsync(Visit visit, int token); }
+public sealed class Bill { public int Id { get; } public bool Paid { get; private set; } public void Pay() => Paid = true; }
+public interface IBillRepository { void Add(Bill bill); Task SaveAsync(Bill bill); void Save(Bill bill); }
+public sealed class Job { public int Id { get; } public bool Done { get; private set; } public void Finish() => Done = true; }
+public interface IJobQueue { void Add(Job job); Task AddAsync(Job job); Task SaveAsync(Job job); }
+public interface Repository { void Add(Job job); }
+public sealed class JobRepository { public void Add(Job job) {} }
+public interface IRemoverRepository { void Remove(Job job); void Add(int count, Job job); }
+public sealed class Still { public int Id { get; } }
+public interface IStillRepository { void Add(Still still); }
+public sealed class Form : IAggregateRoot {
+    public int Id { get; }
+    private readonly List<Answer> answers = new();
+    public void Reply() => answers.Add(new Answer());
+}
+public sealed class Answer { public int Id { get; } public bool Final { get; private set; } public void Lock() => Final = true; }
+public interface IAnswerRepository { Task SaveAsync(Answer answer); }
+public sealed class AccessLog : IAggregateRoot {}
+public abstract class Keyed<T> { public T Id { get; protected set; } }
+public sealed class Ticket : Keyed<int> { public bool Open { get; private set; } public void Close() => Open = false; }
+public interface ITicketRepository { void Add(Ticket ticket); }
+"""
+
 SETTINGS = """ddd:
   aggregateRoots:
     interfaces:
@@ -163,6 +191,7 @@ public abstract class Base<T,U> {}
     create("Other", "namespace Contracts { public interface IShared {} } namespace Shop { public class External {} }")
     create("Shop.Domain", MODEL, '<ProjectReference Include="../Contracts/Contracts.csproj"/>'
            '<ProjectReference Include="../Other/Other.csproj" Aliases="other"/>')
+    (root / "Shop.Domain/Lifecycle.cs").write_text(LIFECYCLE)
     csproj = root / project
     original = csproj.read_bytes()
     # The compiler extension must work with both supported SDKs in the release job.
@@ -197,6 +226,27 @@ public abstract class Base<T,U> {}
     assert any(f["kind"] == "ownership-conflict" for f in graph["items"]["evidence"])
     assert {"allocation", "insert", "factory", "read-only-view"} <= {f["kind"] for f in graph["lines"]["evidence"]}
     assert all(f["site"]["file"] == "Shop.Domain/Model.cs" for f in graph["lines"]["evidence"])
+    # Repository contracts support roots and child conflicts. Every kind of evidence stays visible by itself.
+    def life(name):
+        row = rows["Shop.Lifecycle." + name]
+        return row["rootStatus"], row["score"], {f["kind"] for f in row["evidence"]} - {"concrete"}
+    assert life("Visit") == ("Inferred", 4, {"identity", "transition", "repository"})
+    assert life("Bill") == ("Inferred", 4, {"identity", "transition", "repository", "contract"})
+    assert life("Job") == ("Uncertain", 3, {"identity", "transition"})
+    assert life("Still") == ("Uncertain", 3, {"identity", "repository"})
+    assert life("Ticket") == ("Inferred", 4, {"identity", "transition", "repository", "inherits"})
+    assert life("AccessLog") == ("Candidate", 3, {"convention"})
+    assert life("Answer")[0] == "Conflict" and not rows["Shop.Lifecycle.Answer"]["selectable"]
+    reasons = {name: " ".join(row["reasons"]) for name, row in rows.items()}
+    assert "saved on its own" in reasons["Shop.Lifecycle.Answer"] and "own root marker" in reasons["Shop.Item"]
+    assert "More than one type" in reasons["Shop.Shared"] and "unresolved" in reasons["Shop.Entry"]
+    assert reasons["Shop.Lifecycle.AccessLog"] == ("A conventional marker identifies it. "
+        "Not observed: identity, state transition, save or repository contract.")
+    assert reasons["Shop.Lifecycle.Job"] == "Observed identity, state transition. Not observed: save or repository contract."
+    assert any(f["kind"] == "inherits" and f["detail"] == "Contracts::Contracts.Base<int>"
+               for f in rows["Shop.Payment"]["evidence"])
+    assert report["scope"] == {"analyzed": [project], "notAnalyzed": ["Contracts/Contracts.csproj", "Other/Other.csproj"]}
+    assert not any(name.startswith("Contracts") for name in rows)
     print("Zero configuration, factory ownership, conflicts and scoring passed", flush=True)
 
     cli("init", "--template", "fcis", "--project", project)

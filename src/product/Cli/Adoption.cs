@@ -118,7 +118,8 @@ internal static class Adoption
         var scan = Adapter.Evaluate(policy, build.Receipt, build.Receipt.Rules);
         scan = Exceptions.Apply(scan, policy.Permissions, policy.Unresolved);
         if (scan.Exit == 2) throw new Problem("ADOPT001", "Incomplete initial scan.");
-        var discovery = DiscoveryCommand.Review(project, present ? policyFile : null, root, policy, bytes, selected, inventory, null);
+        var discovery = DiscoveryCommand.Review(project, present ? policyFile : null, root, policy, bytes, selected, inventory,
+            build.Receipt.References!.Paths, null);
         var assessment = new Readiness(build.Framework, inventory.Assembly, build.Receipt.References!.Paths,
             present, installed, Configuration.Version, scan.Purity?.Profile ?? "strict", policy.Unresolved == Unresolved.Block ? "block" : "review");
         var context = canCreate ? Baseline.Digest(Configuration.Version,

@@ -10,9 +10,11 @@ using YamlDotNet.Core;
 namespace ChArch;
 
 internal sealed record Candidate(string Type, string Classification, int Score, string RootStatus, string[] Owners,
-    bool Configured, bool Selectable, Fact[] Evidence);
+    bool Configured, bool Selectable, string[] Reasons, Fact[] Evidence);
 internal sealed record Relation(string Owner, string Field, string Child, string Status, Fact[] Evidence);
-internal sealed record DiscoveryReport(string Project, string Assembly, string? Policy, Resolution[] Markers,
+// Evidence comes from the analyzed project only. A direct reference can supply marker types, never candidates.
+internal sealed record Scope(string[] Analyzed, string[] NotAnalyzed);
+internal sealed record DiscoveryReport(string Project, string Assembly, Scope Scope, string? Policy, Resolution[] Markers,
     Candidate[] Entities, Relation[] Ownership, Proposal? Proposal)
 {
     public string Schema => "ch.architecture/discovery/1";
@@ -62,8 +64,8 @@ internal static class DiscoveryCommand
                 if (policy.Project != project) throw new Problem("DISC002", "The policy must name the selected project.");
             }
             else if (selected.Count > 0) throw new Problem("DISC002", "Initialize an fcis-core policy before selecting entities.");
-            var inventory = await Build(project, root == null ? [] : DiscoveryPolicy.Markers(root));
-            var report = Review(project, path, root, policy, bytes, [.. selected], inventory, approve);
+            var (inventory, references) = await Build(project, root == null ? [] : DiscoveryPolicy.Markers(root));
+            var report = Review(project, path, root, policy, bytes, [.. selected], inventory, references, approve);
             var json = JsonSerializer.Serialize(report, Json);
             if (format == "json") Console.WriteLine(json);
             else if (format == "html") DiscoveryHtml.Write(Console.Out, report, json);
@@ -82,7 +84,7 @@ internal static class DiscoveryCommand
     }
 
     internal static DiscoveryReport Review(string project, string? path, Node? root, Policy? policy,
-        byte[] bytes, string[] selected, Inventory inventory, string? approve)
+        byte[] bytes, string[] selected, Inventory inventory, string[] references, string? approve)
     {
         var (relations, candidates) = Rank(inventory, policy);
         Proposal? proposal = null;
@@ -93,7 +95,7 @@ internal static class DiscoveryCommand
                     throw new Problem("DISC002", $"Cannot select {name}. Resolve marker and ownership issues and choose a new entity candidate.");
             proposal = DiscoveryPolicy.Preview(path!, bytes, root!, policy!, [.. selected], inventory, approve);
         }
-        return new DiscoveryReport(project, inventory.Assembly, path, inventory.Markers, candidates, relations, proposal);
+        return new DiscoveryReport(project, inventory.Assembly, new Scope([project], references), path, inventory.Markers, candidates, relations, proposal);
     }
 
     private static Relation[] Relations(Edge[] edges, Dictionary<string, EntitySignals> signals)
@@ -127,7 +129,8 @@ internal static class DiscoveryCommand
             var kinds = t.Evidence.Select(f => f.Kind).ToHashSet();
             return new EntitySignals(kinds.Contains("identity"), kinds.Contains("entity-marker"),
                 kinds.Contains("transition"), kinds.Contains("mapping"), kinds.Contains("value-marker"),
-                kinds.Contains("declared"), kinds.Contains("convention"), kinds.Contains("contract"), kinds.Contains("save"),
+                kinds.Contains("declared"), kinds.Contains("convention"), kinds.Contains("contract"),
+                kinds.Contains("repository"), kinds.Contains("save"),
                 false, owners[t.Type].Distinct().Count(), false);
         });
         var edges = Relations(inventory.Edges, signals);
@@ -136,34 +139,37 @@ internal static class DiscoveryCommand
         var resolved = inventory.Markers.All(m => m.Status == "resolved");
         var candidates = inventory.Types.Select(t =>
         {
-            var result = Engine.RankEntity(signals[t.Type] with
+            var signal = signals[t.Type] with
             {
                 Owns = outgoing[t.Type].Any(e => e.Status == "ChildCandidate"),
                 UnresolvedOwnership = incoming[t.Type].Concat(outgoing[t.Type]).Any(e => e.Status == "Unresolved")
-            });
+            };
+            var result = Engine.RankEntity(signal);
             var configured = policy?.ReviewEntities.Any(e => e.Name == t.Type) == true;
             var selectable = resolved && !configured && result.Classification == "EntityCandidate" &&
                 Regex.IsMatch(t.Type, @"\A[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*\z");
             return new Candidate(t.Type, result.Classification, result.Score, result.RootStatus,
                 owners[t.Type].Distinct().Order(StringComparer.Ordinal).ToArray(),
-                configured, selectable, t.Evidence);
+                configured, selectable, [.. Engine.ExplainRoot(signal)], t.Evidence);
         }).OrderByDescending(c => c.Score).ThenBy(c => c.Type, StringComparer.Ordinal).ToArray();
         return (edges, candidates);
     }
 
-    private static async Task<Inventory> Build(string project, Marker[] markers)
+    private static async Task<(Inventory, string[])> Build(string project, Marker[] markers)
     {
         var temp = Directory.CreateTempSubdirectory("ch-discover-");
         try
         {
             File.WriteAllText(Path.Combine(temp.FullName, "ch-arch-markers.json"), JsonSerializer.Serialize(markers));
             var targets = Path.Combine(AppContext.BaseDirectory, "discovery", "Discovery.targets");
+            var evaluated = Path.Combine(temp.FullName, "build.json");
             var info = new ProcessStartInfo("dotnet")
             {
                 UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
                 ArgumentList = { "build", project, "-c", "Release", "--no-incremental", "--nologo", "-v:q", "-m:1",
                     "-p:UseSharedCompilation=false",
-                    "-p:ChDiscoveryProject=" + Path.GetFullPath(project), "-p:ChDiscoveryDir=" + temp.FullName }
+                    "-p:ChDiscoveryProject=" + Path.GetFullPath(project), "-p:ChDiscoveryDir=" + temp.FullName,
+                    "-getItem:ProjectReference", "-getResultOutputFile:" + evaluated }
             };
             await Compiler.AddExtension(info, project, targets);
             using var child = Process.Start(info) ?? throw new Problem("DISC001", "Cannot run dotnet build.");
@@ -173,7 +179,7 @@ internal static class DiscoveryCommand
             var file = Path.Combine(temp.FullName, "discovery.sarif");
             var failure = new Problem("DISC001", "Incomplete discovery. " + (await stdout ?? await stderr ??
                 "Check the Release build and enable analyzers for a single target framework."));
-            if (!File.Exists(file)) throw failure;
+            if (!File.Exists(file) || !File.Exists(evaluated)) throw failure;
             using var document = JsonDocument.Parse(File.ReadAllBytes(file));
             var rows = document.RootElement.GetProperty("runs").EnumerateArray().Single().GetProperty("results").EnumerateArray();
             // An existing strict analyzer may block the exact mutation under review. Never suppress it.
@@ -181,7 +187,8 @@ internal static class DiscoveryCommand
             if (child.ExitCode != 0 && errors.Length == 0 ||
                 errors.Any(e => e.GetProperty("ruleId").GetString() != "FC012") ||
                 rows.Any(r => r.GetProperty("ruleId").GetString() == "AD0001")) throw failure;
-            return ReadInventory(rows, failure);
+            using var built = JsonDocument.Parse(File.ReadAllBytes(evaluated));
+            return (ReadInventory(rows, failure), Compiler.References(built.RootElement.GetProperty("Items")).Paths);
         }
         finally { temp.Delete(true); }
     }
@@ -203,10 +210,13 @@ internal static class DiscoveryCommand
     private static void Print(DiscoveryReport report)
     {
         Console.WriteLine($"Discovery · {report.Project} · {report.Entities.Length} types");
+        Console.WriteLine($"Analyzed {string.Join(", ", report.Scope.Analyzed)}");
+        if (report.Scope.NotAnalyzed.Length > 0) Console.WriteLine($"Not analyzed {string.Join(", ", report.Scope.NotAnalyzed)}");
         foreach (var m in report.Markers) Console.WriteLine($"{m.Marker.Type} {m.Status} {string.Join(", ", m.Matches)}");
         foreach (var t in report.Entities)
         {
             Console.WriteLine($"{t.Type}  {t.Classification} ({t.Score})  {t.RootStatus}");
+            foreach (var reason in t.Reasons) Console.WriteLine($"  {reason}");
             foreach (var f in t.Evidence) Console.WriteLine($"  {f.Kind}  {f.Detail}  {f.Site.File}:{f.Site.Line}");
         }
         foreach (var edge in report.Ownership) Console.WriteLine($"{edge.Owner}.{edge.Field} -> {edge.Child}  {edge.Status}");
