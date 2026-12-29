@@ -29,7 +29,7 @@ The list matches exact, case-sensitive type names including their namespace. Thi
 
 Roslyn attaches the owning type to a direct write to an instance field or a non-virtual auto-property declared on that class in an ordinary instance method. The CLI maps only matching FC012 entries to FC012M. A reviewer must still check whether the instance has escaped, whether other code shares it, and whether the transition preserves invariants. Ownership of the storage alone cannot answer those questions.
 
-Writes through an argument, alias, captured instance, array, ref parameter, static field or nested reference remain blocked in the fixture. Custom setters, base members and virtual dispatch receive no exception. Generator handling and construction retain the rules from [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30). This policy cannot turn a forbidden write into a pass.
+Writes through an argument, alias, captured instance, array, ref parameter, static field or nested reference remain blocked in the fixture. Custom setters and virtual dispatch receive no exception. Base members did not either when this was measured. DEV-18C later applied the [POC-14F](../poc-14f/README.md) rule, so the replay now expects `FC012M` for the inherited field in `base` and still `FC012` under Strict. Generator handling and construction retain the rules from [POC-14A](https://github.com/codehardth/CH-Architecture/pull/30). This policy cannot turn a forbidden write into a pass.
 
 ## Ordinary builds
 

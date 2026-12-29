@@ -1,9 +1,15 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace ChArch;
 
 // A compact observation crosses the adapter boundary. Only the presentation needs examples.
-internal sealed record FindingSite(string Category, string Member, string Operation);
+internal sealed record FindingSite(string Category, string Member, string Operation)
+{
+    // The analyzer separates declarations only to choose the evidence text.
+    [JsonIgnore] public string Kind => Category == "mutable-static-declaration" ? "mutable-global-state" : Category;
+    [JsonIgnore] public bool IsWrite => Category.EndsWith("-write", StringComparison.Ordinal);
+}
 
 internal sealed record Guidance(string Category, string Member, string Operation, string Evidence,
     string PossibleImpact, string SuggestedFix, string Example, string SuggestedTest)

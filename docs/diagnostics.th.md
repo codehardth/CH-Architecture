@@ -32,18 +32,21 @@
 <a id="writes"></a>
 ## FC012 จากการเขียนค่า
 
-`adopt` บอกว่าการเขียนแต่ละจุดไปถึงอะไร เฉพาะสองแบบแรกเท่านั้นที่เปลี่ยนเป็น `FC012M` ได้ และ policy ต้องระบุชื่อคลาสที่มีเมธอดนั้น
+`adopt` บอกว่าการเขียนแต่ละจุดไปถึงอะไร เฉพาะสองแบบแรกเท่านั้นที่เปลี่ยนเป็น `FC012M` ได้ และต้องอยู่ในเมธอดปกติของคลาสระดับบนสุดที่ไม่เป็น generic ซึ่ง policy ระบุชื่อไว้
 
 | หมวด | สิ่งที่ถูกเขียน |
 |---|---|
 | `self-write` | field หรือ automatic property ที่คลาสประกาศเอง ใน object ของตัวเอง |
 | `inherited-write` | ที่เก็บค่าแบบเดียวกันใน base class ของโปรเจกต์เดียวกัน ใน object ของตัวเอง |
-| `own-member-write` | object ของตัวเอง แต่ผ่านสิ่งที่ยืนยันไม่ได้ว่าเป็นที่เก็บค่าธรรมดา เช่น setter แบบ virtual หรือเขียนเอง, partial property, `ref` property, base class จากโปรเจกต์อื่น หรือ lambda ที่อาจรันทีหลัง |
-| `member-object-write` | object ที่ตัวเองอ้างถึง อาจเป็นลูกหรือ aggregate อื่น |
+| `own-member-write` | object ของตัวเอง แต่ยืนยันไม่ได้ว่าเป็นที่เก็บค่าธรรมดา เช่น setter แบบ virtual หรือเขียนเอง, partial หรือ `ref` property, สมาชิกของ field ที่เป็น struct, parameter ของ constructor ที่ถูกเก็บไว้ใช้, base class จากโปรเจกต์อื่น, lambda ที่อาจรันทีหลัง หรือ `+=` ที่ใช้ operator จากโปรเจกต์อื่น |
+| `member-object-write` | object ที่ตัวเองอ้างถึง อาจเป็นลูกหรือ aggregate อื่น รวมถึง instance operator ของ C# 14 เช่น `wallet += 1` ซึ่งแก้ object นั้น |
 | `other-object-write` | parameter, object ในตัวแปร หรือ object อื่น |
-| `static-write` | ค่า static ที่ใช้ร่วมกัน |
+| `static-write` | ค่า static หรือ object ที่เข้าถึงผ่านค่า static |
 
-หมวดเป็นคำอธิบายเท่านั้น ไม่เปลี่ยนผลตรวจ การระบุ base class ใน policy ไม่ครอบคลุมคลาสที่สืบทอดไป ก่อน v0.1.0-preview.2 `inherited-write` เป็น `FC012` ดังนั้น baseline ของ Pragmatic อาจแสดงจุดเดิมเป็นหายหนึ่งและเพิ่มหนึ่งหลังอัปเกรด
+หมวดเป็นคำอธิบายเท่านั้น ไม่เปลี่ยนผลตรวจ การระบุ base class ใน policy ไม่ครอบคลุมคลาสที่สืบทอดไป เมื่ออัปเกรดจาก v0.1.0-preview.1 ผลของ Pragmatic จะเปลี่ยนบางจุด และ baseline จะแสดงจุดเดิมเป็นหายหนึ่งและเพิ่มหนึ่ง
+
+- `inherited-write` เปลี่ยนจาก `FC012` เป็น `FC012M`
+- การเขียน partial property ของ entity เอง และ `+=` หรือ `++` ที่ใช้ instance operator หรือ operator จากโปรเจกต์ที่ไม่ได้วิเคราะห์ เปลี่ยนจาก `FC012M` เป็น `FC012` เพราะอาจแก้มากกว่าตัว entity จึงกลับมาบล็อก
 
 <a id="clock-read"></a>
 ## FC012 เมื่อ Core อ่านเวลา

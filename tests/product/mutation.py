@@ -4,6 +4,11 @@ import subprocess
 
 SHARED = """namespace Shared;
 public abstract class Remote { protected int remote; public int Far { get; protected set; } }
+public sealed class Ledger { int n; public void operator +=(int x) { n += x; System.Console.WriteLine(); } public void operator ++() { n++; } }
+public interface ILedger { void operator +=(int x); }
+public readonly record struct Money(decimal Value) {
+    public static Money operator +(Money a, int b) { System.Console.WriteLine(); return new(a.Value + b); }
+}
 """
 MODEL = """using System;
 using System.Collections.Generic;
@@ -17,13 +22,52 @@ public abstract class Keyed<T> : Shared.Remote {
     public int Custom { get => total; set { if (value > 0) total = value; } }
     public int Counted { get => field + 1; protected set; }
     protected static int Shared1;
+    protected Shared.Ledger ledger;
+    protected Shared.ILedger board;
+    protected Wallet wallet;
+    protected Shared.Money price;
+    protected TimeSpan length;
+    protected DateTime due;
+    protected Amount amount;
+    protected string text;
+    protected decimal rate;
     protected ref int Alias => ref total;
     public void InBase() => total++;
 }
-public class Line { public int Quantity { get; set; } }
+public class Line { public int Quantity { get; set; } public Line Next { get; set; } }
+public class Wallet { int balance; public void operator +=(int x) { balance += x; } }
+public readonly record struct Amount(int Value) { public static Amount operator +(Amount a, int b) => new(a.Value + b); }
+public struct Point { public int X; }
+public class Stock<T> { int units; public void Take() => units--; }
+public class Counter(int start, Line shared) {
+    int seen;
+    Point at;
+    static readonly int[] table = new int[1];
+    public int Seen { set { seen = value; } }
+    public void Captured() => start++;
+    public void CapturedObject() { shared.Quantity = 1; }
+    public void Part() { at.X = 1; }
+    public void Table() { table[0] = 1; }
+    public void Cast() { ((Counter)this).seen = 1; }
+    public void Build() { var x = new Line { Next = { Quantity = 1 } }; }
+    public void Maybe() { shared?.Quantity = 1; }
+}
 public sealed partial class Order : Keyed<string> {
     int own;
     readonly Line line = new();
+    Wallet mine;
+    Shared.Money cost;
+    int Floor { get => field < 0 ? 0 : field; set; }
+    public void OwnFloor() => Floor++;
+    public void OwnOperator() { mine += 1; }
+    public void OwnExternal() { cost += 1; }
+    public void Operator() { wallet += 1; }
+    public void ExternalOperator() { ledger += 1; }
+    public void ExternalIncrement() { ledger++; }
+    public void InterfaceOperator() { board += 1; }
+    public void ExternalStatic() { price += 1; }
+    public void KnownOperators() { length += TimeSpan.Zero; due += length; amount += 1; text += "x"; rate += 1; }
+    public void MaybeChild() { line?.Quantity = 1; }
     public int State { get; private set; }
     public partial int Part { get; set; }
     public void Own() => own++;
@@ -52,13 +96,22 @@ public sealed partial class Order { public partial int Part { get => field; set 
 public sealed class Invoice : Keyed<string> { public void Bill() => total++; }
 """
 # What each member still reports after Shop.Order is approved, by rule and category.
-REVIEW = {"Own", "OwnAuto", "InheritedField", "InheritedAuto", "InheritedGeneric", "InheritedBase", "AssignCounted", "SameLine"}
+REVIEW = {"Own", "OwnAuto", "InheritedField", "InheritedAuto", "InheritedGeneric", "InheritedBase", "AssignCounted", "SameLine",
+          "OwnFloor", "KnownOperators"}
 BLOCKED = {
     "IncrementCounted": "own-member-write", "Virtual": "own-member-write", "CustomSetter": "own-member-write",
     "PartialSetter": "own-member-write", "Aliased": "own-member-write", "OtherProjectField": "own-member-write",
     "OtherProjectAuto": "own-member-write", "Late": "own-member-write", "Static": "static-write",
     "Child": "member-object-write", "Other": "other-object-write", "OtherInherited": "other-object-write",
-    "Argument": "other-object-write",
+    "Argument": "other-object-write", "MaybeChild": "member-object-write",
+    # An instance operator changes the other object. An operator from another project is not analyzed.
+    **{n: "member-object-write" for n in ("OwnOperator", "Operator", "ExternalOperator", "ExternalIncrement", "InterfaceOperator")},
+    "OwnExternal": "own-member-write", "ExternalStatic": "own-member-write",
+}
+OTHERS = {
+    "Counter.set_Seen": "self-write", "Counter.Captured": "own-member-write", "Counter.CapturedObject": "member-object-write",
+    "Counter.Part": "own-member-write", "Counter.Table": "static-write", "Counter.Cast": "own-member-write",
+    "Counter.Build": "other-object-write", "Counter.Maybe": "member-object-write", "Stock`1.Take": "self-write",
 }
 
 
@@ -105,8 +158,10 @@ def exercise(root, feed):
     assert {rule for rule, _ in strict.values()} == {"FC012"}
     order = {name.removeprefix("Order."): value for name, value in strict.items() if name.startswith("Order.")}
     assert set(order) - {"set_Part"} == REVIEW | set(BLOCKED), order
-    kinds = {"Own": "self-write", "OwnAuto": "self-write", **{n: "inherited-write" for n in REVIEW - {"Own", "OwnAuto"}}, **BLOCKED}
-    assert {n: order[n][1] for n in kinds} == kinds, order
+    kinds = {"Own": "self-write", "OwnAuto": "self-write", "OwnFloor": "self-write",
+             **{n: "inherited-write" for n in REVIEW - {"Own", "OwnAuto", "OwnFloor"}}, **BLOCKED}
+    assert {n: order[n][1] for n in kinds} == kinds, {n: order[n][1] for n in kinds if order[n][1] != kinds[n]}
+    assert {n: strict[n][1] for n in OTHERS} == OTHERS, {n: strict[n][1] for n in OTHERS}
 
     approved = writes(["Shop.Order"])
     for name, (rule, category) in approved.items():

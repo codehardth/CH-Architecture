@@ -32,18 +32,21 @@ Start with `status` and `exit` from `check`, then read `covered` and `diagnostic
 <a id="writes"></a>
 ## FC012 writes
 
-`adopt` names what each write reaches. Only the first two kinds can become `FC012M`, and only when the policy names the class that contains the method.
+`adopt` names what each write reaches. Only the first two kinds can become `FC012M`. The write must also be in an ordinary method of a top-level, non-generic class that the policy names.
 
 | Category | The write reaches |
 |---|---|
 | `self-write` | A field or automatic property that the class declares, on its own instance |
 | `inherited-write` | The same kind of storage in a base class of the same project, on its own instance |
-| `own-member-write` | The same instance, through something the analyzer does not treat as plain storage: a virtual or custom setter, a partial property, a `ref` property, a base class in another project, or a lambda that can run later |
-| `member-object-write` | An object that this instance refers to. It can be a child or another aggregate |
+| `own-member-write` | The same instance, but not proven to be plain storage: a virtual or custom setter, a partial or `ref` property, a member of a struct field, a captured constructor parameter, a base class in another project, a lambda that can run later, or `+=` with an operator from another project |
+| `member-object-write` | An object that this instance refers to. It can be a child or another aggregate. A C# 14 instance operator such as `wallet += 1` also changes that object |
 | `other-object-write` | A parameter, a local object or another instance |
-| `static-write` | Shared static state |
+| `static-write` | Static state, or an object reached through it |
 
-The category describes the target and changes no verdict. Naming a base class in the policy does not cover classes that inherit from it. An `inherited-write` was `FC012` before v0.1.0-preview.2, so a Pragmatic baseline can show it as one resolved and one added finding after an upgrade.
+The category describes the target and changes no verdict. Naming a base class in the policy does not cover classes that inherit from it. Under Pragmatic, some writes change after an upgrade from v0.1.0-preview.1. A baseline shows each as one resolved and one added finding:
+
+- An `inherited-write` moves from `FC012` to `FC012M`.
+- A write to the entity's own partial property, and `+=` or `++` with an instance operator or with an operator from an unanalyzed project, move from `FC012M` to `FC012`. They could change more than the entity, so they block again.
 
 <a id="clock-read"></a>
 ## FC012 clock reads

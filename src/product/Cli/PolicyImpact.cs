@@ -53,5 +53,5 @@ internal sealed record PolicyImpact(PolicyImpact.Verdict Current, PolicyImpact.V
     private static bool Inside(Diagnostic d, string type) =>
         d.Anchor?.Subject is ['M' or 'P' or 'F' or 'E', ':', .. var member] && member.StartsWith(type + ".", StringComparison.Ordinal);
 
-    private static string Category(Diagnostic d) => d.Site?.Category ?? d.Message.Split(": ", 2)[0];
+    private static string Category(Diagnostic d) => d.Site?.Kind ?? d.Message.Split(": ", 2)[0];
 }
