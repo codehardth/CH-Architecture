@@ -2,14 +2,16 @@
 
 [Roadmap](../ROADMAP.md#product-development) · [Install and try the CLI in Thai](getting-started.th.md) · [Product workflow](../.github/workflows/product.yml)
 
+[Internal Preview 2](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) published both packages as `0.1.0-preview.2`. See [installation](getting-started.md), [changes since Preview 1](../CHANGELOG.md) and the [pilot criteria](../ROADMAP.md#dev-18-pilot).
+
 This guide is for maintainers building the package pair. For applications, see [policy selection](policy-reference.md), [finding baselines](baseline.md) and [consumer CI](ci-cd.md). MSBuild can execute project code. Run checks only in an appropriate build environment.
 
 | Source | Responsibility |
 |---|---|
 | [VS Code](../src/product/vscode/) | Invoke the installed tool in trusted folders and convert CLI JSON to editor diagnostics. |
 | [Core](../src/product/Core/) | Compare finding counts, find project cycles, match allowed project paths and decide pass, review, block or check failure from supplied evidence. No filesystem, process or network access. |
-| [Cli](../src/product/Cli/) | Initialize the project, read YAML, invoke the compiler and render text, JSON, SARIF or HTML. Ships the Core assembly inside the `CH.Architecture` tool. |
-| [Discovery](../src/product/Discovery/) | Collect source and symbol evidence for [discover](discovery.md) only. The tool carries the compiler extension and its MSBuild target. |
+| [Cli](../src/product/Cli/) | Initialize the project, read YAML, invoke the compiler and render text, JSON, SARIF, HTML or bounded agent output where supported. Ships the Core assembly inside the `CH.Architecture` tool. |
+| [Discovery](../src/product/Discovery/) | Collect source and symbol evidence for [discover](discovery.md) and [adopt](adoption.md). The tool carries the compiler extension and its MSBuild target. |
 | [Purity](../src/product/Purity/) | Package the [shared analyzer sources](../src/CH.Purity/) and MSBuild targets as `CH.Architecture.Purity`. The analyzer also checks the product Core. |
 
 The POC directories retain their own experiments and evidence. Changes to promoted behavior need product tests. The build copies only the product and shared analyzer sources into a temporary directory.
@@ -24,7 +26,7 @@ python3 eng/release.py verify ../ch-feed --build 123.1
 python3 tests/product/test_release.py ../ch-feed
 ```
 
-The script builds the analyzer with SDK 10 first, then the CLI and Core with SDK 11 for C# 15. Both packages target .NET 10. A disposable Core build must reject an injected clock read with FC012. The feed contains two `.nupkg` files and a `manifest.json` with version, Git HEAD, SDK versions and SHA-256 checksums. The hashes detect changes relative to the manifest. Obtain the entire artifact from a trusted run.
+The script builds the purity and discovery analyzers with SDK 10, then the CLI and Core with SDK 11 for C# 15. Both packages target .NET 10. A disposable Core build must reject an injected clock read with FC012. The feed contains two `.nupkg` files and a `manifest.json` with version, Git HEAD, SDK versions and SHA-256 checksums. The hashes detect changes relative to the manifest. Obtain the entire artifact from a trusted run.
 
 Run each consumer test with its indicated SDK available in isolation. CI uses separate jobs and downloads the same **CH-Architecture-product** artifact into both. The CORE05 replay covers suppressed findings, disabled or removed analyzers, generated code and malformed policies. POC-14B covers entity mutation profiles and POC-14D covers Central Package Management. All three install the product packages from the feed.
 
@@ -106,7 +108,7 @@ From the product root, install PyYAML 6.0.3 and run `python3 tests/product/ci_te
 ## Release procedure
 
 1. Set `VersionPrefix` in [Directory.Build.props](../src/product/Directory.Build.props) through review. Local builds default to `0.1.0-preview.0` at the current prefix. CI uses `0.1.0-ci.RUN_ID.ATTEMPT`.
-2. After merge, select an approved main commit and a fresh tag matching the prefix, either `v0.1.0-preview.N` with a positive integer N or `v0.1.0`. Dry-run the tag locally with `python3 eng/release.py pack ../tag-feed --tag v0.1.0-preview.1`. This creates no tag.
+2. After merge, select an approved main commit and a fresh tag matching the prefix, either `v0.1.0-preview.N` with a positive integer N or `v0.1.0`. Dry-run the tag locally with `python3 eng/release.py pack ../tag-feed --tag "$NEW_TAG"`, where `NEW_TAG` is the proposed fresh tag. This creates no tag.
 3. After approval, create the tag and manually dispatch **CH-Architecture product** on that tag. Leave `publish` off for verification only. The workflow checks main ancestry. A tag push alone does not publish.
 4. For an authorized release, dispatch with `publish` enabled on the tag. Only the publish job gets package write access. It verifies the commit, tag, assets and checksums of the pair tested in that run and pushes the analyzer first, then the CLI to GitHub Packages under the repository owner.
 5. Confirm both versions are available and retain the manifest. After the first publication, check the visibility and access of each package, because [GitHub makes new packages private by default](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility). If only one upload succeeds, stop distribution, investigate and issue a fresh matching pair under a new version. Never silently skip duplicates or mix versions.
@@ -115,7 +117,7 @@ No public NuGet.org publishing is configured.
 
 ## Consumer documentation
 
-These links also support readers of earlier package guides.
+Start with the [English quick start](getting-started.md) or [คู่มือภาษาไทย](getting-started.th.md). For an existing domain, see [evidence and policy decisions](ddd-guide.md) and the [Preview 2 example](examples.md). These links also support readers of earlier package guides.
 
 - <a id="editor-and-validation"></a>[Editor and validation](policy-reference.md#editor-and-validation)
 - <a id="policy-selection"></a>[Policy selection](policy-reference.md#policy-selection)

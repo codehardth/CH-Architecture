@@ -6,9 +6,9 @@ Start with the [reusable templates](#reusable-consumer-templates) for GitHub Act
 
 ## Reusable consumer templates
 
-The [GitHub reusable workflow](../.github/workflows/ch-architecture.yml) and [Azure Pipelines job template](../ci/azure-pipelines.yml) install a matched CLI and analyzer from a trusted **CH-Architecture-product** artifact. They work before the first package publication. Both templates are self-contained on hosted Ubuntu. The caller needs a committed policy and a buildable checkout. For Core checks, pin the same analyzer version in the project. Solution checks use the CLI alone.
+The [GitHub reusable workflow](../.github/workflows/ch-architecture.yml) and [Azure Pipelines job template](../ci/azure-pipelines.yml) install a matched CLI and analyzer from a trusted **CH-Architecture-product** artifact. These templates consume a workflow artifact even when a tagged package pair is available. Both templates are self-contained on hosted Ubuntu. The caller needs a committed policy and a buildable checkout. For Core checks, pin the same analyzer version in the project. Solution checks use the CLI alone.
 
-1. Pick a successful product workflow run on a reviewed `main` commit. Record its numeric run ID and the **Consumer manifest SHA-256** shown in the pack job summary. For an earlier artifact, run `sha256sum manifest.json` on a trusted extracted copy. Use the file hash, not the ZIP digest.
+1. Pick the [Preview 2 run](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) or a successful product workflow run on a reviewed `main` commit. Record its numeric run ID and the **Consumer manifest SHA-256** shown in the pack job summary. For an earlier artifact, run `sha256sum manifest.json` on a trusted extracted copy. Use the file hash, not the ZIP digest.
 2. Store the run ID and lowercase digest as trusted CI variables. Keep the pin independent of the download. Set the secret `CH_PRODUCT_TOKEN` to a token with Actions read access to the product repository for cross-repository downloads. Only the download step receives it. Never pass a privileged token to builds of untrusted PRs.
 3. Copy the chosen YAML file to the same path in the consumer repo, or reference a reviewed revision as described below. Configure a required job and retain the report artifact. For the first PR introducing a policy, set `mode: check`. Switch to `auto` once the policy exists on the target branch.
 
@@ -110,7 +110,7 @@ Use a successful main build or approved release. Configure the same trusted NuGe
 | Feed | Source | `version` |
 |---|---|---|
 | Workflow artifact | Its extracted folder, available on every machine and runner | `version` in `manifest.json` |
-| GitHub Packages, after the first release | `https://nuget.pkg.github.com/codehardth/index.json` with a token | The version listed on the package page, the same for both packages |
+| GitHub Packages · [Preview 2](https://github.com/codehardth/CH-Architecture/actions/runs/52541298235) | `https://nuget.pkg.github.com/codehardth/index.json` with a token | The version listed on the package page, the same for both packages |
 
 ### GitHub Packages access
 
@@ -311,11 +311,23 @@ A finding counts as moved, and not as added, when the same rule and operation di
 
 | Exit | Status | Meaning |
 |---|---|---|
-| 0 | `pass` | No added occurrences and the same policy, even if old findings remain. |
+| 0 | `pass` | No additions, policy change or guardrail warnings. Old findings can remain. |
 | 1 | `block` | Added errors or new warnings covered by `unresolved: block`. |
 | 2 | `check-failed` | Invalid Git input, missing policy, different profile, failed restore or incomplete scan. |
-| 3 | `review` | Only new warnings requiring review, or a changed policy without new errors. |
+| 3 | `review` | Review warnings, changed policy or guardrail warnings without a block. |
 
-Text, JSON and SARIF show only additions, and `GATE003` if it applies, after a complete comparison. JSON uses `operation: gate` and a `gate` object with `base` (the scanned merge base), `requestedBase`, `head`, `baseStatus`, `headStatus`, `total` (existing, added, resolved), `moved` and `policyChanged`. Moved findings are outside the totals. SARIF stores that object under `runs[0].properties.gate`. For example, an old error and one new review warning give a head scan of `block` and a gate verdict of `review`. An incomplete comparison returns diagnostics and empty coverage. Use `check` for a full report. The [baseline identity rules](baseline.md#how-matching-works) apply, including duplicate counts and individual edges in cycles. Locations for identical occurrences are examples, since their exact correspondence is unknowable.
+A complete comparison reports additions and applicable control warnings (`GATE003`, plus `GATE004` and `GATE005` with `--guardrails`). JSON uses `operation: gate` and a `gate` object with `base` (the scanned merge base), `requestedBase`, `head`, `baseStatus`, `headStatus`, `total` (existing, added, resolved), `moved` and `policyChanged`. Moved findings are outside the totals. SARIF stores that object under `runs[0].properties.gate`. For example, an old error and one new review warning give a head scan of `block` and a gate verdict of `review`. An incomplete comparison returns diagnostics and empty coverage. Use `check` for a full report. The [baseline identity rules](baseline.md#how-matching-works) apply, including duplicate counts and individual edges in cycles. Locations for identical occurrences are examples, since their exact correspondence is unknowable.
 
 Use a trusted tool installation and a disposable build environment without credentials for executing project code. MSBuild runs for both revisions. Temporary directories separate inputs but provide no process isolation. Allow space for both trees and build outputs. Both commits must work with the installed tool and matching analyzer version. Gate requires ordinary tracked files with UTF-8 paths. Symlinks, submodules, paths with control characters, backslashes or colons, and builds that depend on Git metadata or checkout filters are unsupported. Make package feeds and SDKs available from the temporary builds. `GATE001` identifies a Git input problem and includes Git's own error. `GATE002` identifies a missing policy or a scope mismatch. `GATE003` reports a changed policy.
+
+### Guardrails for a required job
+
+The reusable templates run the standard gate. To check protected files and potential suppressions too, run the following command in a separate required step with the same trusted tool and full history. Use a reviewed revision of the job definition. Store the JSON even on nonzero exits.
+
+```bash
+rc=0
+ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --guardrails --format json > guarded.json || rc=$?
+exit "$rc"
+```
+
+Use `--protect path/to/custom.json` for additional exact paths. A change to a protected file (GATE004) or a possible suppression (GATE005) can produce `review` with `gate.total.added` equal to 0 and `policyChanged` false. A block still takes precedence. Use the exit code for the job and [review the diagnostic](agents.md#guarded-pr-comparison) before approving changes.

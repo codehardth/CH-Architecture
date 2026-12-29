@@ -62,3 +62,22 @@ flowchart TD
 | สิ่งที่เพิ่มใน PR | `gate` | สแกนสอง commit ใหม่โดยไม่อ่านจำนวนที่ยอมรับไว้ใน baseline |
 
 ดู [คำสั่งและความหมายของผลตรวจ PR](getting-started.th.md#gate) หรือ [ข้อจำกัดของ Git การจับคู่รายการที่ย้าย และรูปแบบ JSON ในฉบับภาษาอังกฤษ](ci-cd.md#pull-request-gate)
+
+<a id="guardrails"></a>
+## ตรวจไฟล์ควบคุมใน PR
+
+เทมเพลตสำเร็จรูปใช้ gate ปกติ หากต้องการตรวจเพิ่มให้ตั้ง job ที่ต้องผ่านแยกจากเทมเพลต ใช้ CLI ที่ทีมตรวจแล้ว ประวัติ Git ครบ และ SHA เต็มจาก event ที่เชื่อถือได้ เก็บรายงานแม้ได้ exit ที่ไม่ใช่ 0
+
+```bash
+rc=0
+ch-arch gate --base "$BASE_SHA" --head "$HEAD_SHA" --guardrails --format json > guarded.json || rc=$?
+exit "$rc"
+```
+
+| รหัส | สาเหตุที่ต้องตรวจ |
+|---|---|
+| GATE003 | เนื้อหา policy เปลี่ยน แม้เปลี่ยนเฉพาะคอมเมนต์ กฎนี้ทำงานใน gate ปกติ |
+| GATE004 | ไฟล์ควบคุมหรือ Git mode เปลี่ยน เพิ่มพาธเฉพาะทีมด้วย `--protect path/to/custom.json` |
+| GATE005 | พบสัญญาณการปิดคำเตือนหรือไฟล์ C# ที่อ่านได้ไม่แน่นอน ต้องตรวจ diff |
+
+แม้ `gate.total.added` เป็น 0 และ `policyChanged` เป็น false ก็อาจได้ exit 3 เมื่อเปิด guardrails ถ้าพบปัญหาใหม่ที่บล็อกด้วยจะได้ exit 1 หากตรวจไม่สำเร็จจะได้ exit 2 ใช้ exit code ตัดสินผล job และดู [คำแนะนำสำหรับ Agent](agents.th.md)

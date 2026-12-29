@@ -97,7 +97,24 @@ sequenceDiagram
 
 เช่น ยอด 100,001 เซนต์ทำให้ Core คืน `RequestReview` จากนั้น Shell ส่งข้อความ `review` ไปยัง Outbox ทีมจึงทดสอบเกณฑ์ยอดเงินได้โดยไม่ต้องสร้าง Outbox
 
-## Try the gate
+<a id="stock"></a>
+## ทดลองอนุมัติ Entity ในโปรเจกต์เดิม
+
+ใน [ตัวอย่าง Stock ที่รันซ้ำได้](examples.md) เมธอด Receive ปรับจำนวนสินค้าและเขียนเวลาลง property ที่สืบทอดมา ลองอ่าน `impact` จาก `adopt --entity` ก่อนอนุมัติ
+
+| ขั้น | ผลใน Preview 2 เมื่อใช้ `unresolved: review` |
+|---|---|
+| Strict | บล็อก 3 จุด ทั้งการเขียนจำนวน การเขียนเวลา และการอ่าน UtcNow |
+| Pragmatic ที่เลือก Stock | การเขียนทั้งสองจุดรอรีวิว ส่วน UtcNow ยังคงบล็อก |
+| ส่งเวลาจากผู้เรียก | เหลือ FC012M สองจุด จึงคืน exit 3 ให้ทีมตรวจ invariant ของ Stock |
+
+ทดสอบจำนวนสินค้าและเวลาที่บันทึกด้วยอินพุตเดิมซ้ำก่อนยอมรับผล หากมี baseline อยู่แล้วให้ [เทียบรายการที่เพิ่ม](baseline.th.md#preview-2) ส่วน [Agent](agents.th.md) ควรรอทีมตัดสินใจเมื่อพบคำเตือนที่ต้องรีวิว
+
+<a id="try-the-gate"></a>
+## ทดลองตรวจข้ามเลเยอร์ด้วย POC
+
+ตัวอย่างถัดไปใช้สคริปต์ Python ในชุดวิจัย สำหรับการเทียบสอง commit ด้วยแพ็กเกจที่ติดตั้ง ให้ใช้ [ch-arch gate](ci-cd.th.md#pull-request-gate)
+
 
 ทดลองตรวจระบบรับคำสั่งซื้อสามเลเยอร์จาก root ของ CH-Architecture บน Linux ที่มี Python 3.12 และ .NET SDK 11.0.101 ใช้ repo ฉบับเต็มที่เชื่อถือได้ เพราะ MSBuild รันคำสั่งของโปรเจกต์ได้ ตัวอย่างนี้มี [policy ของตัวเอง](../research/fcis/poc-04/architecture.yaml) และรันได้โดยไม่ต้องติดตั้ง CLI
 

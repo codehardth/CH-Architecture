@@ -59,7 +59,7 @@ The default is `architecture.baseline.json`. A custom path must be a repository-
 
 A baseline needs every finding listed individually. Its scan and file may each use 64 MiB, compared with 16 MiB for `check`, because each finding also carries its member and digest. A finding in a linked source file outside the repository root returns 2, since its path depends on the checkout.
 
-Use `--format text` (default) or `--format json`. A completed comparison returns `ch.architecture.baseline.result/1` with `scanStatus`, command `exit`, `written`, totals and per-key counts for existing, added and resolved occurrences. Creation compares against an empty set. Errors use the usual `ch.architecture/1` check-failed report. A successful write can record a blocking scan. **The baseline never changes the exit code or diagnostics of `ch-arch check`.**
+Use `--format text` (default) or `--format json`. For `baseline diff` you can also request [bounded agent output](agents.md) with `--format llm --include-warnings`. A completed JSON comparison returns `ch.architecture.baseline.result/1` with `scanStatus`, command `exit`, `written`, totals and per-key counts for existing, added and resolved occurrences. Creation compares against an empty set. Errors use the usual `ch.architecture/1` check-failed report. A successful write can record a blocking scan. **The baseline never changes the exit code or diagnostics of `ch-arch check`.**
 
 ### How matching works
 
@@ -68,3 +68,10 @@ The versioned `ch.architecture.baseline/1` file stores sorted keys and positive 
 Dependency findings use the source and target project paths. For cycles, a baseline records every reference between two projects of the same group, instead of the one example path in `check`. A new cycle therefore always adds a finding, even beside or inside an existing one, and removing a reference never does. Unmatched entity names include the reason. Each unaccepted generator is one review item with a digest of its operations. Accepted generators stay outside the finding set.
 
 Review policy edits alongside changes to the baseline. Changing the rules in place can change which findings appear. Local comparison uses the file in the working tree. To compare committed changes independently of the baseline file, use the [pull request gate](ci-cd.md#pull-request-gate).
+
+<a id="preview-2"></a>
+## Review a Preview 2 upgrade
+
+Keep the source and policy fixed when comparing package pairs. On the upgraded checkout run `ch-arch baseline diff --format json`. Under Pragmatic an eligible inherited write can change from FC012 to FC012M. Certain [compound writes](diagnostics.md#writes) can move in the other direction. A changed rule can appear as one removal and one addition. Inspect the member, operation and category before accepting either change.
+
+Preview 2 pairs moved findings in `gate` only. A method signature change can produce an addition in `baseline diff` or prevent a routine `baseline update`. Keep a copy of the old snapshot and inspect the diff. Avoid using `--accept-new` in automation.

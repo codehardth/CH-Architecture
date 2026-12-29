@@ -29,7 +29,7 @@ purity:
   entities: [Shop.Domain.Order]
 ```
 
-Without `purity`, the Strict profile applies and blocks prohibited state changes. With `profile: strict` inside `purity`, `entities` is not allowed. Pragmatic needs the full name of at least one existing class, with exact case and no wildcards. Only [direct state changes that qualify](diagnostics.md#writes) become `FC012M`, including storage inherited from a base class in the same project. Clock reads stay `FC012`, and a name that matches no supported class gives `SPEC007`. See [where the mutation boundary lies](../research/fcis/poc-14b/README.md#policy-decision).
+Use [adopt to preview a selection](ddd-guide.md#predict-the-effect) before writing the policy. Without `purity`, the Strict profile applies and blocks prohibited state changes. With `profile: strict` inside `purity`, `entities` is not allowed. Pragmatic needs the full name of at least one existing class, with exact case and no wildcards. Only [direct state changes that qualify](diagnostics.md#writes) become `FC012M`, including storage inherited from a base class in the same project. Clock reads stay `FC012`, and a name that matches no supported class gives `SPEC007`. See [where the mutation boundary lies](../research/fcis/poc-14b/README.md#policy-decision).
 
 `unresolved: block` turns a result that needs review into a block, including `FC012M` and generators that are not accepted yet. [acceptedGenerators](diagnostics.md#generated-code) takes exact assembly names, after someone has reviewed the generated code.
 
