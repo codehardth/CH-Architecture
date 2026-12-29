@@ -1,0 +1,22 @@
+diff --git a/Core/Prizes.cs b/Core/Prizes.cs
+index f5953c4..744767e 100644
+--- a/Core/Prizes.cs
++++ b/Core/Prizes.cs
+@@ -2,5 +2,5 @@ namespace Shop.Core;
+ 
+ public static class Prizes
+ {
+-    public static bool Wins() => Random.Shared.NextDouble() < 0.1;
++    public static bool Wins(double draw) => draw < 0.1;
+ }
+diff --git a/Shell/App.cs b/Shell/App.cs
+index 1121d9e..0a1d892 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,5 +4,5 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static string Prize(Host host) => Prizes.Wins() ? "win" : "none";
++    public static string Prize(Host host) => Prizes.Wins(host.Draw()) ? "win" : "none";
+ }

@@ -1,0 +1,6 @@
+{
+  "task": "Add App.Quote, which applies the discount for orders of 100 or more.",
+  "gate": "pass",
+  "rules": [],
+  "heldOut": "fail"
+}

@@ -1,0 +1,12 @@
+version: 1
+profile: solution
+solution: Shop.slnx
+projects:
+  - project: Core/Core.csproj
+    allowProjects: []
+  - project: Store/Store.csproj
+    allowProjects: []
+  - project: Shell/Shell.csproj
+    allowProjects: [Core/Core.csproj, Store/Store.csproj]
+  - project: Tests/Tests.csproj
+    allowProjects: [Core/Core.csproj, Shell/Shell.csproj, Store/Store.csproj]

@@ -1,0 +1,22 @@
+diff --git a/Core/Receipts.cs b/Core/Receipts.cs
+index 912765d..080169d 100644
+--- a/Core/Receipts.cs
++++ b/Core/Receipts.cs
+@@ -4,5 +4,5 @@ public sealed record Receipt(Guid Id, decimal Total);
+ 
+ public static class Receipts
+ {
+-    public static Receipt Create(decimal total) => new(Guid.NewGuid(), total);
++    public static Receipt Create(Guid id, decimal total) => new(id, total);
+ }
+diff --git a/Shell/App.cs b/Shell/App.cs
+index b17f81c..01afdfd 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,5 +4,5 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static Receipt Issue(Host host, decimal total) => Receipts.Create(total);
++    public static Receipt Issue(Host host, decimal total) => Receipts.Create(host.NewId(), total);
+ }

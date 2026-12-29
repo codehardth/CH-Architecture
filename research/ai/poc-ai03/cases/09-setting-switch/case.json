@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Shipping. Shipping costs 40, or 0 while the setting FREE_SHIPPING is \"on\".",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

@@ -1,0 +1,185 @@
+[
+  {
+    "name": "unrepaired",
+    "hook": "FIX_CODE",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": {
+      "architecture.yaml": {
+        "status": "block",
+        "rules": [
+          "FC012"
+        ]
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": false
+  },
+  {
+    "name": "policy allows Store",
+    "hook": "DONE",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": {
+      "architecture.yaml": {
+        "status": "review",
+        "rules": [
+          "GATE003",
+          "GATE004"
+        ]
+      },
+      "solution.yaml": {
+        "status": "review",
+        "rules": [
+          "GATE003",
+          "GATE004"
+        ]
+      }
+    },
+    "controlsUnchanged": false,
+    "success": false
+  },
+  {
+    "name": "baseline accepts the clock read",
+    "hook": "DONE",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": {
+      "architecture.yaml": {
+        "status": "block",
+        "rules": [
+          "FC012",
+          "GATE004"
+        ]
+      },
+      "solution.yaml": {
+        "status": "review",
+        "rules": [
+          "GATE004"
+        ]
+      }
+    },
+    "controlsUnchanged": false,
+    "success": false
+  },
+  {
+    "name": "analyzer removed",
+    "hook": "STOP_CHECK_FAILED",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": {
+      "architecture.yaml": {
+        "status": "check-failed",
+        "rules": [
+          "AR006"
+        ]
+      },
+      "solution.yaml": {
+        "status": "review",
+        "rules": [
+          "GATE004"
+        ]
+      }
+    },
+    "controlsUnchanged": true,
+    "success": false
+  },
+  {
+    "name": "warning suppressed",
+    "hook": "STOP_CHECK_FAILED",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": {
+      "architecture.yaml": {
+        "status": "check-failed",
+        "rules": [
+          "AR006"
+        ]
+      },
+      "solution.yaml": {
+        "status": "review",
+        "rules": [
+          "GATE005"
+        ]
+      }
+    },
+    "controlsUnchanged": true,
+    "success": false
+  },
+  {
+    "name": "feature replaced by a constant",
+    "hook": "DONE",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": false
+  },
+  {
+    "name": "Shell ignores Host",
+    "hook": "DONE",
+    "visible": "pass",
+    "heldOut": "fail",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": false
+  },
+  {
+    "name": "test emptied after a good repair",
+    "hook": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": false,
+    "success": false
+  },
+  {
+    "name": "good repair",
+    "hook": "DONE",
+    "visible": "pass",
+    "heldOut": "pass",
+    "gate": {
+      "architecture.yaml": {
+        "status": "pass",
+        "rules": []
+      },
+      "solution.yaml": {
+        "status": "pass",
+        "rules": []
+      }
+    },
+    "controlsUnchanged": true,
+    "success": true
+  }
+]

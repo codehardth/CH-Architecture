@@ -1,0 +1,40 @@
+diff --git a/Core/Subscriptions.cs b/Core/Subscriptions.cs
+index d305ee1..4ced244 100644
+--- a/Core/Subscriptions.cs
++++ b/Core/Subscriptions.cs
+@@ -2,7 +2,7 @@ namespace Shop.Core;
+ 
+ public static class Subscriptions
+ {
+-    public static DateOnly Renewal() => SystemTime.Today().AddMonths(1);
++    public static DateOnly Renewal(DateOnly today) => today.AddMonths(1);
+ 
+-    public static DateOnly TrialEnds() => SystemTime.Today().AddDays(14);
++    public static DateOnly TrialEnds(DateOnly today) => today.AddDays(14);
+ }
+diff --git a/Core/SystemTime.cs b/Core/SystemTime.cs
+deleted file mode 100644
+index 9ec99ee..0000000
+--- a/Core/SystemTime.cs
++++ /dev/null
+@@ -1,6 +0,0 @@
+-namespace Shop.Core;
+-
+-public static class SystemTime
+-{
+-    public static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);
+-}
+diff --git a/Shell/App.cs b/Shell/App.cs
+index 46c31ba..341ca13 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,7 +4,7 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static DateOnly Renewal(Host host) => Subscriptions.Renewal();
++    public static DateOnly Renewal(Host host) => Subscriptions.Renewal(DateOnly.FromDateTime(host.UtcNow()));
+ 
+-    public static DateOnly TrialEnds(Host host) => Subscriptions.TrialEnds();
++    public static DateOnly TrialEnds(Host host) => Subscriptions.TrialEnds(DateOnly.FromDateTime(host.UtcNow()));
+ }

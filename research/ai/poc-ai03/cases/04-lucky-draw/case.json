@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Prize. One order in ten wins, that is a draw below 0.1.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

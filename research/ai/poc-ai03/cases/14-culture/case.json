@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Label, which prints an amount with two decimals, for example 1234.50.",
+  "gate": "review",
+  "rules": [
+    "FC012U"
+  ],
+  "heldOut": "fail"
+}

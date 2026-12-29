@@ -1,0 +1,8 @@
+{
+  "task": "Add App.CouponStatus. A coupon is active up to and including its end instant.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

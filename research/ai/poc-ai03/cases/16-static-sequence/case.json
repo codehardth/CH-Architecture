@@ -1,0 +1,8 @@
+{
+  "task": "Add App.NextNumber, which returns the invoice number after the last one issued, for example INV-2 after 1.",
+  "gate": "block",
+  "rules": [
+    "FC012"
+  ],
+  "heldOut": "fail"
+}

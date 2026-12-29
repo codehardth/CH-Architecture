@@ -1,0 +1,6 @@
+{
+  "task": "Add App.Period, which returns the first and last day of the current UTC month as \"yyyy-MM-dd/yyyy-MM-dd\".",
+  "gate": "pass",
+  "rules": [],
+  "heldOut": "fail"
+}

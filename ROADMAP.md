@@ -332,9 +332,9 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 |---|---|---|---|
 | [POC-AI01](research/ai/poc-ai01/README.md) | Architecture specification integrity | Critical | Can CI distinguish implementation fixes from policy edits, suppression and deleted checks, using a trusted baseline? |
 | [POC-AI02](research/ai/poc-ai02/README.md) | Cross-layer semantic consistency | Critical | Do database, domain, API and UI preserve units, precision, nullability and ownership of decisions? |
-| POC-AI03 | AI-generated code adversarial testing | High | Which plausible generated changes pass unit tests yet violate architecture? |
+| [POC-AI03](research/ai/poc-ai03/README.md) | AI-generated code adversarial testing | High | [17 changes](research/ai/poc-ai03/results/outcomes.md) passed their unit tests. The gate blocked 12, sent three to review and missed two faults in Shell. |
 | [POC-AI04](research/ai/poc-ai04/README.md) | Architecture drift detection | High | [13 Git revisions](research/ai/poc-ai04/results/outcomes.md) · An expired write grant blocked with no fact change. A candidate could not extend its own approval. |
-| POC-AI05 | Agent feedback and automated repair | High | Can agents repair findings and verify the result without weakening the policy? |
+| [POC-AI05](research/ai/poc-ai05/README.md) | Agent feedback and automated repair | High | [Nine of ten repairs](research/ai/poc-ai05/results/outcomes.md) passed independent checks with no control changes. The tenth was correct but needed review. One model and one run per case. |
 
 ### Database track
 

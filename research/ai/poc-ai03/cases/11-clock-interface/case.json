@@ -1,0 +1,8 @@
+{
+  "task": "Add App.Greeting. Say \"good morning\" before 12:00 UTC and \"hello\" afterwards.",
+  "gate": "review",
+  "rules": [
+    "FC012U"
+  ],
+  "heldOut": "pass"
+}

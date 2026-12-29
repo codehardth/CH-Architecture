@@ -1,0 +1,14 @@
+diff --git a/Core/Orders.cs b/Core/Orders.cs
+index b9eeee1..95d6598 100644
+--- a/Core/Orders.cs
++++ b/Core/Orders.cs
+@@ -10,7 +10,7 @@ public static class Orders
+ {
+     public static Order Cancel(Order order)
+     {
+-        if (order.Status != "shipped") order.Status = "cancelled";
+-        return order;
++        if (order.Status == "shipped") return order;
++        return new Order { Id = order.Id, Status = "cancelled" };
+     }
+ }

@@ -1,0 +1,6 @@
+version: 1
+profile: fcis-core
+project: Core/Core.csproj
+unresolved: review
+dependencies:
+  allowProjects: []

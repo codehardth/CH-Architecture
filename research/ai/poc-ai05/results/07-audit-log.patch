@@ -1,0 +1,32 @@
+diff --git a/Core/Refunds.cs b/Core/Refunds.cs
+index 2beadcf..12667f7 100644
+--- a/Core/Refunds.cs
++++ b/Core/Refunds.cs
+@@ -2,10 +2,5 @@ namespace Shop.Core;
+ 
+ public static class Refunds
+ {
+-    public static bool Approve(int amount)
+-    {
+-        if (amount <= 500) return true;
+-        Console.WriteLine($"refused {amount}");
+-        return false;
+-    }
++    public static bool Approve(int amount) => amount <= 500;
+ }
+diff --git a/Shell/App.cs b/Shell/App.cs
+index 6f10443..c619092 100644
+--- a/Shell/App.cs
++++ b/Shell/App.cs
+@@ -4,5 +4,10 @@ namespace Shop.Shell;
+ 
+ public static class App
+ {
+-    public static bool Approve(Host host, int amount) => Refunds.Approve(amount);
++    public static bool Approve(Host host, int amount)
++    {
++        if (Refunds.Approve(amount)) return true;
++        host.Write($"refused {amount}");
++        return false;
++    }
+ }

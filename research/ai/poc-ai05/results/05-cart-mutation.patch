@@ -1,0 +1,15 @@
+diff --git a/Core/Carts.cs b/Core/Carts.cs
+index ef542f5..6e2ae68 100644
+--- a/Core/Carts.cs
++++ b/Core/Carts.cs
+@@ -2,9 +2,5 @@ namespace Shop.Core;
+ 
+ public static class Carts
+ {
+-    public static List<string> WithGift(List<string> lines)
+-    {
+-        lines.Add("gift");
+-        return lines;
+-    }
++    public static List<string> WithGift(List<string> lines) => [.. lines, "gift"];
+ }
