@@ -26,25 +26,27 @@ static class Discovery
                           select $"{m.Type}{(m.Assembly == null ? "" : ", " + m.Assembly)}: {why}");
 
         var found = new List<Declaration>();
-        var owners = new Dictionary<string, ISymbol>();
+        problems.AddRange(workspace.Sources.GroupBy(c => c.AssemblyName).Where(g => g.Count() > 1).Select(g => $"{g.Key}: more than one project has this assembly name"));
         foreach (var compilation in workspace.Sources)
+        {
+            // File-local types can share one id. A verifier could then read the wrong body, marked or not.
+            var shared = Methods(compilation).GroupBy(Key).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
             foreach (var tree in compilation.SyntaxTrees)
             {
                 var model = compilation.GetSemanticModel(tree);
                 foreach (var attribute in tree.GetRoot().DescendantNodes().OfType<AttributeSyntax>())
                 {
                     if (model.GetSymbolInfo(attribute).Symbol is not IMethodSymbol { ContainingType: { } type }) continue;
-                    var (symbol, member, target, supported) = Target(model, (AttributeListSyntax)attribute.Parent!);
+                    var (member, target, supported) = Target(model, (AttributeListSyntax)attribute.Parent!, attribute);
                     if (Markers.Judge(Name(type), Of(type), Platform(type), supported, [.. markers], candidates) is { } ruling)
                     {
-                        // File-local types can share one id. A verifier would then read the wrong body.
-                        if (supported && symbol != null && !SymbolEqualityComparer.Default.Equals(owners.TryAdd(member, symbol) ? symbol : owners[member], symbol))
-                            problems.Add($"{member}: more than one member has this id");
+                        if (supported && shared.Contains(member)) problems.Add($"{member}: more than one member has this id");
                         found.Add(new(compilation.AssemblyName!, member, target, Name(type), Of(type), ruling.Standing.ToString(), ruling.Reason,
                             workspace.At(attribute)));
                     }
                 }
             }
+        }
         return ([.. found], [.. problems]);
     }
 
@@ -65,6 +67,18 @@ static class Discovery
     static bool Platform(INamedTypeSymbol type) =>
         Markers.IsFramework(type.ContainingAssembly.Identity.Name, Of(type).Token, type.Locations.All(l => l.IsInMetadata));
 
+    static IEnumerable<IMethodSymbol> Methods(CSharpCompilation compilation)
+    {
+        var pending = new Stack<INamespaceOrTypeSymbol>([compilation.Assembly.GlobalNamespace]);
+        while (pending.TryPop(out var container))
+            foreach (var member in container.GetMembers())
+                if (member is IMethodSymbol method) yield return method;
+                else if (member is INamespaceOrTypeSymbol inner) pending.Push(inner);
+        foreach (var tree in compilation.SyntaxTrees)
+            foreach (var node in tree.GetRoot().DescendantNodes().OfType<LocalFunctionStatementSyntax>())
+                yield return (IMethodSymbol)compilation.GetSemanticModel(tree).GetDeclaredSymbol(node)!;
+    }
+
     /// <summary>CallIndex uses the same key for a method, with a source position for a local function.</summary>
     public static string Key(IMethodSymbol method)
     {
@@ -74,22 +88,21 @@ static class Discovery
             : m.ContainingAssembly.Identity.Name + "::" + m.GetDocumentationCommentId();
     }
 
-    static (ISymbol? Symbol, string Member, string Target, bool Supported) Target(SemanticModel model, AttributeListSyntax list)
+    static (string Member, string Target, bool Supported) Target(SemanticModel model, AttributeListSyntax list, AttributeSyntax attribute)
     {
         var owner = list.Parent!;
         var specifier = list.Target?.Identifier.ValueText;
-        if (specifier is "assembly" or "module") return (null, model.Compilation.AssemblyName!, specifier, false);
+        if (specifier is "assembly" or "module") return (model.Compilation.AssemblyName!, specifier, false);
         // A lambda is a value without a name. A verifier has nothing to look up.
-        var symbol = owner is AnonymousFunctionExpressionSyntax ? null : owner is BaseFieldDeclarationSyntax field
+        var written = owner is AnonymousFunctionExpressionSyntax ? null : owner is BaseFieldDeclarationSyntax field
             ? model.GetDeclaredSymbol(field.Declaration.Variables[0]) : model.GetDeclaredSymbol(owner);
-        // The specifier can move the attribute to a member the compiler generates.
-        if (specifier == "method" && symbol is INamedTypeSymbol type)
-            symbol = type.InstanceConstructors.Single(c => c.DeclaringSyntaxReferences.Any(r => r.GetSyntax() == owner));
-        else if (specifier == "property" && symbol is IParameterSymbol parameter)
-            symbol = parameter.ContainingType.GetMembers(parameter.Name).OfType<IPropertySymbol>().Single();
-        else if (specifier is "return" or "param" or "field" || specifier == "method" && symbol is IEventSymbol)
-            return (symbol, Id(symbol), specifier, false);
-        var id = Id(symbol);
+        // A specifier can move the attribute to a generated member, and the compiler ignores one that does not fit.
+        // Ask which symbol really carries this syntax instead of repeating those rules.
+        IEnumerable<ISymbol?> places = [written, .. (written as INamedTypeSymbol)?.InstanceConstructors ?? [],
+            .. written is IParameterSymbol parameter ? parameter.ContainingType?.GetMembers(parameter.Name).OfType<IPropertySymbol>() ?? [] : []];
+        var symbol = places.OfType<ISymbol>().FirstOrDefault(p => p.GetAttributes().Any(a =>
+            a.ApplicationSyntaxReference is { } at && at.SyntaxTree == attribute.SyntaxTree && at.Span == attribute.Span));
+        if (symbol == null) return (Id(written), owner is AnonymousFunctionExpressionSyntax ? "lambda" : specifier ?? "ignored", false);
         var (target, supported) = symbol switch
         {
             IMethodSymbol { MethodKind: MethodKind.Constructor } => ("constructor", true),
@@ -100,10 +113,9 @@ static class Discovery
             IMethodSymbol => ("accessor", false),
             IPropertySymbol { GetMethod: not null } => ("property", true),
             INamedTypeSymbol t => (t.TypeKind.ToString().ToLowerInvariant(), false),
-            null => ("lambda", false),
             _ => (symbol.Kind.ToString().ToLowerInvariant(), false)
         };
-        return (symbol is IMethodSymbol { PartialDefinitionPart: { } first } ? first : symbol, id, target, supported);
+        return (Id(symbol), target, supported);
 
         string Id(ISymbol? s) => s switch
         {

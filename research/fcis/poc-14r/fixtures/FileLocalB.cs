@@ -1,2 +1,1 @@
-using System.Diagnostics.Contracts;
-file static class Local { [Pure] public static int F(int x) => x; }
+file static class Local { public static int F(int x) => System.DateTime.Now.Day; }

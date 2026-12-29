@@ -9,9 +9,9 @@ Which `[Pure]` declarations can be trusted as a statement about a method? The pr
 | Contract | A recognized marker on a method, constructor, operator, local function, property or getter | Yes |
 | Namesake | The class name looks right but its namespace or assembly is not recognized | No |
 | Ambiguous | A configured name matches accessible types in more than one assembly | No |
-| UnsupportedTarget | A recognized marker on a type, delegate, parameter, return value, event, setter or lambda | No |
+| UnsupportedTarget | A recognized marker on a type, delegate, parameter, return value, event, setter or lambda, or one that the compiler ignores | No |
 
-`System.Diagnostics.Contracts.PureAttribute` needs no configuration. It must come from a framework assembly with the expected public key token. A `[method:]` or `[property:]` specifier is followed to the primary constructor or generated property it marks. A copy compiled into the project, or an unsigned assembly that reuses the framework's name, is a namesake.
+`System.Diagnostics.Contracts.PureAttribute` needs no configuration. It must come from a framework assembly with the expected public key token. The probe asks Roslyn which symbol carries each attribute. `[method:]` on a class with a primary constructor marks that constructor. The compiler ignores a specifier that does not fit, such as `[property:]` on a method, and so does the probe. A copy compiled into the project, or an unsigned assembly that reuses the framework's name, is a namesake.
 
 ## Configured markers
 
@@ -19,17 +19,17 @@ Each entry of `attributes` is `Namespace.Type` or `Namespace.Type, Assembly`. Th
 
 A name without an assembly must match one assembly identity across the whole solution. Two projects that each see a different `MyCompany.Domain.PureAttribute` are both ambiguous, even though each compilation alone finds a single match. Adding the assembly name resolves it. Two assemblies with the same name and different keys stay ambiguous. A copy counts only in projects that can access it, so an internal copy inside a package is ignored. An internal copy compiled into one scanned project does count, and makes a name-only entry ambiguous for the whole solution.
 
-A malformed entry, a type that does not exist and a class that is not an attribute each stop the run with exit code 2. Two members that share an id, such as file-local classes with the same name, do the same. So does source that does not compile, since an unbound `[Pure]` would otherwise look like a missing one.
+A malformed entry, a type that does not exist and a class that is not an attribute each stop the run with exit code 2. A contract whose member shares its id with another member, such as a file-local class of the same name, does the same. So do two projects with one assembly name, which includes a multi-targeted project scanned twice, and source that does not compile, since an unbound `[Pure]` would otherwise look like a missing one.
 
 ## Results
 
-Fourteen cases contain 65 labeled attributes. All standings match the labels written beside them, and no unlabeled line reports a declaration. The verifier also compares the member of each contract in the two largest cases with a handwritten list.
+Fifteen cases contain 80 labeled attributes. All standings match the labels written beside them, and no unlabeled line reports a declaration. The verifier also compares the member of each contract in the two largest cases with a handwritten list.
 
 | Standing | Count |
 |---|---:|
-| Contract | 37 |
+| Contract | 39 |
 | Namesake | 15 |
-| UnsupportedTarget | 7 |
+| UnsupportedTarget | 20 |
 | Ambiguous | 6 |
 
 ## Run

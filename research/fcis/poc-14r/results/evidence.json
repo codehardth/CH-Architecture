@@ -1266,5 +1266,282 @@
     }
    }
   ]
+ },
+ {
+  "name": "ignored-specifiers",
+  "complete": true,
+  "problems": [],
+  "declarations": [
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.OnMethod(System.Int32)",
+    "target": "property",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 7,
+     "column": 16
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.Unknown(System.Int32)",
+    "target": "bogus",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 8,
+     "column": 13
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.Event(System.Int32)",
+    "target": "event",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 9,
+     "column": 13
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.get_Property",
+    "target": "method",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 10,
+     "column": 14
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.Parameter(System.Int32)/Count",
+    "target": "property",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 12,
+     "column": 44
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.get_Twice",
+    "target": "property",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 13,
+     "column": 6
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.get_Twice",
+    "target": "getter",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "Contract",
+    "reason": "",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 13,
+     "column": 32
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Ignored.get_Stored",
+    "target": "field",
+    "marker": "MyCompany.Domain.PureAttribute",
+    "assembly": {
+     "name": "MyCompany.Domain",
+     "token": "",
+     "version": "0.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 14,
+     "column": 13
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::T:Shop.NoPrimary",
+    "target": "method",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 16,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::T:Shop.INoPrimary",
+    "target": "method",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 17,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::T:Shop.Choice",
+    "target": "method",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 18,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::T:Shop.Rule",
+    "target": "method",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 19,
+     "column": 10
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Plain.#ctor(System.Int32)/x",
+    "target": "property",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 20,
+     "column": 31
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Own.#ctor(System.Int32)/U",
+    "target": "property",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 21,
+     "column": 30
+    }
+   },
+   {
+    "project": "Shop",
+    "member": "Shop::M:Shop.Child.#ctor(System.Int32)/U",
+    "target": "property",
+    "marker": "System.Diagnostics.Contracts.PureAttribute",
+    "assembly": {
+     "name": "System.Diagnostics.Contracts",
+     "token": "b03f5f7f11d50a3a",
+     "version": "10.0.0.0"
+    },
+    "standing": "UnsupportedTarget",
+    "reason": "this target cannot carry a method contract",
+    "site": {
+     "file": "fixtures/Ignored.cs",
+     "line": 23,
+     "column": 32
+    }
+   }
+  ]
  }
 ]

@@ -94,6 +94,7 @@ def rejected(cases):
         "MyCompany.Domain.PureAttribute, A, B: malformed": ["MyCompany.Domain.PureAttribute, A, B"],
         ": malformed": [""],
         "Shop::M:Local.F(System.Int32): more than one member has this id": [],
+        "Shop: more than one project has this assembly name": [],
     }
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -103,8 +104,10 @@ def rejected(cases):
             projects = base["projects"]
             if "not an attribute" in problem:
                 projects = [{"name": "MyCompany.Domain", "files": ["fixtures/MarkerNotAttribute.cs"]}]
-            elif "more than one" in problem:
+            elif "more than one member" in problem:
                 projects = [duplicate]
+            elif "more than one project" in problem:
+                projects = [{"name": name, "assemblyName": "Shop", "files": ["fixtures/Usings.cs"]} for name in ("A", "B")]
             path.write_text(json.dumps([dict(base, attributes=attributes, projects=projects)]))
             result, = probe(path, 2)
             check(result["problems"] == [problem] and not result["complete"], (problem, result["problems"]))
