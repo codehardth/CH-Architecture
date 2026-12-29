@@ -157,10 +157,16 @@ internal static class Adapter
                 error.GetString() : result.Failure;
             return Report.Failure(new("AR006", "error", reason ?? "Incomplete purity check."), policy.Project);
         }
+        return Evaluate(policy, receipt, result.Covered);
+    }
+
+    // Use the same projection for a verified compiler receipt from the adoption scan.
+    internal static Report Evaluate(Policy policy, Receipt receipt, string[] rules)
+    {
         // The adapter proves purity coverage. Only the host applies the project-reference policy.
         Diagnostic[] findings = [.. Findings(policy, receipt), .. Dependencies(policy, receipt)];
         var decision = Decide(policy.Unresolved, findings);
-        string[] covered = policy.AllowedProjects == null ? result.Covered : [.. result.Covered, "AR004"];
+        string[] covered = policy.AllowedProjects == null ? rules : [.. rules, "AR004"];
         return new(decision.Status, decision.Exit, policy.Project, covered, findings,
             receipt.Generators.Length == 0 ? null : [.. receipt.Generators.Select(g =>
                 new Generated(g.Name, g.Findings, g.Forbidden, policy.AcceptedGenerators.Contains(g.Name)))],

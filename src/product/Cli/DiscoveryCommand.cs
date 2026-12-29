@@ -63,16 +63,7 @@ internal static class DiscoveryCommand
             }
             else if (selected.Count > 0) throw new Problem("DISC002", "Initialize an fcis-core policy before selecting entities.");
             var inventory = await Build(project, root == null ? [] : DiscoveryPolicy.Markers(root));
-            var (relations, candidates) = Rank(inventory, policy);
-            Proposal? proposal = null;
-            if (selected.Count != 0)
-            {
-                foreach (var name in selected)
-                    if (!candidates.Any(c => c.Type == name && c.Selectable))
-                        throw new Problem("DISC002", $"Cannot select {name}. Resolve marker and ownership issues and choose a new entity candidate.");
-                proposal = DiscoveryPolicy.Preview(path!, bytes, root!, policy!, [.. selected], inventory, approve);
-            }
-            var report = new DiscoveryReport(project, inventory.Assembly, path, inventory.Markers, candidates, relations, proposal);
+            var report = Review(project, path, root, policy, bytes, [.. selected], inventory, approve);
             var json = JsonSerializer.Serialize(report, Json);
             if (format == "json") Console.WriteLine(json);
             else if (format == "html") DiscoveryHtml.Write(Console.Out, report, json);
@@ -88,6 +79,21 @@ internal static class DiscoveryCommand
             else Console.Error.WriteLine($"{code} {message}");
             return 2;
         }
+    }
+
+    internal static DiscoveryReport Review(string project, string? path, Node? root, Policy? policy,
+        byte[] bytes, string[] selected, Inventory inventory, string? approve)
+    {
+        var (relations, candidates) = Rank(inventory, policy);
+        Proposal? proposal = null;
+        if (selected.Length != 0)
+        {
+            foreach (var name in selected)
+                if (!candidates.Any(c => c.Type == name && c.Selectable))
+                    throw new Problem("DISC002", $"Cannot select {name}. Resolve marker and ownership issues and choose a new entity candidate.");
+            proposal = DiscoveryPolicy.Preview(path!, bytes, root!, policy!, [.. selected], inventory, approve);
+        }
+        return new DiscoveryReport(project, inventory.Assembly, path, inventory.Markers, candidates, relations, proposal);
     }
 
     private static Relation[] Relations(Edge[] edges, Dictionary<string, EntitySignals> signals)
@@ -174,18 +180,23 @@ internal static class DiscoveryCommand
             if (child.ExitCode != 0 && errors.Length == 0 ||
                 errors.Any(e => e.GetProperty("ruleId").GetString() != "FC012") ||
                 rows.Any(r => r.GetProperty("ruleId").GetString() == "AD0001")) throw failure;
-            var receipts = rows.Where(r => r.GetProperty("ruleId").GetString() == "CHDISC001").ToArray();
-            if (receipts.Length != 1 || receipts[0].TryGetProperty("suppressions", out _)) throw failure;
-            var raw = receipts[0].GetProperty("properties").GetProperty("customProperties").GetProperty("inventory").GetString();
-            var inventory = JsonSerializer.Deserialize<Inventory>(raw!) ?? throw failure;
-            Fact Relative(Fact f) => f with { Site = f.Site with { File = Path.GetRelativePath(".", f.Site.File).Replace('\\', '/') } };
-            return inventory with
-            {
-                Types = [.. inventory.Types.Select(t => t with { Evidence = [.. t.Evidence.Select(Relative)] })],
-                Edges = [.. inventory.Edges.Select(e => e with { Evidence = [.. e.Evidence.Select(Relative)] })]
-            };
+            return ReadInventory(rows, failure);
         }
         finally { temp.Delete(true); }
+    }
+
+    internal static Inventory ReadInventory(JsonElement.ArrayEnumerator rows, Problem failure)
+    {
+        var receipts = rows.Where(r => r.GetProperty("ruleId").GetString() == "CHDISC001").ToArray();
+        if (receipts.Length != 1 || receipts[0].TryGetProperty("suppressions", out _)) throw failure;
+        var raw = receipts[0].GetProperty("properties").GetProperty("customProperties").GetProperty("inventory").GetString();
+        var inventory = JsonSerializer.Deserialize<Inventory>(raw!) ?? throw failure;
+        Fact Relative(Fact f) => f with { Site = f.Site with { File = Path.GetRelativePath(".", f.Site.File).Replace('\\', '/') } };
+        return inventory with
+        {
+            Types = [.. inventory.Types.Select(t => t with { Evidence = [.. t.Evidence.Select(Relative)] })],
+            Edges = [.. inventory.Edges.Select(e => e with { Evidence = [.. e.Evidence.Select(Relative)] })]
+        };
     }
 
     private static void Print(DiscoveryReport report)

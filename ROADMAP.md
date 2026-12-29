@@ -38,7 +38,7 @@ The [DEV-14 guidance](docs/diagnostics.md#clock-read) uses existing FC012 and FC
 | DEV-14 | High | Actionable diagnostics and remediation | Show rule, category, member, location, operation and evidence. Separate confirmed calls from possible impact. Include a fix and a test. [Clock reads](docs/diagnostics.md#clock-read) implemented for CLI, JSON, SARIF, HTML and VS Code. Cross-project validation pending. |
 | DEV-14B | High | Explain ID generation, random draws, external mutations, mutable global state and unresolved calls. | [Five guidance categories](docs/diagnostics.md#effect-guidance) in the same outputs, with executable fixes and controls. Cross-project validation pending. |
 | DEV-15 | Medium | Analyzer accuracy dashboard | [Offline HTML and JSON](docs/dashboard.md#accuracy) compare analyzer versions per policy and fixture revision. Includes reviewed counts, false positives, missed violations, unresolved findings, elapsed time, peak memory and missing evidence. Standalone or embedded in DEV-12. |
-| DEV-16 | Medium | Legacy project adoption assistant | Guide a team through a first scan, entity review, baseline preview and a PR gate using DEV-06 and DEV-07. Show existing debt separately from new violations. Test that a new external write still blocks and that a preview never updates the baseline. |
+| DEV-16 | Medium | Legacy project adoption assistant | [DEV-16A–E](docs/adoption.md) · Project readiness and first scan, entity review, guarded first baseline, comparison and PR gate guidance in text, JSON and offline HTML. [Packaged regression](tests/product/adoption.py) covers new external writes and read-only previews. |
 
 ### Release targets
 

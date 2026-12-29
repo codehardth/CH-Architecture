@@ -10,7 +10,7 @@ internal sealed class Baseline
 {
     private const string Schema = "ch.architecture.baseline/1";
     private const int MaxBytes = 64 * 1024 * 1024;
-    private sealed record Identity(string Rule, string Severity, string File, string Subject, string? Detail);
+    internal sealed record Identity(string Rule, string Severity, string File, string Subject, string? Detail);
     private sealed record Entry(Identity Key, int Count);
     private sealed record Document(string Schema, string Policy, string? Project, string? Solution, string[] Covered, Entry[] Findings);
     private static readonly JsonSerializerOptions Options = new()
@@ -151,7 +151,15 @@ internal sealed class Baseline
         return (new(comparison.Total.Existing, added.Length, resolved.Length), moved, added);
     }
 
-    public int Finish(Report report, string policy, bool acceptNew, string format)
+    private sealed record Analysis(string[] Covered, ILookup<Identity, Diagnostic> Groups,
+        Identity[] Keys, Occurrences[] Counts, Comparison Comparison)
+    {
+        public Document Snapshot(string policy, Report report) =>
+            new(Schema, policy, report.Project, report.Solution, Covered,
+                [.. Keys.Where(Groups.Contains).Select(k => new Entry(k, Groups[k].Count()))]);
+    }
+
+    private Analysis Analyze(Report report, string policy, bool acceptNew)
     {
         var covered = report.Covered.Order(StringComparer.Ordinal).ToArray();
         if (previous != null)
@@ -171,6 +179,61 @@ internal sealed class Baseline
         var groups = Group(report);
         var after = groups.ToDictionary(g => g.Key, g => g.Count());
         var (keys, counts, comparison) = Compare(before, after, acceptNew || action == "create");
+        return new(covered, groups, keys, counts, comparison);
+    }
+
+    // Initial observations are pending review, not findings added since a known baseline.
+    internal sealed record ReviewRow(Identity Key, int Pending, int Existing, int Added, int Resolved,
+        string? File, int? Line, string? Message, Guidance? Guidance);
+    internal sealed record Preview(string Path, string Mode, int Pending, Difference Total,
+        ReviewRow[] Changes, string? Approval, bool Written);
+
+    internal void RequireSameFindings(string policy, Report observed, Report verified)
+    {
+        byte[] Snapshot(Report report) => Encode(Analyze(report, policy, false).Snapshot(policy, report));
+        if (observed.Exit != verified.Exit || !Snapshot(observed).SequenceEqual(Snapshot(verified)))
+            throw Invalid("Adoption and baseline scans disagree. Review the build configuration.");
+    }
+
+    internal Preview Review(Report report, string policy, string? context, string? approve)
+    {
+        var analysis = Analyze(report, policy, false);
+        var initial = previous == null;
+        var changes = analysis.Keys.Select((key, i) =>
+        {
+            var delta = Engine.Compare(analysis.Counts[i]);
+            var first = analysis.Groups[key].FirstOrDefault();
+            return new ReviewRow(key, initial ? delta.Added : 0, delta.Existing, initial ? 0 : delta.Added,
+                delta.Resolved, first?.File, first?.Line, first?.Message,
+                first == null ? null : Guidance.Enrich(first).Guidance);
+        }).ToArray();
+        CheckPath(path, initial);
+        if (original != null && !original.SequenceEqual(File.ReadAllBytes(path)))
+            throw Invalid("Baseline changed during scan.");
+        string? approval = null;
+        var written = false;
+        if (initial && context != null)
+        {
+            var bytes = Encode(analysis.Snapshot(policy, report));
+            approval = Digest("adopt/1", path, context, Convert.ToHexStringLower(SHA256.HashData(bytes)));
+            if (approve != null)
+            {
+                if (approval != approve) throw Invalid("Stale baseline approval. Review the current preview again.");
+                written = Save(bytes);
+            }
+        }
+        else if (approve != null) throw Invalid("Approval requires a configured project and a new baseline.");
+        if (written)
+            return new(path, "created", 0, new(report.Diagnostics.Length, 0, 0),
+                [.. changes.Select(c => c with { Existing = c.Pending, Pending = 0 })], null, true);
+        return new(path, initial ? "initial" : "compare", initial ? report.Diagnostics.Length : 0,
+            initial ? new(0, 0, 0) : analysis.Comparison.Total, changes, approval, false);
+    }
+
+    public int Finish(Report report, string policy, bool acceptNew, string format)
+    {
+        var analysis = Analyze(report, policy, acceptNew);
+        var (_, groups, keys, counts, comparison) = analysis;
         var changes = keys.Select((key, i) =>
         {
             var delta = Engine.Compare(counts[i]);
@@ -180,10 +243,7 @@ internal sealed class Baseline
         }).ToArray();
         var written = false;
         if (action != "diff" && comparison.MayUpdate)
-        {
-            var entries = keys.Where(after.ContainsKey).Select(k => new Entry(k, after[k])).ToArray();
-            written = Save(new(Schema, policy, report.Project, report.Solution, covered, entries));
-        }
+            written = Save(Encode(analysis.Snapshot(policy, report)));
         var exit = comparison.MayUpdate ? 0 : 1;
         var total = comparison.Total;
         if (format == "json")
@@ -214,10 +274,15 @@ internal sealed class Baseline
         return exit;
     }
 
-    private bool Save(Document document)
+    private static byte[] Encode(Document document)
     {
         byte[] bytes = [.. JsonSerializer.SerializeToUtf8Bytes(document, Options), (byte)'\n'];
         if (bytes.Length > MaxBytes) throw Invalid("Baseline exceeds 64 MiB.");
+        return bytes;
+    }
+
+    private bool Save(byte[] bytes)
+    {
         var temp = Path.Combine(Path.GetDirectoryName(path)!, Path.GetRandomFileName());
         CheckPath(path, original == null);
         var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write);

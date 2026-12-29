@@ -14,6 +14,7 @@
 | เทสต์ผ่านบางวัน เพราะกฎธุรกิจอ่านนาฬิกาเอง | [ตรวจ Core หนึ่งโปรเจกต์](docs/getting-started.th.md#demo) | `FC012` ชี้จุดอ่านเวลา ส่วน callback ที่วิเคราะห์ไม่ได้จะได้ `FC012U` |
 | Core อ้างถึงโปรเจกต์ที่ไม่ได้รับอนุญาต | [เพิ่ม dependencies.allowProjects](docs/getting-started.th.md#dependencies) | `AR004` ระบุ reference ที่ผิดกฎ แม้ยังไม่มีโค้ดเรียกใช้ |
 | ต้องการให้ทุกโปรเจกต์มีทิศทางการอ้างอิงที่ชัดเจน | [ตรวจ Solution](docs/use-cases.md#solution) | `AR004` ระบุเส้นที่ผิดกฎ และ `AR002` แสดงเส้นทางที่วนกลับมา |
+| ต้องเริ่มใช้กับโปรเจกต์เดิม | [สำรวจด้วย adopt](docs/adoption.th.md) | ตรวจครั้งแรก รีวิว Entity และดูหนี้เดิมก่อนอนุมัติ baseline |
 | ระบบเดิมมีปัญหาหลายร้อยจุด | [สร้าง Baseline](docs/baseline.th.md) | เห็นจำนวนปัญหาเดิม ปัญหาเพิ่ม และปัญหาที่แก้แล้ว |
 | อยากบล็อกเฉพาะปัญหาที่ PR เพิ่ม | [เทียบสอง commit ด้วย gate](docs/ci-cd.th.md#pull-request-gate) | เห็นปัญหาใหม่และการเปลี่ยน policy โดยไม่ต้องสร้าง baseline |
 | ต้องเทียบ Analyzer หลายรุ่น | [ดูความแม่นยำของ Analyzer](docs/dashboard.th.md#accuracy) | เทียบคำตอบกับเคสที่ตรวจแล้ว ดูจุดที่พลาด เวลา และหน่วยความจำแยกตาม policy |

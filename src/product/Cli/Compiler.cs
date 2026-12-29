@@ -1,3 +1,4 @@
+using Architecture.Discovery;
 using System.Diagnostics;
 using System.Text.Json;
 
@@ -37,10 +38,22 @@ internal static class Compiler
 {
     public static readonly string[] Required = ["FC012", "FC012U"];
 
+    internal sealed record Assessment(Receipt Receipt, Inventory? Inventory, string Framework);
+
     public static async Task<Receipt> Build(Policy policy, bool baseline)
     {
-        var (project, entities, checkReferences) = (policy.Project, policy.ReviewEntities, policy.AllowedProjects != null);
         await Configuration.RequireReference(policy);
+        return (await Compile(policy, baseline, null, false)).Receipt;
+    }
+
+    // Adoption is observational. Never use its bundled analyzer for check, gate or baseline.
+    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled) =>
+        Compile(policy, true, markers, bundled);
+
+    private static async Task<Assessment> Compile(Policy policy, bool baseline, Marker[]? markers, bool bundled)
+    {
+        var (project, entities) = (policy.Project, policy.ReviewEntities);
+        var checkReferences = policy.AllowedProjects != null || markers != null;
         var temp = Directory.CreateTempSubdirectory("ch-arch-");
         try
         {
@@ -53,11 +66,19 @@ internal static class Compiler
                     "--nologo", "--verbosity", "quiet", "-m:1", "-p:UseSharedCompilation=false",
                     "-p:ChArchProject=" + Path.GetFullPath(project), "-p:ChArchReport=" + report,
                     "-p:ChArchEntities=" + string.Join('|', entities.Select(e => e.Name)),
-                    "-getProperty:ChArchGeneratedPath",
+                    "-getProperty:ChArchGeneratedPath,TargetFramework",
                     checkReferences ? "-getItem:Compile,Analyzer,ProjectReference" : "-getItem:Compile,Analyzer",
                     "-getResultOutputFile:" + evaluated }
             };
             if (baseline) info.ArgumentList.Add("-p:ChArchBaseline=true");
+            if (markers != null)
+            {
+                File.WriteAllText(Path.Combine(temp.FullName, "ch-arch-markers.json"), JsonSerializer.Serialize(markers));
+                info.ArgumentList.Add("-p:CustomAfterMicrosoftCommonTargets=" +
+                    Path.Combine(AppContext.BaseDirectory, "adoption", "Adoption.targets"));
+                info.ArgumentList.Add("-p:ChDiscoveryDir=" + temp.FullName);
+                info.ArgumentList.Add("-p:ChAdoptBundled=" + (bundled ? "true" : "false"));
+            }
             using var child = Process.Start(info) ?? throw new Problem("AR006", "Could not start dotnet build.");
             // Build output may contain arbitrary text and must never enter the JSON channel as is.
             var output = ReadError(child.StandardOutput);
@@ -72,12 +93,15 @@ internal static class Compiler
             if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time analyzer inventory.");
             using var inventory = JsonDocument.Parse(File.ReadAllText(evaluated));
             var items = inventory.RootElement.GetProperty("Items");
-            RequireAnalyzer(items.GetProperty("Analyzer"));
-            return receipt with
+            RequireAnalyzer(items.GetProperty("Analyzer"), bundled);
+            var discovery = markers == null ? null : DiscoveryCommand.ReadInventory(
+                run.GetProperty("results").EnumerateArray(), new Problem("ADOPT001", "Missing discovery evidence."));
+            var framework = inventory.RootElement.GetProperty("Properties").GetProperty("TargetFramework").GetString();
+            return new(receipt with
             {
                 Generators = Generators(run, inventory.RootElement, baseline),
                 References = checkReferences ? References(items) : null
-            };
+            }, discovery, framework ?? "");
         }
         finally { temp.Delete(recursive: true); }
     }
@@ -103,12 +127,19 @@ internal static class Compiler
     }
 
     // A later import or target can override the version seen during project evaluation.
-    private static void RequireAnalyzer(JsonElement analyzers)
+    private static void RequireAnalyzer(JsonElement analyzers, bool bundled)
     {
         var matches = analyzers.EnumerateArray().Where(item =>
             Configuration.Package.Equals(Configuration.Metadata(item, "NuGetPackageId"), StringComparison.OrdinalIgnoreCase) ||
             (Configuration.Package + ".dll").Equals(Path.GetFileName(Configuration.Metadata(item, "Identity")),
                 StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (bundled)
+        {
+            var expected = Path.Combine(AppContext.BaseDirectory, "adoption", Configuration.Package + ".dll");
+            if (matches is not [var local] || Configuration.Metadata(local, "FullPath") != expected)
+                throw new Problem("AR006", "Expected exactly the bundled adoption analyzer.");
+            return;
+        }
         if (matches is not [var analyzer] ||
             !Configuration.Package.Equals(Configuration.Metadata(analyzer, "NuGetPackageId"), StringComparison.OrdinalIgnoreCase))
             throw new Problem("AR006", $"Expected one resolved analyzer from {Configuration.Package} {Configuration.Version}.");
