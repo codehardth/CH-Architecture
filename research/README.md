@@ -98,6 +98,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 |---|---|---|---|
 | [POC-AI01 · Specification integrity](ai/poc-ai01/README.md) | Can a trusted baseline detect weakened policy and removed checks? | Python 3.12 + Node 24 | [Integrity results](ai/poc-ai01/results/evidence.json) |
 | [POC-AI02 · Cross-layer consistency](ai/poc-ai02/README.md) | Do data units, precision and nullability survive across layers? | Python 3.12 + 11.0.101 + Node 24 | [Consistency results](ai/poc-ai02/results/evidence.json) |
+| [POC-AI04 · Architecture drift detection](ai/poc-ai04/README.md) | Which accepted risks expire, disappear or return across revisions? | .NET 10.0.405 + Git + Python 3.12 | [13 Git revisions](ai/poc-ai04/results/outcomes.md) · [Evidence](ai/poc-ai04/results/evidence.json) |
 
 ## Database
 
@@ -131,6 +132,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DISC05 · Wolverine and MassTransit](discovery/poc-disc05/README.md) | Can both adapters recover runtime routes and handlers, and distinguish durable queues from persistent inboxes? | .NET 10.0.405 + Wolverine 7.4.3 + MassTransit 8.5.7 + RabbitMQ 4 + PostgreSQL 17 | [17 deployments](discovery/poc-disc05/results/outcomes.md) · [Observations](discovery/poc-disc05/results/evidence.json) · [Wolverine graph](discovery/poc-disc05/results/graph.json) |
 | [POC-DISC06 · Conventions and exceptions](discovery/poc-disc06/README.md) | Can defaults and scoped approvals resolve HTTP and messaging requirements without relying on file order? | .NET 10.0.405 + YamlDotNet 18.1.2 + Python 3.12 | [20 snapshots](discovery/poc-disc06/results/outcomes.md) · [Decision traces](discovery/poc-disc06/results/evidence.json) |
 | [POC-DISC07 · Cross-source architecture matching](discovery/poc-disc07/README.md) | Can matching preserve missing facts and distinguish same-name roles or unreachable queues? | .NET 10.0.405 + Python 3.12 + YamlDotNet 18.1.2 | [24 comparisons](discovery/poc-disc07/results/outcomes.md) · [Evidence](discovery/poc-disc07/results/evidence.json) |
+| [POC-DISC08 · Architecture snapshot and drift detection](discovery/poc-disc08/README.md) | Can an incomplete inventory avoid reporting a false removal? | .NET 10.0.405 + Python 3.12 | [19 comparisons](discovery/poc-disc08/results/outcomes.md) · [Evidence](discovery/poc-disc08/results/evidence.json) |
 
 ## IAM
 
@@ -143,6 +145,7 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-IAM05 · Resource ownership and authorization](iam/poc-iam05/README.md) | Can two users with the same action grant access each other's orders? | [.NET 10 + Keycloak + RabbitMQ + PostgreSQL](iam/authorization/README.md) | [12 pairs](iam/poc-iam05/results/outcomes.md) · [Evidence](iam/poc-iam05/results/evidence.jsonl) |
 | [POC-IAM06 · Multi-tenant isolation](iam/poc-iam06/README.md) | Do conflicting tenant assertions reach another tenant's rows? | [.NET 10 + Keycloak + RabbitMQ + PostgreSQL](iam/authorization/README.md) | [18 pairs](iam/poc-iam06/results/outcomes.md) · [Evidence](iam/poc-iam06/results/evidence.jsonl) |
 | [POC-IAM07 · Service-to-service authorization](iam/poc-iam07/README.md) | Does a service stay within its audience, scope and allowed operations over RabbitMQ? | [.NET 10 + Keycloak + RabbitMQ + PostgreSQL](iam/authorization/README.md) | [11 pairs](iam/poc-iam07/results/outcomes.md) · [Evidence](iam/poc-iam07/results/evidence.jsonl) |
+| [POC-IAM09 · Privilege escalation and permission drift detection](iam/poc-iam09/README.md) | Can changing a group, scope or mapper expand a reporter's permissions? | .NET 10.0.405 + Keycloak 26.8.4 + Python 3.12 + Java 21 | [21 transitions](iam/poc-iam09/results/outcomes.md) · [Evidence](iam/poc-iam09/results/evidence.json) |
 
 ## SonarQube
 

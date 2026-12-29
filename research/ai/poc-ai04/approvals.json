@@ -1,0 +1,28 @@
+[
+  {
+    "dataset": "shop",
+    "key": {
+      "source": "MSBuild",
+      "subject": "Shop.Core",
+      "relation": "PackageReference",
+      "target": "npgsql@10.0.3"
+    },
+    "from": 2,
+    "through": 4,
+    "owner": "data-team",
+    "reason": "Remove legacy adapter"
+  },
+  {
+    "dataset": "shop",
+    "key": {
+      "source": "Keycloak",
+      "subject": "shop/reporter",
+      "relation": "permission",
+      "target": "order.write"
+    },
+    "from": 2,
+    "through": 3,
+    "owner": "orders",
+    "reason": "Quarter close"
+  }
+]
