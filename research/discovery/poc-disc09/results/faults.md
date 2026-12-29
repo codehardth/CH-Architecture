@@ -15,3 +15,16 @@ Each row makes one change. The effect column runs the changed engine on the 4080
 | Arguments in the wrong order | not caught | 1577 reports differ, 183 with a weaker level, 0 incomplete | not caught | not caught | 1577 reports differ, 183 with a weaker level, 0 incomplete |
 | Misspelled finding code | not caught | 66 reports differ, 3 with a weaker level, 0 incomplete | not caught | not caught | 66 reports differ, 3 with a weaker level, 0 incomplete |
 | Expiry off by one day | not caught | 26 reports differ, 0 with a weaker level, 0 incomplete | not caught | not caught | 26 reports differ, 0 with a weaker level, 0 incomplete |
+
+## How much depends on the Rego style
+
+The policy above is a direct port. Two of its mistakes are caught when the rule is written another way. Each rewritten policy first gave the agreed answer on every case.
+
+| Mistake | `opa check` | With `--strict`, schema and capabilities |
+|---|---|---|
+| Misspelled level, with levels as named constants | caught | caught |
+| Misspelled fact field, with the fact read through `input` | not caught | caught |
+
+## Input without null fields
+
+Some JSON writers leave out a field that is null. With the unchanged policy and those fields removed from the input: 1696 reports differ, 199 with a weaker level, 0 incomplete. OPA gives no error.

@@ -45,6 +45,19 @@ FAULTS = [
      "input.today <= entry.expires", "input.today < entry.expires"),
 ]
 
+# The same rules in another common style. The clean text must still agree on every case before its mistake counts.
+STYLES = [
+    ("Misspelled level, with levels as named constants",
+     [('finding("Block", "ProcessingMismatch")', 'finding(block, "ProcessingMismatch")'),
+      ("package ch.resolution\n", 'package ch.resolution\n\nblock := "Block"\n')],
+     'finding(block, "ProcessingMismatch")', 'finding(blokc, "ProcessingMismatch")'),
+    ("Misspelled fact field, with the fact read through `input`",
+     [("\tfact.inboxRow == false\n", "\tno_row(fact)\n"),
+      ("package ch.resolution\n", "package ch.resolution\n\nno_row(fact) if {\n\tsome seen in input.facts\n"
+       "\tseen == fact\n\tseen.inboxRow == false\n}\n")],
+     "seen.inboxRow == false", "seen.inboxRows == false"),
+]
+
 
 def change(text, old, new):
     if text.count(old) != 1:
@@ -84,6 +97,8 @@ def csharp(index, old, new, expected):
         if built.returncode:
             codes = sorted({part.split(":")[0] for line in built.stdout.splitlines()
                             for part in line.split("error ")[1:]})
+            if not codes or not all(code.startswith(("CS", "FC")) for code in codes):
+                raise SystemExit(f"The build failed for another reason: {codes}\n{built.stdout[-2000:]}")
             return "caught by " + ("CH.Purity" if codes[0].startswith("FC") else "compiler") + f" ({', '.join(codes)})", "—"
         copy = work / "run"
         shutil.copytree(BUILD, copy)
@@ -98,21 +113,37 @@ def csharp(index, old, new, expected):
         shutil.rmtree(work)
 
 
-def rego(old, new, corpus, expected):
+def rego(old, new, corpus, expected, text=None, requests_file="requests.json"):
     with tempfile.TemporaryDirectory() as folder:
         source = pathlib.Path(folder) / "resolution.rego"
-        source.write_text(change((HERE / "resolution.rego").read_text(), old, new))
+        source.write_text(change(text or (HERE / "resolution.rego").read_text(), old, new))
         plain = run(OPA, "check", str(source)).returncode
         strict = run(OPA, "check", "--strict", "--schema", str(corpus / "input.schema.json"),
                      "--capabilities", str(corpus / "capabilities.json"), str(source)).returncode
         found = ("caught" if plain else "not caught", "caught" if strict else "not caught")
         if plain:
             return *found, "—"
-        with open(corpus / "requests.json") as requests:
+        with open(corpus / requests_file) as requests:
             ran = run(OPA, "eval", "--format", "json", "--stdin-input", "--data", str(source), QUERY, stdin=requests)
         if ran.returncode:
             return *found, "evaluation fails"
         return *found, effect(expected, json.loads(ran.stdout)["result"][0]["expressions"][0]["value"])
+
+
+def without_nulls(value):
+    if isinstance(value, dict):
+        return {k: without_nulls(v) for k, v in value.items() if v is not None}
+    return [without_nulls(v) for v in value] if isinstance(value, list) else value
+
+
+def style(item, corpus, expected):
+    name, rewrite, old, new = item
+    text = (HERE / "resolution.rego").read_text()
+    for before, after in rewrite:
+        text = change(text, before, after)
+    if rego(old, old, corpus, expected, text) != ("not caught", "not caught", "no difference"):
+        raise SystemExit(f"The rewritten policy must agree first: {name}")
+    return name, rego(old, new, corpus, expected, text)
 
 
 def main():
@@ -137,6 +168,10 @@ def main():
 
         with ThreadPoolExecutor(3) as pool:
             rows = list(pool.map(study, enumerate(FAULTS)))
+            styles = list(pool.map(lambda item: style(item, corpus, expected), STYLES))
+        requests = json.loads((corpus / "requests.json").read_text())
+        (corpus / "short.json").write_text(json.dumps(without_nulls(requests)))
+        nulls = rego("package ch.resolution", "package ch.resolution", corpus, expected, requests_file="short.json")[2]
     lines = [
         "# POC-DISC09 · The same mistake in both engines", "",
         "[Experiment](../README.md) · [Agreement](agreement.md) · [Script](../faults.py)", "",
@@ -150,6 +185,14 @@ def main():
         if name == "Policy reads the clock":
             result = "depends on the day it runs"
         lines.append(f"| {name} | {build} | {shipped} | {plain} | {strict} | {result} |")
+    lines += ["", "## How much depends on the Rego style", "",
+              "The policy above is a direct port. Two of its mistakes are caught when the rule is written another way. "
+              "Each rewritten policy first gave the agreed answer on every case.", "",
+              "| Mistake | `opa check` | With `--strict`, schema and capabilities |", "|---|---|---|"]
+    lines += [f"| {name} | {plain} | {strict} |" for name, (plain, strict, _) in styles]
+    lines += ["", "## Input without null fields", "",
+              "Some JSON writers leave out a field that is null. With the unchanged policy and those fields removed from the input: "
+              + nulls + ". OPA gives no error."]
     report = "\n".join(lines) + "\n"
     path = HERE / "results/faults.md"
     if "--write" in sys.argv[1:]:

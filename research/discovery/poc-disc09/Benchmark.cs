@@ -32,6 +32,9 @@ public static class Benchmark
             for (var i = 0; ; i++)
                 try { (await http.GetAsync("health")).EnsureSuccessStatusCode(); break; }
                 catch (HttpRequestException) when (i < 100) { await Task.Delay(50); }
+            // Another server on the port would answer the health check while ours fails to start.
+            await Task.Delay(300);
+            if (server.HasExited) throw new InvalidOperationException("OPA did not start. Port 48181 may be in use");
             Console.WriteLine("| Facts | C# engine | C# with JSON in and out | OPA evaluation | OPA over HTTP |");
             Console.WriteLine("|---:|---:|---:|---:|---:|");
             foreach (var item in new[] { Corpus.Recorded().ElementAt(2), Corpus.Large(100), Corpus.Large(1000) })
