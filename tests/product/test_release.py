@@ -11,6 +11,7 @@ import release
 import discovery
 import adoption
 import agent
+import mutation
 
 
 class ReleaseTests(unittest.TestCase):
@@ -32,6 +33,9 @@ class ReleaseTests(unittest.TestCase):
 
     def test_installed_discovery(self):
         discovery.exercise(self.feed.parent, self.feed)
+
+    def test_installed_mutation(self):
+        mutation.exercise(self.feed.parent, self.feed)
 
     def test_version_contract(self):
         prefix = release.PREFIX

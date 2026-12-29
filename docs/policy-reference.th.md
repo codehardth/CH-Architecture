@@ -29,7 +29,7 @@ purity:
   entities: [Shop.Domain.Order]
 ```
 
-หากไม่ใส่ `purity` จะใช้ Strict ซึ่งบล็อกการแก้สถานะที่ผิดกฎ หากใส่ `profile: strict` ภายใน `purity` ห้ามใส่ `entities` ส่วน Pragmatic ต้องระบุชื่อเต็มของคลาสที่มีอยู่จริงอย่างน้อยหนึ่งชื่อ ตรงตัวพิมพ์และไม่มี wildcard เฉพาะการแก้สถานะโดยตรงที่เข้าเกณฑ์จะเปลี่ยนเป็น `FC012M` การอ่านนาฬิกายังเป็น `FC012` และชื่อที่ไม่ตรงกับคลาสที่รองรับจะได้ `SPEC007` ดู [ตัวอย่างขอบเขตการแก้ state](../research/fcis/poc-14b/README.md#policy-decision)
+หากไม่ใส่ `purity` จะใช้ Strict ซึ่งบล็อกการแก้สถานะที่ผิดกฎ หากใส่ `profile: strict` ภายใน `purity` ห้ามใส่ `entities` ส่วน Pragmatic ต้องระบุชื่อเต็มของคลาสที่มีอยู่จริงอย่างน้อยหนึ่งชื่อ ตรงตัวพิมพ์และไม่มี wildcard เฉพาะ[การแก้สถานะโดยตรงที่เข้าเกณฑ์](diagnostics.th.md#writes)จะเปลี่ยนเป็น `FC012M` รวมถึงค่าที่สืบทอดจาก base class ในโปรเจกต์เดียวกัน การอ่านนาฬิกายังเป็น `FC012` และชื่อที่ไม่ตรงกับคลาสที่รองรับจะได้ `SPEC007` ดู [ตัวอย่างขอบเขตการแก้ state](../research/fcis/poc-14b/README.md#policy-decision)
 
 `unresolved: block` ยกระดับผลรวมที่ต้องรีวิวเป็น block รวมถึง `FC012M` และ generator ที่ยังไม่ได้รับการยอมรับ [acceptedGenerators](diagnostics.th.md#generated-code) ใช้ชื่อ assembly ตรงตัวหลังตรวจโค้ดที่สร้างแล้ว
 

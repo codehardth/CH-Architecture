@@ -27,7 +27,7 @@ internal sealed record PolicyImpact(PolicyImpact.Verdict Current, PolicyImpact.V
         var still = mode == Unresolved.Block ? " The unresolved: block setting still blocks it." : "";
         return new(Summary(current, mode), Summary(proposed, mode),
             [.. changes.Select(p => new Change(p.Second.SelfType!, Describe(p.First), Describe(p.Second),
-                $"The method changes a field or automatic property that {p.Second.SelfType} declares itself.{still}"))],
+                $"The method changes a field or automatic property of its own {p.Second.SelfType} instance.{still}"))],
             [.. after.SelectMany(g => g.Skip(before[g.Key].Count())).Select(Describe)],
             [.. removed.Select(Describe)],
             pairs.Length - changes.Length,
@@ -53,5 +53,5 @@ internal sealed record PolicyImpact(PolicyImpact.Verdict Current, PolicyImpact.V
     private static bool Inside(Diagnostic d, string type) =>
         d.Anchor?.Subject is ['M' or 'P' or 'F' or 'E', ':', .. var member] && member.StartsWith(type + ".", StringComparison.Ordinal);
 
-    private static string Category(Diagnostic d) => Guidance.Enrich(d).Guidance?.Category ?? d.Message.Split(": ", 2)[0];
+    private static string Category(Diagnostic d) => d.Site?.Category ?? d.Message.Split(": ", 2)[0];
 }
