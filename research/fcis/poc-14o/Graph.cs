@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Text;
 using Phase3;
 
-record Call(string Caller, string Target, Site Site);
+record Call(string Caller, string Target, Site Site, bool Traversable);
 record Coverage(string Name, string Layer, bool Evaluated, string Restore, string[] Codes, bool Build, int Files,
     int Errors, int Unbound, string[] References, string[] TypeUse, string[] Called, Call[] CrossCalls, Call[] Effects,
     string[] SourceHashes);
@@ -128,7 +128,10 @@ internal sealed partial class Graph(Manifest input, bool traceEntries)
                 if (effect == null && (target == null || !names.Contains(target.ContainingAssembly.Name))) return;
                 var enclosing = model.GetEnclosingSymbol(node.SpanStart);
                 var caller = enclosing is IMethodSymbol m ? Id(m) : project.Name + "/initializer";
-                var step = new Call(caller, effect ?? Id(target!), At(effect ?? target!.ToDisplayString(), node));
+                // Preserve the same dispatch boundary for downstream projections and local paths.
+                var traversable = target is not ({ IsAbstract:true } or { IsVirtual:true } or { IsOverride:true }) &&
+                    enclosing is IMethodSymbol { MethodKind: not (MethodKind.AnonymousFunction or MethodKind.LocalFunction) };
+                var step = new Call(caller, effect ?? Id(target!), At(effect ?? target!.ToDisplayString(), node), traversable);
                 if (effect != null) effects.Add(step);
                 if (target != null && target.ContainingAssembly.Name != project.Name && effect == null)
                 {
@@ -136,8 +139,7 @@ internal sealed partial class Graph(Manifest input, bool traceEntries)
                     remote.Add(step);
                     cross.Add(step);
                 }
-                if (target is { IsAbstract:true } or { IsVirtual:true } or { IsOverride:true } ||
-                    enclosing is not IMethodSymbol { MethodKind: not (MethodKind.AnonymousFunction or MethodKind.LocalFunction) }) return;
+                if (!step.Traversable) return;
                 if (!outgoing.TryGetValue(caller, out var edges)) outgoing.Add(caller, edges = []);
                 edges.Add(step);
             }

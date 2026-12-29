@@ -1,0 +1,112 @@
+[
+  {
+    "start": {
+      "kind": "Repository",
+      "scope": "Billing",
+      "name": "LineStore"
+    },
+    "pattern": [
+      "Persists",
+      "<Owns"
+    ],
+    "maxDepth": 8
+  },
+  {
+    "start": {
+      "kind": "Repository",
+      "scope": "Billing",
+      "name": "InvoiceStore"
+    },
+    "pattern": [
+      "Persists",
+      "<Owns"
+    ],
+    "maxDepth": 8
+  },
+  {
+    "start": {
+      "kind": "AggregateRoot",
+      "scope": "Billing",
+      "name": "Invoice"
+    },
+    "pattern": [
+      "Owns"
+    ],
+    "maxDepth": 8
+  },
+  {
+    "start": {
+      "kind": "Method",
+      "scope": "Billing",
+      "name": "Issue"
+    },
+    "pattern": [
+      "Raises",
+      "<Handles",
+      "Calls+",
+      "HasEffect"
+    ],
+    "maxDepth": 8
+  },
+  {
+    "start": {
+      "kind": "Method",
+      "scope": "Billing",
+      "name": "Issue"
+    },
+    "pattern": [
+      "Raises",
+      "<Handles",
+      "Calls+",
+      "HasEffect"
+    ],
+    "maxDepth": 3
+  },
+  {
+    "start": {
+      "kind": "Method",
+      "scope": "Payments",
+      "name": "Charge"
+    },
+    "pattern": [
+      "Calls+"
+    ],
+    "maxDepth": 8
+  },
+  {
+    "start": {
+      "kind": "Handler",
+      "scope": "Billing",
+      "name": "PostCharge"
+    },
+    "pattern": [
+      "Calls+",
+      "Calls",
+      "HasEffect"
+    ],
+    "maxDepth": 8
+  },
+  {
+    "start": {
+      "kind": "Effect",
+      "scope": "14o",
+      "name": "io"
+    },
+    "pattern": [
+      "<HasEffect",
+      "<Calls+"
+    ],
+    "maxDepth": 8
+  },
+  {
+    "start": {
+      "kind": "Entity",
+      "scope": "Billing",
+      "name": "Line"
+    },
+    "pattern": [
+      "Owns"
+    ],
+    "maxDepth": 8
+  }
+]

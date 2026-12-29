@@ -56,7 +56,7 @@ These versions describe planned scope. A completed development item can be avail
 <a id="research"></a>
 ## R&D
 
-[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Cross-layer FCIS](#cross-layer-fcis-validation) · [DDD](#domain-driven-design-track) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
+[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Cross-layer FCIS](#cross-layer-fcis-validation) · [DDD](#domain-driven-design-track) · [Graph](#architecture-graph-track) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
 
 ### Research sequence
 
@@ -259,6 +259,21 @@ flowchart TD
 For each experiment, pair a known violation with an allowed control. Record the expected decision, observed result, coverage and evidence for a reviewer. Reuse the [benchmark criteria](#benchmark-and-acceptance-criteria) for regression and cost. Require a packaged consumer test before moving a rule into the product.
 
 [Phase 4](research/fcis/poc-14g/README.md) replays Billing commands twice with the same IDs and time on two hosts. It checks repository calls and committed SQLite rows separately, including an interrupted save and a prior-period draft. The fixture rejects editing the carried draft. [Domain-owner confirmation](research/ddd/poc-ddd13/README.md) of that assumption is pending. The [14O comparison](research/fcis/poc-14o/README.md#phase-4-comparison) measures solution coverage separately.
+
+### Architecture graph track
+
+Use one in-memory model for call, ownership and persistence evidence. Reuse the scoped identity and provenance conventions from [DISC01](research/discovery/poc-disc01/README.md). A graph path can support a review. Runtime delivery, transaction commits and business ownership need independent evidence.
+
+| Experiment | Priority | Acceptance criteria and evidence |
+|---|---|---|
+| [POC-GRAPH01 · Unified Architecture Graph Model](research/graph/poc-graph01/README.md) · Fixture verified | Critical | Import 14O and DDD06D evidence into typed nodes and directed edges. Preserve distinct origins, role uncertainty and scoped names. Reject invalid endpoints. |
+| [POC-GRAPH02 · Graph Traversal & Pattern Matching](research/graph/poc-graph02/README.md) · Fixture verified | Critical | Match forward, reverse and repeated relations. Return deterministic shortest witnesses with source locations. Distinguish confirmed or observed paths from review candidates. Terminate on cycles and expose depth limits. |
+| [POC-GRAPH03 · Graph Serialization & Snapshot](research/graph/poc-graph03/README.md) · Fixture verified | High | Save and reload a versioned canonical graph. Check integrity and repeatability under input permutation. Reject incompatible datasets, revisions and malformed snapshots. Preserve incomplete coverage. |
+| POC-GRAPH04 · Incremental Graph Analysis · Planned | High | Invalidate affected facts after edits, renames, removals, reference changes and generated inputs. Compare against a clean rebuild at each revision, including deletion of stale witnesses. Fall back to a full rebuild when dependencies are unknown. |
+| POC-GRAPH05 · Graph Diff & Architecture Evolution · Planned | High | Compare base and head snapshots within the same dataset. Explain added and removed dependencies, ownership changes, new effect paths and transaction scope changes. Separate location-only drift and missing coverage from confirmed changes. Coordinate with DISC08 for provider drift. |
+| POC-GRAPH06 · Performance & Memory Benchmark · Planned | High | Freeze runner, input revisions and budgets. Measure repeated cold builds, warm queries, reload and incremental updates with elapsed time, peak memory, graph size and result parity. Include a dense cyclic fixture and the private 14O sample. Report incomplete runs separately. |
+
+[GRAPH01–03 controls](research/graph/poc-graph01/results/evidence.json) establish the foundation for DDD10–12 and DDD14–15. GRAPH04 and GRAPH05 build on the snapshot contract. Start the GRAPH06 baseline before evaluating optimizations. Keep private graph snapshots local and publish only aggregate measurements.
 
 ### Framework implementation
 

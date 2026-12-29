@@ -6,6 +6,7 @@
 |---|---|
 | [FCIS](#fcis) | ความบริสุทธิ์ของ Core, dependency, สัญญา API และการตรวจหลายกฎร่วมกัน |
 | [Domain-driven design](#domain-driven-design) | ค้นหา Bounded Context, Entity และ Aggregate Root พร้อมหลักฐานให้ตรวจสอบ |
+| [Architecture graph](#architecture-graph) | รวมหลักฐานจากโค้ดและโมเดลโดเมน ค้นเส้นทาง และเก็บ snapshot ที่ตรวจสอบย้อนหลังได้ |
 | [Core](#core) | การพัฒนา framework, policy engine, plugin, CLI และการใช้เครื่องมือตรวจตัวเอง |
 | [AI](#ai) | การแก้กฎสถาปัตยกรรมและความสอดคล้องของข้อมูลข้ามชั้น |
 | [Database](#database) | ขอบเขตการเข้าถึงฐานข้อมูล |
@@ -85,6 +86,14 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DDD08 · Entity lifecycle](ddd/poc-ddd08/README.md) | Does identity survive reload and rollback? | Same Billing run as 14G | [13 steps](fcis/poc-14g/results/evidence.json) |
 | [POC-DDD09 · Value objects](ddd/poc-ddd09/README.md) | Where can construction and immutability fail? | Same run + Vogen 8.0.5 | [ID and collection controls](ddd/poc-ddd09/Values.cs) |
 | [POC-DDD13 · Domain invariants](ddd/poc-ddd13/README.md) | Can another writer bypass an amount guard? | Same Billing run as 14G | [Three routes](fcis/poc-14g/results/evidence.json) |
+
+## Architecture graph
+
+| Experiment | Question | Environment | Evidence |
+|---|---|---|---|
+| [POC-GRAPH01 · Unified model](graph/poc-graph01/README.md) | Can 14O and DDD06D observations coexist without losing scope or provenance? | 10.0.1xx + Python 3.12 | [Producer replay](graph/poc-graph01/results/evidence.json) |
+| [POC-GRAPH02 · Graph traversal](graph/poc-graph02/README.md) | Which paths match a directed pattern, and which still need review? | Same graph run | [Nine patterns](graph/poc-graph01/fixtures/queries.json) |
+| [POC-GRAPH03 · Snapshots](graph/poc-graph03/README.md) | Does the graph survive reordering, serialization and reload? | Same graph run | [Round-trip and rejection checks](graph/poc-graph01/verify.py) |
 
 ## Core
 
