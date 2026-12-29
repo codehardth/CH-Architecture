@@ -238,3 +238,33 @@ public class Shipped : Domain.Dated
 {
     [Pure] public Shipped() { } // Violation clock-read@dated-in-domain base:Dated
 }
+public class Ledger { public int Day; private Ledger() { Day = DateTime.UtcNow.Day; } public Ledger(int day = 1) { Day = day; } }
+public class Journal : Ledger
+{
+    [Pure] public Journal() { } // Verified
+}
+public partial class Split : Random
+{
+    [Pure] public partial Split(); // Violation FC012U restricted-operation@split-body
+    public partial Split() { } // @split-body
+}
+public class Level0 { public int Value; public Level0() { Value = 1; } }
+public class Level1 : Level0 { public Level1() { } }
+public class Level2 : Level1 { public Level2() { } }
+public class Level3 : Level2 { public Level3() { } }
+public class Level4 : Level3 { public Level4() { } }
+public class Level5 : Level4 { public Level5() { } }
+public class Level6 : Level5 { public Level6() { } }
+public class Level7 : Level6 { public Level7() { } }
+public class Level8 : Level7 { public Level8() { } }
+public class Level9 : Level8 { public Level9() { } }
+public class Level10 : Level9 { public Level10() { } }
+public class Level11 : Level10 { public Level11() { } }
+public class Level12 : Level11 { public Level12() { } }
+public class Level13 : Level12 { public Level13() { } }
+public class Level14 : Level13 { public Level14() { } }
+public class Level15 : Level14 { public Level15() { } }
+public class Level16 : Level15
+{
+    [Pure] public Level16() { } // Verified
+}

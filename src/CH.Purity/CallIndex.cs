@@ -170,14 +170,12 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                     findings.Add(new Finding(owner,"FC012U","Missing operation body", At(node.GetLocation()),false));
                     continue;
                 }
-                if (node is ConstructorDeclarationSyntax { Identifier: var name } && model.GetDeclaredSymbol(node) is IMethodSymbol ctor)
-                    ImplicitBase(owner, ctor, name.GetLocation(), direct);
                 if (body != null) Walk(owner,body,body,direct);
             }
         }
     }
 
-    // Synthesized constructors have no operation body.
+    // Explicit constructors have operation bodies. Synthesized ones need a base edge.
     void BaseConstructor(CSharpCompilation compilation, TypeDeclarationSyntax declaration, IMethodSymbol ctor,
         INamedTypeSymbol parent, string key, List<(SyntaxNode Node, string Owner)> spans)
     {
@@ -190,9 +188,9 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
                 return;
             }
         }
-        if (!ImplicitCalls.ImplicitBase(ctor, out var target)) return;
         var site = At(declaration.Identifier.GetLocation());
-        if (target != null && (PureApi.IsFailure(target) || PureApi.IsEmptyBase(target, compilation))) return; // class DomainError : Exception
+        var target = ImplicitCalls.SynthesizedBase(ctor, compilation);
+        if (target != null && PureApi.IsSafeBase(target, compilation)) return; // class DomainError : Exception
         if (target == null || !sources.Contains(parent.ContainingAssembly.Identity.Name))
         {
             findings.Add(new Finding(key, "FC012U", "Unresolved base constructor: " + parent, site, false));
@@ -202,31 +200,12 @@ public sealed class CallIndex(string[] sources, string[] opaque, string root)
         triggers.Add(new Link(key, Init(parent, true), "type-init", site));
     }
 
-    // An explicit constructor without : base(). CoreAnalyzer judges a base outside the sources at the same place.
-    void ImplicitBase(string owner, IMethodSymbol ctor, Location location, Dictionary<(string,int,int), List<Finding>> direct)
-    {
-        if (!ImplicitCalls.ImplicitBase(ctor, out var target)) return;
-        var parent = ctor.ContainingType.BaseType!;
-        if (!sources.Contains(parent.ContainingAssembly.Identity.Name)) return;
-        var site = At(location);
-        if (target == null)
-        {
-            findings.Add(new Finding(owner, "FC012U", "Unresolved base constructor: " + parent, site, false));
-            return;
-        }
-        calls.Add(new Link(owner, Key(target), "base", site));
-        triggers.Add(new Link(owner, Init(parent, true), "type-init", site));
-        foreach (var finding in direct.GetValueOrDefault((owner, location.SourceSpan.Start, location.SourceSpan.Length)) ?? [])
-            if (finding.Id == "FC012U" && finding.Detail.StartsWith($"Outside analyzed source: {target.ToDisplayString()}.", StringComparison.Ordinal))
-                resolved.Add(finding);
-    }
-
     void Walk(string owner, IOperation op, IOperation body,
         Dictionary<(string,int,int), List<Finding>> direct)
     {
         if (op != body && op is ILocalFunctionOperation) return;
         var loc = At(op.Syntax.GetLocation());
-        var span = op.Syntax.Span;
+        var span = ImplicitCalls.At(op).SourceSpan;
         var baseline = direct.GetValueOrDefault((owner,span.Start,span.Length)) ?? [];
         void Unknown(string reason) => findings.Add(new Finding(owner,"FC012U",reason,loc,false));
         void Follow(IMethodSymbol? target, string kind)

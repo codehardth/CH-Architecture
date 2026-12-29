@@ -19,8 +19,8 @@ public partial class Parts : Random { }
 public partial class Parts { public Parts() { } } // FC012 System.Random.Random()
 public partial class PartialConstructor : Random
 {
-    public partial PartialConstructor(); // FC012 System.Random.Random()
-    public partial PartialConstructor() { }
+    public partial PartialConstructor();
+    public partial PartialConstructor() { } // FC012 System.Random.Random()
     public partial PartialConstructor(int seed);
     public partial PartialConstructor(int seed) : base(seed) { } // FC012 System.Random.Random(int)
 }
@@ -35,8 +35,13 @@ public class NamedMarker : Attribute { public NamedMarker() : base() { } }
 public class Raised : EventArgs { public Raised() { } }
 public class Rejected : Exception { public Rejected() { } }
 public class Items : List<int> { }
+public class WrittenItems : List<int> { public WrittenItems() { } }
+public class NamedItems : List<int> { public NamedItems() : base() { } }
+public partial class Later : IComparable { public int CompareTo(object? other) => 0; }
+public partial class Later : Random { } // FC012 System.Random.Random()
+public class Outer<T> { public class Inner : TimeProvider { public Inner() => _ = 1; } } // FC012 System.TimeProvider.TimeProvider()
 public class Plain { public Plain() { } }
-public record Quote(int Price);
+public record Quote(int Price) { protected Quote() : this(1) { } }
 public sealed record Discounted(int Price) : Quote(Price);
 public struct Point { public Point() { } }
 public static class Holder { }

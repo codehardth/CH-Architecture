@@ -37,29 +37,35 @@ public static class ImplicitCalls
     };
 
     /// <summary>
-    /// True when a constructor calls its base class and the source does not say so. The compiler gives this call no
-    /// operation, not even in the body of an explicit constructor. Target is null if several overloads could match.
+    /// The call to a base constructor that the compiler adds to a declared constructor. It carries the span of the whole
+    /// declaration and no operation action receives it, so its findings sit on the constructor name instead.
     /// </summary>
-    public static bool ImplicitBase(IMethodSymbol ctor, out IMethodSymbol? target)
+    public static bool IsBase(IOperation op) => op is IInvocationOperation { IsImplicit: true,
+        TargetMethod.MethodKind: MethodKind.Constructor, Syntax: ConstructorDeclarationSyntax };
+
+    /// <summary>Where a finding about this operation is reported.</summary>
+    public static Location At(IOperation op) =>
+        IsBase(op) ? ((ConstructorDeclarationSyntax)op.Syntax).Identifier.GetLocation() : op.Syntax.GetLocation();
+
+    /// <summary>
+    /// The base constructor behind a constructor without a body. The compiler offers no operation for it, so this follows
+    /// the overload rules. Null means that several could match.
+    /// </summary>
+    public static IMethodSymbol? SynthesizedBase(IMethodSymbol ctor, Compilation compilation)
     {
-        target = null;
         var type = ctor.ContainingType;
-        if (ctor is not { MethodKind: MethodKind.Constructor, IsExtern: false } || type is not { TypeKind: TypeKind.Class,
-            BaseType: { SpecialType: not SpecialType.System_Object, TypeKind: not TypeKind.Error } parent }) return false;
-        // A synthesized copy constructor calls the copy constructor of its base.
-        var copy = type.IsRecord && ctor.IsImplicitlyDeclared && ctor.Parameters.Length == 1 &&
-            SymbolEqualityComparer.Default.Equals(ctor.Parameters[0].Type, type);
-        foreach (var part in new[] { ctor, ctor.PartialImplementationPart, ctor.PartialDefinitionPart }.OfType<IMethodSymbol>())
-            foreach (var syntax in part.IsImplicitlyDeclared ? [] : part.DeclaringSyntaxReferences.Select(r => r.GetSyntax()))
-                if (syntax is ConstructorDeclarationSyntax { Initializer: not null } or
-                    TypeDeclarationSyntax { BaseList.Types: [PrimaryConstructorBaseTypeSyntax, ..] }) return false;
-        var candidates = parent.InstanceConstructors.Where(c => copy
+        var parent = type.BaseType!;
+        var candidates = parent.InstanceConstructors.Where(c => IsCopy(ctor)
             ? c.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(c.Parameters[0].Type, parent)
-            : c.Parameters.All(p => p.IsOptional || p.IsParams)).ToArray();
-        // An overload without parameters wins over one that needs default values.
-        target = candidates.FirstOrDefault(c => c.Parameters.IsEmpty) ?? (candidates.Length == 1 ? candidates[0] : null);
-        return true;
+            : c.Parameters.All(p => p.IsOptional || p.IsParams) && compilation.IsSymbolAccessibleWithin(c, type)).ToArray();
+        if (candidates.Length == 1) return candidates[0];
+        // An overload without parameters wins over default values, unless a priority says otherwise.
+        return candidates.Any(c => c.GetAttributes().Any(a => a.AttributeClass?.Name == "OverloadResolutionPriorityAttribute")) ? null
+            : candidates.FirstOrDefault(c => c.Parameters.IsEmpty);
     }
+
+    public static bool IsCopy(IMethodSymbol ctor) => ctor is { IsImplicitlyDeclared: true, ContainingType.IsRecord: true, Parameters: [var other] } &&
+        SymbolEqualityComparer.Default.Equals(other.Type, ctor.ContainingType);
 
     static IEnumerable<(IMethodSymbol, string)> Deconstruct(DeconstructionInfo info)
     {

@@ -4982,6 +4982,82 @@
    ],
    "open": [],
    "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Journal.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 244,
+    "column": 6
+   },
+   "verdict": "Verified",
+   "effects": [],
+   "open": [],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Split.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 248,
+    "column": 6
+   },
+   "verdict": "Violation",
+   "effects": [
+    {
+     "category": "restricted-operation",
+     "operation": "System.Random.Random()",
+     "policy": "FC012",
+     "path": [
+      {
+       "kind": "contract",
+       "member": "System.Diagnostics.Contracts.PureAttribute",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 248,
+        "column": 6
+       }
+      },
+      {
+       "kind": "effect",
+       "member": "restricted-operation",
+       "site": {
+        "file": "fixtures/Core/Hidden.cs",
+        "line": 249,
+        "column": 20
+       }
+      }
+     ]
+    }
+   ],
+   "open": [
+    {
+     "id": "FC012U",
+     "detail": "Missing operation body",
+     "site": {
+      "file": "fixtures/Core/Hidden.cs",
+      "line": 248,
+      "column": 5
+     },
+     "path": []
+    }
+   ],
+   "setAside": []
+  },
+  {
+   "member": "Core::M:Core.Level16.#ctor",
+   "marker": "System.Diagnostics.Contracts.PureAttribute",
+   "declared": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 269,
+    "column": 6
+   },
+   "verdict": "Verified",
+   "effects": [],
+   "open": [],
+   "setAside": []
   }
  ],
  "ignored": [],
@@ -5963,6 +6039,26 @@
     "file": "fixtures/Core/Hidden.cs",
     "line": 239,
     "column": 19
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.DateTime.UtcNow. Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 241,
+    "column": 64
+   },
+   "suppressed": false
+  },
+  {
+   "id": "FC012",
+   "detail": "Restricted API: System.Random.Random(). Pass values to Core and perform effects in Shell",
+   "site": {
+    "file": "fixtures/Core/Hidden.cs",
+    "line": 249,
+    "column": 20
    },
    "suppressed": false
   },
