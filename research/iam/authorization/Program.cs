@@ -8,6 +8,7 @@ if (args is not (["--check"] or ["--live"] or ["--write"] or ["--live", "--examp
 var plan = Plan.All();
 if (plan.Length != 41 || plan.Select(x => (x.Study, x.Trial.Name, x.Guard)).Distinct().Count() != 41)
     throw new InvalidDataException("Wrong case matrix");
+await Controls.Offline();
 var records = new List<Observation>();
 var write = args[0] == "--write";
 if (args[0] == "--check")
@@ -31,6 +32,7 @@ else
     try
     {
         pg.SearchPath = schema;
+        pg.ApplicationName = schema;
         await using var db = NpgsqlDataSource.Create(pg.ConnectionString);
         var store = new Store(db);
         await store.Seed(input);
@@ -61,6 +63,7 @@ else
             if (row.Reply != new Reply(401, "Unbound") || row.Changed.Length != 0)
                 throw new InvalidDataException("Unexpected ticket reuse");
         }
+        await Controls.Races(db, store, host, input);
         if (args.Length == 2) await Examples.Verify(store, host, input);
         await using var pending = db.CreateCommand("select count(*) from tickets");
         if ((long)(await pending.ExecuteScalarAsync())! != 0) throw new InvalidDataException("Unused ticket");

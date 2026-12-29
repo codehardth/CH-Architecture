@@ -28,11 +28,13 @@ public sealed record Input(string Issuer, JsonElement Jwks, Dictionary<string, s
         };
     }
 
-    public static Caller Extract(ClaimsIdentity principal)
+    // A repeated claim, such as a user attribute with two tenants, names no single value. It counts as
+    // absent, so the caller is refused instead of failing the request.
+    public static Caller? Extract(ClaimsIdentity principal)
     {
-        string? One(string key) => principal.FindAll(key).SingleOrDefault()?.Value;
-        return new(One("sub") ?? throw new InvalidDataException("No subject"),
-            One("azp") ?? throw new InvalidDataException("No client"), One("tenant"),
+        string? One(string key) => principal.FindAll(key).ToArray() is [var only] ? only.Value : null;
+        if (One("sub") is not { } subject || One("azp") is not { } client) return null;
+        return new(subject, client, One("tenant"),
             principal.HasClaim("permission", "order.read"), principal.HasClaim("permission", "order.write"),
             One("scope")?.Split(' ').Contains("dispatch") == true);
     }
@@ -45,7 +47,7 @@ public sealed record Input(string Issuer, JsonElement Jwks, Dictionary<string, s
         if (name == "other-api" && result.Exception is SecurityTokenInvalidAudienceException) return null;
         if (!result.IsValid || name == "other-api") throw new InvalidDataException("Unexpected token result");
         var caller = Extract(result.ClaimsIdentity);
-        if (caller.Client != (Users.Contains(name) ? "portal" : name))
+        if (caller?.Client != (Users.Contains(name) ? "portal" : name))
             throw new InvalidDataException("Wrong authorized party");
         return caller;
     }

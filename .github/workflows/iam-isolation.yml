@@ -5,6 +5,7 @@ on:
       - 'research/iam/authorization/**'
       - 'research/iam/poc-iam0[5-7]/**'
       - 'research/iam/poc-iam03/live.py'
+      - 'research/iam/poc-iam03/ForgedTokens.cs'
       - 'research/iam/poc-iam01/verify_keycloak.py'
       - 'research/discovery/poc-disc03/fixtures/realm.json'
       - 'src/product/Cli/Document.cs'
