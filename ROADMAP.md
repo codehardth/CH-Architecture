@@ -176,8 +176,10 @@ Start with 14R. Use [14K and 14L](#cross-layer-fcis-validation) to trace helpers
 | Evidence | With a resolved `[Pure]` declaration | Without a declaration |
 |---|---|---|
 | All analyzed paths satisfy the contract and coverage is complete | Verified | Inferred pure |
-| A forbidden operation or external write is confirmed | Contract violation · retain `FC012` | Retain `FC012` |
+| A reachable path performs a forbidden operation or writes to external state | Contract violation · retain `FC012` | Retain `FC012` |
 | A required call target or body remains unknown | Unverified · retain `FC012U` | Unresolved · retain `FC012U` |
+
+**Reference controls for 14S and 14U.** Test `nameof(DateTime.UtcNow)`, a `Guid.NewGuid` method group converted to a delegate that is never called, and `() => DateTime.UtcNow` stored in an unevaluated `Expression<Func<DateTime>>`. A reference alone proves neither a violation nor purity. Assess construction, captures and other operations separately. Preserve policy diagnostics, including any `FC012`, and require evidence of a reachable read, invocation or write before reporting a violation. Pair these controls with a direct clock read and an invocation of the known ID delegate. Keep `FC012U` when the invoked target is unknown.
 
 **Proposed research configuration.** The [Product v1 schema](src/product/schemas/architecture.v1.schema.json) supports `purity.profile` and `purity.entities` only. The proposed `attributes` list extends the default marker set. The installed CLI does not accept the three additional keys below.
 
@@ -192,7 +194,22 @@ purity:
   trustExternalAttributes: false
 ```
 
-Replay the [14H benchmark](#benchmark-and-acceptance-criteria) with and without declarations. Match findings by rule, member and operation even when inserting an attribute shifts line numbers. Count false positives, missed violations and unresolved calls. Record untested projects separately. Adding a marker alone must preserve diagnostics, baseline identities and gate decisions under both `unresolved: review` and `unresolved: block`.
+**Paired regression against [14H](#benchmark-and-acceptance-criteria).**
+
+1. Run the frozen replay unchanged. Keep its source and policy hashes, original baseline and exact site checks for all 682 protected findings.
+2. Run separate pairs under `unresolved: review` and `unresolved: block`. For each pair, make two disposable copies of the same verified snapshot. Insert only `[System.Diagnostics.Contracts.Pure]` and its spacing in one copy. Record each variant’s hashes and a reversible edit map. Removing the recorded insertions must reproduce the original bytes and hashes. Pin the SDK, analyzer, CLI, project references, policy and `CONTRACTS_FULL` setting within each pair.
+3. Map diagnostic locations back to the original line and column. Compare occurrence counts by project, relative file, fully qualified member signature, mapped location, rule, severity and operation detail. Fail on any added, lost or changed finding, baseline identity or gate decision. Verify that a body edit fails the input check and that dropping one duplicate finding fails the comparison.
+
+Report false positives, missed violations and unresolved calls for each variant. List untested projects separately.
+
+**Isolated Strict policy checks.** Run each row in its own Core fixture with and without `[Pure]` under both policies. Run `check` without a baseline and require exactly the listed diagnostics. Assert the decision and exit code for both `check` and `gate`. For `gate`, use a clean base with the same policy so every finding is new. Separately compare each unmarked fixture directly with its marked version and require `gate` to pass (0) with zero added and zero resolved findings.
+
+| Isolated fixture | Expected diagnostics | `unresolved: review` | `unresolved: block` |
+|---|---|---|---|
+| Deterministic calculation | None | Pass (0) | Pass (0) |
+| Invoke an unknown delegate | `FC012U` | Review (3) | Block (1) |
+| Call `Guid.NewGuid()` | `FC012` | Block (1) | Block (1) |
+| Both calls in one method | `FC012` and `FC012U` | Block (1) | Block (1) |
 
 ### Domain-driven design track
 
