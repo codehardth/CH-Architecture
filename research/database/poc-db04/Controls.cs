@@ -42,6 +42,7 @@ public static class Controls
         Expect("Operator without a password", Verdict.Block, "NoPassword", declared, Change("db04-lab", a => a with { NoPassword = true }));
         Expect("Every administrative command", Verdict.Block, "AdministrativeCommand", declared, Rules("+@admin"));
         Expect("Old name for replication", Verdict.Block, "AdministrativeCommand", declared, Rules("+slaveof"));
+        Expect("Key names listed by a newer command", Verdict.Review, "KeyNamesVisible", declared, Rules("+bless"));
         Expect("One harmless subcommand", Verdict.Pass, null, declared, Rules("+client|setname"));
         Expect("Command from a module", Verdict.Review, "UnsupportedRule", declared, Rules("+json.set"));
         Expect("Category from a module", Verdict.Review, "UnsupportedRule", declared, Rules("+@json"));

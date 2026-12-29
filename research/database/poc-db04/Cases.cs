@@ -77,8 +77,8 @@ public static class Cases
         new("command without a key", "KeylessWrite:orders flushall;KeylessWrite:orders flushdb",
             "orders ran FLUSHDB, keys left 0", Orders: $"{Orders} +flushdb +flushall",
             Consequence: Flush),
-        new("category restores a command", "KeylessWrite:orders flushall;KeylessWrite:orders flushdb;KeylessWrite:orders swapdb;" +
-            "?KeyNamesVisible:orders keys;?KeyNamesVisible:orders randomkey;?KeyNamesVisible:orders scan",
+        new("category restores a command", "KeylessWrite:orders flushall;KeylessWrite:orders flushdb;KeylessWrite:orders swapdb;KeylessWrite:orders trimslots;" +
+            "?KeyNamesVisible:orders bless|scan;?KeyNamesVisible:orders keys;?KeyNamesVisible:orders randomkey;?KeyNamesVisible:orders scan",
             "orders ran FLUSHDB, keys left 0", Orders: $"{Orders} +@keyspace", Consequence: Flush),
         new("server functions left writable", "KeylessWrite:orders function|delete;KeylessWrite:orders function|flush;" +
             "KeylessWrite:orders function|load;KeylessWrite:orders function|restore", "orders ran FUNCTION FLUSH",

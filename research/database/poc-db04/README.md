@@ -5,7 +5,7 @@
 **ถ้าแต่ละ service มี prefix และ ACL ของตัวเอง ข้อมูลใน Redis ที่ใช้ร่วมกันจะปลอดภัยแล้วหรือยัง?** ยังไม่พอ การทดลองนี้เจอห้าช่องที่ prefix อย่างเดียวกันไม่อยู่
 
 - คำสั่งที่ไม่มี key เช่น `FLUSHDB` ไม่ถูกจำกัดด้วย pattern เลย service ที่มีสิทธิ์แค่ `orders:*` และรันคำสั่งนี้ได้จะลบข้อมูลของทุก service ได้
-- สิทธิ์ `+@write` รวม `FUNCTION FLUSH` ซึ่งลบ function ของทั้ง server ไว้ด้วย ต้องตัด `-@scripting` ออกเอง
+- สิทธิ์ `+@write` รวม `FUNCTION FLUSH` ซึ่งลบ function ของทั้ง server ไว้ด้วย ต้องเพิ่ม `-@scripting` เอง
 - การให้สิทธิ์อ่านอย่างเดียว (`%R~`) กับ cache แบบ sliding ทำให้ผู้อ่านพัง เพราะ `IDistributedCache` ต้องต่ออายุ key ทุกครั้งที่อ่าน
 - การเขียนทับด้วย `SET` ธรรมดาลบวันหมดอายุเดิมทิ้ง key จึงค้างอยู่ตลอดไปโดยไม่มี error
 - ชื่อ field เปลี่ยนจาก `Amount` เป็น `amount` แล้วผู้อ่านได้ราคา 0 โดยไม่มี error
@@ -64,4 +64,4 @@ Use `--write` only to refresh the evidence after reviewing a change.
 - Field names are compared, not value types or units. Lists, sets, sorted sets and streams are checked for type and expiry only.
 - The official Redis 8 image loads modules such as JSON and search. Their commands are left out of the snapshot, so a rule that names one goes to review. Broad rules such as `+@all` also cover module commands, and the checker does not judge those.
 - Declared operator accounts are checked for a password only.
-- Running Lua scripts and functions, channels, cluster slots, eviction and replicas were not tested. The expiry in evidence is rounded up to ten seconds.
+- Running Lua scripts and functions, channels, cluster slots, eviction and replicas were not tested. The expiry in evidence is rounded up to ten seconds, so an expiry less than ten seconds over its limit can pass.

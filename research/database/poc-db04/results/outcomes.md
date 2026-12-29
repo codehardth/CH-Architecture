@@ -2,7 +2,7 @@
 
 [Experiment](../README.md) · [Declaration](../fixtures/declared.json) · [Evidence](evidence.json)
 
-Verified 35 deployments on Redis 8.12.2. Pass 4, Block 26, Review 5. 23 controls.
+Verified 35 deployments on Redis 8.12.2. Pass 4, Block 26, Review 5. 24 controls.
 
 The last column is what a client saw after the snapshot, not a prediction. Each case expects exact findings and one exact outcome.
 
@@ -59,6 +59,7 @@ The last column is what a client saw after the snapshot, not a prediction. Each 
 - Operator without a password: Block
 - Every administrative command: Block
 - Old name for replication: Block
+- Key names listed by a newer command: Review
 - One harmless subcommand: Pass
 - Command from a module: Review
 - Category from a module: Review

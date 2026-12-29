@@ -5,10 +5,10 @@ public static class Ownership
     // These commands take no key argument, so key patterns never limit them.
     // Functions and cached scripts belong to the whole server, so changing them affects every service.
     private static string[] Destructive() => ["flushall", "flushdb", "function|delete", "function|flush", "function|load",
-        "function|restore", "script|flush", "swapdb"];
+        "function|restore", "script|flush", "swapdb", "trimslots"];
     private static string[] Administrative(Category[] categories) =>
         categories.Where(c => c.Name == "admin").SelectMany(c => c.Commands).ToArray();
-    private static string[] Listing() => ["keys", "randomkey", "scan"];
+    private static string[] Listing() => ["bless|scan", "keys", "randomkey", "scan"];
     private static string[] Refresh() => ["expire", "expireat", "pexpire", "pexpireat"];
     // RedisCache sends PEXPIRE instead of EXPIRE when the time left has a fraction of a second.
     private static string[] SlidingRefresh() => ["expire", "pexpire"];
