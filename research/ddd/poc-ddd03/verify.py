@@ -163,6 +163,7 @@ if __name__ == '__main__':
             row = json.loads(subprocess.check_output([sys.executable, '-B', __file__, '--only', key, *opts]))
             print(key, row.pop('elapsed'), 'seconds', row.pop('maxRSS'), 'peak RSS', row['metrics'], flush=True)
             evidence[key] = row
+        subprocess.run([sys.executable, '-B', ROOT/'test_regressions.py', '-v'], check=True)
         path = ROOT/'results/evidence.json'
         if args.write:
             save(path, evidence)

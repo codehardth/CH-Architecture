@@ -26,22 +26,25 @@ def prepare(data):
     for name in ['Direct', 'Receive']:
         t.ask(name, 'Type:Shop.Billing.Application.'+name, 'Imports')
     for name in ['Run', 'Local']:
-        t.ask(name, 'Method:M:Shop.Billing.Application.Flow.'+name, 'Calls+ Imports')
+        start = 'Method:M:Shop.Billing.Application.Flow.'+name
+        t.ask(name, start, 'Imports')
+        t.ask((name, 'indirect'), start, 'Calls+ Imports')
     t.ask('cycle', 'BoundedContext:Shop.Billing', 'DependsOn+')
     return t, owners
 
 
 def decide(t, owners, policy, origin, query):
-    if not policy or origin not in policy['contexts'] or t.review(query):
+    if not policy or origin not in policy['contexts']:
         return 'unknown'
-    for result in t.answers[query]:
+    verdict = 'clear'
+    for result in t.answers[query] + t.answers.get((query, 'indirect'), []):
         target = result['end']['name']
         dest, layer = owners[target]
-        if dest not in policy['contexts']:
-            return 'unknown'
-        if dest != origin and (layer != 'Contracts' or [origin, dest, target] not in policy['contracts']):
+        if result['review'] or dest not in policy['contexts']:
+            verdict = 'unknown'
+        elif dest != origin and (layer != 'Contracts' or [origin, dest, target] not in policy['contracts']):
             return 'flag'
-    return 'clear'
+    return verdict
 
 
 def evaluate(t, owners, db):

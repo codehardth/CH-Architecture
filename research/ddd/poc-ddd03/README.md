@@ -15,6 +15,8 @@ python3 -B verify.py
 python3 -B verify.py --export .work/example
 ~~~
 
+The full run also executes [six regression tests](test_regressions.py) outside the scored controls. They cover conditional property reads, direct method imports, parallel grants, generic arguments on containing types, nested declarations in excluded types and relative survey paths. Run them separately with `python3 -B test_regressions.py -v`.
+
 The optional export requires a new directory. It preserves the synthetic inputs, graph documents, saved queries, witnesses, databases and four Mermaid maps. Use `--write` only for an intentional refresh of deterministic fixture evidence. The verification process reloads each snapshot, checks its digest and fails on truncated results. Wall time and peak resident memory print separately for each experiment.
 
 | Experiment | Evidence under test |
@@ -27,7 +29,7 @@ The optional export requires a new directory. It preserves the synthetic inputs,
 
 ## Zero-configuration survey
 
-Pass a trusted source root and a new private output directory. No layer map, manifest, domain policy, database, credentials, build or package restore of the target is needed.
+Pass a trusted source root and a new private output directory. Relative paths resolve from the caller's working directory. No layer map, manifest, domain policy, database, credentials, build or package restore of the target is needed.
 
 ~~~sh
 python3 -B survey.py "$SOURCE_ROOT" "$NEW_PRIVATE_OUTPUT"

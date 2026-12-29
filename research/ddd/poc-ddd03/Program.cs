@@ -31,7 +31,7 @@ foreach (var tree in trees)
     syntaxErrors += tree.GetDiagnostics().Count(d => d.Severity == DiagnosticSeverity.Error);
     foreach (var decl in tree.GetRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
     {
-        if (model.GetDeclaredSymbol(decl) is not INamedTypeSymbol symbol || Ambiguous(symbol) || symbol.IsFileLocal)
+        if (model.GetDeclaredSymbol(decl) is not INamedTypeSymbol symbol || Excluded(symbol))
         {
             skipped++;
             continue;
@@ -56,7 +56,7 @@ foreach (var tree in trees)
             {
                 foreach (var type in Flatten(model.GetTypeInfo(position).Type))
                 {
-                    if (type is null || type.TypeKind == TypeKind.Error || type.IsFileLocal || Ambiguous(type)) { unresolved++; continue; }
+                    if (type is null || Excluded(type)) { unresolved++; continue; }
                     if (type.Locations.Any(l => l.IsInSource)) Add(type, "signature", position, position.Parent is MethodDeclarationSyntax ? "return" :
                         position.Parent is ParameterSyntax ? "parameter" : "declaration");
                 }
@@ -64,14 +64,14 @@ foreach (var tree in trees)
             if (item is InvocationExpressionSyntax invocation)
             {
                 if (model.GetSymbolInfo(invocation).Symbol is not IMethodSymbol callee ||
-                    callee.ContainingType is null || callee.ContainingType.IsFileLocal || Ambiguous(callee.ContainingType)) { unresolved++; continue; }
+                    callee.ContainingType is null || Excluded(callee.ContainingType)) { unresolved++; continue; }
                 if (callee.Locations.Any(l => l.IsInSource))
                     Add(callee.ContainingType, "call", invocation, callee.OriginalDefinition.GetDocumentationCommentId());
             }
-            if (item is MemberAccessExpressionSyntax access &&
-                model.GetSymbolInfo(access).Symbol is IPropertySymbol property &&
-                property.Locations.Any(l => l.IsInSource) && !property.ContainingType.IsFileLocal && !Ambiguous(property.ContainingType))
-                Add(property.ContainingType, "member", access, property.Name);
+            if (item is MemberAccessExpressionSyntax or MemberBindingExpressionSyntax &&
+                model.GetSymbolInfo(item).Symbol is IPropertySymbol property &&
+                property.Locations.Any(l => l.IsInSource) && !Excluded(property.ContainingType))
+                Add(property.ContainingType, "member", item, property.Name);
         }
 
         void Add(INamedTypeSymbol target, string kind, SyntaxNode syntax, string? member = null)
@@ -92,10 +92,24 @@ static bool Ambiguous(INamedTypeSymbol t) => t.DeclaringSyntaxReferences.Length 
     t.DeclaringSyntaxReferences.Any(r => r.GetSyntax() is not TypeDeclarationSyntax d ||
         !d.Modifiers.Any(SyntaxKind.PartialKeyword));
 
+static bool Excluded(INamedTypeSymbol type)
+{
+    // A nested type inherits the identity limitations of each enclosing declaration.
+    for (var current = type; current is not null; current = current.ContainingType)
+        if (current.TypeKind == TypeKind.Error || current.IsFileLocal || Ambiguous(current)) return true;
+    return false;
+}
+
 static IEnumerable<INamedTypeSymbol?> Flatten(ITypeSymbol? type)
 {
-    if (type is IArrayTypeSymbol array) return Flatten(array.ElementType);
+    while (type is IArrayTypeSymbol array) type = array.ElementType;
     if (type is INamedTypeSymbol named)
-        return named.TypeArguments.SelectMany(Flatten).Prepend(named);
-    return type is null or IErrorTypeSymbol ? [null] : [];
+    {
+        yield return named;
+        // In Envelope<T>.Result, Roslyn stores T on Envelope, not on Result.
+        for (var current = named; current is not null; current = current.ContainingType)
+            foreach (var argument in current.TypeArguments.SelectMany(Flatten))
+                yield return argument;
+    }
+    else if (type is null) yield return null;
 }

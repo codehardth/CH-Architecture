@@ -95,6 +95,9 @@ def run(folder, case):
 def evaluate(trial, actor, denied):
     if denied:
         return 'denied'
+    # A shortest path establishes reachability but can omit parallel grants.
+    grants = {(e['from']['name'], e['to']['name'], e['origin']['detail'])
+              for e in trial.edges if e['relation'] == 'SharesWith' and e['origin']['status'] == 'Confirmed'}
     result = 'clear'
     for op in ('Reads', 'Writes'):
         if op not in trial.answers:
@@ -103,8 +106,9 @@ def evaluate(trial, actor, denied):
             owners = trial.ends(table)
             if len(owners) != 1:
                 result = 'unknown'
-            elif actor not in owners and not any(
-                    hit['end']['name'] == actor and hit['path'][-1]['origin']['detail'] == table+'/'+op
-                    for hit in trial.answers['share/'+table]):
+                continue
+            owner, = owners
+            if actor != owner and (actor not in trial.ends('share/'+table) or
+                                   (owner, actor, table+'/'+op) not in grants):
                 return 'flag'
     return result

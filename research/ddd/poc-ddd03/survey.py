@@ -132,6 +132,8 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
+    # The graph CLI runs from the Phase 5 helper's working directory.
+    args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
     data = cli(TOOL, 'scan', args.source.resolve())
     save(args.output/'source.json', data)

@@ -36,7 +36,7 @@
     "graph": {
       "nodes": 31,
       "edges": 23,
-      "queries": 11
+      "queries": 13
     },
     "outcomes": {
       "direct": "flag",

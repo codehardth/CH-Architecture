@@ -4,21 +4,23 @@
 
 ## Synthetic controls
 
-The 39 checks use 118 queries across separate snapshots, totaling 219 scoped nodes and 194 normalized edges. Every expected outcome matched, including six intentional unknowns. The two storage scenarios reused by DDD02 and DB05 exercise integration and are counted in both rows. These are regression controls, not independent accuracy samples.
+The 39 checks use 120 queries across separate snapshots, totaling 219 scoped nodes and 194 normalized edges. Every expected outcome matched, including six intentional unknowns. The two storage scenarios reused by DDD02 and DB05 exercise integration and are counted in both rows. Six additional [regression tests](../test_regressions.py) run separately and are excluded from these counts. The controls do not measure accuracy on independent samples.
 
 | POC | Cases | TP | FP | FN | TN | Unknown | Coverage | Seconds | Peak KiB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DDD03 | 6 | 3 | 0 | 0 | 2 | 1 | 83.3% | 19.967 | 93,804 |
-| DDD02 | 9 | 5 | 0 | 0 | 3 | 1 | 88.9% | 6.660 | 93,584 |
-| DDD05 | 6 | 3 | 0 | 0 | 2 | 1 | 83.3% | 17.899 | 93,356 |
-| DB05 | 10 | 5 | 0 | 0 | 4 | 1 | 90.0% | 3.289 | 48,856 |
-| DDD04 | 8 | 3 | 0 | 0 | 3 | 2 | 75.0% | 6.587 | 84,420 |
+| DDD03 | 6 | 3 | 0 | 0 | 2 | 1 | 83.3% | 6.950 | 90,252 |
+| DDD02 | 9 | 5 | 0 | 0 | 3 | 1 | 88.9% | 2.668 | 89,888 |
+| DDD05 | 6 | 3 | 0 | 0 | 2 | 1 | 83.3% | 3.451 | 90,240 |
+| DB05 | 10 | 5 | 0 | 0 | 4 | 1 | 90.0% | 1.186 | 45,936 |
+| DDD04 | 8 | 3 | 0 | 0 | 3 | 2 | 75.0% | 2.056 | 80,812 |
 
 Positive means a proposed upstream edge for DDD03, a conflict suggestion for DDD04, or a detected bypass, cycle or leak for the other checks. A denied write is negative for successful bypass and must match its own denial label. Unknown labels are asserted separately and excluded from the confusion matrix. Coverage is the fraction with a resolved outcome. These metrics apply only to the specified cases.
 
-One Linux run with .NET SDK 10.0.116 during concurrent analysis. Wall time includes process startup of child tools. Peak is the largest single-process resident set among the driver and its children. Neither measure is a performance budget.
+One Linux run with .NET SDK 10.0.116 after the review fixes. Wall time includes process startup of child tools. Peak is the largest single-process resident set among the driver and its children. Neither measure is a performance budget.
 
 ## Private source survey
+
+The following measurements come from the original survey at `8aad03c`. They predate the scanner fixes for conditional properties, enclosing generic arguments and nested declarations. Rerun the survey on the private source before comparing these counts with current output.
 
 The standalone scan took 41.02 seconds with a reported peak of 210,256 KiB. It read 1,302 source files without the benchmark layer map. It retained 1,826 declarations and 6,762 reference observations, skipped nine declarations and counted 4,341 unresolved call or signature observations. There were no syntax errors. This scope excludes tests and selected generated files and uses a reduced reference set.
 
