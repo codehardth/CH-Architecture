@@ -377,6 +377,19 @@ public sealed class Chain { // a private method returns the child to code that k
     public void New() => Archive.Keep(Mid());
 }
 public sealed class Link1 {}
+public sealed class Loom { // a private method creates, adds and returns the child to code that keeps it
+    private readonly List<Thread1> threads = new();
+    private Thread1 Make() { var thread = new Thread1(); threads.Add(thread); return thread; }
+    public void New() => Archive.Keep(Make());
+}
+public sealed class Thread1 {}
+public sealed class Wall { // the override inherits the setter that shares the child
+    private readonly List<Brick> bricks = new();
+    public void New() => bricks.Add(new Brick { Name = "x" });
+}
+public class Block1 { public virtual string Name { get => ""; set => Archive.Keep(this); } }
+public sealed class Brick : Block1 { public override string Name { get => "brick"; } }
+public sealed class Json { public object Read(dynamic body) => body.charges; }
 public sealed class Feed { // a lambda returns the child to code that keeps it
     private readonly List<Entry1> entries1 = new();
     Entry1 Put(Entry1 entry) { entries1.Add(entry); return entry; }
@@ -570,6 +583,7 @@ public abstract class Base<T,U> {}
         "Meter": "The list is replaced, aliased or handed to other code.",
         "Chain": "Another reference may keep the new element.", "Feed": "Another reference may keep the new element.",
         "Hook": "Another reference may keep the new element.", "Deck": "Another reference may keep the new element.",
+        "Loom": "Another reference may keep the new element.", "Wall": "Another reference may keep the new element.",
         "Drum": "Another reference may keep the new element.",
         "Ghost": "The list is replaced, aliased or handed to other code.",
         "Tray": "Another reference may keep the new element.", "Rack": "Another reference may keep the new element.",

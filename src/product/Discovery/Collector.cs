@@ -126,9 +126,15 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
                 {
                     if (access is IFieldReferenceOperation field) Observe(field);
                     // Only code inside the owner can reach its private list through dynamic. The receiver is unknown.
+                    bool Within(INamedTypeSymbol owner)
+                    {
+                        for (var t = model.GetEnclosingSymbol(syntax.SpanStart, cancel)?.ContainingType; t != null; t = t.ContainingType)
+                            if (Same(t, owner)) return true;
+                        return false;
+                    }
                     if (access is IDynamicMemberReferenceOperation late)
                         foreach (var (list, uses) in fields)
-                            if (list.Name == late.MemberName) uses.Add(At("unresolved-use", Name(list), syntax.GetLocation()));
+                            if (list.Name == late.MemberName && Within(list.ContainingType)) uses.Add(At("unresolved-use", Name(list), syntax.GetLocation()));
                 }
                 if (syntax is InvocationExpressionSyntax invocation &&
                     model.GetOperation(invocation, cancel) is IInvocationOperation call &&

@@ -31,6 +31,9 @@ internal sealed partial class Reader
             if (Initializer(local) is not { } source) return None;
             if (Repeats(local, local.Local)) return Stop("reused-child");
             if (Uses(local, local.Local) is not { } returned) return Stop("retained-child");
+            // A private method returns the child to code in the same type, which this proof does not read.
+            if (returned.Length > 0 && Model(local.Syntax.SyntaxTree).GetEnclosingSymbol(local.Syntax.SpanStart, cancel)
+                is { DeclaredAccessibility: Accessibility.Private }) return Stop("retained-child");
             return Created(source, child) is { Length: > 0 } created ? [new(Unwrap(source), created, returned)] : None;
         }
         if (value is IParameterReferenceOperation parameter) return Callers(parameter, child, visited);
@@ -110,9 +113,9 @@ internal sealed partial class Reader
         if (creation.Initializer == null || creation.Initializer.Initializers.All(i => i switch
             {
                 ISimpleAssignmentOperation { Target: IFieldReferenceOperation } => true,
-                ISimpleAssignmentOperation { Target: IPropertyReferenceOperation p } => Quiet(p.Property.SetMethod),
+                ISimpleAssignmentOperation { Target: IPropertyReferenceOperation p } => Quiet(Accessor(p.Property, set: true)),
                 IMemberInitializerOperation { InitializedMember: IFieldReferenceOperation } => true,
-                IMemberInitializerOperation { InitializedMember: IPropertyReferenceOperation p } => Quiet(p.Property.GetMethod),
+                IMemberInitializerOperation { InitializedMember: IPropertyReferenceOperation p } => Quiet(Accessor(p.Property, set: false)),
                 _ => false
             })) return true;
         obstacle = "retained-child";
@@ -162,10 +165,18 @@ internal sealed partial class Reader
         IMemberReferenceOperation m when !Inherits(instance.Type, m.Member.ContainingType) => false,
         IInvocationOperation call when !Inherits(instance.Type, call.TargetMethod.ContainingType) => false,
         IPropertyReferenceOperation p when p.Instance == instance =>
-            new[] { p.Property.GetMethod, p.Property.SetMethod }.All(m => m == null || StaysInside(m, visited, exact)),
+            new[] { Accessor(p.Property, set: false), Accessor(p.Property, set: true) }.All(m => m == null || StaysInside(m, visited, exact)),
         IInvocationOperation call when call.Instance == instance => StaysInside(call.TargetMethod, visited, exact),
         _ => false
     };
+
+    // An override can declare one accessor and inherit the other.
+    private static IMethodSymbol? Accessor(IPropertySymbol? property, bool set)
+    {
+        for (; property != null; property = property.OverriddenProperty)
+            if ((set ? property.SetMethod : property.GetMethod) is { } accessor) return accessor;
+        return null;
+    }
 
     private static bool Inherits(ITypeSymbol? type, INamedTypeSymbol ancestor)
     {
