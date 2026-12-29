@@ -22,7 +22,7 @@ internal sealed partial class Reader
                     Type: INamedTypeSymbol { TypeArguments: [INamedTypeSymbol child] } list } ||
                 !Same(list.OriginalDefinition, compilation.GetTypeByMetadataName("System.Collections.Generic.List`1")) ||
                 list.ContainingAssembly.Name is not ("System.Collections" or "System.Private.CoreLib" or "mscorlib") ||
-                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class ||
+                Same(list.ContainingAssembly, compilation.Assembly) || child.TypeKind != TypeKind.Class || child.SpecialType != SpecialType.None ||
                 field.DeclaringSyntaxReferences.SingleOrDefault()?.GetSyntax(cancel) is not VariableDeclaratorSyntax v) continue;
             if (stored.Contains(child))
             {
@@ -40,59 +40,65 @@ internal sealed partial class Reader
     {
         if (!fields.TryGetValue(field.Field, out var facts)) return;
         var site = field.Syntax.GetLocation();
-        if (field.Instance is IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance })
+        var child = ((INamedTypeSymbol)field.Field.Type).TypeArguments[0];
+        IOperation use = field;
+        while (use.Parent is IConversionOperation { OperatorMethod: null, Conversion.IsIdentity: true }) use = use.Parent;
+        switch (use.Parent)
         {
-            if (field.Parent is IPropertyReferenceOperation { Property.Name: "Count" }) return;
-            if (field.Parent is IInvocationOperation call && call.Instance == field)
-            {
-                if (call.TargetMethod.Name is "AsReadOnly" or "ToArray")
-                {
-                    facts.Add(At(call.TargetMethod.Name == "AsReadOnly" ? "read-only-view" : "shallow-copy",
-                        Name(call.TargetMethod), site));
-                    return;
-                }
-                if (call is { TargetMethod.Name: "Add", Arguments: [var argument] } && FreshChild(argument.Value, facts))
-                {
-                    facts.Add(At("insert", Name(call.TargetMethod), site));
-                    return;
-                }
-            }
+            case INameOfOperation or IForEachLoopOperation:
+                return;
+            case IPropertyReferenceOperation { Property.IsIndexer: false }:
+                return;
+            // Reading a slot is safe. Replacing one can store a borrowed element.
+            case IPropertyReferenceOperation or IImplicitIndexerReferenceOperation
+                when use.Parent.Parent is not (IAssignmentOperation or ITupleOperation) ||
+                    use.Parent.Parent is ISimpleAssignmentOperation { IsRef: false } a && a.Value == use.Parent:
+                return;
+            // These interfaces expose no way to insert. A cast back to the list is outside this analysis.
+            case IConversionOperation { OperatorMethod: null, Type: INamedTypeSymbol { OriginalDefinition.SpecialType:
+                    SpecialType.System_Collections_Generic_IEnumerable_T or SpecialType.System_Collections_Generic_IReadOnlyList_T or
+                    SpecialType.System_Collections_Generic_IReadOnlyCollection_T } } view when view.Parent is not IConversionOperation:
+                if (view.Parent is not IArgumentOperation { Parent: IInvocationOperation { TargetMethod.ContainingType:
+                        { Name: "Enumerable", ContainingAssembly.Name: "System.Linq" or "System.Core" } } })
+                    facts.Add(At("read-only-use", Name(view.Type!), site));
+                return;
+            case IInvocationOperation call when call.Instance == use && call.TargetMethod is { ReturnsByRef: false } method:
+                if (method.Name is "Add" or "Insert") Insert(field, call, child, facts);
+                else if (method.Name is "AddRange" or "InsertRange") facts.Add(At("unknown-child", Name(method), site));
+                // No other List method can store an element that was not already in the list.
+                else if (method.Name is "AsReadOnly" or "ToArray")
+                    facts.Add(At(method.Name == "AsReadOnly" ? "read-only-view" : "shallow-copy", Name(method), site));
+                return;
         }
-        // Includes aliases, direct exposure, writes via an indexer and constructor reassignments.
+        // Includes aliases, direct exposure, by-reference uses and constructor reassignments.
         facts.Add(At("unresolved-use", Name(field.Field), site));
     }
 
-    private bool FreshChild(IOperation value, List<Fact> facts)
+    private void Insert(IFieldReferenceOperation field, IInvocationOperation call, ITypeSymbol child, List<Fact> facts)
     {
-        if (value is ILocalReferenceOperation local)
+        var site = field.Syntax.GetLocation();
+        var current = field.Instance is IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance };
+        if (!current && !NewOwner(field))
         {
-            var body = value;
-            while (body.Parent != null) body = body.Parent;
-            if (local.Local.RefKind != RefKind.None ||
-                body.DescendantsAndSelf().OfType<ILocalReferenceOperation>().Count(l => Same(l.Local, local.Local)) != 1 ||
-                local.Local.DeclaringSyntaxReferences.SingleOrDefault()?.GetSyntax(cancel) is not VariableDeclaratorSyntax
-                    { Parent.Parent: LocalDeclarationStatementSyntax, Initializer.Value: var expression } ||
-                compilation.GetSemanticModel(expression.SyntaxTree).GetOperation(expression, cancel) is not { } initializer) return false;
-            // One syntactic use can add the same object repeatedly across a loop or closure boundary.
-            if (value.Syntax.Ancestors().TakeWhile(n => !n.Span.Contains(expression.Span)).Any(n =>
-                n is ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax
-                    or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)) return false;
-            value = initializer;
+            facts.Add(At("unresolved-use", Name(field.Field), site));
+            return;
         }
-        if (value is IInvocationOperation { TargetMethod: { IsStatic: true } factory } call)
+        var value = call.Arguments.First(a => a.Parameter?.Ordinal == call.TargetMethod.Parameters.Length - 1).Value;
+        obstacle = "unknown-child";
+        var origins = Origins(value, child, new(SymbolEqualityComparer.Default));
+        if (origins.Length == 0)
         {
-            if (factory.DeclaringSyntaxReferences.SingleOrDefault()?.GetSyntax(cancel) is not MethodDeclarationSyntax method)
-                return false;
-            var result = method.ExpressionBody?.Expression ??
-                (method.Body?.Statements is [ReturnStatementSyntax statement] ? statement.Expression : null);
-            if (result == null || compilation.GetSemanticModel(result.SyntaxTree).GetOperation(result, cancel)
-                is not IObjectCreationOperation creation || !Same(creation.Type, call.Type)) return false;
-            facts.Add(At("factory", Name(factory), call.Syntax.GetLocation()));
-            value = creation;
+            facts.Add(At(obstacle, Name(call.TargetMethod), value.Syntax.GetLocation()));
+            return;
         }
-        if (value is not IObjectCreationOperation { Type: { } child }) return false;
-        facts.Add(At("allocation", Name(child), value.Syntax.GetLocation()));
-        return true;
+        foreach (var origin in origins)
+        {
+            if (origin.Value is IInvocationOperation factory)
+                facts.Add(At("factory", Name(factory.TargetMethod), factory.Syntax.GetLocation()));
+            facts.AddRange(origin.Created.Select(c => At("allocation", Name(child), c.Syntax.GetLocation())));
+            facts.AddRange(origin.Returned.Select(r => At("returned", Name(child), r.Syntax.GetLocation())));
+        }
+        facts.Add(At(current ? "insert" : "populate", Name(call.TargetMethod), site));
     }
 
     private Edge[] Edges() => fields.Select(pair =>
@@ -100,8 +106,8 @@ internal sealed partial class Reader
         var child = ((INamedTypeSymbol)((IFieldSymbol)pair.Key).Type).TypeArguments[0];
         var facts = pair.Value;
         var local = types.ContainsKey(child);
-        var fresh = local && facts.Any(f => f.Kind == "insert") &&
-            !facts.Any(f => f.Kind is "unknown-list" or "unresolved-use");
+        var fresh = local && facts.Any(f => f.Kind is "insert" or "populate") && !facts.Any(f => f.Kind
+            is "unknown-list" or "unresolved-use" or "unknown-child" or "caller-supplied" or "reused-child" or "retained-child");
         // A reference alias can bind an external class with the same name as a local candidate.
         return new Edge(Name(pair.Key.ContainingType), pair.Key.Name, local ? Name(child) : Key(child), fresh, [.. facts]);
     }).OrderBy(e => e.Owner, StringComparer.Ordinal).ThenBy(e => e.Field, StringComparer.Ordinal).ToArray();

@@ -107,7 +107,7 @@ internal static class AdoptionHtml
             foreach (var f in t.Evidence)
                 output.Write($"<li>{Text(f.Kind)} &middot; {Text(f.Detail)} <code>{Text(f.Site.File)}:{f.Site.Line}</code></li>");
             foreach (var edge in relationships[t.Type])
-                output.Write($"<li>{Text(edge.Owner)}.{Text(edge.Field)} &rarr; {Text(edge.Child)} &middot; {edge.Status}</li>");
+                output.Write($"<li>{Text(edge.Owner)}.{Text(edge.Field)} &rarr; {Text(edge.Child)} &middot; {edge.Status} {Text(string.Join(" ", edge.Reasons))}</li>");
             output.Write("</ul></details>");
         }
         if (discovery.Proposal is { } change)

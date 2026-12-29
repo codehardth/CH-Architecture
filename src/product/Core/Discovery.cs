@@ -30,7 +30,7 @@ public static partial class Engine
 
     // Say what supports a root status and what is absent. Keep each kind of evidence separate,
     // so that a marker alone never reads like an observed lifecycle.
-    public static ImmutableArray<string> ExplainRoot(EntitySignals s)
+    public static ImmutableArray<string> ExplainRoot(EntitySignals s, ImmutableArray<string> unresolved)
     {
         var marked = s.Declared || s.Convention;
         var stored = s.Contract || s.Repository;
@@ -41,12 +41,34 @@ public static partial class Engine
             (s.Owners == 1 && !marked && !stored && !s.Save, held + "."),
             (s.Owners > 0 && marked, held + ", but it has its own root marker."),
             (s.Owners > 0 && (stored || s.Save), held + ", but it is saved on its own."),
-            (s.UnresolvedOwnership, "An ownership relationship is unresolved."),
+            (!unresolved.IsEmpty, "Unresolved ownership of " + string.Join(", ", unresolved) + "."),
             (s.ValueMarker, "A value object marker competes with any entity evidence."),
             (s.Declared, "A marker configured in the policy identifies it."),
             (s.Convention && !s.Declared, "A conventional marker identifies it."),
             (s.Identity || s.Transition || stored, "Observed " + Listed(s.Identity, s.Transition, stored) + "."),
             (!s.Identity || !s.Transition || !stored, "Not observed: " + Listed(!s.Identity, !s.Transition, !stored) + ".")
+        ];
+        return [.. reasons.Where(r => r.Applies).Select(r => r.Text)];
+    }
+
+    // Say what stops a list from proving ownership. The kinds come from the discovery evidence.
+    public static ImmutableArray<string> ExplainOwnership(ImmutableHashSet<string> kinds, bool analyzed, bool shared)
+    {
+        ImmutableArray<(bool Applies, string Text)> reasons =
+        [
+            (!analyzed, "The element type is outside the analyzed project."),
+            (shared, "More than one list holds this type."),
+            (kinds.Contains("ownership-cycle"), "The relationship leads back to its owner."),
+            (kinds.Contains("ownership-conflict"), "The element has its own root evidence or another owner."),
+            (kinds.Contains("unknown-list"), "The list does not start as a new empty list."),
+            (kinds.Contains("unresolved-use"), "The list is replaced, aliased or handed to other code."),
+            (kinds.Contains("caller-supplied"), "A caller supplies the element."),
+            (kinds.Contains("retained-child"), "Another reference may keep the new element."),
+            (kinds.Contains("reused-child"), "One element can be added more than once."),
+            (kinds.Contains("unknown-child"), "The origin of an added element is unknown."),
+            (!kinds.Contains("insert") && !kinds.Contains("populate") && !kinds.Contains("caller-supplied") &&
+                !kinds.Contains("retained-child") && !kinds.Contains("reused-child") && !kinds.Contains("unknown-child"),
+                "No insertion was observed.")
         ];
         return [.. reasons.Where(r => r.Applies).Select(r => r.Text)];
     }

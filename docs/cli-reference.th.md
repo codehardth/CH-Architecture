@@ -114,6 +114,8 @@ ch-arch discover --project Shop.Domain/Shop.Domain.csproj --entity Shop.Stock --
 
 Aggregate Root ที่ไม่มี marker ยังพบได้จาก Id การเปลี่ยนสถานะ และ interface ที่ใช้บันทึก ระบบนับ `Save` บน interface ทุกชื่อ ส่วน `Add`, `AddAsync` และ `SaveAsync` นับเฉพาะ interface ชื่อ `I…Repository` รวมถึงแบบ `IOrderRepository : IRepository<Order>` หรือคลาสที่ implement `IRepository<Order>` โดยตรง ช่อง `reasons` บอกว่าพบหลักฐานใดและยังขาดอะไร หากมีแค่ marker ให้ตรวจว่าใส่ไว้ด้วยเหตุผลทางเทคนิคหรือไม่ ช่อง `scope` แสดงโปรเจกต์ที่ตรวจและโปรเจกต์ที่อ้างอิงแต่ยังไม่ได้ตรวจ ให้รันแยกทีละโปรเจกต์
 
+ระบบเสนอว่าคลาสหนึ่งเป็นเจ้าของสมาชิกใน list เมื่อ list เริ่มจากว่าง และสมาชิกทุกตัวที่เพิ่มเข้าไปเพิ่งสร้างใหม่ ทั้งแบบสร้างตรง ผ่านตัวแปร ผ่าน static factory หรือผ่าน private method ของคลาสเดียวกัน ถ้ารับสมาชิกมาจากผู้เรียก เก็บสมาชิกไว้ที่อื่นด้วย หรือเปลี่ยน list ทั้งก้อน ผลจะเป็น `Unresolved` พร้อม `reasons` ที่บอกสาเหตุและตำแหน่งในโค้ด
+
 หากต้องการเลือก Entity ให้มี policy แบบ `fcis-core` ตรงกับโปรเจกต์ก่อน ตรวจ `proposal.diff` กับเนื้อหาเต็มใน `proposal.after` แล้วเรียกคำสั่งเดิมพร้อม `--approve` ตามด้วยค่า `proposal.approval` หากไม่ยอมรับให้หยุดที่ preview หรือเลือกชื่อใหม่ เมื่อ policy หลักฐาน หรือไฟล์ C# ที่คอมไพเลอร์อ่านเปลี่ยนไป รวมถึงไฟล์ที่สร้างอัตโนมัติ ให้ตรวจ preview ใหม่แม้คะแนนจะเท่าเดิม รายงานที่มี preview จะรวมเนื้อหา policy ทั้งไฟล์
 
 การอนุมัติจะเปลี่ยน Strict เป็น Pragmatic หรือเพิ่มชื่อเข้า list ที่มีอยู่ เมื่อใช้ Pragmatic การ build ทั่วไปจะแจ้งข้อมูล ให้ใช้ `ch-arch check` ใน CI เพื่อบังคับกฎเสมอ ดู[คะแนน การตั้งค่า marker และข้อจำกัดของกราฟ](discovery.md)

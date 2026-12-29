@@ -168,6 +168,118 @@ public sealed class Price : IValueObject { public int Id { get; } public int Tot
 public interface IPriceRepository { void Add(Price price); }
 """
 
+# Every owner keeps one new child in a private list, unless its comment says why not.
+OWNERSHIP = """using System;
+using System.Collections.Generic;
+using System.Linq;
+namespace Shop.Owned;
+public static class Archive { static object last; public static void Keep(object item) => last = item; }
+public sealed class Visit {
+    private readonly List<Note> notes = new();
+    private readonly List<string> tags = new();
+    public IReadOnlyList<Note> Notes => notes;
+    public void Tag(string tag) => tags.Add(tag);
+    public Note Write(string text) { var note = Note.Create(text); notes.Add(note); note.Trim(); return note; }
+    public void Edit(Note note) {
+        notes.Remove(note); notes.RemoveAll(n => n.Text == ""); notes.Sort();
+        foreach (var item in notes) item.Trim();
+        if (notes.Any(n => n.Text == "x") && notes.Count > 1) notes[0].Trim();
+        var first = notes[0];
+        notes.Clear();
+    }
+}
+public sealed class Note {
+    public string Text { get; private init; } = "";
+    int size;
+    public void Trim() => size = Text.Length;
+    internal static Note Create(string text) {
+        if (text.Length == 0) throw new ArgumentException("empty");
+        return new Note { Text = text };
+    }
+}
+public sealed class Referral {
+    private readonly List<Step> steps = [];
+    public void Refer(string to) => Append(new Step { Target = to });
+    public void Recall() => Append(new Step { Target = "origin" });
+    void Append(Step step) => steps.Add(step);
+}
+public sealed class Step { public string Target { get; init; } = ""; }
+public sealed class Bill {
+    private readonly List<Charge> charges = new();
+    public static Bill Create(decimal[] amounts) {
+        var bill = new Bill();
+        foreach (var amount in amounts) bill.charges.Insert(0, Charge.Create(amount));
+        return bill;
+    }
+}
+public sealed class Charge { public decimal Amount { get; init; } internal static Charge Create(decimal amount) => new() { Amount = amount }; }
+public sealed class Roster { // supplied by the caller
+    private readonly List<Shift> shifts = new();
+    public void Assign(Shift shift) => shifts.Add(shift);
+}
+public sealed class Shift {}
+public sealed class Plan { // retained by another object
+    private readonly List<Exercise> exercises = new();
+    public void Prescribe() { var item = new Exercise(); Archive.Keep(item); exercises.Add(item); }
+}
+public sealed class Exercise {}
+public sealed class Desk { // reassigned local
+    private readonly List<Drawer> drawers = new();
+    public void Fit(Drawer spare) { var drawer = new Drawer(); drawer = spare; drawers.Add(drawer); }
+}
+public sealed class Drawer {}
+public sealed class Album { // the factory can return a cached instance
+    private readonly List<Photo> photos = new();
+    public void Take(bool blank) => photos.Add(Photo.Create(blank));
+}
+public sealed class Photo { static readonly Photo Blank = new(); public static Photo Create(bool blank) { if (blank) return Blank; return new Photo(); } }
+public sealed class Menu { // a helper also receives a borrowed child
+    private readonly List<Dish> dishes = new();
+    public void New() => Put(new Dish());
+    public void Copy(Dish dish) => Put(dish);
+    void Put(Dish dish) => dishes.Add(dish);
+}
+public sealed class Dish {}
+public sealed class Queue { // a method group can receive anything
+    private readonly List<Slot> slots = new();
+    public void New() => Put(new Slot());
+    public void All(List<Slot> other) => other.ForEach(Put);
+    void Put(Slot slot) => slots.Add(slot);
+}
+public sealed class Slot {}
+public sealed class Shelf { // a slot is replaced
+    private readonly List<Book> books = new();
+    public void New() => books.Add(new Book());
+    public void Swap(Book book) => books[0] = book;
+}
+public sealed class Book {}
+public sealed class Crate { // the list is replaced and aliased
+    private readonly List<Bottle> bottles = new();
+    public Crate(List<Bottle> given) => bottles = given;
+    public void New() => bottles.Add(new Bottle());
+}
+public sealed class Bottle {}
+public sealed class Fleet { // an alias receives a borrowed child
+    private readonly List<Truck> trucks = new();
+    public void New() => trucks.Add(new Truck());
+    public void Join(Truck truck) { IList<Truck> alias = trucks; alias.Add(truck); }
+}
+public sealed class Truck {}
+public sealed class Choir { // AddRange can store borrowed elements
+    private readonly List<Singer> singers = new();
+    public void New() => singers.Add(new Singer());
+    public void Merge(IEnumerable<Singer> others) => singers.AddRange(others);
+}
+public sealed class Singer {}
+public sealed class Silent { private readonly List<Echo> echoes = new(); }
+public sealed class Echo {}
+public sealed class Publisher { // the child hands itself out
+    private readonly List<Post> posts = new();
+    public void New() { var post = new Post(); post.Publish(); posts.Add(post); }
+}
+public sealed class Post { public void Publish() => Archive.Keep(this); }
+"""
+
 SETTINGS = """ddd:
   aggregateRoots:
     interfaces:
@@ -229,6 +341,7 @@ public abstract class Base<T,U> {}
     create("Shop.Domain", MODEL, '<ProjectReference Include="../Contracts/Contracts.csproj"/>'
            '<ProjectReference Include="../Other/Other.csproj" Aliases="other"/>')
     (root / "Shop.Domain/Lifecycle.cs").write_text(LIFECYCLE, encoding="utf-8")
+    (root / "Shop.Domain/Ownership.cs").write_text(OWNERSHIP)
     csproj = root / project
     original = csproj.read_bytes()
     # The compiler extension must work with both supported SDKs in the release job.
@@ -276,7 +389,7 @@ public abstract class Base<T,U> {}
     assert life("Answer")[0] == "Conflict" and not rows["Shop.Lifecycle.Answer"]["selectable"]
     reasons = {name: " ".join(row["reasons"]) for name, row in rows.items()}
     assert "saved on its own" in reasons["Shop.Lifecycle.Answer"] and "own root marker" in reasons["Shop.Item"]
-    assert "More than one type" in reasons["Shop.Shared"] and "unresolved" in reasons["Shop.Entry"]
+    assert "More than one type" in reasons["Shop.Shared"] and "Unresolved ownership of Shop.Basket.entries." in reasons["Shop.Entry"]
     assert reasons["Shop.Lifecycle.AccessLog"] == ("A conventional marker identifies it. "
         "Not observed: identity, own state transition, save or repository contract.")
     assert reasons["Shop.Lifecycle.Job"] == "Observed identity, own state transition. Not observed: save or repository contract."
@@ -298,6 +411,27 @@ public abstract class Base<T,U> {}
     assert price["classification"] == "Review" and "value object marker" in reasons["Shop.Lifecycle.Price"]
     assert any(f["kind"] == "inherits" and f["detail"] == "Contracts::Contracts.Base<int>"
                for f in rows["Shop.Payment"]["evidence"])
+    owned = {e["owner"].removeprefix("Shop.Owned."): e for e in report["ownership"] if e["owner"].startswith("Shop.Owned.")}
+    assert {name for name, e in owned.items() if e["status"] == "ChildCandidate"} == {"Visit", "Referral", "Bill"}
+    assert not any(owned[name]["reasons"] for name in ("Visit", "Referral", "Bill"))
+    # A list of strings holds values, so it is no ownership relationship.
+    assert not any(e["field"] == "tags" for e in report["ownership"])
+    kinds = {name: {f["kind"] for f in e["evidence"]} for name, e in owned.items()}
+    assert {"factory", "allocation", "returned", "insert", "read-only-use"} <= kinds["Visit"]
+    assert sum(f["kind"] == "allocation" for f in owned["Referral"]["evidence"]) == 2 and "populate" in kinds["Bill"]
+    for name, reason in {
+        "Roster": "A caller supplies the element.", "Plan": "Another reference may keep the new element.",
+        "Desk": "The origin of an added element is unknown.", "Album": "The origin of an added element is unknown.",
+        "Menu": "A caller supplies the element.", "Queue": "The origin of an added element is unknown.",
+        "Shelf": "The list is replaced, aliased or handed to other code.",
+        "Crate": "The list is replaced, aliased or handed to other code.",
+        "Fleet": "The list is replaced, aliased or handed to other code.",
+        "Choir": "The origin of an added element is unknown.", "Silent": "No insertion was observed.",
+        "Publisher": "Another reference may keep the new element."}.items():
+        assert owned[name]["reasons"] == [reason], (name, owned[name])
+    assert graph["parts"]["reasons"] == ["One element can be added more than once."]
+    assert graph["shared"]["reasons"][0] == "More than one list holds this type."
+    assert "The element type is outside the analyzed project." in graph["foreign"]["reasons"]
     assert report["scope"] == {"analyzed": [project], "notAnalyzed": ["Contracts/Contracts.csproj", "Other/Other.csproj"]}
     assert not any(name.startswith("Contracts") for name in rows)
     print("Zero configuration, factory ownership, conflicts and scoring passed", flush=True)

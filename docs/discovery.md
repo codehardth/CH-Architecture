@@ -50,7 +50,22 @@ Each kind of evidence appears separately.
 
 `scope.analyzed` names the project that supplied the evidence. `scope.notAnalyzed` lists its direct project references. Marker types can come from any referenced assembly, including an indirect one that is not listed. A listed path can also point to a missing project, because the build only warns about it. Classes and repositories in those projects are not read. Run discovery on each of them separately. Projects that refer to the selected one are not listed either.
 
-**C · Ownership.** Follow each private readonly BCL List field to its element type. A fresh field and a fresh child added directly or via a single-use local support a proposed edge. A simple static factory must return a new instance. The report distinguishes AsReadOnly views and shallow array copies. Borrowed elements, aliases, replacement, unknown uses and multiple possible collections stay unresolved. A local allocated outside a loop or callback may be reused on every insertion. The tool leaves that case unresolved too.
+**C · Ownership.** Follow each private readonly BCL List field to its element type. The list must start new and empty, and every added element must be new. The tool follows an element from its creation to one `Add` or `Insert`.
+
+| Shape | Result |
+|---|---|
+| A new child added directly, or through a local that is then returned or used through its own members | Proposed child |
+| A static factory where every return supplies its own new child, optionally after guards | Proposed child |
+| A private method that adds its parameter, where every call in the type passes a new child | Proposed child |
+| A list on an owner created in the same method | Proposed child with `populate` evidence |
+| Reading, sorting or removing elements, and handing the list out as `IEnumerable<T>`, `IReadOnlyList<T>` or `IReadOnlyCollection<T>` | No effect on the proposal |
+| A child from a caller, kept by other code, reassigned, or added in a loop after one creation | Unresolved |
+| A list that is replaced, aliased or exposed as a List, or that uses `AddRange` or replaces a slot | Unresolved |
+| Two lists with the same element type | Unresolved |
+
+Each unresolved edge lists its `reasons`, and the evidence points to the source location. A type affected by an unresolved edge names that field. A list of strings or primitive values is skipped, because it holds values.
+
+This is evidence, not proof. A cast from a read-only interface back to a list, a child constructor that shares its own instance, and changes made after a child is returned are outside the analysis.
 
 An edge within a cycle, including a type owning itself, carries `ownership-cycle` evidence. An edge to a child with competing root or owner evidence carries `ownership-conflict`. Both cases need review before selecting either endpoint. External element types use the assembly-qualified form `Other::Shop.Line` to keep them distinct from local candidates. Unrecognized collection shapes, ORM cascades and runtime persistence are outside this analysis.
 
