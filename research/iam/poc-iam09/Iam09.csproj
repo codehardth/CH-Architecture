@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core/Iam09.Core.csproj" />
+    <Compile Include="*.cs" />
+    <ProjectReference Include="../poc-iam03/Iam03.csproj" />
+  </ItemGroup>
+</Project>

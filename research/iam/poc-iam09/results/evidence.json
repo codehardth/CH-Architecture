@@ -1,0 +1,870 @@
+[
+  {
+    "reason": "Direct grant",
+    "from": "read",
+    "to": "both",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "both/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Client composite",
+    "from": "read",
+    "to": "editor",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "editor/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Realm composite",
+    "from": "read",
+    "to": "supervisor",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "supervisor/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Group membership",
+    "from": "read",
+    "to": "group",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "group/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Scope widened",
+    "from": "narrow",
+    "to": "editor",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "editor/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Constant mapper",
+    "from": "read",
+    "to": "constant",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.read"
+            },
+            "kind": "Removed",
+            "before": [
+              "read/permission"
+            ],
+            "after": []
+          },
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "constant/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.read"
+        }
+      ],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Mapper disabled",
+    "from": "write",
+    "to": "disabled",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Review",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Removed",
+            "before": [
+              "write/permission"
+            ],
+            "after": []
+          }
+        ],
+        "issues": []
+      },
+      "excess": [],
+      "missing": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.read"
+        }
+      ],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Nested grant restored",
+    "from": "nested",
+    "to": "read",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Pass",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.read"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "read/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Same-name billing role",
+    "from": "read",
+    "to": "billing-only",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Review",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.read"
+            },
+            "kind": "Removed",
+            "before": [
+              "read/permission"
+            ],
+            "after": []
+          }
+        ],
+        "issues": []
+      },
+      "excess": [],
+      "missing": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.read"
+        }
+      ],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Excess persists",
+    "from": "both",
+    "to": "group",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Stable",
+        "changes": [],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Excess revoked",
+    "from": "group",
+    "to": "read",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Pass",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Removed",
+            "before": [
+              "group/permission"
+            ],
+            "after": []
+          }
+        ],
+        "issues": []
+      },
+      "excess": [],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Same grants",
+    "from": "read",
+    "to": "narrow",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Pass",
+      "difference": {
+        "verdict": "Stable",
+        "changes": [],
+        "issues": []
+      },
+      "excess": [],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Wrong audience",
+    "from": "read",
+    "to": "wrong-audience",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Review",
+      "difference": {
+        "verdict": "Review",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.read"
+            },
+            "kind": "Removed",
+            "before": [
+              "read/permission"
+            ],
+            "after": []
+          }
+        ],
+        "issues": [
+          "after/WrongAudience"
+        ]
+      },
+      "excess": [],
+      "missing": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.read"
+        }
+      ],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "No token evidence",
+    "from": "both",
+    "to": "unavailable",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Review",
+      "difference": {
+        "verdict": "Review",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.read"
+            },
+            "kind": "Unknown",
+            "before": [
+              "both/permission"
+            ],
+            "after": []
+          },
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Unknown",
+            "before": [
+              "both/permission"
+            ],
+            "after": []
+          }
+        ],
+        "issues": [
+          "after/Incomplete/Keycloak",
+          "after/NoToken"
+        ]
+      },
+      "excess": [],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Unknown baseline",
+    "from": "unavailable",
+    "to": "both",
+    "day": 20270331,
+    "approval": null,
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Review",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.read"
+            },
+            "kind": "Unknown",
+            "before": [],
+            "after": [
+              "both/permission"
+            ]
+          },
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Unknown",
+            "before": [],
+            "after": [
+              "both/permission"
+            ]
+          }
+        ],
+        "issues": [
+          "before/Incomplete/Keycloak",
+          "before/NoToken"
+        ]
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Inclusive approval",
+    "from": "read",
+    "to": "group",
+    "day": 20270331,
+    "approval": {
+      "dataset": "ch-disc03/ch-orders",
+      "key": {
+        "source": "Keycloak",
+        "subject": "shop/reporter",
+        "relation": "permission",
+        "target": "order.write"
+      },
+      "from": 20270301,
+      "through": 20270331,
+      "owner": "orders",
+      "reason": "Quarter close"
+    },
+    "result": {
+      "verdict": "Accepted",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "group/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [],
+      "missing": [],
+      "accepted": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ]
+    }
+  },
+  {
+    "reason": "Expired without a diff",
+    "from": "both",
+    "to": "both",
+    "day": 20270401,
+    "approval": {
+      "dataset": "ch-disc03/ch-orders",
+      "key": {
+        "source": "Keycloak",
+        "subject": "shop/reporter",
+        "relation": "permission",
+        "target": "order.write"
+      },
+      "from": 20270301,
+      "through": 20270331,
+      "owner": "orders",
+      "reason": "Quarter close"
+    },
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Stable",
+        "changes": [],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Future approval",
+    "from": "read",
+    "to": "both",
+    "day": 20270228,
+    "approval": {
+      "dataset": "ch-disc03/ch-orders",
+      "key": {
+        "source": "Keycloak",
+        "subject": "shop/reporter",
+        "relation": "permission",
+        "target": "order.write"
+      },
+      "from": 20270301,
+      "through": 20270331,
+      "owner": "orders",
+      "reason": "Quarter close"
+    },
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "both/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Other audience",
+    "from": "read",
+    "to": "both",
+    "day": 20270331,
+    "approval": {
+      "dataset": "ch-disc03/ch-billing",
+      "key": {
+        "source": "Keycloak",
+        "subject": "shop/reporter",
+        "relation": "permission",
+        "target": "order.write"
+      },
+      "from": 20270301,
+      "through": 20270331,
+      "owner": "orders",
+      "reason": "Quarter close"
+    },
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "both/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "Other principal",
+    "from": "read",
+    "to": "both",
+    "day": 20270331,
+    "approval": {
+      "dataset": "ch-disc03/ch-orders",
+      "key": {
+        "source": "Keycloak",
+        "subject": "shop/worker",
+        "relation": "permission",
+        "target": "order.write"
+      },
+      "from": 20270301,
+      "through": 20270331,
+      "owner": "orders",
+      "reason": "Quarter close"
+    },
+    "result": {
+      "verdict": "Block",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "both/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [
+        {
+          "source": "Keycloak",
+          "subject": "shop/reporter",
+          "relation": "permission",
+          "target": "order.write"
+        }
+      ],
+      "missing": [],
+      "accepted": []
+    }
+  },
+  {
+    "reason": "No approver",
+    "from": "read",
+    "to": "both",
+    "day": 20270331,
+    "approval": {
+      "dataset": "ch-disc03/ch-orders",
+      "key": {
+        "source": "Keycloak",
+        "subject": "shop/reporter",
+        "relation": "permission",
+        "target": "order.write"
+      },
+      "from": 20270301,
+      "through": 20270331,
+      "owner": "",
+      "reason": "Quarter close"
+    },
+    "result": {
+      "verdict": "CheckFailed",
+      "difference": {
+        "verdict": "Changed",
+        "changes": [
+          {
+            "key": {
+              "source": "Keycloak",
+              "subject": "shop/reporter",
+              "relation": "permission",
+              "target": "order.write"
+            },
+            "kind": "Added",
+            "before": [],
+            "after": [
+              "both/permission"
+            ]
+          }
+        ],
+        "issues": []
+      },
+      "excess": [],
+      "missing": [],
+      "accepted": []
+    }
+  }
+]
