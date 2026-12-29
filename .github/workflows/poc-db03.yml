@@ -1,0 +1,44 @@
+name: POC-DB03 MongoDB document versions
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/database/poc-db03/**'
+      - 'src/CH.Purity/**'
+      - 'src/Directory.Build.props'
+      - '.github/workflows/poc-db03.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      mongo:
+        image: mongo:8.0.40
+        ports:
+          - 27017/tcp
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 3s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: research/database/poc-db03
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: research/database/poc-db03/global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Replay the rules and compare readers with the driver
+        run: dotnet run -c Release --no-build -- --replay
+      - name: Compare validators and stored documents on a live server
+        env:
+          DB03_MONGO: mongodb://127.0.0.1:${{ job.services.mongo.ports[27017] }}
+        run: dotnet run -c Release --no-build -- --check
