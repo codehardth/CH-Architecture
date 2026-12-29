@@ -8,7 +8,12 @@ namespace ChArch;
 
 internal sealed record Readiness(string Framework, string Assembly, string[] References, bool PolicyPresent,
     bool AnalyzerInstalled, string AnalyzerVersion, string Profile, string Unresolved);
-internal sealed record FindingGroup(string Rule, string Severity, string Category, int Count);
+internal sealed record FindingGroup(string Rule, string Severity, string Category, int Count)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Label => Name(Rule, Category);
+    internal static string Name(string rule, string? category) => category == null || category == rule ? rule : $"{rule} · {category}";
+}
 internal sealed record AdoptionReport(string Project, string Policy, Readiness Assessment, string Status, int Exit,
     string[] Covered, FindingGroup[] Groups, ExceptionEvidence[] Exceptions, DiscoveryReport Discovery,
     PolicyImpact? Impact, Baseline.Preview Baseline, string[] NextSteps, string GateCommand)
@@ -193,9 +198,13 @@ internal static class Adoption
         Console.WriteLine($"{r.Project} · {a.Framework} · {a.Profile} · {r.Status} · exit {r.Exit}");
         Console.WriteLine($"Policy {r.Policy} ({(a.PolicyPresent ? "configured" : "missing")}) · analyzer {a.AnalyzerVersion} ({(a.AnalyzerInstalled ? "installed" : "temporary")})");
         foreach (var reference in a.References) Console.WriteLine($"  reference · {reference}");
-        foreach (var g in r.Groups) Console.WriteLine($"{g.Count} × {g.Rule} · {g.Category} · {g.Severity}");
+        foreach (var g in r.Groups) Console.WriteLine($"{g.Count} × {g.Label} · {g.Severity}");
         foreach (var e in r.Exceptions) Console.WriteLine($"exception · {e}");
-        foreach (var t in r.Discovery.Entities) Console.WriteLine($"{t.Type} · {t.Classification} · {t.RootStatus} · {(t.Configured ? "configured" : t.Selectable ? "selectable" : "evidence only")}");
+        foreach (var t in r.Discovery.Entities)
+        {
+            Console.WriteLine($"{t.Type} · {t.Classification} ({t.Score}) · {t.RootStatus} · {(t.Configured ? "configured" : t.Selectable ? "selectable" : "evidence only")}");
+            if (t.Review != null) Console.WriteLine($"  review · {t.Review}");
+        }
         if (r.Discovery.Proposal is { } change)
         {
             Console.WriteLine("Current policy scanned. Pragmatic makes ordinary builds advisory. Enforce with ch-arch check.");
@@ -219,7 +228,7 @@ internal static class Adoption
         var b = r.Baseline;
         Console.WriteLine($"{b.Path} · {(b.Written ? "created" : "read only")} · {b.Pending} pending · {b.Total.Existing} existing · {b.Total.Added} added · {b.Total.Resolved} resolved");
         foreach (var c in b.Changes)
-            Console.WriteLine($"  {c.File ?? c.Key.File}({c.Line}) {c.Key.Rule} {c.Key.Subject} · {c.Pending} pending · {c.Existing} existing · +{c.Added} -{c.Resolved} {c.Message}");
+            Console.WriteLine($"  {c.File ?? c.Key.File}({c.Line}) {FindingGroup.Name(c.Key.Rule, c.Category)} {c.Key.Subject} · {c.Pending} pending · {c.Existing} existing · +{c.Added} -{c.Resolved} {c.Message}");
         foreach (var step in r.NextSteps) Console.WriteLine(step);
         Console.WriteLine(r.GateCommand);
     }

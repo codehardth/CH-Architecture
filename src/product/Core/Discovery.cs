@@ -28,6 +28,15 @@ public static partial class Engine
         return new EntityReview(score, classification, root);
     }
 
+    // A high score still leaves a decision to the reviewer. Say which one, without implying that points are proof.
+    public static string? ExplainReview(EntitySignals s) =>
+        RankEntity(s) is not { Score: >= 3 } r ? null
+        : OwnershipConflict(s) ? "The evidence conflicts. Decide whether this is a root or a child."
+        : s.UnresolvedOwnership ? "The score does not settle who owns it. Check the unresolved ownership."
+        : s.ValueMarker ? "It has entity evidence and a value object marker. Decide which one is right."
+        : r.RootStatus == "Uncertain" ? "The score counts signals, and none of them shows that this is a root."
+        : "The score counts signals. It does not show whether other code shares an instance or whether each change keeps its rules.";
+
     // Say what supports a root status and what is absent. Keep each kind of evidence separate,
     // so that a marker alone never reads like an observed lifecycle.
     public static ImmutableArray<string> ExplainRoot(EntitySignals s, ImmutableArray<string> unresolved)

@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
 import accuracy
+import adoption_report
 
 
 def browser_test(path, expected):
@@ -195,4 +196,5 @@ if __name__ == "__main__":
                         "--version", version, "--source", feed], cwd=folder, timeout=120, check=True)
         exercise(folder, folder / "tools/ch-arch", reports)
         accuracy.exercise(folder, folder / "tools/ch-arch", reports)
+        adoption_report.exercise(folder, folder / "tools/ch-arch", reports)
     print("Team dashboard verified with installed CLI, product reports, failure cases and offline Chrome")

@@ -19,7 +19,13 @@ internal sealed record Diagnostic(string Id, string Severity, string Message, st
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     FindingSite? Site = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    Guidance? Guidance = null);
+    Guidance? Guidance = null)
+{
+    // Every report groups findings the same way. A rule alone does not tell a clock read from a write.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Category => Site?.Kind ?? Guidance?.Category ??
+        (Id is "FC012" or "FC012U" && Message.Split(": ", 2) is [var reason, _] ? reason : Id);
+}
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
 internal sealed record Generator(string Name, int Findings, int Forbidden, Diagnostic First);
 internal sealed record ProjectInventory(string[] Paths, int? Count);

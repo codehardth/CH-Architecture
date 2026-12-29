@@ -13,8 +13,8 @@ internal static class AdoptionHtml
             .stats b{display:block;font-size:28px;line-height:1.2}
             .stats small{margin:0 0 6px}.stats div:first-child{color:var(--accent)}
             .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-            .meter{display:grid;grid-template-columns:minmax(0,1fr) 28% 3ch;align-items:center;gap:10px;padding:6px 0}
-            .meter b{text-align:right}progress{width:100%;accent-color:var(--accent)}
+            .meter{display:grid;grid-template-columns:minmax(0,1fr) 28% minmax(4ch,auto);align-items:center;gap:4px 10px;padding:6px 0}
+            .meter b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}progress{width:100%;accent-color:var(--accent)}
             table{width:100%;border-collapse:collapse;margin:8px 0}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);font-weight:400}
             td,thead th{overflow-wrap:normal;word-break:normal}thead th{color:var(--muted);font-size:13px}h3{margin:18px 0 0}
             .panel p+p,details,.list details p{margin-top:8px}
@@ -26,6 +26,7 @@ internal static class AdoptionHtml
             .evidence summary:before{content:"+"}.evidence[open] summary:before{content:"-"}
             .evidence summary b{flex:1}.evidence small{margin:0}.evidence ul{margin-bottom:0}
             @media(max-width:700px){th,td,thead th{font-size:12px;padding-right:6px}.stats{grid-template-columns:1fr 1fr;gap:8px}.tiles{grid-template-columns:1fr}
+                .meter{grid-template-columns:minmax(0,1fr) auto}.meter progress{grid-area:2/1/auto/span 2}
                 .panel,.stats div{padding:12px}.evidence summary b{flex-basis:80%}.evidence small{margin-left:24px}}
             """;
         var a = report.Assessment;
@@ -59,8 +60,8 @@ internal static class AdoptionHtml
         output.Write("</div><div class=panel><h2>Current findings</h2>");
         if (current == 0) output.Write("<p>No current findings.</p>");
         foreach (var g in report.Groups)
-            output.Write($"<div class=meter><span>{Text(g.Category)} &middot; {g.Severity}</span>" +
-                $"<progress value='{g.Count}' max='{current}' aria-label='{Text(g.Rule)}'></progress><b>{g.Count}</b></div>");
+            output.Write($"<div class=meter><span>{Text(g.Label)} &middot; {g.Severity}</span>" +
+                $"<progress value='{g.Count}' max='{current}' aria-label='{Text(g.Label)}'></progress><b>{g.Count}</b></div>");
         foreach (var e in report.Exceptions) output.Write($"<p>{Text(e.ToString())}</p>");
         output.Write("</div></section>");
         output.Write($"<section id=findings><h2>Baseline review</h2><p><code>{Text(b.Path)}</code> &middot; " +
@@ -85,7 +86,7 @@ internal static class AdoptionHtml
                     new[] { (row.Existing, "existing"), (row.Added, "added"), (row.Resolved, "resolved") }
                         .Where(pair => pair.Item1 > 0).Select(pair => $"{pair.Item1} {pair.Item2}"));
                 output.Write($"<article class='{row.Key.Severity}'><div class=tags><strong>{Text(row.Key.Rule)}</strong>" +
-                    $"<span>{row.Key.Severity}</span></div><div><b>{delta}</b><p>{Text(row.Message ?? row.Key.Subject)}</p>" +
+                    $"<span>{row.Key.Severity}</span></div><div><b>{delta}{(row.Category is { } c && c != row.Key.Rule ? " &middot; " + Text(c) : "")}</b><p>{Text(row.Message ?? row.Key.Subject)}</p>" +
                     $"<small><code>{Text(row.File ?? row.Key.File)}{(row.Line > 0 ? ":" + row.Line : "")} &middot; {Text(row.Key.Subject)}</code></small>");
                 if (row.Guidance is { } g)
                     output.Write($"<details><summary>{Text(g.Category)} &middot; Suggested fix and test</summary>" +
@@ -105,7 +106,7 @@ internal static class AdoptionHtml
         foreach (var t in discovery.Entities)
         {
             var note = t.Configured ? "Configured" : t.Selectable ? "Selectable" : "Evidence only";
-            output.Write($"<details class=evidence><summary><b>{Text(t.Type)}</b>{t.Classification}<small>{t.RootStatus} &middot; {note}</small></summary><p>{Text(string.Join(" ", t.Reasons))}</p><ul>");
+            output.Write($"<details class=evidence><summary><b>{Text(t.Type)}</b>{t.Classification}<small>Score {t.Score} &middot; {t.RootStatus} &middot; {note}</small></summary>{(t.Review == null ? "" : $"<p><b>Review</b> {Text(t.Review)}</p>")}<p>{Text(string.Join(" ", t.Reasons))}</p><ul>");
             foreach (var f in t.Evidence)
                 output.Write($"<li>{Text(f.Kind)} &middot; {Text(f.Detail)} <code>{Text(f.Site.File)}:{f.Site.Line}</code></li>");
             foreach (var edge in relationships[t.Type])
