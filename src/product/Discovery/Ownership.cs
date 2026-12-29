@@ -61,8 +61,12 @@ internal sealed partial class Reader
             if (local.Local.RefKind != RefKind.None ||
                 body.DescendantsAndSelf().OfType<ILocalReferenceOperation>().Count(l => Same(l.Local, local.Local)) != 1 ||
                 local.Local.DeclaringSyntaxReferences.SingleOrDefault()?.GetSyntax(cancel) is not VariableDeclaratorSyntax
-                    { Initializer.Value: var expression } ||
+                    { Parent.Parent: LocalDeclarationStatementSyntax, Initializer.Value: var expression } ||
                 compilation.GetSemanticModel(expression.SyntaxTree).GetOperation(expression, cancel) is not { } initializer) return false;
+            // One syntactic use can add the same object repeatedly across a loop or closure boundary.
+            if (value.Syntax.Ancestors().TakeWhile(n => !n.Span.Contains(expression.Span)).Any(n =>
+                n is ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax
+                    or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)) return false;
             value = initializer;
         }
         if (value is IInvocationOperation { TargetMethod: { IsStatic: true } factory } call)
@@ -85,8 +89,10 @@ internal sealed partial class Reader
     {
         var child = ((INamedTypeSymbol)((IFieldSymbol)pair.Key).Type).TypeArguments[0];
         var facts = pair.Value;
-        var fresh = types.ContainsKey(child) && facts.Any(f => f.Kind == "insert") &&
+        var local = types.ContainsKey(child);
+        var fresh = local && facts.Any(f => f.Kind == "insert") &&
             !facts.Any(f => f.Kind is "unknown-list" or "unresolved-use");
-        return new Edge(Name(pair.Key.ContainingType), pair.Key.Name, Name(child), fresh, [.. facts]);
+        // A reference alias can bind an external class with the same name as a local candidate.
+        return new Edge(Name(pair.Key.ContainingType), pair.Key.Name, local ? Name(child) : Key(child), fresh, [.. facts]);
     }).OrderBy(e => e.Owner, StringComparer.Ordinal).ThenBy(e => e.Field, StringComparer.Ordinal).ToArray();
 }

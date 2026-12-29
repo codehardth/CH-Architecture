@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -39,7 +40,7 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
     private readonly HashSet<ISymbol> declared = new(SymbolEqualityComparer.Default);
     private static bool Same(ISymbol? left, ISymbol? right) => SymbolEqualityComparer.Default.Equals(left, right);
     private static string Name(ISymbol symbol) => symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
-    private static string Key(INamedTypeSymbol type) => type.ContainingAssembly.Name + "::" + Name(type);
+    private static string Key(ITypeSymbol type) => type.ContainingAssembly.Name + "::" + Name(type);
     private static Fact At(string kind, string detail, Location location)
     {
         var span = location.GetLineSpan();
@@ -116,7 +117,7 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
                 if (syntax is MethodDeclarationSyntax method &&
                     model.GetDeclaredSymbol(method, cancel) is { ContainingType.TypeKind: TypeKind.Interface } contract)
                     Save(contract, "contract", method.Identifier.GetLocation());
-                if (fields.Count != 0 && syntax is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
+                if (fields.Count != 0 && syntax is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax &&
                     model.GetOperation(syntax, cancel) is IFieldReferenceOperation field) Observe(field);
                 if (syntax is InvocationExpressionSyntax invocation &&
                     model.GetOperation(invocation, cancel) is IInvocationOperation call &&
@@ -137,8 +138,17 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
                     facts.Add(At("transition", Name(member.Member), syntax.GetLocation()));
             }
         }
+        // A change such as Count++ to Count-- preserves every fact and location.
+        // Bind approval to the compiler's actual inputs, including generated trees.
+        var sources = compilation.SyntaxTrees.OrderBy(t => t.FilePath, StringComparer.Ordinal).Select(t => new
+        {
+            t.FilePath,
+            Symbols = t.Options.PreprocessorSymbolNames.Order(StringComparer.Ordinal),
+            Checksum = Convert.ToHexStringLower(t.GetText(cancel).GetChecksum().AsSpan())
+        });
+        var digest = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(sources)));
         return new(compilation.Assembly.Name, resolutions, types.Select(t => new Subject(Name(t.Key), [.. t.Value]))
-            .OrderBy(t => t.Type, StringComparer.Ordinal).ToArray(), Edges());
+            .OrderBy(t => t.Type, StringComparer.Ordinal).ToArray(), Edges(), digest);
     }
 
     private void Save(IMethodSymbol method, string kind, Location site)

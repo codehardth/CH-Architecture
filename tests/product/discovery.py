@@ -4,7 +4,8 @@ from pathlib import Path
 import subprocess
 from xml.etree import ElementTree as ET
 
-MODEL = """using System.Collections.Generic;
+MODEL = """extern alias other;
+using System.Collections.Generic;
 namespace Shop;
 public interface IAggregateRoot {}
 public interface IValueObject {}
@@ -59,6 +60,47 @@ public sealed class Right {
     private readonly List<Shared> shared = new();
     public void Add() => shared.Add(new Shared());
 }
+public sealed class External { public int Id { get; } }
+public sealed class ForeignOwner {
+    private readonly List<other::Shop.External> foreign = new();
+    public void Add() => foreign.Add(new other::Shop.External());
+}
+public sealed class Node {
+    public int Id { get; }
+    private readonly List<Node> nodes = new();
+    public void Add() => nodes.Add(new Node());
+}
+public sealed class Parent {
+    public int Id { get; }
+    private readonly List<Child> children = new();
+    public void Add() => children.Add(new Child());
+}
+public sealed class Child {
+    public int Id { get; }
+    private readonly List<Parent> parents = new();
+    public void Add() => parents.Add(new Parent());
+}
+public sealed class Batch {
+    private readonly List<Part> parts = new();
+    public void Add() {
+        var part = new Part();
+        for (int i = 0; i < 2; i++) parts.Add(part);
+    }
+}
+public sealed class Part { public int Id { get; } }
+public sealed class AssemblyLine {
+    private readonly List<Component> components = new();
+    public void Add() {
+        for (int i = 0; i < 2; i++) { var component = new Component(); components.Add(component); }
+    }
+}
+public sealed class Component { public int Id { get; } }
+public sealed class Container {
+    private readonly List<Content> contents = new();
+    public void Add() => contents.Add(new Content());
+    public static List<Content> Expose(Container container) => container?.contents;
+}
+public sealed class Content { public int Id { get; } }
 """
 
 SETTINGS = """ddd:
@@ -117,8 +159,10 @@ public interface IShared {}
 public abstract class Base<T> {}
 public abstract class Base<T,U> {}
 """)
-    create("Other", "namespace Contracts; public interface IShared {}")
-    create("Shop.Domain", MODEL, '<ProjectReference Include="../Contracts/Contracts.csproj"/>')
+    # Extern alias permits two marker definitions and two unrelated Shop.External types.
+    create("Other", "namespace Contracts { public interface IShared {} } namespace Shop { public class External {} }")
+    create("Shop.Domain", MODEL, '<ProjectReference Include="../Contracts/Contracts.csproj"/>'
+           '<ProjectReference Include="../Other/Other.csproj" Aliases="other"/>')
     csproj = root / project
     original = csproj.read_bytes()
     # The compiler extension must work with both supported SDKs in the release job.
@@ -139,6 +183,18 @@ public abstract class Base<T,U> {}
     assert rows["Shop.Entry"]["classification"] == "Review"
     graph = {e["field"]: e for e in report["ownership"]}
     assert graph["entries"]["status"] == "Unresolved" and graph["lines"]["status"] == "ChildCandidate"
+    assert graph["foreign"]["child"] == "Other::Shop.External" and not rows["Shop.External"]["owners"]
+    assert rows["Shop.External"]["score"] == 2 and rows["Shop.External"]["classification"] == "Uncertain"
+    for name in ("Node", "Parent", "Child", "Part", "Cart"):
+        row = rows["Shop." + name]
+        assert row["classification"] == "Review" and not row["selectable"], row
+    for field in ("nodes", "children", "parents"):
+        assert graph[field]["status"] == "Unresolved" and any(
+            f["kind"] == "ownership-cycle" for f in graph[field]["evidence"]), graph[field]
+    assert graph["parts"]["status"] == graph["items"]["status"] == "Unresolved"
+    assert graph["components"]["status"] == "ChildCandidate" and rows["Shop.Component"]["selectable"]
+    assert graph["contents"]["status"] == "Unresolved" and not rows["Shop.Content"]["selectable"]
+    assert any(f["kind"] == "ownership-conflict" for f in graph["items"]["evidence"])
     assert {"allocation", "insert", "factory", "read-only-view"} <= {f["kind"] for f in graph["lines"]["evidence"]}
     assert all(f["site"]["file"] == "Shop.Domain/Model.cs" for f in graph["lines"]["evidence"])
     print("Zero configuration, factory ownership, conflicts and scoring passed", flush=True)
@@ -147,9 +203,6 @@ public abstract class Base<T,U> {}
     base = policy.read_text()
     before = check()
     assert before["status"] == "block" and any(d["id"] == "FC012" for d in before["diagnostics"])
-    # Use an extern alias so that two real metadata matches exist without a C# name collision.
-    csproj.write_text(csproj.read_text().replace("</Project>",
-        '<ItemGroup><ProjectReference Include="../Other/Other.csproj" Aliases="other"/></ItemGroup></Project>'))
     policy.write_text(base + SETTINGS.replace("type: Contracts.IShared\n        assembly: Contracts",
                                               "Contracts.IShared\n      - Missing.IRoot"))
     ambiguous = discover()
@@ -186,6 +239,11 @@ public abstract class Base<T,U> {}
     policy.write_bytes(original.encode() + b"# new comment\r\n")
     assert discover(*apply, code=2)["code"] == "DISC003" and policy.read_bytes().endswith(b"# new comment\r\n")
     policy.write_bytes(original.encode())
+    # Same member, source span and evidence kind, different state change.
+    source = root / "Shop.Domain/Model.cs"
+    source.write_text(MODEL.replace("Count++", "Count--"))
+    assert discover(*apply, code=2)["code"] == "DISC003" and policy.read_bytes() == original.encode()
+    source.write_text(MODEL)
     assert discover(*apply)["proposal"]["applied"]
     assert policy.read_bytes() == proposal["after"].encode()
     cli("validate")

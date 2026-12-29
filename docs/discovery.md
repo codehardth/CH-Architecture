@@ -32,7 +32,9 @@ ddd:
 
 Roslyn compares original definitions through inherited interfaces and base classes, including referenced assemblies. Specify open generic arity and a simple assembly name when needed. A missing or ambiguous marker prevents selection until resolved. The optional settings supply evidence only. They do not grant a purity exception.
 
-**C · Ownership.** Follow each private readonly BCL List field to its element type. A fresh field and a fresh child added directly or via a single-use local support a proposed edge. A simple static factory must return a new instance. The report distinguishes AsReadOnly views and shallow array copies. Borrowed elements, aliases, replacement, unknown uses and multiple possible collections stay unresolved. Unrecognized collection shapes, ORM cascades and runtime persistence are outside this analysis.
+**C · Ownership.** Follow each private readonly BCL List field to its element type. A fresh field and a fresh child added directly or via a single-use local support a proposed edge. A simple static factory must return a new instance. The report distinguishes AsReadOnly views and shallow array copies. Borrowed elements, aliases, replacement, unknown uses and multiple possible collections stay unresolved. A local allocated outside a loop or callback may be reused on every insertion. The tool leaves that case unresolved too.
+
+An edge within a cycle, including a type owning itself, carries `ownership-cycle` evidence. An edge to a child with competing root or owner evidence carries `ownership-conflict`. Both cases need review before selecting either endpoint. External element types use the assembly-qualified form `Other::Shop.Line` to keep them distinct from local candidates. Unrecognized collection shapes, ORM cascades and runtime persistence are outside this analysis.
 
 Root status uses the first applicable result.
 
@@ -60,7 +62,7 @@ ch-arch validate
 ch-arch check
 ```
 
-The tool rescans and compares the tool version, policy path, old and proposed contents, and collected evidence. A stale digest or an ineligible selection refuses the whole edit. The CLI validates the updated YAML and rechecks the original bytes before replacing it. The digest identifies a proposal. Repository permissions and code review still govern who may edit the policy.
+The tool rescans and compares the tool version, policy path, old and proposed contents, and collected evidence. Approval also covers the selected compilation's source paths, text checksums and preprocessor symbols, including generated C# files. Changing `Count++` to `Count--` requires a fresh preview even when the score and source locations stay the same. A stale digest or an ineligible selection refuses the whole edit. The CLI validates the updated YAML and rechecks the original bytes before replacing it. The digest identifies a proposal. Repository permissions and code review still govern who may edit the policy.
 
 Strict remains the default. Approval opts the file into [Pragmatic](policy-reference.md) or extends its list. Eligible direct self-writes become FC012M for review. Ordinary builds become advisory under the default Pragmatic policy. Keep `check` in CI to enforce other restrictions. No baseline is updated.
 

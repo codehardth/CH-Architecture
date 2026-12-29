@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -62,8 +63,7 @@ internal static class DiscoveryCommand
             }
             else if (selected.Count > 0) throw new Problem("DISC002", "Initialize an fcis-core policy before selecting entities.");
             var inventory = await Build(project, root == null ? [] : DiscoveryPolicy.Markers(root));
-            var relations = Relations(inventory);
-            var candidates = Rank(inventory, relations, policy);
+            var (relations, candidates) = Rank(inventory, policy);
             Proposal? proposal = null;
             if (selected.Count != 0)
             {
@@ -90,33 +90,59 @@ internal static class DiscoveryCommand
         }
     }
 
-    private static Relation[] Relations(Inventory inventory)
+    private static Relation[] Relations(Edge[] edges, Dictionary<string, EntitySignals> signals)
     {
-        var counts = inventory.Edges.CountBy(e => e.Child).ToDictionary();
-        return [.. inventory.Edges.Select(e => new Relation(e.Owner, e.Field, e.Child,
-            e.Fresh && counts[e.Child] == 1 ? "ChildCandidate" : "Unresolved", e.Evidence))];
+        // Only owners can participate in a cycle. Keep self-edges in the graph.
+        var outgoing = edges.ToLookup(e => e.Owner);
+        var index = outgoing.Select((g, i) => (g.Key, i)).ToDictionary(p => p.Key, p => p.i);
+        var graph = outgoing.Select(g => g.Where(e => index.ContainsKey(e.Child))
+            .Select(e => index[e.Child]).ToImmutableArray()).ToImmutableArray();
+        var cycles = Engine.FindCycleGroups(graph).SelectMany((group, id) => group.Select(i => (i, id)))
+            .ToDictionary(p => p.i, p => p.id);
+        var counts = edges.CountBy(e => e.Child).ToDictionary();
+        return [.. edges.Select(e =>
+        {
+            var evidence = e.Evidence;
+            var cycle = index.TryGetValue(e.Child, out var child) && cycles.TryGetValue(child, out var group) &&
+                cycles.TryGetValue(index[e.Owner], out var ownerGroup) && group == ownerGroup;
+            var conflict = signals.TryGetValue(e.Child, out var s) && Engine.OwnershipConflict(s);
+            if (cycle) evidence = [.. evidence, new("ownership-cycle", e.Child, evidence[0].Site)];
+            if (conflict) evidence = [.. evidence, new("ownership-conflict", e.Child, evidence[0].Site)];
+            var candidate = e.Fresh && counts[e.Child] == 1 && !cycle && !conflict;
+            return new Relation(e.Owner, e.Field, e.Child, candidate ? "ChildCandidate" : "Unresolved", evidence);
+        })];
     }
 
-    private static Candidate[] Rank(Inventory inventory, Relation[] edges, Policy? policy)
+    private static (Relation[], Candidate[]) Rank(Inventory inventory, Policy? policy)
     {
+        var owners = inventory.Edges.ToLookup(e => e.Child, e => e.Owner);
+        var signals = inventory.Types.ToDictionary(t => t.Type, t =>
+        {
+            var kinds = t.Evidence.Select(f => f.Kind).ToHashSet();
+            return new EntitySignals(kinds.Contains("identity"), kinds.Contains("entity-marker"),
+                kinds.Contains("transition"), kinds.Contains("mapping"), kinds.Contains("value-marker"),
+                kinds.Contains("declared"), kinds.Contains("convention"), kinds.Contains("contract"), kinds.Contains("save"),
+                false, owners[t.Type].Distinct().Count(), false);
+        });
+        var edges = Relations(inventory.Edges, signals);
         var incoming = edges.ToLookup(e => e.Child);
         var outgoing = edges.ToLookup(e => e.Owner);
         var resolved = inventory.Markers.All(m => m.Status == "resolved");
-        return inventory.Types.Select(t =>
+        var candidates = inventory.Types.Select(t =>
         {
-            var kinds = t.Evidence.Select(f => f.Kind).ToHashSet();
-            var owners = incoming[t.Type].Select(e => e.Owner).Distinct().Order(StringComparer.Ordinal).ToArray();
-            var unresolved = incoming[t.Type].Concat(outgoing[t.Type]).Any(e => e.Status == "Unresolved");
-            var result = Engine.RankEntity(new(kinds.Contains("identity"), kinds.Contains("entity-marker"),
-                kinds.Contains("transition"), kinds.Contains("mapping"), kinds.Contains("value-marker"),
-                kinds.Contains("declared"), kinds.Contains("convention"), kinds.Contains("contract"), kinds.Contains("save"),
-                outgoing[t.Type].Any(e => e.Status == "ChildCandidate"), owners.Length, unresolved));
+            var result = Engine.RankEntity(signals[t.Type] with
+            {
+                Owns = outgoing[t.Type].Any(e => e.Status == "ChildCandidate"),
+                UnresolvedOwnership = incoming[t.Type].Concat(outgoing[t.Type]).Any(e => e.Status == "Unresolved")
+            });
             var configured = policy?.ReviewEntities.Any(e => e.Name == t.Type) == true;
             var selectable = resolved && !configured && result.Classification == "EntityCandidate" &&
                 Regex.IsMatch(t.Type, @"\A[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*\z");
-            return new Candidate(t.Type, result.Classification, result.Score, result.RootStatus, owners,
+            return new Candidate(t.Type, result.Classification, result.Score, result.RootStatus,
+                owners[t.Type].Distinct().Order(StringComparer.Ordinal).ToArray(),
                 configured, selectable, t.Evidence);
         }).OrderByDescending(c => c.Score).ThenBy(c => c.Type, StringComparer.Ordinal).ToArray();
+        return (edges, candidates);
     }
 
     private static async Task<Inventory> Build(string project, Marker[] markers)
