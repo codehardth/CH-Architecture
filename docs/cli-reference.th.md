@@ -17,6 +17,7 @@ ch-arch schema
 ch-arch validate [--policy path/to/policy.yaml] [--format text|json|sarif|html]
 ch-arch check [--policy path/to/policy.yaml] [--format text|json|sarif|html]
 ch-arch gate --base commit-sha [--head commit-sha] [--policy path/to/policy.yaml] [--format text|json|sarif|html]
+ch-arch adopt --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--baseline path.json] [--entity Namespace.Type ... | --approve-baseline digest] [--format text|json|html]
 ch-arch discover --project path/to/Domain.csproj [--policy path/to/policy.yaml] [--entity Namespace.Type ...] [--approve digest] [--format text|json|html]
 ch-arch dashboard --input team.json [--format html|json]
 ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
@@ -30,6 +31,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 | `validate` | อ่าน policy และตรวจ path รวมถึงสมาชิก solution | ไม่เรียก MSBuild หรือ restore |
 | `check` | ตรวจโค้ด Core หรือกราฟโปรเจกต์ตาม profile | อาจสร้างไฟล์ build ในโหมด Core ไม่ปรับ policy หรือ baseline |
 | `gate` | เทียบปัญหาใน [merge base กับ head](ci-cd.th.md#pull-request-gate) | ใช้ไฟล์จาก Git ในโฟลเดอร์ชั่วคราว ไม่ใช้ baseline หรือการแก้ไขที่ยังไม่ได้ commit |
+| [`adopt`](adoption.th.md) | สำรวจโปรเจกต์เดิม ตรวจ Entity และดู baseline | สร้าง baseline ใหม่เมื่อยืนยันเท่านั้น |
 | [`discover`](#discovery) | รวบรวมหลักฐาน Entity และ Aggregate Root จากการ build | แก้ policy เมื่อยืนยัน preview ด้วย `--approve` เท่านั้น |
 | [`dashboard`](dashboard.th.md) | รวมผล check และ gate หรือ[เทียบความแม่นยำของ Analyzer](dashboard.th.md#accuracy) | อ่านเฉพาะรายงานและพิมพ์ HTML หรือ JSON |
 | `baseline create` | สแกนแล้วบันทึกปัญหาปัจจุบัน รวมคำเตือน | สร้างไฟล์ใหม่ ไม่ทับไฟล์เดิม |
@@ -40,11 +42,12 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 
 | Option | ความหมาย |
 |---|---|
+| `--approve-baseline` | ใช้รหัสจาก adopt เพื่อสร้าง baseline ครั้งแรก ห้ามใช้พร้อม `--entity` |
 | `--entity`, `--approve` | เลือกชื่อเต็มทีละตัวสำหรับ preview แล้วใช้รหัสที่ได้เพื่อยืนยัน |
-| `--project` | จำเป็นสำหรับ `discover` ใช้กับ `init --template fcis` เพื่อเลือกโปรเจกต์ให้ชัดเจน โดยเฉพาะ repo ที่มี Core หลายตัว |
+| `--project` | จำเป็นสำหรับ `discover` และ `adopt` ใช้กับ `init --template fcis` เพื่อเลือกโปรเจกต์ให้ชัดเจน โดยเฉพาะ repo ที่มี Core หลายตัว |
 | `--solution` | ต้องระบุหลัง `init --template solution` |
-| `--policy` | เลือก YAML หนึ่งฉบับแทน `architecture.yaml` ไม่มีการ merge ใช้กับ solution init, discover, validate, check, gate และ baseline |
-| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว ใช้ `html` เปิดรายงานออฟไลน์ เฉพาะ validate, check และ gate รองรับ SARIF ส่วน discover รองรับ HTML ด้วย ส่วน dashboard ใช้ HTML เป็นค่าเริ่มต้นและรองรับ JSON |
+| `--policy` | เลือก YAML หนึ่งฉบับแทน `architecture.yaml` ไม่มีการ merge ใช้กับ solution init, discover, adopt, validate, check, gate และ baseline |
+| `--format` | ค่าเริ่มต้น `text` ใช้ `json` กับสคริปต์ หรือ `sarif` กับเครื่องมือรีวิว ใช้ `html` เปิดรายงานออฟไลน์ เฉพาะ validate, check และ gate รองรับ SARIF ส่วน discover และ adopt รองรับ HTML ด้วย ส่วน dashboard ใช้ HTML เป็นค่าเริ่มต้นและรองรับ JSON |
 | `--input` | ต้องระบุสำหรับ dashboard เป็นไฟล์ JSON ที่[ระบุ repo และรายงาน](dashboard.th.md) |
 | `--base` | ต้องระบุ SHA เต็มของ commit ฝั่งปลายทางสำหรับ gate เครื่องมือจะหา merge base ให้ |
 | `--head` | SHA เต็มของ commit ที่ต้องการตรวจสำหรับ gate ค่าเริ่มต้นคือ HEAD |
@@ -57,6 +60,7 @@ ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline p
 
 | คำสั่ง | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
+| `adopt` | ผ่าน | บล็อก | ตรวจไม่สำเร็จหรือปฏิเสธการบันทึก | รอรีวิว |
 | `discover` | สร้างรายงานสำเร็จ | — | ตรวจไม่สำเร็จหรือปฏิเสธการแก้ไข | — |
 | `validate` | ไฟล์ถูกต้อง | — | ตรวจไม่ได้หรือไฟล์ผิด | — |
 | `check`, Team Dashboard | pass | block | check-failed | review |

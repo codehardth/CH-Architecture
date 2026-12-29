@@ -20,7 +20,9 @@ SCHEMA = "schemas/architecture.v1.schema.json"
 ASSETS = {
     CLI: {TOOL + name for name in ("CH.Architecture.dll", "CH.Architecture.Core.dll",
                                     "YamlDotNet.dll", "Microsoft.VisualStudio.SolutionPersistence.dll", "DotnetToolSettings.xml",
-                                    "discovery/CH.Architecture.Discovery.dll", "discovery/Discovery.targets", SCHEMA)},
+                                    "discovery/CH.Architecture.Discovery.dll", "discovery/Discovery.targets",
+                                    "adoption/CH.Architecture.Purity.dll", "adoption/CH.Architecture.Purity.targets",
+                                    "adoption/Adoption.targets", SCHEMA)},
     ANALYZER: {"analyzers/dotnet/cs/CH.Architecture.Purity.dll", "build/CH.Architecture.Purity.targets"},
 }
 
@@ -63,6 +65,11 @@ def inspect(feed, release):
                 require(command.get("Name") == "ch-arch" and command.get("EntryPoint") == CLI + ".dll",
                         "Unexpected tool command")
         hashes[file] = hashlib.sha256(path.read_bytes()).hexdigest()
+    # The no-install adoption scan must load the very same analyzer and targets as a configured project.
+    with ZipFile(feed / f"{CLI}.{release}.nupkg") as tool, ZipFile(feed / f"{ANALYZER}.{release}.nupkg") as analyzer:
+        for asset in ASSETS[ANALYZER]:
+            require(tool.read(TOOL + "adoption/" + Path(asset).name) == analyzer.read(asset),
+                    f"Bundled analyzer mismatch in {asset}")
     return hashes
 
 

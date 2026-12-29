@@ -15,6 +15,9 @@ const string help = """
     ch-arch baseline create|diff|update [--policy path/to/policy.yaml] [--baseline path.json] [--format text|json]
     baseline defaults to architecture.baseline.json. Only update accepts --accept-new.
     baseline exits 1 for additions on diff or an update refused because of additions, 2 for failures.
+    ch-arch adopt --project path/to/Domain.csproj [--policy architecture.yaml] [--baseline path.json]
+        [--entity Namespace.Type ... | --approve-baseline <preview-sha256>] [--format text|json|html]
+    adopt previews the current scan and first baseline. Approval creates a new snapshot only.
     ch-arch discover --project path/to/Domain.csproj [--policy architecture.yaml] [--format text|json|html]
         [--entity Namespace.Type ...] [--approve <preview-sha256>]
     discover builds a trusted project. Only --approve with a matching preview updates an existing policy.
@@ -31,8 +34,11 @@ const string help = """
 
 if (args is ["--adapter", var file] && Console.IsInputRedirected) return await Adapter.Serve(file, false);
 if (args is ["--adapter", var path, "--baseline"] && Console.IsInputRedirected) return await Adapter.Serve(path, true);
+if (args is ["--adapter", var source, "--baseline", "--verify-inputs", var digest] && Console.IsInputRedirected)
+    return await Adapter.Serve(source, true, digest);
 if (args is ["--version"]) { Console.WriteLine(Configuration.Version); return 0; }
 if (args is ["--help"] or ["-h"]) { Console.WriteLine(help); return 0; }
+if (args is ["adopt", ..]) return await Adoption.Run(args);
 if (args is ["discover", ..]) return await DiscoveryCommand.Run(args);
 if (args is ["dashboard", ..]) return Dashboard.Run(args);
 var gate = args is ["gate", ..];

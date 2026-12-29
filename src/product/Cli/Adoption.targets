@@ -1,0 +1,13 @@
+<Project>
+  <!-- Both analyzers see the same compilation. Only an uninitialized consumer needs a temporary purity reference. -->
+  <Import Project="$(MSBuildThisFileDirectory)CH.Architecture.Purity.targets"
+          Condition="'$(ChArchProject)' == '$(MSBuildProjectFullPath)' and '$(ChAdoptBundled)' == 'true'" />
+  <Target Name="CollectAdoptionEvidence" BeforeTargets="CoreCompile"
+          Condition="'$(ChArchProject)' == '$(MSBuildProjectFullPath)'">
+    <ItemGroup>
+      <Analyzer Include="$(MSBuildThisFileDirectory)CH.Architecture.Purity.dll" Condition="'$(ChAdoptBundled)' == 'true'" />
+      <Analyzer Include="$(MSBuildThisFileDirectory)../discovery/CH.Architecture.Discovery.dll" />
+      <AdditionalFiles Include="$(ChDiscoveryDir)/ch-arch-markers.json" />
+    </ItemGroup>
+  </Target>
+</Project>

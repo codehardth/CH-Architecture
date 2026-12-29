@@ -68,7 +68,7 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
             var model = compilation.GetSemanticModel(tree);
             foreach (var syntax in tree.GetRoot(cancel).DescendantNodes().OfType<TypeDeclarationSyntax>())
             {
-                if (model.GetDeclaredSymbol(syntax, cancel) is not { TypeKind: TypeKind.Class, IsAbstract: false,
+                if (model.GetDeclaredSymbol(syntax, cancel) is not { TypeKind: TypeKind.Class, IsAbstract: false, IsStatic: false,
                     IsGenericType: false, ContainingType: null, IsFileLocal: false } type || types.ContainsKey(type)) continue;
                 var site = syntax.Identifier.GetLocation();
                 var evidence = types[type] = [At("concrete", Name(type), site)];

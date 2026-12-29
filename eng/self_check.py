@@ -257,6 +257,15 @@ def check(repo, feed, out, base, head, temp):
         print(f"::warning title=Review needed::{review}")
     require(not errors, "\n".join(errors))
     if not base:
+        # Exercise adoption under the same custom analyzer import as the regular Product check.
+        code, adoption = report("core-adoption", "core", "adopt", "--project", CORE,
+                                "--baseline", f"{POLICIES}/core.baseline.json")
+        require(code == adoption["exit"] == 0 and adoption["status"] == "pass" and
+                adoption["assessment"]["analyzerInstalled"] and adoption["assessment"]["profile"] == "strict" and
+                adoption["baseline"]["mode"] == "compare" and adoption["baseline"]["written"] is False and
+                adoption["baseline"]["changes"] == [] and adoption["discovery"]["entities"] and
+                sorted(adoption["covered"]) == sorted(RULES["core"]),
+                "Adoption lost coverage or disagreed with the Product Core baseline")
         probe(tree, report)
 
 

@@ -53,6 +53,7 @@ internal static class HtmlReport
         var title = operation switch
         {
             "gate" => "Pull request gate",
+            "adopt" => "Legacy adoption",
             "validate" => "Policy validation",
             _ => "Architecture check"
         };
