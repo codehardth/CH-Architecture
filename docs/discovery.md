@@ -32,7 +32,7 @@ ddd:
 
 Roslyn compares original definitions through inherited interfaces and base classes, including referenced assemblies. Specify open generic arity and a simple assembly name when needed. A missing or ambiguous marker prevents selection until resolved. The optional settings supply evidence only. They do not grant a purity exception.
 
-A lifecycle contract also supports a root. `Save` counts on any interface. `Add`, `AddAsync` and `SaveAsync` count only on an interface named `I…Repository`, because those names are too common elsewhere. The type must be the first parameter of a method that is not private and does not return it through `out`. Both contracts must be declared in the selected project. An interface such as `IOrderRepository : IRepository<Order>` also counts, because it names the type. So does a class that implements `IRepository<Order>` directly. An open `IRepository<T>` supplies no evidence by itself. A class that implements such a contract, has no Id or marker and keeps the type in a list is storage, not an owner. Its evidence shows `storage` and the list is left out of the ownership graph.
+A lifecycle contract also supports a root. `Save` counts on any interface. `Add`, `AddAsync` and `SaveAsync` count only on an interface named `I…Repository`, because those names are too common elsewhere. The type must be the first parameter of a method that is not private and does not return it through `out`. The interface, or the class that implements a generic one, must be declared in the selected project. An interface such as `IOrderRepository : IRepository<Order>` also counts, because it names the type. So does a class that implements `IRepository<Order>` directly. An open `IRepository<T>` supplies no evidence by itself. A class that implements such a contract, has no Id or marker and keeps the type in a list is storage, not an owner. Its evidence shows `storage` and the list is left out of the ownership graph.
 
 Each kind of evidence appears separately.
 
@@ -50,7 +50,23 @@ Each kind of evidence appears separately.
 
 `scope.analyzed` names the project that supplied the evidence. `scope.notAnalyzed` lists its direct project references. Marker types can come from any referenced assembly, including an indirect one that is not listed. A listed path can also point to a missing project, because the build only warns about it. Classes and repositories in those projects are not read. Run discovery on each of them separately. Projects that refer to the selected one are not listed either.
 
-**C · Ownership.** Follow each private readonly BCL List field to its element type. A fresh field and a fresh child added directly or via a single-use local support a proposed edge. A simple static factory must return a new instance. The report distinguishes AsReadOnly views and shallow array copies. Borrowed elements, aliases, replacement, unknown uses and multiple possible collections stay unresolved. A local allocated outside a loop or callback may be reused on every insertion. The tool leaves that case unresolved too.
+**C · Ownership.** Follow each private readonly BCL List field to its element type. The list must start new and empty, and every added element must be new. The tool follows an element from its creation to one `Add` or `Insert`.
+
+| Shape | Result |
+|---|---|
+| A new child added directly, or through a local that is then returned or used through its own members | Proposed child |
+| A factory method that cannot be overridden, where every return supplies its own new child, optionally after guards | Proposed child |
+| A private method that adds its parameter, where every call in the type passes a new child and does not keep a returned one | Proposed child |
+| A list on an owner created in the same method | Proposed child with `populate` evidence |
+| Reading, sorting or removing elements, and handing the list out as `IEnumerable<T>`, `IReadOnlyList<T>` or `IReadOnlyCollection<T>` | No effect on the proposal |
+| A child from a caller, kept by other code, reassigned, or added in a loop after one creation | Unresolved |
+| A list on a record, because a `with` copy shares it | Unresolved |
+| A list that is replaced, aliased or exposed as a List, or that uses `AddRange` or replaces a slot | Unresolved |
+| Two lists with the same element type | Unresolved |
+
+Each unresolved edge lists its `reasons`, and the evidence points to the source location. A type affected by an unresolved edge names that field. A list of strings or primitive values is skipped, because it holds values. Nested, abstract and generic element types are not ranked, so their edges stay unresolved.
+
+This is evidence, not proof. A cast from a read-only interface back to a list, a child constructor that shares its own instance, a cloned owner, and code that keeps a child after it was returned or read back from the list are outside the analysis.
 
 An edge within a cycle, including a type owning itself, carries `ownership-cycle` evidence. An edge to a child with competing root or owner evidence carries `ownership-conflict`. Both cases need review before selecting either endpoint. External element types use the assembly-qualified form `Other::Shop.Line` to keep them distinct from local candidates. Unrecognized collection shapes, ORM cascades and runtime persistence are outside this analysis.
 

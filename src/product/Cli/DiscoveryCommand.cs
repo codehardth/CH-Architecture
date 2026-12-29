@@ -11,7 +11,7 @@ namespace ChArch;
 
 internal sealed record Candidate(string Type, string Classification, int Score, string RootStatus, string[] Owners,
     bool Configured, bool Selectable, string[] Reasons, Fact[] Evidence);
-internal sealed record Relation(string Owner, string Field, string Child, string Status, Fact[] Evidence);
+internal sealed record Relation(string Owner, string Field, string Child, string Status, string[] Reasons, Fact[] Evidence);
 // Evidence comes from the analyzed project only. A direct reference can supply marker types, never candidates.
 internal sealed record Scope(string[] Analyzed, string[] NotAnalyzed);
 internal sealed record DiscoveryReport(string Project, string Assembly, Scope Scope, string? Policy, Resolution[] Markers,
@@ -98,7 +98,7 @@ internal static class DiscoveryCommand
         return new DiscoveryReport(project, inventory.Assembly, new Scope([project], references), path, inventory.Markers, candidates, relations, proposal);
     }
 
-    private static Relation[] Relations(Edge[] edges, Dictionary<string, EntitySignals> signals)
+    private static Relation[] Relations(string assembly, Edge[] edges, Dictionary<string, EntitySignals> signals)
     {
         // Only owners can participate in a cycle. Keep self-edges in the graph.
         var outgoing = edges.ToLookup(e => e.Owner);
@@ -117,7 +117,10 @@ internal static class DiscoveryCommand
             if (cycle) evidence = [.. evidence, new("ownership-cycle", e.Child, evidence[0].Site)];
             if (conflict) evidence = [.. evidence, new("ownership-conflict", e.Child, evidence[0].Site)];
             var candidate = e.Fresh && counts[e.Child] == 1 && !cycle && !conflict;
-            return new Relation(e.Owner, e.Field, e.Child, candidate ? "ChildCandidate" : "Unresolved", evidence);
+            return new Relation(e.Owner, e.Field, e.Child, candidate ? "ChildCandidate" : "Unresolved", candidate ? []
+                : [.. Engine.ExplainOwnership([.. evidence.Select(f => f.Kind)], 
+                    e.Child.Contains("::") && !e.Child.StartsWith(assembly + "::", StringComparison.Ordinal),
+                    signals.ContainsKey(e.Child), counts[e.Child] > 1)], evidence);
         })];
     }
 
@@ -135,16 +138,18 @@ internal static class DiscoveryCommand
                 kinds.Contains("repository"), kinds.Contains("save"),
                 false, Others(t.Type), false);
         });
-        var edges = Relations(inventory.Edges, signals);
+        var edges = Relations(inventory.Assembly, inventory.Edges, signals);
         var incoming = edges.ToLookup(e => e.Child);
         var outgoing = edges.ToLookup(e => e.Owner);
         var resolved = inventory.Markers.All(m => m.Status == "resolved");
         var candidates = inventory.Types.Select(t =>
         {
+            var unresolved = incoming[t.Type].Concat(outgoing[t.Type]).Where(e => e.Status == "Unresolved")
+                .Select(e => e.Owner + "." + e.Field).Distinct().ToImmutableArray();
             var signal = signals[t.Type] with
             {
                 Owns = outgoing[t.Type].Any(e => e.Status == "ChildCandidate"),
-                UnresolvedOwnership = incoming[t.Type].Concat(outgoing[t.Type]).Any(e => e.Status == "Unresolved")
+                UnresolvedOwnership = !unresolved.IsEmpty
             };
             var result = Engine.RankEntity(signal);
             var configured = policy?.ReviewEntities.Any(e => e.Name == t.Type) == true;
@@ -152,7 +157,7 @@ internal static class DiscoveryCommand
                 Regex.IsMatch(t.Type, @"\A[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*\z");
             return new Candidate(t.Type, result.Classification, result.Score, result.RootStatus,
                 owners[t.Type].Distinct().Order(StringComparer.Ordinal).ToArray(),
-                configured, selectable, [.. Engine.ExplainRoot(signal)], t.Evidence);
+                configured, selectable, [.. Engine.ExplainRoot(signal, unresolved)], t.Evidence);
         }).OrderByDescending(c => c.Score).ThenBy(c => c.Type, StringComparer.Ordinal).ToArray();
         return (edges, candidates);
     }
@@ -221,7 +226,11 @@ internal static class DiscoveryCommand
             foreach (var reason in t.Reasons) Console.WriteLine($"  {reason}");
             foreach (var f in t.Evidence) Console.WriteLine($"  {f.Kind}  {f.Detail}  {f.Site.File}:{f.Site.Line}");
         }
-        foreach (var edge in report.Ownership) Console.WriteLine($"{edge.Owner}.{edge.Field} -> {edge.Child}  {edge.Status}");
+        foreach (var edge in report.Ownership)
+        {
+            Console.WriteLine($"{edge.Owner}.{edge.Field} -> {edge.Child}  {edge.Status}");
+            foreach (var reason in edge.Reasons) Console.WriteLine($"  {reason}");
+        }
         if (report.Proposal is { } change)
         {
             Console.WriteLine("Pragmatic changes eligible self-writes to review. Ordinary builds become advisory. Enforce with ch-arch check.");

@@ -122,7 +122,20 @@ internal sealed partial class Reader(Compilation compilation, CancellationToken 
                     model.GetDeclaredSymbol(syntax, cancel) is INamedTypeSymbol store && contracts.Add(store))
                     Contracts(store, ((BaseTypeDeclarationSyntax)syntax).Identifier.GetLocation());
                 if (fields.Count != 0 && syntax is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax &&
-                    model.GetOperation(syntax, cancel) is IFieldReferenceOperation field) Observe(field);
+                    model.GetOperation(syntax, cancel) is { } access)
+                {
+                    if (access is IFieldReferenceOperation field) Observe(field);
+                    // Only code inside the owner can reach its private list through dynamic. The receiver is unknown.
+                    bool Within(INamedTypeSymbol owner)
+                    {
+                        for (var t = model.GetEnclosingSymbol(syntax.SpanStart, cancel)?.ContainingType; t != null; t = t.ContainingType)
+                            if (Same(t, owner)) return true;
+                        return false;
+                    }
+                    if (access is IDynamicMemberReferenceOperation late)
+                        foreach (var (list, uses) in fields)
+                            if (list.Name == late.MemberName && Within(list.ContainingType)) uses.Add(At("unresolved-use", Name(list), syntax.GetLocation()));
+                }
                 if (syntax is InvocationExpressionSyntax invocation &&
                     model.GetOperation(invocation, cancel) is IInvocationOperation call &&
                     call.Arguments.Any(a => a.Parameter?.Ordinal == 0 && !a.IsImplicit && a.Value.ConstantValue is not { HasValue: true, Value: null }))

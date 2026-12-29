@@ -52,6 +52,7 @@ internal static class DiscoveryHtml
         foreach (var e in edges)
         {
             output.Write($"<div class=project><div><b>{Text(e.Owner)}</b> <code>{Text(e.Field)}</code> &rarr; <b>{Text(e.Child)}</b></div><div>{e.Status}");
+            if (e.Reasons.Length > 0) output.Write($"<small>{Text(string.Join(" ", e.Reasons))}</small>");
             Evidence(e.Evidence);
             output.Write("</div></div>");
         }
