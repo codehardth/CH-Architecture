@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "disc08.core": {
+        "type": "Project"
+      },
+      "discovery.core": {
+        "type": "Project"
+      }
+    }
+  }
+}

@@ -1,0 +1,471 @@
+[
+  {
+    "label": "Identical",
+    "delta": {
+      "verdict": "Stable",
+      "changes": [],
+      "issues": []
+    }
+  },
+  {
+    "label": "Shuffled facts and sources",
+    "delta": {
+      "verdict": "Stable",
+      "changes": [],
+      "issues": []
+    }
+  },
+  {
+    "label": "Moved source lines",
+    "delta": {
+      "verdict": "Stable",
+      "changes": [],
+      "issues": []
+    }
+  },
+  {
+    "label": "Repeated observation",
+    "delta": {
+      "verdict": "Stable",
+      "changes": [],
+      "issues": []
+    }
+  },
+  {
+    "label": "New assignment",
+    "delta": {
+      "verdict": "Changed",
+      "changes": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.write\u0022]"
+          },
+          "kind": "Added",
+          "before": [],
+          "after": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/1"
+          ]
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "label": "Scoped role moved",
+    "delta": {
+      "verdict": "Changed",
+      "changes": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Removed",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/reports-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Added",
+          "before": [],
+          "after": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ]
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "label": "Dropped write permission",
+    "delta": {
+      "verdict": "Changed",
+      "changes": [
+        {
+          "key": {
+            "source": "AspNetCore",
+            "subject": "[\u0022Endpoint\u0022,\u0022orders\u0022,\u0022POST /api/orders\u0022]",
+            "relation": "UsesPolicy",
+            "target": "[\u0022Policy\u0022,\u0022orders\u0022,\u0022order.write\u0022]"
+          },
+          "kind": "Removed",
+          "before": [
+            "research/discovery/poc-disc01/WebSample.cs#L23"
+          ],
+          "after": []
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "label": "Unbound queue",
+    "delta": {
+      "verdict": "Changed",
+      "changes": [
+        {
+          "key": {
+            "source": "RabbitMq",
+            "subject": "[\u0022Queue\u0022,\u0022mq06\u0022,\u0022stock\u0022]",
+            "relation": "BoundTo",
+            "target": "[\u0022TopicFilter\u0022,\u0022mq06\u0022,\u0022order.created\u0022]"
+          },
+          "kind": "Removed",
+          "before": [
+            "research/messaging/poc-mq06/results/evidence.json#/0/Observation/Bindings/0"
+          ],
+          "after": []
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "label": "Partial queue export",
+    "delta": {
+      "verdict": "Review",
+      "changes": [
+        {
+          "key": {
+            "source": "RabbitMq",
+            "subject": "[\u0022Queue\u0022,\u0022mq06\u0022,\u0022stock\u0022]",
+            "relation": "BoundTo",
+            "target": "[\u0022TopicFilter\u0022,\u0022mq06\u0022,\u0022order.created\u0022]"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/messaging/poc-mq06/results/evidence.json#/0/Observation/Bindings/0"
+          ],
+          "after": []
+        }
+      ],
+      "issues": [
+        "candidate/Incomplete/RabbitMq",
+        "candidate/Partial"
+      ]
+    }
+  },
+  {
+    "label": "Blind baseline",
+    "delta": {
+      "verdict": "Review",
+      "changes": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Unknown",
+          "before": [],
+          "after": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ]
+        }
+      ],
+      "issues": [
+        "base/Incomplete/Keycloak",
+        "base/Partial"
+      ]
+    }
+  },
+  {
+    "label": "Partial plus proven change",
+    "delta": {
+      "verdict": "Review",
+      "changes": [
+        {
+          "key": {
+            "source": "AspNetCore",
+            "subject": "[\u0022Endpoint\u0022,\u0022orders\u0022,\u0022POST /api/orders\u0022]",
+            "relation": "UsesPolicy",
+            "target": "[\u0022Policy\u0022,\u0022orders\u0022,\u0022order.write\u0022]"
+          },
+          "kind": "Removed",
+          "before": [
+            "research/discovery/poc-disc01/WebSample.cs#L23"
+          ],
+          "after": []
+        }
+      ],
+      "issues": [
+        "candidate/Incomplete/Keycloak",
+        "candidate/Partial"
+      ]
+    }
+  },
+  {
+    "label": "Claim became inferred",
+    "delta": {
+      "verdict": "Review",
+      "changes": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "WeakerEvidence",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ],
+          "after": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ]
+        }
+      ],
+      "issues": [
+        "candidate/InferredOnly"
+      ]
+    }
+  },
+  {
+    "label": "Claim confirmed",
+    "delta": {
+      "verdict": "Review",
+      "changes": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Confirmed",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ],
+          "after": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ]
+        }
+      ],
+      "issues": [
+        "base/InferredOnly"
+      ]
+    }
+  },
+  {
+    "label": "Inferred only on both",
+    "delta": {
+      "verdict": "Review",
+      "changes": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ],
+          "after": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ]
+        }
+      ],
+      "issues": [
+        "base/InferredOnly",
+        "candidate/InferredOnly"
+      ]
+    }
+  },
+  {
+    "label": "Missing provider",
+    "delta": {
+      "verdict": "Review",
+      "changes": [
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Client\u0022,\u0022shop\u0022,\u0022orders-api\u0022]",
+            "relation": "Defines",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/roles/client/orders-api/0/name"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Client\u0022,\u0022shop\u0022,\u0022orders-api\u0022]",
+            "relation": "Defines",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.write\u0022]"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/roles/client/orders-api/1/name"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Client\u0022,\u0022shop\u0022,\u0022orders-api\u0022]",
+            "relation": "Exists",
+            "target": "-"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/clients/0/clientId"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Client\u0022,\u0022shop\u0022,\u0022reports-api\u0022]",
+            "relation": "Defines",
+            "target": "[\u0022Role\u0022,\u0022shop/reports-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/roles/client/reports-api/0/name"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Client\u0022,\u0022shop\u0022,\u0022reports-api\u0022]",
+            "relation": "Exists",
+            "target": "-"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/clients/1/clientId"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Assigned",
+            "target": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/clientRoles/orders-api/0"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Principal\u0022,\u0022shop\u0022,\u0022fixture-reader\u0022]",
+            "relation": "Exists",
+            "target": "-"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/users/0/username"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.read\u0022]",
+            "relation": "Exists",
+            "target": "-"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/roles/client/orders-api/0/name"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Role\u0022,\u0022shop/orders-api\u0022,\u0022order.write\u0022]",
+            "relation": "Exists",
+            "target": "-"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/roles/client/orders-api/1/name"
+          ],
+          "after": []
+        },
+        {
+          "key": {
+            "source": "Keycloak",
+            "subject": "[\u0022Role\u0022,\u0022shop/reports-api\u0022,\u0022order.read\u0022]",
+            "relation": "Exists",
+            "target": "-"
+          },
+          "kind": "Unknown",
+          "before": [
+            "research/discovery/poc-disc01/fixtures/realm.json#/roles/client/reports-api/0/name"
+          ],
+          "after": []
+        }
+      ],
+      "issues": [
+        "candidate/Incomplete/Keycloak",
+        "candidate/MissingSource"
+      ]
+    }
+  },
+  {
+    "label": "Candidate drops required source",
+    "delta": {
+      "verdict": "CheckFailed",
+      "changes": [],
+      "issues": [
+        "InvalidGraph"
+      ]
+    }
+  },
+  {
+    "label": "Conflicting coverage reports",
+    "delta": {
+      "verdict": "CheckFailed",
+      "changes": [],
+      "issues": [
+        "InvalidGraph"
+      ]
+    }
+  },
+  {
+    "label": "Other dataset",
+    "delta": {
+      "verdict": "CheckFailed",
+      "changes": [],
+      "issues": [
+        "IdentityMismatch"
+      ]
+    }
+  },
+  {
+    "label": "Unsupported schema",
+    "delta": {
+      "verdict": "CheckFailed",
+      "changes": [],
+      "issues": [
+        "InvalidGraph"
+      ]
+    }
+  }
+]
