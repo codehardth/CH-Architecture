@@ -26,7 +26,7 @@
     },
     "base": {
       "pragmatic": [
-        "FC012"
+        "FC012M"
       ],
       "strict": [
         "FC012"
@@ -204,8 +204,8 @@
   },
   "profiles": {
     "pragmatic": {
-      "FC012": 19,
-      "FC012M": 4,
+      "FC012": 18,
+      "FC012M": 5,
       "FC012U": 2,
       "status": "block"
     },

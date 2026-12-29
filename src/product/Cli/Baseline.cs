@@ -182,7 +182,7 @@ internal sealed class Baseline
 
     // Initial observations are pending review, not findings added since a known baseline.
     internal sealed record ReviewRow(Identity Key, int Pending, int Existing, int Added, int Resolved,
-        string? File, int? Line, string? Message, Guidance? Guidance);
+        string? File, int? Line, string? Message, string? Category, Guidance? Guidance);
     internal sealed record Preview(string Path, string Mode, int Pending, Difference Total,
         ReviewRow[] Changes, string? Approval, bool Written);
 
@@ -207,7 +207,7 @@ internal sealed class Baseline
             var delta = Engine.Compare(analysis.Counts[i]);
             var first = analysis.Groups[key].FirstOrDefault();
             return new ReviewRow(key, initial ? delta.Added : 0, delta.Existing, initial ? 0 : delta.Added,
-                delta.Resolved, first?.File, first?.Line, first?.Message,
+                delta.Resolved, first?.File, first?.Line, first?.Message, first?.Site?.Kind,
                 first == null ? null : Guidance.Enrich(first).Guidance);
         }).ToArray();
         CheckPath(path, initial);

@@ -107,7 +107,7 @@ def exercise(root, feed, demo=None):
             for c in impact["changes"]] == [
         ("Shop.Stock", "FC012", "FC012M", "warning", "M:Shop.Stock.Receive"),
         ("Shop.Stock", "FC012", "FC012M", "warning", "M:Shop.Stock.Reset")]
-    assert all("Shop.Stock declares itself" in c["reason"] for c in impact["changes"])
+    assert all("its own Shop.Stock instance" in c["reason"] for c in impact["changes"])
     assert impact["added"] == impact["removed"] == [] and impact["unchanged"] == 3
     # The clock read shares a line with an approved write. It must stay blocked and visible.
     assert impact["entities"] == [dict(type="Shop.Stock", toReview=2, removed=0,

@@ -87,13 +87,20 @@ internal static class Adapter
                 {
                     reply["evidence"] = candidate;
                     if (Encode(reply).Length <= limit) return true;
-                    // Optional advice must not force grouping or invalidate a baseline.
-                    if (!candidate.Diagnostics.Any(d => d.Site != null)) return false;
-                    reply["evidence"] = candidate with
+                    // Optional advice must not force grouping or invalidate a baseline. Give up the names of
+                    // writes first, because they are the most common and carry no advice.
+                    foreach (var optional in new Func<FindingSite, bool>[] { s => s.IsWrite, _ => true })
                     {
-                        Diagnostics = [.. candidate.Diagnostics.Select(d => d with { Site = null })]
-                    };
-                    return Encode(reply).Length <= limit;
+                        if (!candidate.Diagnostics.Any(d => d.Site is { } site && optional(site))) continue;
+                        candidate = candidate with
+                        {
+                            Diagnostics = [.. candidate.Diagnostics.Select(d =>
+                                d.Site is { } site && optional(site) ? d with { Site = null } : d)]
+                        };
+                        reply["evidence"] = candidate;
+                        if (Encode(reply).Length <= limit) return true;
+                    }
+                    return false;
                 }
                 if (!Fits(receipt) && !Fits(receipt.Summarize()))
                     throw new Problem("AR006", "Too many findings to report. " + string.Join(" and ", receipt.Diagnostics.CountBy(d => d.Id)

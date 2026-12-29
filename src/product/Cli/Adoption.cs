@@ -150,7 +150,7 @@ internal static class Adoption
             throw new Problem("ADOPT001", "Project or policy changed during adoption. Scan again.");
         if (verified != null) preview = snapshot.CreateVerified(policyFile, scan, verified, preview);
         var groups = preview.Changes.Where(c => c.Pending + c.Existing + c.Added > 0)
-            .GroupBy(c => (c.Key.Rule, c.Key.Severity, Category: c.Guidance?.Category ?? c.Key.Rule))
+            .GroupBy(c => (c.Key.Rule, c.Key.Severity, Category: c.Category ?? c.Key.Rule))
             .Select(g => new FindingGroup(g.Key.Rule, g.Key.Severity, g.Key.Category, g.Sum(c => c.Pending + c.Existing + c.Added)))
             .OrderByDescending(g => g.Count).ThenBy(g => g.Rule, StringComparer.Ordinal).ThenBy(g => g.Category, StringComparer.Ordinal);
         var policyArg = selectedPolicy == null ? "" : " --policy " + Quote(policyFile);
