@@ -55,8 +55,15 @@ internal static class Storage
             RefKind:RefKind.None, SetMethod: { IsInitOnly:false } } p) return "unverified-setter";
         var auto = p.ContainingType.GetMembers().OfType<IFieldSymbol>().Any(f => f.IsImplicitlyDeclared &&
             SymbolEqualityComparer.Default.Equals(f.AssociatedSymbol, p));
-        return auto && p.SetMethod.DeclaringSyntaxReferences is [var setter] &&
-            setter.GetSyntax() is AccessorDeclarationSyntax { Body:null, ExpressionBody:null }
-            ? "auto-property" : "custom-setter";
+        if (!auto || !Automatic(p.SetMethod)) return "custom-setter";
+        // C# 14 may synthesize a backing field for a property with a custom getter.
+        // A read-modify-write invokes that getter even if the setter is automatic.
+        if (target.Parent is not ISimpleAssignmentOperation && !Automatic(p.GetMethod))
+            return "custom-getter";
+        return "auto-property";
     }
+
+    static bool Automatic(IMethodSymbol? accessor) =>
+        accessor?.DeclaringSyntaxReferences is [var syntax] &&
+        syntax.GetSyntax() is AccessorDeclarationSyntax { Body:null, ExpressionBody:null };
 }

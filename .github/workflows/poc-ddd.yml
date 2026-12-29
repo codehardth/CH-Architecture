@@ -5,6 +5,7 @@ on:
       - 'research/ddd/**'
       - 'research/fcis/poc-14e/**'
       - 'research/fcis/poc-14f/**'
+      - 'research/fcis/poc-14h/replay.py'
       - 'src/CH.Purity/**'
       - 'src/Directory.Build.props'
       - '.github/workflows/poc-ddd.yml'

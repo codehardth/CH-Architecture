@@ -21,7 +21,11 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException or Inv
 
 static void Run(string root, Settings policy)
 {
+    // The host's dependency list also includes Discovery, Roslyn and YamlDotNet.
+    // Only the shared runtime belongs to a package-free input compilation.
+    var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
     var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+        .Where(path => Path.GetDirectoryName(path) == runtime)
         .Select(path => MetadataReference.CreateFromFile(path)).ToArray();
     var projects = Files(root, "*.csproj").ToDictionary(p => p, XDocument.Load);
     if (projects.Count == 0) throw new InvalidDataException("No source projects");

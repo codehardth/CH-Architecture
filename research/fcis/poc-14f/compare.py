@@ -5,13 +5,18 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 DLL = Path(__file__).resolve().parents[2] / "ddd/poc-ddd01/bin/Release/net10.0/Discovery.dll"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "poc-14h"))
+from replay import PROFILES, check_report, fixed, require, sites
 
 
-def require(ok, message):
-    if not ok:
-        raise ValueError(message)
+def check_reference(report, reference):
+    check_report(reference)
+    protected = sites(reference, fixed)
+    require(sum(protected.values()) == 682 and protected <= sites(report, fixed),
+            "protected 14H finding changed")
 
 
 def key(row):
@@ -19,16 +24,15 @@ def key(row):
 
 
 def compare(data, report):
+    check_report(report)
     rows = report["diagnostics"]
-    require(report.get("status") == "block" and report.get("exit") == 1 and
-            report.get("covered") == ["FC012", "FC012U", "AR004"] and
-            "summary" not in report and not any("count" in r for r in rows), "incomplete 14H evidence")
     writes = Counter(key(d) for d in rows if d["id"] == "FC012M" or
                      d["id"] == "FC012" and d["message"].startswith("Non-local write (strict policy):"))
     mutations = data["mutations"]
     require(writes == Counter(key(m["write"]) for m in mutations) and
             sum(writes.values()) == 566 and max(writes.values()) == 1, "unmatched or duplicate write")
     reviewed = Counter(key(d) for d in rows if d["id"] == "FC012M")
+    receivers = {key(d): d.get("selfType") for d in rows if d["id"] == "FC012M"}
     proposed = Counter(key(m["write"]) for m in mutations if m["proposed"] == "FC012M")
     require(reviewed <= proposed, "existing self-write review lost")
     approved = set(data["approvedTypes"])
@@ -36,10 +40,15 @@ def compare(data, report):
     for m in mutations:
         w = m["write"]
         require(m["strict"] == "FC012" and m["proposed"] in ("FC012", "FC012M"), "invalid preview")
+        if m["proposed"] != "FC012M":
+            continue
+        require(m["approved"] is True and w["receiver"] in approved and
+                w["storage"] in ("field", "auto-property"), "unproven self-write")
         if key(w) in added:
-            require(m["approved"] and w["receiver"] in approved and w["inherited"] and
-                    w["declaringType"] != w["receiver"] and w["storage"] in ("field", "auto-property"),
-                    "unproven change")
+            require(w["inherited"] is True and w["declaringType"] != w["receiver"], "unproven change")
+        else:
+            require(w["inherited"] is False and w["declaringType"] == w["receiver"] and
+                    receivers[key(w)] == w["receiver"].partition("/")[2], "installed receiver mismatch")
     candidates = {e["type"] for e in data["entities"] if e["classification"] == "EntityCandidate"}
     return dict(approved=len(approved), matched=len(approved & candidates), additional=len(candidates - approved),
                 writes=sum(writes.values()), installedReviews=sum(reviewed.values()), proposedReviews=sum(proposed.values()),
@@ -51,6 +60,7 @@ def run(source, reference, replay):
     metrics = json.loads((replay / "metrics.json").read_bytes())
     require(metrics["complete"] is True, "incomplete run")
     pins = metrics["freeze"]["inputs"]
+    inputs = set()
     for path in source.rglob("*"):
         if path.is_file() and not {"bin", "obj"}.intersection(path.relative_to(source).parts):
             # The original consumer adds exactly one private analyzer reference. Bind the
@@ -61,21 +71,26 @@ def run(source, reference, replay):
                 insertion = ('  <ItemGroup>\n    <PackageReference Include="CH.Architecture.Purity" '
                              f'Version="[{version}]" PrivateAssets="all" />\n  </ItemGroup>\n</Project>')
                 content = path.read_text().replace("</Project>", insertion).encode()
-            require(sha256(content).hexdigest() == pins.get(path.relative_to(source).as_posix()),
-                    "source drift")
-    require(sum(1 for p in source.rglob("*.cs") if not {"bin", "obj"}.intersection(p.relative_to(source).parts)) == 160,
-            "missing source")
+            name = path.relative_to(source).as_posix()
+            require(sha256(content).hexdigest() == pins.get(name), "source drift")
+            inputs.add(name)
+    references = {f"{p}.{ext}" for p in PROFILES for ext in ("yaml", "json")}
+    require(inputs == set(pins) - references and sum(p.endswith(".cs") for p in inputs) == 160,
+            "missing or unexpected input")
     summary = {"profiles": {}}
-    for profile in ("strict", "pragmatic", "pragmatic-plus"):
+    for profile in PROFILES:
         path = reference / (profile + ".yaml")
         require(sha256(path.read_bytes()).hexdigest() == pins[path.name], "policy drift")
+        original = path.with_suffix(".json").read_bytes()
+        require(sha256(original).hexdigest() == pins[path.with_suffix(".json").name], "reference drift")
+        report = json.loads((replay / (profile + ".json")).read_bytes())
+        require(Counter(d["id"] for d in report["diagnostics"]) == metrics["profiles"][profile]["counts"],
+                "report drift")
+        check_reference(report, json.loads(original))
         raw = subprocess.run(["dotnet", DLL, source, "--policy", path], check=True,
                              timeout=180, capture_output=True)
         data = json.loads(raw.stdout)
         require(data["mode"] == "review-only" and not data["unresolvedApprovals"], "unresolved policy")
-        report = json.loads((replay / (profile + ".json")).read_bytes())
-        require(Counter(d["id"] for d in report["diagnostics"]) == metrics["profiles"][profile]["counts"],
-                "report drift")
         summary["profiles"][profile] = compare(data, report)
         if profile == "strict":
             require(not data["approvedTypes"], "strict approved types")

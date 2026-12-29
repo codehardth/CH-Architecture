@@ -25,7 +25,7 @@ Each signal contributes once. The score orders the review queue. It has no proba
 | Id property, including an inherited one | 2 |
 | Entity family base or IEntity interface | 3 |
 | Observed state transition | 1 |
-| Key or Table data annotation | 3 |
+| Key on an instance field or non-indexed instance property, or Table on the type | 3 |
 | Owned child or collection owner | 1 |
 | Save contract | 1 |
 | Conventional or configured root marker | 3 |

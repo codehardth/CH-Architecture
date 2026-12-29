@@ -57,6 +57,40 @@ def writes(report, approved):
         require(cases[key]["write"]["storage"] == "other-receiver", key)
 
 
+def extra_controls(root):
+    source = root / "Models/Controls.cs"
+    policy = root / "architecture.yaml"
+    policy.write_text("purity: {profile: pragmatic, entities: [Shop.Counter]}\n")
+    source.write_text("""namespace Shop;
+public abstract class CounterBase {
+    protected int Custom { get => field + 1; set; }
+    protected int Plain { get; set; }
+}
+public sealed class Counter : CounterBase {
+    public void Change() {
+        Custom++;
+        base.Custom += 2;
+        Plain++;
+    }
+}
+public class StaticKey {
+    [System.ComponentModel.DataAnnotations.Key] public static int Key { get; set; }
+}
+""")
+    result = scan(root)
+    changes = [(m["write"]["storage"], m["proposed"]) for m in result["mutations"]
+               if m["write"]["file"] == "Models/Controls.cs"]
+    require(changes == [("custom-getter", "FC012"), ("custom-getter", "FC012"),
+                        ("auto-property", "FC012M")], changes)
+    require(entities(result)["StaticKey"]["classification"] == "Uncertain", "static key")
+    # The discovery host uses these assemblies. The input project does not reference them.
+    for dependency in ("YamlDotNet.Core.IParser", "Discovery.Fact"):
+        source.write_text("public class Missing { public " + dependency + " Value; }")
+        scan(root, invalid=True)
+    source.unlink()
+    policy.unlink()
+
+
 def verify():
     original = scan(GRAPH)
     require(not original["markers"], "unexpected configuration")
@@ -69,6 +103,7 @@ def verify():
         root = Path(directory) / "trial"
         shutil.copytree(GRAPH, root)
         policy = root / "architecture.yaml"
+        extra_controls(root)
 
         def run(text, invalid=False):
             policy.write_text(text)

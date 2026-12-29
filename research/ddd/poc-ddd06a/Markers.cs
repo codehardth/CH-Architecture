@@ -36,7 +36,9 @@ internal static class Markers
                         yield return MarkerAt("entity-marker");
                     if (ancestor.Name is "ValueObject" or "IValueObject") yield return MarkerAt("value-marker");
                 }
-                foreach (var attribute in type.GetAttributes().Concat(type.GetMembers().SelectMany(m => m.GetAttributes())))
+                var mappedMembers = type.GetMembers().Where(m => !m.IsStatic &&
+                    m is IFieldSymbol or IPropertySymbol { IsIndexer:false });
+                foreach (var attribute in type.GetAttributes().Concat(mappedMembers.SelectMany(m => m.GetAttributes())))
                 {
                     if (attribute.AttributeClass is not { } a ||
                         a.ContainingAssembly.Name != "System.ComponentModel.Annotations") continue;
