@@ -15,7 +15,7 @@ A SonarQube finding counts for a violation only when its rule names the same cau
 ## What the results say
 
 - **The default profile adds little here.** SonarQube looks for bugs and code smells. Most Core rules are architecture choices that it does not have. With all 459 rules it found 11 violations, 8 of the matched findings from S6354, the clock rule. That rule is off in all three built-in profiles.
-- **SonarQube found no Core violation that ch-arch missed.** It did report other problems, such as unused values and naming. These are outside the ch-arch rules and are not scored.
+- **SonarQube found no Core violation that ch-arch missed.** It did report other problems, such as unnecessary imports and missing file headers. These are outside the ch-arch rules and are not scored.
 - **A shared line is weak evidence.** With all rules, 71 of 102 ch-arch findings share a line with a SonarQube finding, but only 14 share the cause.
 - **Importing kept SonarQube's own findings unchanged.** The SARIF report stored all 102. The finding in generated code lost its file and line and moved to the project.
 - **Use one route.** The analyzer package and the SARIF report together stored 101 findings twice.
