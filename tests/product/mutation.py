@@ -1,7 +1,9 @@
 """Entity writes under an approved selection. Only proven storage of the entity itself moves to review."""
 import json
+from pathlib import Path
 import subprocess
 
+FIXTURE = "Entity write controls"
 SHARED = """namespace Shared;
 public abstract class Remote { protected int remote; public int Far { get; protected set; } }
 public sealed class Ledger { int n; public void operator +=(int x) { n += x; System.Console.WriteLine(); } public void operator ++() { n++; } }
@@ -128,7 +130,8 @@ OTHERS = {
 }
 
 
-def exercise(root, feed):
+def install(root, feed):
+    """Return a function that scans the model and lists what each member's write reports for an entity selection."""
     version = json.loads((feed / "manifest.json").read_bytes())["version"]
     app = root / "Mutation"
     (app / "Shared").mkdir(parents=True)
@@ -162,11 +165,25 @@ def exercise(root, feed):
             if row["message"].startswith(("Non-local write", "Review direct state change")):
                 member = row["key"]["subject"].split("(")[0].removeprefix("M:Shop.")
                 assert member not in found or row["key"]["rule"] == found[member][0], row
-                found[member] = row["key"]["rule"], row["category"]
+                found[member] = row["key"]["rule"], row["categories"][0]["category"] if row.get("categories") else None
         clocks = [r for r in report["baseline"]["changes"] if "UtcNow" in (r["message"] or "")]
         assert [r["key"]["rule"] for r in clocks] == ["FC012"] and clocks[0]["key"]["subject"] == "M:Shop.Order.SameLine"
         return found
 
+    return writes
+
+
+def labels(found, pragmatic):
+    """Compare with the expected rule for each write in Order. Every case is a write, so none is clean."""
+    expected = {n: "FC012M" if pragmatic and n in REVIEW else "FC012" for n in REVIEW | set(BLOCKED)}
+    actual = {n: found.get("Order." + n, ("none",))[0] for n in expected}
+    blocks = [n for n, rule in expected.items() if rule == "FC012"]
+    return dict(reviewed=len(expected), clean=0, requiredBlocks=len(blocks), falsePositives=0,
+                exact=sum(actual[n] == expected[n] for n in expected), missedViolations=sum(actual[n] != "FC012" for n in blocks))
+
+
+def exercise(root, feed):
+    writes = install(root, feed)
     strict = writes([])
     assert {rule for rule, _ in strict.values()} == {"FC012"}
     order = {name.removeprefix("Order."): value for name, value in strict.items() if name.startswith("Order.")}
@@ -180,6 +197,11 @@ def exercise(root, feed):
     for name, (rule, category) in approved.items():
         expected = "FC012M" if name.removeprefix("Order.") in REVIEW and name.startswith("Order.") else "FC012"
         assert rule == expected, (name, rule, category)
+    # The published comparison must describe the package under test.
+    for group in json.loads(Path(__file__).with_name("preview2.json").read_bytes())["accuracy"]:
+        if group["fixture"] == FIXTURE:
+            pragmatic = group["policy"] == "Pragmatic"
+            assert group["runs"][-1]["labels"] == labels(approved if pragmatic else strict, pragmatic), group
     # Neither a base class nor a sibling passes its approval on.
     assert set(writes(["Shop.Invoice"]).items()) ^ set(strict.items()) == {
         ("Invoice.Bill", ("FC012", "inherited-write")), ("Invoice.Bill", ("FC012M", "inherited-write"))}

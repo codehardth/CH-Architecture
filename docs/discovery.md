@@ -14,7 +14,7 @@ The offline report embeds the same `ch.architecture/discovery/1` JSON and can ex
 
 ## Read the evidence
 
-**A · Entity candidates.** Review concrete top-level, non-generic source classes in the selected project. Each signal contributes once. An inherited or local Id property adds 2, a recognized entity family adds 3, an instance transition adds 1, a Key or Table mapping adds 3, ownership adds 1, a Save or repository contract adds 1 and a root marker adds 3. Three points suggest an entity. ValueObject, IValueObject or ComplexType suggests a value object. Competing signals or unresolved ownership require review. Scores are heuristics. The fixture results do not measure precision on other codebases.
+**A · Entity candidates.** Review concrete top-level, non-generic source classes in the selected project. Each signal contributes once. An inherited or local Id property adds 2, a recognized entity family adds 3, an instance transition adds 1, a Key or Table mapping adds 3, ownership adds 1, a Save or repository contract adds 1 and a root marker adds 3. Three points suggest an entity. ValueObject, IValueObject or ComplexType suggests a value object. Competing signals or unresolved ownership require review. Scores are heuristics. For a type with three points or more, `review` names the decision that the score leaves open, such as who owns it or whether other code shares an instance. The fixture results do not measure precision on other codebases.
 
 **B · Aggregate roots.** The conventions are IAggregateRoot and AggregateRoot with zero or one base type parameter. To supplement them, add the following section to an existing `fcis-core` policy for this project. Use `--policy` for an alternate path. Discovery reads the default `architecture.yaml` if present.
 

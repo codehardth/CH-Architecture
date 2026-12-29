@@ -10,7 +10,7 @@
 ch-arch adopt --project Shop.Domain.csproj --format html > adoption.html
 ```
 
-เปิดรายงานดู framework, project references, เวอร์ชัน analyzer, กลุ่มปัญหา และหลักฐานของ Entity ดาวน์โหลด JSON ได้จากหน้าเดียวกัน หากยังไม่ได้ตั้งค่า CLI จะใช้ analyzer ที่มากับเครื่องมือชั่วคราวและใช้ Strict เป็นค่าเริ่มต้น คำสั่ง preview ไม่แก้ไฟล์โปรเจกต์ policy หรือ baseline แต่ MSBuild สามารถรันโค้ดโปรเจกต์ restore แพ็กเกจและสร้างไฟล์ build ได้
+เปิดรายงานดู framework, project references, เวอร์ชัน analyzer, กลุ่มปัญหา และหลักฐานของ Entity ดาวน์โหลด JSON ได้จากหน้าเดียวกัน แต่ละกลุ่มและแต่ละรายการแสดงรหัสกฎคู่กับหมวด เช่น `FC012 · clock-read` หรือ `FC012 · self-write` เพราะรหัสกฎอย่างเดียวไม่บอกว่าต้องแก้อะไร ดู[ความหมายของหมวดการเขียนค่า](diagnostics.th.md#writes) หากยังไม่ได้ตั้งค่า CLI จะใช้ analyzer ที่มากับเครื่องมือชั่วคราวและใช้ Strict เป็นค่าเริ่มต้น คำสั่ง preview ไม่แก้ไฟล์โปรเจกต์ policy หรือ baseline แต่ MSBuild สามารถรันโค้ดโปรเจกต์ restore แพ็กเกจและสร้างไฟล์ build ได้
 
 หากโปรเจกต์ใช้ทั้ง `CustomAfterMicrosoftCSharpTargets` และ `CustomAfterMicrosoftCommonTargets` อยู่แล้ว คำสั่งจะหยุดเพื่อรักษาการตั้งค่า build เดิม โปรเจกต์ที่อ้างอิงยังใช้ targets ของตัวเองได้ หากสแกนไม่สำเร็จ ให้ดูตำแหน่งไฟล์และรายการข้อยกเว้นที่หมดอายุใน diagnostics
 
@@ -25,7 +25,7 @@ ch-arch init --template fcis --project Shop.Domain.csproj
 ch-arch adopt --project Shop.Domain.csproj --entity Shop.Stock --format json
 ```
 
-ดู `discovery.proposal.diff` และ[หลักฐานที่พบ](cli-reference.th.md#discovery) ใช้ `--entity` ซ้ำเพื่อเลือกหลายตัว รายงานที่มีข้อเสนอจะมีเนื้อหา policy เต็มรวมคอมเมนต์ ควรตรวจข้อมูลก่อนแชร์
+ดู `discovery.proposal.diff` และ[หลักฐานที่พบ](cli-reference.th.md#discovery) คะแนนสูงไม่ได้แปลว่าคลาสนั้นผ่าน ช่อง `review` บอกว่ายังต้องตัดสินใจเรื่องใด ใช้ `--entity` ซ้ำเพื่อเลือกหลายตัว รายงานที่มีข้อเสนอจะมีเนื้อหา policy เต็มรวมคอมเมนต์ ควรตรวจข้อมูลก่อนแชร์
 
 ส่วน `impact` ใช้ผลสแกนชุดเดียวกันเทียบ policy ปัจจุบันกับ policy ที่เสนอ จึงเห็นเฉพาะผลจากการเปลี่ยน policy `changes` บอกว่าจุดใดเปลี่ยนระดับและเพราะอะไร `added` กับ `removed` บอกจุดที่เพิ่มหรือหายไป ส่วน `entities` บอกว่าแต่ละคลาสที่เลือกมีกี่จุดย้ายไปรอรีวิว และยังเหลืออะไรที่ block หากเลือกแล้วไม่มีจุดใดย้ายหรือหายไป ก็ไม่จำเป็นต้องเลือกคลาสนั้น การอ่านเวลา การสร้าง ID และการแก้ object อื่นยัง block เหมือนเดิม คำสั่งนี้ไม่แก้ไฟล์โปรเจกต์ policy หรือ baseline และ exit code ยังเป็นของ policy ปัจจุบัน
 

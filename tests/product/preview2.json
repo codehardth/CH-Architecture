@@ -1,0 +1,125 @@
+{
+  "schema": "ch.architecture.accuracy/1",
+  "accuracy": [
+    {
+      "fixture": "Synthetic controls",
+      "revision": "DEV-18E controls",
+      "policy": "Pragmatic",
+      "runs": [
+        {
+          "analyzer": "v0.1.0-preview.1",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 12,
+            "exact": 40,
+            "falsePositives": 0,
+            "missedViolations": 0
+          }
+        },
+        {
+          "analyzer": "v0.1.0-preview.2 candidate",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 12,
+            "exact": 40,
+            "falsePositives": 0,
+            "missedViolations": 0
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Synthetic controls",
+      "revision": "DEV-18E controls",
+      "policy": "Strict",
+      "runs": [
+        {
+          "analyzer": "v0.1.0-preview.1",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 13,
+            "exact": 40,
+            "falsePositives": 0,
+            "missedViolations": 0
+          }
+        },
+        {
+          "analyzer": "v0.1.0-preview.2 candidate",
+          "labels": {
+            "reviewed": 40,
+            "clean": 10,
+            "requiredBlocks": 13,
+            "exact": 40,
+            "falsePositives": 0,
+            "missedViolations": 0
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Entity write controls",
+      "revision": "DEV-18E controls",
+      "policy": "Strict",
+      "runs": [
+        {
+          "analyzer": "v0.1.0-preview.1",
+          "labels": {
+            "reviewed": 34,
+            "clean": 0,
+            "requiredBlocks": 34,
+            "falsePositives": 0,
+            "exact": 34,
+            "missedViolations": 0
+          }
+        },
+        {
+          "analyzer": "v0.1.0-preview.2 candidate",
+          "labels": {
+            "reviewed": 34,
+            "clean": 0,
+            "requiredBlocks": 34,
+            "falsePositives": 0,
+            "exact": 34,
+            "missedViolations": 0
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "Entity write controls",
+      "revision": "DEV-18E controls",
+      "policy": "Pragmatic",
+      "runs": [
+        {
+          "analyzer": "v0.1.0-preview.1",
+          "labels": {
+            "reviewed": 34,
+            "clean": 0,
+            "requiredBlocks": 24,
+            "falsePositives": 0,
+            "exact": 25,
+            "missedViolations": 2
+          }
+        },
+        {
+          "analyzer": "v0.1.0-preview.2 candidate",
+          "labels": {
+            "reviewed": 34,
+            "clean": 0,
+            "requiredBlocks": 24,
+            "falsePositives": 0,
+            "exact": 34,
+            "missedViolations": 0
+          }
+        }
+      ]
+    }
+  ],
+  "pilot": {
+    "decision": "undecided",
+    "reason": "Both private replays, the domain labels and the two-team pilot are still open"
+  }
+}

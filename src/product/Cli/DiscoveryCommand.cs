@@ -10,7 +10,7 @@ using YamlDotNet.Core;
 namespace ChArch;
 
 internal sealed record Candidate(string Type, string Classification, int Score, string RootStatus, string[] Owners,
-    bool Configured, bool Selectable, string[] Reasons, Fact[] Evidence);
+    bool Configured, bool Selectable, string? Review, string[] Reasons, Fact[] Evidence);
 internal sealed record Relation(string Owner, string Field, string Child, string Status, string[] Reasons, Fact[] Evidence);
 // Evidence comes from the analyzed project only. A direct reference can supply marker types, never candidates.
 internal sealed record Scope(string[] Analyzed, string[] NotAnalyzed);
@@ -149,7 +149,8 @@ internal static class DiscoveryCommand
             var signal = signals[t.Type] with
             {
                 Owns = outgoing[t.Type].Any(e => e.Status == "ChildCandidate"),
-                UnresolvedOwnership = !unresolved.IsEmpty
+                UnresolvedOwnership = !unresolved.IsEmpty,
+                UnresolvedOwner = incoming[t.Type].Any(e => e.Status == "Unresolved" && e.Owner != t.Type)
             };
             var result = Engine.RankEntity(signal);
             var configured = policy?.ReviewEntities.Any(e => e.Name == t.Type) == true;
@@ -157,7 +158,7 @@ internal static class DiscoveryCommand
                 Regex.IsMatch(t.Type, @"\A[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*\z");
             return new Candidate(t.Type, result.Classification, result.Score, result.RootStatus,
                 owners[t.Type].Distinct().Order(StringComparer.Ordinal).ToArray(),
-                configured, selectable, [.. Engine.ExplainRoot(signal, unresolved)], t.Evidence);
+                configured, selectable, Engine.ExplainReview(signal), [.. Engine.ExplainRoot(signal, unresolved)], t.Evidence);
         }).OrderByDescending(c => c.Score).ThenBy(c => c.Type, StringComparer.Ordinal).ToArray();
         return (edges, candidates);
     }
@@ -223,6 +224,7 @@ internal static class DiscoveryCommand
         foreach (var t in report.Entities)
         {
             Console.WriteLine($"{t.Type}  {t.Classification} ({t.Score})  {t.RootStatus}");
+            if (t.Review != null) Console.WriteLine($"  Review: {t.Review}");
             foreach (var reason in t.Reasons) Console.WriteLine($"  {reason}");
             foreach (var f in t.Evidence) Console.WriteLine($"  {f.Kind}  {f.Detail}  {f.Site.File}:{f.Site.Line}");
         }

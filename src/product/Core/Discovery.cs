@@ -4,7 +4,7 @@ namespace Architecture.Policy;
 
 public sealed record EntitySignals(bool Identity, bool EntityMarker, bool Transition, bool Mapping,
     bool ValueMarker, bool Declared, bool Convention, bool Contract, bool Repository, bool Save, bool Owns,
-    int Owners, bool UnresolvedOwnership);
+    int Owners, bool UnresolvedOwnership, bool UnresolvedOwner = false);
 public sealed record EntityReview(int Score, string Classification, string RootStatus);
 
 public static partial class Engine
@@ -28,6 +28,20 @@ public static partial class Engine
         return new EntityReview(score, classification, root);
     }
 
+    // A high score still leaves a decision to the reviewer. Say which one, without implying that points are proof.
+    public static string? ExplainReview(EntitySignals s) =>
+        RankEntity(s) is not { Score: >= 3 } r ? null
+        : s.Owners > 1 && !(s.Declared || s.Convention || s.Contract || s.Repository || s.Save)
+            ? "More than one type holds it. Decide which one owns it, or whether they share it."
+        : OwnershipConflict(s) ? "The evidence conflicts. Decide whether this is a root or a child."
+        : s.UnresolvedOwner ? "The score does not settle who owns it. Check the unresolved ownership."
+        : s.UnresolvedOwnership ? "The score does not show whether it owns the elements of its list. Check the unresolved ownership."
+        : s.ValueMarker ? "It has entity evidence and a value object marker. Decide which one is right."
+        : r.RootStatus == "Uncertain" && (s.Contract || s.Repository || s.Save)
+            ? "It is saved on its own, but the other evidence for a root is incomplete."
+        : r.RootStatus == "Uncertain" ? "The score counts signals, and none of them shows that this is a root."
+        : "The score counts signals. It does not show whether other code shares an instance or whether each change keeps its rules.";
+
     // Say what supports a root status and what is absent. Keep each kind of evidence separate,
     // so that a marker alone never reads like an observed lifecycle.
     public static ImmutableArray<string> ExplainRoot(EntitySignals s, ImmutableArray<string> unresolved)
@@ -46,6 +60,7 @@ public static partial class Engine
             (s.Declared, "A marker configured in the policy identifies it."),
             (s.Convention && !s.Declared, "A conventional marker identifies it."),
             (s.Identity || s.Transition || stored, "Observed " + Listed(s.Identity, s.Transition, stored) + "."),
+            (s.Save && !stored, "A call saves it, but no contract names it."),
             (!s.Identity || !s.Transition || !stored, "Not observed: " + Listed(!s.Identity, !s.Transition, !stored) + ".")
         ];
         return [.. reasons.Where(r => r.Applies).Select(r => r.Text)];

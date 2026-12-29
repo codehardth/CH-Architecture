@@ -44,6 +44,19 @@ def exercise(folder, tool, reports):
     demo = reports / "accuracy-demo.html"
     demo.write_text(render(data, html=True), encoding="ascii")
 
+    # The candidate keeps every synthetic control and closes the missed entity writes. People still decide on the pilot.
+    preview = json.loads(sample.with_name("preview2.json").read_bytes())
+    compared = render(preview)
+    assert compared["pilot"] == preview["pilot"] and compared["pilot"]["decision"] == "undecided"
+    assert [g["runs"][1]["change"] for g in compared["accuracy"]] == [
+        dict(exact=0, falsePositives=0, missedViolations=0)] * 2 + [
+        dict(exact=0, missedViolations=0), dict(exact=9, missedViolations=-2)]
+    markup = render(preview, html=True)
+    assert "Pilot decision" in markup and preview["pilot"]["reason"] in markup and "Pilot decision" not in demo.read_text()
+    (reports / "accuracy-preview2.html").write_text(markup, encoding="ascii")
+    for bad in (dict(decision="passed", reason="x"), dict(decision="adopt", reason=" "), dict(decision="adopt"), "adopt"):
+        render(dict(preview, pilot=bad), 2, invalid=True)
+
     # An accuracy regression cannot override a repository verdict or hide a failed import.
     entry = dict(repository="demo/shop", revision="snapshot", file="core-check.json")
     team = dict(schema="ch.architecture.team/1", reports=[entry])

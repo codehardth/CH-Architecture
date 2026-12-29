@@ -34,7 +34,7 @@ internal sealed record PolicyImpact(PolicyImpact.Verdict Current, PolicyImpact.V
             [.. selected.Select(type => new Entity(type, changes.Count(p => p.Second.SelfType == type && !Blocks(p.Second, mode)),
                 removed.Count(d => Inside(d, type)),
                 [.. proposed.Diagnostics.Where(d => (d.Id == "FC012U" || Blocks(d, mode)) && Inside(d, type))
-                    .GroupBy(d => (d.Id, d.Severity, Category(d)))
+                    .GroupBy(d => (d.Id, d.Severity, d.Category))
                     .Select(g => new Remaining(g.Key.Id, g.Key.Severity, g.Key.Item3, g.Count()))
                     .OrderBy(r => r.Rule, StringComparer.Ordinal).ThenByDescending(r => r.Count).ThenBy(r => r.Category, StringComparer.Ordinal)]))]);
     }
@@ -52,6 +52,4 @@ internal sealed record PolicyImpact(PolicyImpact.Verdict Current, PolicyImpact.V
     // Anchors use documentation ids such as M:Shop.Stock.Receive.
     private static bool Inside(Diagnostic d, string type) =>
         d.Anchor?.Subject is ['M' or 'P' or 'F' or 'E', ':', .. var member] && member.StartsWith(type + ".", StringComparison.Ordinal);
-
-    private static string Category(Diagnostic d) => d.Site?.Kind ?? d.Message.Split(": ", 2)[0];
 }

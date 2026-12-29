@@ -72,7 +72,7 @@ internal static class DiscoveryHtml
             var label = t.Configured ? "Already in policy" : t.Selectable ? "Candidate for preview" : "Evidence only";
             output.Write($"<article class='{level}'><div class=tags><strong>{t.Classification}</strong><span>{t.RootStatus}</span></div>" +
                 $"<div><b>{Text(t.Type)}</b> &middot; Score {t.Score}<small>{label}</small>" +
-                $"<p>{Text(string.Join(" ", t.Reasons))}</p>");
+                (t.Review == null ? "" : $"<p><b>Review</b> {Text(t.Review)}</p>") + $"<p>{Text(string.Join(" ", t.Reasons))}</p>");
             Evidence(t.Evidence);
             output.Write("</div></article>");
         }
