@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace ChArch;
 
 // A compact observation crosses the adapter boundary. Only the presentation needs examples.
@@ -26,11 +28,15 @@ internal sealed record Guidance(string Category, string Member, string Operation
             "id-generation" => Matches("Restricted API") &&
                 Operation is "System.Guid.NewGuid()" or "System.Guid.CreateVersion7()" or
                     "System.Guid.CreateVersion7(System.DateTimeOffset)",
-            "randomness" => Matches("Restricted API") && Operation.EndsWith(')') &&
-                Operation.Split('(', 2)[0] is "System.Random.Next" or "System.Random.NextInt64" or
-                    "System.Random.NextSingle" or "System.Random.NextDouble" or "System.Random.NextBytes",
-            "external-mutation" => Matches("External collection mutation") &&
-                Operation.StartsWith("System.Collections.Generic.List<", StringComparison.Ordinal) && Operation.EndsWith(')'),
+            "randomness" => Matches("Restricted API") && Operation is
+                "System.Random.Next()" or "System.Random.Next(int)" or "System.Random.Next(int, int)" or
+                "System.Random.NextInt64()" or "System.Random.NextInt64(long)" or "System.Random.NextInt64(long, long)" or
+                "System.Random.NextSingle()" or "System.Random.NextDouble()" or
+                "System.Random.NextBytes(byte[])" or "System.Random.NextBytes(System.Span<byte>)",
+            // Mirror ListOwnership.Mutates. Element types can contain nested generics and tuples.
+            "external-mutation" => Matches("External collection mutation") && Operation.EndsWith(')') &&
+                Regex.IsMatch(Operation, @"^System\.Collections\.Generic\.List<.+>\.(Add|AddRange|Insert|InsertRange|Clear|Remove|RemoveAt|RemoveRange|RemoveAll|Reverse|Sort|TrimExcess|EnsureCapacity)\(",
+                    RegexOptions.NonBacktracking),
             "mutable-global-state" => Matches("Mutable global read") ||
                 Matches("Mutable static or external declaration") && Member == Operation && !Operation.EndsWith(')'),
             _ => false
@@ -65,8 +71,9 @@ internal sealed record Guidance(string Category, string Member, string Operation
             "Return a change from Core. Apply it in Shell after the decision, preserving order and retry semantics.",
             "static (int Position, int Item) PlanAppend(int count, int item) => (count, item);",
             "Plan an append twice for the same list length. Check identical results and unchanged input before applying once."),
-        "mutable-global-state" => new(site.Category, site.Member, site.Operation,
-            site.Member == site.Operation ? "Roslyn identified a mutable static declaration." :
+        // A field can reference itself in its initializer, so the two display names may coincide.
+        "mutable-static-declaration" or "mutable-global-state" => new("mutable-global-state", site.Member, site.Operation,
+            site.Category == "mutable-static-declaration" ? "Roslyn identified a mutable static declaration." :
                 "Roslyn resolved a reference to a mutable static field.",
             "One request may affect a later decision through shared state.",
             "Keep shared state in Shell. Pass a snapshot to Core and return proposed changes as values.",

@@ -32,6 +32,19 @@ public static class Order
     public static float Small(Random random) => random.NextSingle();
     public static int Current { get; set; }
     public static Func<int, int> Bound(IPrice price) => price.Quote;
+    public static int Cached =
+        Cached + 1;
+    public static void Fill(Random random, Span<byte> data) => random.NextBytes(data);
+    public static void Append(List<List<int>> groups, List<int> group) => groups.Add(group);
+}
+public interface ISource { static int Fixed() => 1; static abstract int Resolve(); }
+public class PriceBase { public virtual int Price() => 1; }
+public class Derived : PriceBase
+{
+    public int Direct() => base.Price();
+    public int Fixed() => ISource.Fixed();
+    public int Virtual(PriceBase source) => source.Price();
+    public int Generic<T>() where T : ISource => T.Resolve();
 }
 """
 
@@ -50,7 +63,9 @@ def exercise(source, cli):
         13: "external-mutation", 14: "external-mutation", 15: "mutable-global-state",
         16: "mutable-global-state", 17: "unresolved-call", 18: "unresolved-call",
         23: "id-generation", 24: "id-generation", 25: "randomness", 26: "randomness",
-        27: "randomness", 28: "mutable-global-state"
+        27: "randomness", 28: "mutable-global-state",
+        30: "mutable-global-state", 31: "mutable-global-state",
+        32: "randomness", 33: "external-mutation", 41: "unresolved-call", 42: "unresolved-call"
     }, by_line
     assert by_line[9]["operation"] == "System.Guid.NewGuid()"
     assert by_line[12]["operation"] == "System.Random.NextDouble()"
@@ -58,12 +73,16 @@ def exercise(source, cli):
     assert by_line[17]["operation"] == "Shop.IPrice.Quote(int)"
     assert "could not verify" in by_line[18]["evidence"]
     assert by_line[23]["member"].endswith(" / anonymous function")
+    assert by_line[30]["member"] == by_line[31]["member"] == by_line[31]["operation"]
+    assert "declaration" in by_line[30]["evidence"] and "reference" in by_line[31]["evidence"]
+    # The policy still flags these two calls. Both targets are statically bound.
+    assert {39, 40} <= {d["line"] for d in issues if d["id"] == "FC012U" and "guidance" not in d}
     assert {19, 20, 21, 29} <= {d["line"] for d in issues if "guidance" not in d}
     assert not any(d["line"] == 22 for d in issues)
     assert any(d["line"] == 14 and d["id"] == "FC012U" and "guidance" not in d for d in issues)
     assert any(d["line"] == 12 and "Shared" in d["message"] and "guidance" not in d for d in issues)
     for d in guided:
-        expected = ("FC012U", "warning") if d["line"] in (17, 18) else ("FC012", "error")
+        expected = ("FC012U", "warning") if d["line"] in (17, 18, 41, 42) else ("FC012", "error")
         assert (d["id"], d["severity"]) == expected
         assert d["guidance"]["operation"] in d["message"]
     page = Page(cli("check", "--format", "html", code=1))
@@ -81,9 +100,18 @@ def exercise(source, cli):
     }))
     team = json.loads(cli("dashboard", "--input", "team.json", "--format", "json", code=1))
     assert team["repositories"][0]["reports"][0]["report"]["diagnostics"] == issues
-    report.write_text(json.dumps(dict(doc, diagnostics=[dict(issues[0], guidance=by_line[11])])))
-    damaged = json.loads(cli("dashboard", "--input", "team.json", "--format", "json", code=2))
-    assert damaged["repositories"][0]["reports"][0]["report"]["diagnostics"][0]["id"] == "DASH002"
+    invalid = [dict(issues[0], guidance=by_line[11])]
+    # An unsupported operation can also occur in both the message and the advice.
+    for line, operation in [(12, "System.Random.NextDouble(int)"),
+                            (13, "System.Collections.Generic.List<int>.Contains(int)")]:
+        finding = next(d for d in guided if d["line"] == line)
+        guide = finding["guidance"]
+        invalid.append(dict(finding, guidance=dict(guide, operation=operation),
+                            message=finding["message"].replace(guide["operation"], operation)))
+    for finding in invalid:
+        report.write_text(json.dumps(dict(doc, diagnostics=[finding])))
+        damaged = json.loads(cli("dashboard", "--input", "team.json", "--format", "json", code=2))
+        assert damaged["repositories"][0]["reports"][0]["report"]["diagnostics"][0]["id"] == "DASH002"
 
     # Compile the exact examples as part of the clean Core and execute them in the separate runner.
     return "".join(f"\npublic static class Effect{line} {{ public {g['example']} }}" for line, g in by_line.items())

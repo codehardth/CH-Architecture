@@ -73,7 +73,9 @@ Dashboard และ VS Code ยังอ่านรายงานเก่า�
 | `mutable-global-state` | ประกาศหรืออ้างถึงฟิลด์ static ที่เปลี่ยนค่าได้ หรือประกาศ property แบบ static ที่มี setter | ส่งค่าที่ต้องใช้เข้า Core ลองสลับอัตราสองค่าแล้วกลับมาใช้อัตราแรก |
 | `unresolved-call` | พบ FC012U เมื่อเรียกเมธอดที่ต้องเลือก implementation ขณะรัน เช่น interface หรือ delegate | ตรวจ implementation และตัวแปรที่จับไว้ ถ้าต้องอ่านข้อมูลภายนอก ให้ Shell อ่านเฉพาะเมื่อจำเป็น |
 
-การพบ FC012U ยังไม่ยืนยันว่ามีผลข้างเคียง คำแนะนำนี้ใช้ได้ทั้ง `unresolved: review` และ `unresolved: block` การเก็บ `Guid.NewGuid` ไว้ใน delegate กับการเรียก `Guid.NewGuid()` อาจได้ FC012 เหมือนกัน แต่เฉพาะการเรียกจริงจะได้คำแนะนำเรื่อง ID โค้ดจาก generator, `nameof` และ lambda ใน expression tree จะไม่มีคำแนะนำเรื่องการเรียกเมธอด
+การพบ FC012U ยังไม่ยืนยันว่ามีผลข้างเคียง คำแนะนำนี้ใช้ได้ทั้ง `unresolved: review` และ `unresolved: block` หาก `Price` เป็นเมธอด virtual กฎเดิมอาจรายงานทั้ง `base.Price()` และ `source.Price()` แต่เฉพาะการเรียกแบบ virtual ผ่าน `source` จะได้คำแนะนำเรื่องการเลือก implementation ส่วน `base.Price()` และการเรียกเมธอด static ที่มี implementation บน interface โดยตรงมีเป้าหมายแน่นอนอยู่แล้ว
+
+การเก็บ `Guid.NewGuid` ไว้ใน delegate กับการเรียก `Guid.NewGuid()` อาจได้ FC012 เหมือนกัน แต่เฉพาะการเรียกจริงจะได้คำแนะนำเรื่อง ID โค้ดจาก generator, `nameof` และ lambda ใน expression tree จะไม่มีคำแนะนำเรื่องการเรียกเมธอด
 
 ใช้ Dashboard รุ่นที่ตรงกับ CLI และ VS Code extension ตั้งแต่ 0.1.2 เพื่ออ่านคำแนะนำใหม่ ทั้งคู่ยังอ่านรายงานเดิมที่ไม่มีคำแนะนำได้ ดู[การทดสอบตัวอย่างจากแพ็กเกจ](../tests/product/effect_guidance.py)
 

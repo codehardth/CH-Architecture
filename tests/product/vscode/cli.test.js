@@ -121,7 +121,9 @@ test('extended guidance must match the rule, operation and finding reason', asyn
   const rows = [
     ['id-generation', 'Restricted API', 'System.Guid.NewGuid()'],
     ['randomness', 'Restricted API', 'System.Random.Next(int)'],
+    ['randomness', 'Restricted API', 'System.Random.NextBytes(System.Span<byte>)'],
     ['external-mutation', 'External collection mutation', 'System.Collections.Generic.List<int>.Add(int)'],
+    ['external-mutation', 'External collection mutation', 'System.Collections.Generic.List<System.Collections.Generic.List<int>>.Clear()'],
     ['mutable-global-state', 'Mutable global read', 'Order.Rate'],
     ['unresolved-call', 'Runtime dispatch', 'Shop.IPrice.Quote(int)']
   ]
@@ -136,6 +138,15 @@ test('extended guidance must match the rule, operation and finding reason', asyn
       diagnostics: [d] }), exit, 'check', policy)
     const [entry] = await locations(tmpdir(), policy, read(finding).diagnostics)
     for (const value of Object.values(guidance)) assert.ok(entry.message.includes(value))
+    if (review) assert.throws(() => read({ ...finding, severity: 'error' }))
+    const unsupported = {
+      randomness: 'System.Random.NextDouble(int)',
+      'external-mutation': 'System.Collections.Generic.List<int>.Contains(int)'
+    }[category]
+    if (unsupported) {
+      assert.throws(() => read({ ...finding, message: finding.message.replace(operation, unsupported),
+        guidance: { ...guidance, operation: unsupported } }))
+    }
     for (const change of [{ id: review ? 'FC012' : 'FC012U' }, { site: {} }, { message: 'Wrong reason' },
       { guidance: { ...guidance, operation: 'Other()' } }, { guidance: { ...guidance, example: ' ' } },
       { guidance: { ...guidance, category: 'clock-read' } }]) {

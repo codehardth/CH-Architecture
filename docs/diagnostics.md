@@ -73,7 +73,9 @@ Use the same JSON and SARIF fields as the [clock example](#clock-read). The rule
 | `mutable-global-state` | A mutable static field declaration or reference, or a static property declared with a setter | Pass a snapshot into Core. Alternate two rates and repeat the first calculation. |
 | `unresolved-call` | An FC012U invocation with runtime dispatch, including an interface or delegate | Inspect the target and captures. If the provider performs effects, fetch the value in Shell only when needed. |
 
-A runtime dispatch finding leaves the implementation unknown. It cannot establish an effect. The same advice applies under `unresolved: review` and `unresolved: block`. Method groups, quoted lambdas, `nameof` and generated code receive no invocation advice. For example, saving `Guid.NewGuid` as a delegate and invoking `Guid.NewGuid()` can both trigger FC012. Only the invocation gets ID guidance.
+FC012U alone cannot establish an effect. The same advice applies under `unresolved: review` and `unresolved: block`. The policy can flag both `base.Price()` and `source.Price()` for a virtual method. Only the virtual call through `source` gets dispatch advice. A direct call to a concrete static interface method also has a fixed target.
+
+Method groups, quoted lambdas, `nameof` and generated code receive no invocation advice. For example, saving `Guid.NewGuid` as a delegate and invoking `Guid.NewGuid()` can both trigger FC012. Only the invocation gets ID guidance.
 
 Use a matching dashboard and VS Code 0.1.2 or later to import these categories. Reports without guidance remain valid. [Packaged tests](../tests/product/effect_guidance.py) exercise controls and compile the emitted examples with the same policy.
 

@@ -46,7 +46,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 || c.Symbol is IMethodSymbol { IsExtern:true })
                 c.ReportDiagnostic(Describe(Block, c.Options, c.Symbol, c.Symbol.Locations.FirstOrDefault(),
                     "Mutable static or external declaration", c.Symbol.ToDisplayString(),
-                    category: c.Symbol is IFieldSymbol or IPropertySymbol ? "mutable-global-state" : null));
+                    category: c.Symbol is IFieldSymbol or IPropertySymbol ? "mutable-static-declaration" : null));
         }, SymbolKind.Property, SymbolKind.Field, SymbolKind.Method);
         context.RegisterCompilationAction(c =>
         {
@@ -334,9 +334,13 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             if (owner.TypeKind is TypeKind.Interface or TypeKind.Delegate ||
                 member.IsAbstract || (member.IsVirtual || member.IsOverride) && !member.IsSealed && !owner.IsSealed)
             {
-                var invocation = op is IInvocationOperation callSite &&
-                    SymbolEqualityComparer.Default.Equals(callSite.TargetMethod, member);
-                Flag(Review, "Runtime dispatch", display, invocation ? "unresolved-call" : null);
+                // The existing policy also flags base.M() and concrete static interface
+                // methods. Their targets are fixed, so don't suggest tracing dispatch.
+                var dispatch = op is IInvocationOperation callSite &&
+                    SymbolEqualityComparer.Default.Equals(callSite.TargetMethod, member) &&
+                    (callSite.IsVirtual || callSite.TargetMethod.MethodKind == MethodKind.DelegateInvoke ||
+                     callSite.ConstrainedToType != null);
+                Flag(Review, "Runtime dispatch", display, dispatch ? "unresolved-call" : null);
                 return;
             }
             if (member is IMethodSymbol list && ListOwnership.IsList(list, c.Compilation))

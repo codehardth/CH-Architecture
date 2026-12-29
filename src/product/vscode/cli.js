@@ -60,11 +60,16 @@ function validGuidance(d) {
       return matches('Restricted API') && ['System.Guid.NewGuid()', 'System.Guid.CreateVersion7()',
         'System.Guid.CreateVersion7(System.DateTimeOffset)'].includes(g.operation)
     case 'randomness':
-      return matches('Restricted API') && g.operation.endsWith(')') && ['System.Random.Next', 'System.Random.NextInt64',
-        'System.Random.NextSingle', 'System.Random.NextDouble', 'System.Random.NextBytes'].includes(g.operation.split('(', 1)[0])
+      return matches('Restricted API') && [
+        'System.Random.Next()', 'System.Random.Next(int)', 'System.Random.Next(int, int)',
+        'System.Random.NextInt64()', 'System.Random.NextInt64(long)', 'System.Random.NextInt64(long, long)',
+        'System.Random.NextSingle()', 'System.Random.NextDouble()',
+        'System.Random.NextBytes(byte[])', 'System.Random.NextBytes(System.Span<byte>)'
+      ].includes(g.operation)
     case 'external-mutation':
-      return matches('External collection mutation') && g.operation.startsWith('System.Collections.Generic.List<') &&
-        g.operation.endsWith(')')
+      // Mirror ListOwnership.Mutates, including lists of nested generics and tuples.
+      return matches('External collection mutation') && g.operation.endsWith(')') &&
+        /^System\.Collections\.Generic\.List<.+>\.(Add|AddRange|Insert|InsertRange|Clear|Remove|RemoveAt|RemoveRange|RemoveAll|Reverse|Sort|TrimExcess|EnsureCapacity)\(/.test(g.operation)
     case 'mutable-global-state':
       return matches('Mutable global read') ||
         (matches('Mutable static or external declaration') && g.member === g.operation && !g.operation.endsWith(')'))
@@ -93,7 +98,8 @@ function parse(stdout, exit, action, policy) {
       : !doc.operation && (exit === 2 || doc.covered.length > 0)) &&
     Array.isArray(doc.diagnostics) && (exit === 0 ? !doc.diagnostics.length : doc.diagnostics.length > 0) &&
     doc.diagnostics.every(d => d && validGuidance(d) && typeof d.id === 'string' && d.id && typeof d.message === 'string' &&
-      ['warning', 'error'].includes(d.severity) && (d.file == null || typeof d.file === 'string') &&
+      ['warning', 'error'].includes(d.severity) && (exit !== 3 || d.severity === 'warning') &&
+      (d.file == null || typeof d.file === 'string') &&
       [d.line, d.column].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 2147483647) &&
       (d.count == null || Number.isSafeInteger(d.count) && d.count > 0))
   if (!valid) throw new Error('Missing or inconsistent ch-arch JSON. Check the tool version and installation.')
