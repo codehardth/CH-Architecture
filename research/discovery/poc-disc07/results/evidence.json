@@ -1,0 +1,2457 @@
+[
+  {
+    "input": {
+      "snapshot": "IAM02 run 1",
+      "catalog": "IAM02 run 1",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/rows/0/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "info.read"
+          },
+          "prior": "Block",
+          "reason": "NoPolicy"
+        },
+        {
+          "at": "/rows/1/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/2/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "notes.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/4/route",
+          "key": null,
+          "prior": "Review",
+          "reason": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "other.read"
+          },
+          "prior": "Review",
+          "reason": "UnmodelledRequirement"
+        },
+        {
+          "at": "/rows/6/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "reports.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.write"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Block",
+          "reason": "PermissionIsOptional"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/roles/realm/0/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "staff"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/1/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/2/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "supervisor"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/3/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "default-roles-ch-disc03"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/client/ch-orders/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "ClaimPathMismatch"
+        },
+        {
+          "at": "/roles/client/ch-orders/1/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Review",
+          "reason": "ClaimPathMismatch"
+        },
+        {
+          "at": "/roles/client/ch-orders/2/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "editor"
+          },
+          "prior": "Review",
+          "reason": "NotDirectlyScoped"
+        },
+        {
+          "at": "/roles/client/ch-billing/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-billing",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "InactiveClient"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/rows/0/route",
+          "partners": [],
+          "level": "Block",
+          "code": "NoPolicy"
+        },
+        {
+          "at": "/rows/1/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/2/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "partners": [
+            "/roles/client/ch-orders/0/name"
+          ],
+          "level": "Review",
+          "code": "ClaimPathMismatch"
+        },
+        {
+          "at": "/rows/4/route",
+          "partners": [],
+          "level": "Review",
+          "code": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/6/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "partners": [
+            "/roles/client/ch-orders/1/name"
+          ],
+          "level": "Block",
+          "code": "PermissionIsOptional"
+        }
+      ],
+      "unused": [
+        "/roles/client/ch-billing/0/name",
+        "/roles/client/ch-orders/2/name",
+        "/roles/realm/0/name",
+        "/roles/realm/1/name",
+        "/roles/realm/2/name",
+        "/roles/realm/3/name"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  },
+  {
+    "input": {
+      "snapshot": "IAM02 run 2",
+      "catalog": "IAM02 run 2",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/rows/0/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "info.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/2/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "notes.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/4/route",
+          "key": null,
+          "prior": "Review",
+          "reason": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "other.read"
+          },
+          "prior": "Review",
+          "reason": "UnmodelledRequirement"
+        },
+        {
+          "at": "/rows/6/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "reports.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.write"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Block",
+          "reason": "PermissionIsOptional"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/roles/realm/0/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "staff"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/1/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/2/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "supervisor"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/3/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "default-roles-ch-disc03"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/client/ch-orders/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "ClaimPathMismatch"
+        },
+        {
+          "at": "/roles/client/ch-orders/1/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Review",
+          "reason": "ClaimPathMismatch"
+        },
+        {
+          "at": "/roles/client/ch-orders/2/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "editor"
+          },
+          "prior": "Review",
+          "reason": "NotDirectlyScoped"
+        },
+        {
+          "at": "/roles/client/ch-billing/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-billing",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "InactiveClient"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/rows/0/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/2/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "partners": [
+            "/roles/client/ch-orders/0/name"
+          ],
+          "level": "Review",
+          "code": "ClaimPathMismatch"
+        },
+        {
+          "at": "/rows/4/route",
+          "partners": [],
+          "level": "Review",
+          "code": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/6/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "partners": [
+            "/roles/client/ch-orders/1/name"
+          ],
+          "level": "Block",
+          "code": "PermissionIsOptional"
+        }
+      ],
+      "unused": [
+        "/roles/client/ch-billing/0/name",
+        "/roles/client/ch-orders/2/name",
+        "/roles/realm/0/name",
+        "/roles/realm/1/name",
+        "/roles/realm/2/name",
+        "/roles/realm/3/name"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  },
+  {
+    "input": {
+      "snapshot": "IAM02 run 3",
+      "catalog": "IAM02 run 3",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/rows/0/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "info.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/2/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "notes.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/4/route",
+          "key": null,
+          "prior": "Review",
+          "reason": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "other.read"
+          },
+          "prior": "Review",
+          "reason": "UnmodelledRequirement"
+        },
+        {
+          "at": "/rows/6/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "reports.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.write"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/roles/realm/0/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "staff"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/1/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/2/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "supervisor"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/3/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "default-roles-ch-disc03"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/client/ch-orders/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "ClaimPathMismatch"
+        },
+        {
+          "at": "/roles/client/ch-orders/1/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Review",
+          "reason": "ClaimPathMismatch"
+        },
+        {
+          "at": "/roles/client/ch-orders/2/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "editor"
+          },
+          "prior": "Review",
+          "reason": "NotDirectlyScoped"
+        },
+        {
+          "at": "/roles/client/ch-billing/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-billing",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "InactiveClient"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/rows/0/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/2/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "partners": [
+            "/roles/client/ch-orders/0/name"
+          ],
+          "level": "Review",
+          "code": "ClaimPathMismatch"
+        },
+        {
+          "at": "/rows/4/route",
+          "partners": [],
+          "level": "Review",
+          "code": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/6/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "partners": [
+            "/roles/client/ch-orders/1/name"
+          ],
+          "level": "Review",
+          "code": "ClaimPathMismatch"
+        }
+      ],
+      "unused": [
+        "/roles/client/ch-billing/0/name",
+        "/roles/client/ch-orders/2/name",
+        "/roles/realm/0/name",
+        "/roles/realm/1/name",
+        "/roles/realm/2/name",
+        "/roles/realm/3/name"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  },
+  {
+    "input": {
+      "snapshot": "Direct claim control",
+      "catalog": "Direct claim control",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/rows/0/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "info.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/2/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "notes.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/4/route",
+          "key": null,
+          "prior": "Review",
+          "reason": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "other.read"
+          },
+          "prior": "Review",
+          "reason": "UnmodelledRequirement"
+        },
+        {
+          "at": "/rows/6/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "reports.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.write"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/roles/realm/0/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "staff"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/1/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/2/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "supervisor"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/3/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "default-roles-ch-disc03"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/client/ch-orders/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Pass",
+          "reason": "DirectPath"
+        },
+        {
+          "at": "/roles/client/ch-orders/1/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Pass",
+          "reason": "DirectPath"
+        },
+        {
+          "at": "/roles/client/ch-orders/2/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "editor"
+          },
+          "prior": "Review",
+          "reason": "NotDirectlyScoped"
+        },
+        {
+          "at": "/roles/client/ch-billing/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-billing",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "InactiveClient"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/rows/0/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/2/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "partners": [
+            "/roles/client/ch-orders/0/name"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/rows/4/route",
+          "partners": [],
+          "level": "Review",
+          "code": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/6/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "partners": [
+            "/roles/client/ch-orders/1/name"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        }
+      ],
+      "unused": [
+        "/roles/client/ch-billing/0/name",
+        "/roles/client/ch-orders/2/name",
+        "/roles/realm/0/name",
+        "/roles/realm/1/name",
+        "/roles/realm/2/name",
+        "/roles/realm/3/name"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  },
+  {
+    "input": {
+      "snapshot": "Wrong namespace",
+      "catalog": "Wrong namespace",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/rows/0/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "info.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/2/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "notes.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.read"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        },
+        {
+          "at": "/rows/4/route",
+          "key": null,
+          "prior": "Review",
+          "reason": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "other.read"
+          },
+          "prior": "Review",
+          "reason": "UnmodelledRequirement"
+        },
+        {
+          "at": "/rows/6/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "reports.read"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "invoices.write"
+          },
+          "prior": "Block",
+          "reason": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Pass",
+          "reason": "PermissionRequired"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/roles/realm/0/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "staff"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/1/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/2/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "supervisor"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/realm/3/name",
+          "key": {
+            "kind": "RealmRole",
+            "space": "ch-disc03",
+            "owner": "",
+            "name": "default-roles-ch-disc03"
+          },
+          "prior": "Review",
+          "reason": "RealmRole"
+        },
+        {
+          "at": "/roles/client/ch-orders/1/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "order.write"
+          },
+          "prior": "Pass",
+          "reason": "DirectPath"
+        },
+        {
+          "at": "/roles/client/ch-orders/2/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-orders",
+            "name": "editor"
+          },
+          "prior": "Review",
+          "reason": "NotDirectlyScoped"
+        },
+        {
+          "at": "/roles/client/ch-billing/0/name",
+          "key": {
+            "kind": "ClientRole",
+            "space": "ch-disc03",
+            "owner": "ch-billing",
+            "name": "order.read"
+          },
+          "prior": "Review",
+          "reason": "InactiveClient"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/rows/0/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/1/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/2/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/3/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/4/route",
+          "partners": [],
+          "level": "Review",
+          "code": "ApprovedException"
+        },
+        {
+          "at": "/rows/5/route",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/rows/6/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/7/route",
+          "partners": [],
+          "level": "Block",
+          "code": "PermissionNotRequired"
+        },
+        {
+          "at": "/rows/8/route",
+          "partners": [
+            "/roles/client/ch-orders/1/name"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        }
+      ],
+      "unused": [
+        "/roles/client/ch-billing/0/name",
+        "/roles/client/ch-orders/2/name",
+        "/roles/realm/0/name",
+        "/roles/realm/1/name",
+        "/roles/realm/2/name",
+        "/roles/realm/3/name"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [0] Wolverine baseline",
+      "catalog": "DISC05 [0] Wolverine baseline",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [1] Wolverine changed publisher",
+      "catalog": "DISC05 [1] Wolverine changed publisher",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [2] Wolverine moved queue",
+      "catalog": "DISC05 [2] Wolverine moved queue",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "warehouse"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "NoReceiptExpected"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [
+        "/queues/0"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [3] Wolverine moved exchange",
+      "catalog": "DISC05 [3] Wolverine moved exchange",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "sales",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": []
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [4] Wolverine replaced handler",
+      "catalog": "DISC05 [4] Wolverine replaced handler",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [5] Wolverine fanout",
+      "catalog": "DISC05 [5] Wolverine fanout",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "audit"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/listeners/1",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/listeners/1",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [6] Wolverine temporary queue",
+      "catalog": "DISC05 [6] Wolverine temporary queue",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Block",
+          "reason": "DurabilityChanged"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Block",
+          "code": "DurabilityChanged"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [7] Wolverine buffered",
+      "catalog": "DISC05 [7] Wolverine buffered",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [8] Wolverine persistent inbox",
+      "catalog": "DISC05 [8] Wolverine persistent inbox",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [9] Wolverine storage without inbox",
+      "catalog": "DISC05 [9] Wolverine storage without inbox",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Pass",
+          "code": "Linked"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [10] MassTransit baseline",
+      "catalog": "DISC05 [10] MassTransit baseline",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Review",
+          "code": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [11] MassTransit changed publisher",
+      "catalog": "DISC05 [11] MassTransit changed publisher",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Review",
+          "code": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [12] MassTransit moved queue",
+      "catalog": "DISC05 [12] MassTransit moved queue",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "warehouse"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "NoReceiptExpected"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [
+        "/queues/0"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [13] MassTransit moved exchange",
+      "catalog": "DISC05 [13] MassTransit moved exchange",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "sales",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": []
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [14] MassTransit replaced handler",
+      "catalog": "DISC05 [14] MassTransit replaced handler",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Review",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Review",
+          "code": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [15] MassTransit fanout",
+      "catalog": "DISC05 [15] MassTransit fanout",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "audit"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/listeners/1",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/listeners/1",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Review",
+          "code": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "DISC05 [16] MassTransit temporary queue",
+      "catalog": "DISC05 [16] MassTransit temporary queue",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Review",
+          "reason": "IncompleteObservation"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Block",
+          "reason": "DurabilityChanged"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [
+            "/queues/0"
+          ],
+          "level": "Block",
+          "code": "DurabilityChanged"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "Topic counterexample",
+      "catalog": "Topic counterexample",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/listeners/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Received"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": []
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/listeners/0",
+          "partners": [],
+          "level": "Block",
+          "code": "Missing"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [],
+      "issues": []
+    }
+  },
+  {
+    "input": {
+      "snapshot": "No listener",
+      "catalog": "No listener",
+      "complete": true,
+      "needs": [
+        {
+          "at": "/published",
+          "key": null,
+          "prior": "Block",
+          "reason": "NoHandler"
+        },
+        {
+          "at": "/routes/0",
+          "key": null,
+          "prior": "Review",
+          "reason": "Unpublished"
+        }
+      ],
+      "offers": [
+        {
+          "at": "/queues/0",
+          "key": {
+            "kind": "Queue",
+            "space": "shop",
+            "owner": "orders",
+            "name": "stock"
+          },
+          "prior": "Pass",
+          "reason": "Reachable"
+        }
+      ]
+    },
+    "result": {
+      "level": "Block",
+      "rows": [
+        {
+          "at": "/published",
+          "partners": [],
+          "level": "Block",
+          "code": "NoHandler"
+        },
+        {
+          "at": "/routes/0",
+          "partners": [],
+          "level": "Review",
+          "code": "Unpublished"
+        }
+      ],
+      "unused": [
+        "/queues/0"
+      ],
+      "issues": [
+        "UnusedDefinitions"
+      ]
+    }
+  }
+]

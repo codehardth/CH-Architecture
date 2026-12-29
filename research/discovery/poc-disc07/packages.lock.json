@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "YamlDotNet": {
+        "type": "Direct",
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
+      },
+      "adapters.core": {
+        "type": "Project"
+      },
+      "boundary.core": {
+        "type": "Project"
+      },
+      "coverage.core": {
+        "type": "Project",
+        "dependencies": {
+          "Boundary.Core": "[1.0.0, )"
+        }
+      },
+      "disc07.core": {
+        "type": "Project"
+      },
+      "discovery.core": {
+        "type": "Project"
+      },
+      "realm.core": {
+        "type": "Project"
+      },
+      "resolution.core": {
+        "type": "Project"
+      },
+      "topology.core": {
+        "type": "Project"
+      }
+    }
+  }
+}
