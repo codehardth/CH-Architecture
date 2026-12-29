@@ -26,7 +26,19 @@ ch-arch init --template fcis --project Shop.Domain.csproj
 ch-arch adopt --project Shop.Domain.csproj --entity Shop.Stock --format json
 ```
 
-Strict is the default. If considering Pragmatic, inspect `discovery.proposal.diff` and the [discovery evidence](discovery.md). Repeat `--entity` for multiple candidates. The scan still represents the current policy. The report with a proposal contains the policy text including comments. Protect it accordingly.
+Strict is the default. If considering Pragmatic, inspect `discovery.proposal.diff` and the [discovery evidence](discovery.md). Repeat `--entity` for multiple candidates. The scan and exit code still represent the current policy. The report with a proposal contains the policy text including comments. Protect it accordingly.
+
+The `impact` section applies both policies to that one scan, so every difference comes from the policy.
+
+| Field | Meaning |
+|---|---|
+| `current`, `proposed` | Profile, verdict and the number of blocking, review and unresolved findings |
+| `changes` | Each finding whose severity changes, with both rules, the location and the reason |
+| `added`, `removed` | Findings that appear or disappear, for example because a time-limited exception starts to match |
+| `unchanged` | Findings that keep their rule and severity |
+| `entities` | For each selected type, the writes that move to review and what still blocks or stays unresolved inside it |
+
+A selection that moves nothing to review has no benefit, so leave that type out. Clock reads, ID generation and writes to other objects keep blocking inside an approved entity. The comparison changes no project file, policy or baseline.
 
 To decline, omit the selection on the next run. To accept, use the exact command in `nextSteps` with the reviewed policy digest. Only `discover` can apply this selection. Pragmatic sends eligible direct self-writes for review and makes ordinary builds advisory. Enforce with `check`.
 

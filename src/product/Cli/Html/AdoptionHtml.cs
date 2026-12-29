@@ -15,6 +15,8 @@ internal static class AdoptionHtml
             .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
             .meter{display:grid;grid-template-columns:minmax(0,1fr) 28% 3ch;align-items:center;gap:10px;padding:6px 0}
             .meter b{text-align:right}progress{width:100%;accent-color:var(--accent)}
+            table{width:100%;border-collapse:collapse;margin:8px 0}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);font-weight:400}
+            td,thead th{overflow-wrap:normal;word-break:normal}thead th{color:var(--muted);font-size:13px}h3{margin:18px 0 0}
             .panel p+p,details,.list details p{margin-top:8px}
             summary{cursor:pointer;color:var(--accent)}.panel li+li{margin-top:10px}
             .panel ol{margin:0;padding-left:20px}
@@ -23,7 +25,7 @@ internal static class AdoptionHtml
             .evidence summary{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
             .evidence summary:before{content:"+"}.evidence[open] summary:before{content:"-"}
             .evidence summary b{flex:1}.evidence small{margin:0}.evidence ul{margin-bottom:0}
-            @media(max-width:700px){.stats{grid-template-columns:1fr 1fr;gap:8px}.tiles{grid-template-columns:1fr}
+            @media(max-width:700px){th,td,thead th{font-size:12px;padding-right:6px}.stats{grid-template-columns:1fr 1fr;gap:8px}.tiles{grid-template-columns:1fr}
                 .panel,.stats div{padding:12px}.evidence summary b{flex-basis:80%}.evidence small{margin-left:24px}}
             """;
         var a = report.Assessment;
@@ -111,11 +113,44 @@ internal static class AdoptionHtml
             output.Write("</ul></details>");
         }
         if (discovery.Proposal is { } change)
+        {
             output.Write($"<p class=notice>Policy preview only. The scan above uses the current policy. Pragmatic makes ordinary builds advisory. Enforce with ch-arch check.</p><pre>{Text(change.Diff)}</pre>");
+            Impact(report.Impact!);
+        }
         else output.Write("<p>Use <code>--entity</code> with an exact candidate name after setup to preview a policy change.</p>");
         output.Write("</div></section><section id=next><h2>Next steps &amp; PR gate</h2><div class=panel><ol>");
         foreach (var step in report.NextSteps) output.Write($"<li>{Text(step)}</li>");
         output.Write($"</ol><pre>{Text(report.GateCommand)}</pre></div></section></main>" +
             $"<script type=\"application/json\" id=\"report-data\">{json}</script><script>{script}</script></body></html>");
+
+        void Impact(PolicyImpact i)
+        {
+            output.Write("<h3 id=impact>Effect on this revision</h3><table><thead><tr><th scope=col>Policy</th><th scope=col>Verdict</th>" +
+                "<th scope=col>Blocking</th><th scope=col>Review</th><th scope=col>Unresolved</th></tr></thead><tbody>");
+            foreach (var (name, v) in new[] { ("Current", i.Current), ("Proposed", i.Proposed) })
+                output.Write($"<tr><th scope=row>{name} &middot; {v.Profile}</th><td>{v.Status}</td><td>{v.Blocking}</td><td>{v.Review}</td><td>{v.Unresolved}</td></tr>");
+            output.Write($"</tbody></table><p>{i.Changes.Length} changed severity &middot; {i.Added.Length} added &middot; {i.Removed.Length} removed &middot; {i.Unchanged} unchanged</p>");
+            foreach (var e in i.Entities)
+            {
+                output.Write($"<p><b>{Text(e.Type)}</b> &middot; {e.ToReview} to review</p>");
+                if (e.Remaining.Length == 0) continue;
+                output.Write("<ul>");
+                foreach (var left in e.Remaining)
+                    output.Write($"<li>Still {left.Severity} &middot; {left.Count} &times; {left.Rule} &middot; {Text(left.Category)}</li>");
+                output.Write("</ul>");
+            }
+            void Rows(string title, IEnumerable<(PolicyImpact.Finding At, string Detail)> rows)
+            {
+                if (!rows.Any()) return;
+                output.Write($"<details><summary>{title} ({rows.Count()})</summary><ul>");
+                foreach (var (at, detail) in rows)
+                    output.Write($"<li><code>{Text(at.File)}:{at.Line}</code> {Text(at.Subject)}<br>{Text(detail)}</li>");
+                output.Write("</ul></details>");
+            }
+            Rows("Changed severity", i.Changes.Select(c => (c.Current,
+                $"{c.Current.Rule} {c.Current.Severity} becomes {c.Proposed.Rule} {c.Proposed.Severity}. {c.Reason}")));
+            Rows("Added", i.Added.Select(f => (f, $"{f.Rule} {f.Severity}. {f.Message}")));
+            Rows("Removed", i.Removed.Select(f => (f, $"{f.Rule} {f.Severity}. {f.Message}")));
+        }
     }
 }

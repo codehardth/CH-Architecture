@@ -235,6 +235,7 @@ internal static class DiscoveryCommand
         {
             Console.WriteLine("Pragmatic changes eligible self-writes to review. Ordinary builds become advisory. Enforce with ch-arch check.");
             Console.WriteLine(change.Diff);
+            if (!change.Applied) Console.WriteLine("Run ch-arch adopt with the same --entity options to compare the findings under both policies.");
             Console.WriteLine(change.Applied ? $"Updated {report.Policy}" :
                 "Review the pragmatic policy change. Repeat with --approve " + change.Approval);
         }

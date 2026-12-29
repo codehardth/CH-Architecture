@@ -14,7 +14,9 @@ public sealed class Stock : IAggregateRoot {
     public int Id { get; }
     public int Count { get; private set; }
     public void Receive() => Count++;
+    public int Reset() { Count = 0; return DateTime.UtcNow.Day; }
 }
+public sealed class Shelf : IAggregateRoot {}
 public static class Billing {
     public static int Day() => DateTime.UtcNow.Day;
     public static Guid Number() => Guid.NewGuid();
@@ -76,14 +78,14 @@ def exercise(root, feed, demo=None):
     assert initial["status"] == "block" and initial["covered"] == ["FC012", "FC012U"]
     assert initial["assessment"]["framework"] == "net10.0" and not initial["assessment"]["analyzerInstalled"]
     assert not initial["assessment"]["policyPresent"] and initial["assessment"]["profile"] == "strict"
-    assert initial["baseline"]["pending"] == 3 and initial["baseline"]["approval"] is None
+    assert initial["baseline"]["pending"] == 5 and initial["baseline"]["approval"] is None
     assert initial["baseline"]["total"] == dict(existing=0, added=0, resolved=0)
     assert {"clock-read", "id-generation"} <= {g["category"] for g in initial["groups"]}
     entities = {t["type"]: t for t in initial["discovery"]["entities"]}
     assert entities["Shop.Stock"]["selectable"] and entities["Shop.Stock"]["rootStatus"] == "Candidate"
     assert "Shop.Billing" not in entities
     assert entities["Shop.Price"]["classification"] == "ValueObject"
-    assert {t["type"] for t in entities.values() if t["selectable"]} == {"Shop.Stock"}
+    assert {t["type"] for t in entities.values() if t["selectable"]} == {"Shop.Stock", "Shop.Shelf"} and initial["impact"] is None
     adopt("--approve-baseline", "0" * 64, code=2)
     assert not policy.exists() and not baseline.exists() and project.read_bytes() == original
     print("Temporary strict scan with no project, policy or baseline edits passed", flush=True)
@@ -96,6 +98,26 @@ def exercise(root, feed, demo=None):
     assert review["assessment"]["analyzerInstalled"] and review["baseline"]["approval"] is None
     proposal = review["discovery"]["proposal"]
     assert "pragmatic" in proposal["diff"] and not proposal["applied"]
+    # Both policies judge one receipt. The active verdict stays Strict and every other finding keeps its severity.
+    impact = review["impact"]
+    assert review["exit"] == 1 and review["assessment"]["profile"] == "strict"
+    assert impact["current"] == dict(profile="strict", status="block", exit=1, blocking=5, review=0, unresolved=0)
+    assert impact["proposed"] == dict(profile="pragmatic", status="block", exit=1, blocking=3, review=2, unresolved=0)
+    assert [(c["type"], c["current"]["rule"], c["proposed"]["rule"], c["proposed"]["severity"], c["current"]["subject"])
+            for c in impact["changes"]] == [
+        ("Shop.Stock", "FC012", "FC012M", "warning", "M:Shop.Stock.Receive"),
+        ("Shop.Stock", "FC012", "FC012M", "warning", "M:Shop.Stock.Reset")]
+    assert all("Shop.Stock declares itself" in c["reason"] for c in impact["changes"])
+    assert impact["added"] == impact["removed"] == [] and impact["unchanged"] == 3
+    # The clock read shares a line with an approved write. It must stay blocked and visible.
+    assert impact["entities"] == [dict(type="Shop.Stock", toReview=2,
+        remaining=[dict(rule="FC012", severity="error", category="clock-read", count=1)])]
+    page = run(*command, "--format", "html", *selection, code=1)
+    visible = page.split('<script type="application/json"')[0]
+    assert "Effect on this revision" in visible and "2 changed severity" in visible and "clock-read" in visible
+    text = run(*command, *selection, "--entity", "Shop.Shelf", code=1)
+    assert "proposed · pragmatic · block · 3 blocking · 2 review · 0 unresolved" in text and "Shop.Shelf · 0 to review" in text
+    assert not baseline.exists() and configured == (policy.read_bytes(), project.read_bytes())
     adopt(*selection, "--approve-baseline", "0" * 64, code=2)
     assert not baseline.exists() and configured == (policy.read_bytes(), project.read_bytes())
     run(tool, "discover", "--project", project.name, *selection, "--approve", proposal["approval"])
@@ -103,7 +125,11 @@ def exercise(root, feed, demo=None):
     preview = adopt()
     assert preview["assessment"]["profile"] == "pragmatic"
     assert any(g["rule"] == "FC012M" and g["severity"] == "warning" for g in preview["groups"])
-    assert preview["baseline"]["pending"] == 3 and not preview["baseline"]["written"]
+    # The approved policy must produce exactly the previewed verdict.
+    checked = json.loads(run(tool, "check", "--format", "json", code=1))
+    counts = [sum(d["severity"] == s for d in checked["diagnostics"]) for s in ("error", "warning")]
+    assert counts == [impact["proposed"]["blocking"], impact["proposed"]["review"]]
+    assert preview["baseline"]["pending"] == 5 and not preview["baseline"]["written"]
     accept = ("--approve-baseline", preview["baseline"]["approval"])
     source.write_text(MODEL + "// inputs changed\n")
     adopt(*accept, code=2)
@@ -116,11 +142,11 @@ def exercise(root, feed, demo=None):
     policy.write_bytes(unchanged)
     approved = adopt(*accept)
     assert approved["baseline"]["written"] and approved["baseline"]["pending"] == 0
-    assert approved["baseline"]["total"] == dict(existing=3, added=0, resolved=0)
+    assert approved["baseline"]["total"] == dict(existing=5, added=0, resolved=0)
     frozen = baseline.read_bytes()
     adopt(*accept, code=2)
     assert baseline.read_bytes() == frozen
-    assert json.loads(run(tool, "baseline", "diff", "--format", "json"))["total"] == dict(existing=3, added=0, resolved=0)
+    assert json.loads(run(tool, "baseline", "diff", "--format", "json"))["total"] == dict(existing=5, added=0, resolved=0)
     print("Separate policy and snapshot approvals, stale source and replay refusal passed", flush=True)
 
     def git(*args):
@@ -137,7 +163,7 @@ def exercise(root, feed, demo=None):
     git("commit", "-qam", "Fix ID generation and introduce external write")
     comparison = adopt()
     assert comparison["baseline"]["mode"] == "compare" and comparison["baseline"]["approval"] is None
-    assert comparison["baseline"]["total"] == dict(existing=2, added=1, resolved=1)
+    assert comparison["baseline"]["total"] == dict(existing=4, added=1, resolved=1)
     assert comparison["baseline"]["total"] == json.loads(run(tool, "baseline", "diff", "--format", "json", code=1))["total"]
     markup = run(*command, "--format", "html", code=1)
     assert markup.isascii() and "<img" not in markup and markup.count("</script>") == 2
