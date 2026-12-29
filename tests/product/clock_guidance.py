@@ -2,6 +2,8 @@
 import json
 import subprocess
 
+import effect_guidance
+
 
 def exercise(source, cli, major):
     source.write_text("""using System;
@@ -31,12 +33,14 @@ public static class Order<T>
     blocked = json.loads(cli("check", "--format", "json", code=1))
     assert blocked["status"] == "block" and blocked["exit"] == 1
     issues = blocked["diagnostics"]
-    assert all("clock" not in d and "anchor" not in d for d in issues)
-    assert all("guidance" not in d for d in issues if 11 <= d["line"] <= 15)
+    assert all(not {"clock", "site", "anchor"}.intersection(d) for d in issues)
+    assert all("guidance" not in d for d in issues if d["line"] in (12, 14, 15))
+    assert [(d["line"], d["guidance"]["category"]) for d in issues if d["line"] in (11, 13)] == [
+        (11, "id-generation"), (13, "unresolved-call")]
     assert {12, 15} <= {d["line"] for d in issues if d["id"] == "FC012"}  # nameof and quoted lambda
     assert any(d["id"] == "FC012U" for d in issues)
     assert any("NewGuid" in d["message"] for d in issues)
-    guides = {d["line"]: d["guidance"] for d in issues if "guidance" in d}
+    guides = {d["line"]: d["guidance"] for d in issues if d.get("guidance", {}).get("category") == "clock-read"}
     assert {line: g["operation"] for line, g in guides.items()} == {
         6: "System.DateTime.UtcNow", 7: "System.DateTime.Today", 8: "System.DateTimeOffset.Now",
         9: "System.DateTimeOffset.UtcNow", 10: "System.DateTime.Now",
@@ -55,7 +59,7 @@ public static class Order<T>
     # its argument are distinct FC012 findings at different source locations.
     assert len([d for d in issues if d["line"] == 21]) == 1
     mutation, read = sorted((d for d in issues if d["line"] == 22), key=lambda d: d["column"])
-    assert mutation["id"] == read["id"] == "FC012" and "guidance" not in mutation
+    assert mutation["id"] == read["id"] == "FC012" and mutation["guidance"]["category"] == "external-mutation"
     assert mutation["message"].startswith("External collection mutation:") and read["guidance"] == guides[22]
     assert all(g["category"] == "clock-read" and "Roslyn" in g["evidence"] for g in guides.values())
 
@@ -63,6 +67,7 @@ public static class Order<T>
     # in a separate console project so its effects do not become part of the consumer Core.
     examples = "using System;\n" + "\n".join(
         f"public static class Example{line} {{ public {g['example']} }}" for line, g in guides.items())
+    examples += effect_guidance.exercise(source, cli)
     source.write_text(examples)
     assert json.loads(cli("check", "--format", "json"))["diagnostics"] == []
     runner = source.parent.parent / "ClockTests"
@@ -87,11 +92,11 @@ if (Example7.IsDue(due, DateOnly.FromDateTime(midnight.AddTicks(-1).Date)) ||
 if (!Example8.Create(1, midnight).CreatedAt.EqualsExact(midnight) ||
     !Example9.Create(1, midnight.ToUniversalTime()).CreatedAt.EqualsExact(midnight.ToUniversalTime()))
     throw new Exception("Offset");
-""" + examples.removeprefix("using System;\n"))
+""" + effect_guidance.ASSERTIONS + examples.removeprefix("using System;\n"))
     subprocess.run(["dotnet", "run", "-c", "Release"], cwd=runner, check=True, timeout=120)
     if major == 11:
         check_large_report(source, cli)
-    print("Clock guidance verified for five APIs, controls and executable examples", flush=True)
+    print("Clock and five additional guidance categories verified with controls and executable examples", flush=True)
 
 
 def check_large_report(source, cli):
@@ -108,5 +113,5 @@ def check_large_report(source, cli):
         assert doc["status"] == "block" and "summary" not in doc
         assert len(raw.encode()) <= 16 * 1024 * 1024
         assert len(doc["diagnostics"]) == count
-        assert all(d["id"] == "FC012" and "clock" not in d and "guidance" not in d
+        assert all(d["id"] == "FC012" and "clock" not in d and "site" not in d and "guidance" not in d
                    for d in doc["diagnostics"])

@@ -116,3 +116,30 @@ test('clock guidance follows its finding and older reports keep the original mes
   for (const value of Object.values(guidance)) assert.ok(first.message.includes(value))
   assert.equal(second.message, old.message)
 })
+
+test('extended guidance must match the rule, operation and finding reason', async () => {
+  const rows = [
+    ['id-generation', 'Restricted API', 'System.Guid.NewGuid()'],
+    ['randomness', 'Restricted API', 'System.Random.Next(int)'],
+    ['external-mutation', 'External collection mutation', 'System.Collections.Generic.List<int>.Add(int)'],
+    ['mutable-global-state', 'Mutable global read', 'Order.Rate'],
+    ['unresolved-call', 'Runtime dispatch', 'Shop.IPrice.Quote(int)']
+  ]
+  for (const [category, reason, operation] of rows) {
+    const review = category === 'unresolved-call'
+    const exit = review ? 3 : 1
+    const guidance = { category, operation, member: 'Order.Price()', evidence: 'Observation', possibleImpact: 'Risk',
+      suggestedFix: 'Inspect', example: 'Price(int rate)', suggestedTest: 'Test twice' }
+    const finding = { ...issue, file: undefined, guidance, id: review ? 'FC012U' : 'FC012',
+      severity: review ? 'warning' : 'error', message: reason + ': ' + operation + '. Details' }
+    const read = d => parse(JSON.stringify({ ...pass, status: review ? 'review' : 'block', exit,
+      diagnostics: [d] }), exit, 'check', policy)
+    const [entry] = await locations(tmpdir(), policy, read(finding).diagnostics)
+    for (const value of Object.values(guidance)) assert.ok(entry.message.includes(value))
+    for (const change of [{ id: review ? 'FC012' : 'FC012U' }, { site: {} }, { message: 'Wrong reason' },
+      { guidance: { ...guidance, operation: 'Other()' } }, { guidance: { ...guidance, example: ' ' } },
+      { guidance: { ...guidance, category: 'clock-read' } }]) {
+      assert.throws(() => read({ ...finding, ...change }))
+    }
+  }
+})

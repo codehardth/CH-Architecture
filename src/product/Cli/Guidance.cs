@@ -1,32 +1,87 @@
 namespace ChArch;
 
 // A compact observation crosses the adapter boundary. Only the presentation needs examples.
-internal sealed record ClockSite(string Member, string Operation);
+internal sealed record FindingSite(string Category, string Member, string Operation);
 
 internal sealed record Guidance(string Category, string Member, string Operation, string Evidence,
     string PossibleImpact, string SuggestedFix, string Example, string SuggestedTest)
 {
-    // Reports may predate this optional extension. If present it must be
-    // complete and correspond to a supported clock operation on FC012.
-    public bool ValidFor(Diagnostic finding) =>
-        finding is { Id: "FC012", Severity: "error" } && Category == "clock-read" &&
-        Operation is "System.DateTime.Now" or "System.DateTime.UtcNow" or "System.DateTime.Today"
-            or "System.DateTimeOffset.Now" or "System.DateTimeOffset.UtcNow" &&
-        // FC012 also covers unrelated effects. Match the existing operation prefix
-        // without depending on the remediation text that follows it.
-        finding.Message.StartsWith($"Restricted API: {Operation}. ", StringComparison.Ordinal) &&
-        !string.IsNullOrWhiteSpace(Member) && !string.IsNullOrWhiteSpace(Evidence) &&
-        !string.IsNullOrWhiteSpace(PossibleImpact) && !string.IsNullOrWhiteSpace(SuggestedFix) &&
-        !string.IsNullOrWhiteSpace(Example) && !string.IsNullOrWhiteSpace(SuggestedTest);
+    // Reject mismatched rule, operation and category at the report boundary. The
+    // analyzer selects the category from symbols, never by parsing this message.
+    public bool ValidFor(Diagnostic finding)
+    {
+        if (new[] { Member, Operation, Evidence, PossibleImpact, SuggestedFix, Example, SuggestedTest }
+            .Any(string.IsNullOrWhiteSpace)) return false;
+        bool Matches(string reason) =>
+            finding.Message.StartsWith($"{reason}: {Operation}. ", StringComparison.Ordinal);
+        if (Category == "unresolved-call")
+            return finding is { Id: "FC012U", Severity: "warning" or "error" } &&
+                Matches("Runtime dispatch") && Operation.EndsWith(')');
+        if (finding is not { Id: "FC012", Severity: "error" }) return false;
+        return Category switch
+        {
+            "clock-read" => Matches("Restricted API") &&
+                Operation is "System.DateTime.Now" or "System.DateTime.UtcNow" or "System.DateTime.Today"
+                    or "System.DateTimeOffset.Now" or "System.DateTimeOffset.UtcNow",
+            "id-generation" => Matches("Restricted API") &&
+                Operation is "System.Guid.NewGuid()" or "System.Guid.CreateVersion7()" or
+                    "System.Guid.CreateVersion7(System.DateTimeOffset)",
+            "randomness" => Matches("Restricted API") && Operation.EndsWith(')') &&
+                Operation.Split('(', 2)[0] is "System.Random.Next" or "System.Random.NextInt64" or
+                    "System.Random.NextSingle" or "System.Random.NextDouble" or "System.Random.NextBytes",
+            "external-mutation" => Matches("External collection mutation") &&
+                Operation.StartsWith("System.Collections.Generic.List<", StringComparison.Ordinal) && Operation.EndsWith(')'),
+            "mutable-global-state" => Matches("Mutable global read") ||
+                Matches("Mutable static or external declaration") && Member == Operation && !Operation.EndsWith(')'),
+            _ => false
+        };
+    }
 
     public static Diagnostic Enrich(Diagnostic diagnostic)
     {
-        if (diagnostic.Clock is not { } site) return diagnostic;
-        var advice = diagnostic.Id == "FC012" ? ForClock(site) : null;
-        return diagnostic with { Clock = null, Guidance = advice };
+        if (diagnostic.Site is not { } site) return diagnostic;
+        var advice = ForSite(site);
+        return diagnostic with { Site = null, Guidance = advice?.ValidFor(diagnostic) == true ? advice : null };
     }
 
-    private static Guidance? ForClock(ClockSite site)
+    private static Guidance? ForSite(FindingSite site) => site.Category switch
+    {
+        "clock-read" => ForClock(site),
+        "id-generation" => new(site.Category, site.Member, site.Operation,
+            "Roslyn resolved a call to a framework GUID generator.",
+            "Replaying a command may assign a different ID, even with a fixed version 7 timestamp.",
+            "Generate the ID in Shell and pass it into Core. Reuse the assigned ID on retries of the same command.",
+            "static (Guid Id, int Count) Create(Guid id, int count) => (id, count);",
+            "Replay a command twice with one fixed ID. Check both results retain it, then pass a different ID."),
+        "randomness" => new(site.Category, site.Member, site.Operation,
+            "Roslyn resolved a call to a System.Random sampling method.",
+            "Results may depend on generator state and the order of calls.",
+            "Draw in Shell and pass the sampled value into Core. Preserve the range and draw order.",
+            "static bool Wins(int draw, int threshold) => draw < threshold;",
+            "With a threshold of 5, repeat draws 4 and 5. Expect true and false respectively."),
+        "external-mutation" => new(site.Category, site.Member, site.Operation,
+            "The analyzer traced this mutating List<T> call to external storage.",
+            "A caller may observe changed contents or capacity through another reference.",
+            "Return a change from Core. Apply it in Shell after the decision, preserving order and retry semantics.",
+            "static (int Position, int Item) PlanAppend(int count, int item) => (count, item);",
+            "Plan an append twice for the same list length. Check identical results and unchanged input before applying once."),
+        "mutable-global-state" => new(site.Category, site.Member, site.Operation,
+            site.Member == site.Operation ? "Roslyn identified a mutable static declaration." :
+                "Roslyn resolved a reference to a mutable static field.",
+            "One request may affect a later decision through shared state.",
+            "Keep shared state in Shell. Pass a snapshot to Core and return proposed changes as values.",
+            "static int Charge(int count, int rate) => count * rate;",
+            "Charge two items at rates 3, 5 and 3. Expect 6, 10 and 6 regardless of call order."),
+        "unresolved-call" => new(site.Category, site.Member, site.Operation,
+            "Roslyn identified a dispatch target signature. The analyzer could not verify the runtime implementation.",
+            "The selected implementation might read state or perform I/O. This finding alone proves neither.",
+            "Inspect the actual target and captured state. For an effectful provider, resolve the value in Shell when needed and pass it to Core.",
+            "static int Total(int quantity, int unitPrice) => quantity * unitPrice;",
+            "Repeat the calculation with a fixed price. Verify Shell calls the provider only when a price is needed."),
+        _ => null
+    };
+
+    private static Guidance? ForClock(FindingSite site)
     {
         const string evidence = "Roslyn resolved a static property read of the system clock in this member.";
         return site.Operation switch
@@ -52,14 +107,14 @@ internal sealed record Guidance(string Category, string Member, string Operation
         };
     }
 
-    private static bool WithOffset(ClockSite site) =>
+    private static bool WithOffset(FindingSite site) =>
         site.Operation.StartsWith("System.DateTimeOffset.", StringComparison.Ordinal);
 
-    private static string ExampleFor(ClockSite site, string parameter) => WithOffset(site)
+    private static string ExampleFor(FindingSite site, string parameter) => WithOffset(site)
         ? $"static (int Id, DateTimeOffset CreatedAt) Create(int id, DateTimeOffset {parameter}) => (id, {parameter});"
         : $"static bool IsDue(DateTime cutoff, DateTime {parameter}) => {parameter} >= cutoff;";
 
-    private static string TestFor(ClockSite site) => WithOffset(site)
+    private static string TestFor(FindingSite site) => WithOffset(site)
         ? "Pass a fixed instant twice. Verify the returned timestamp preserves both the instant and the supplied offset."
         : "Test one tick before, at and one tick after the cutoff. For this inclusive example expect false, true, true.";
 }

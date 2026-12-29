@@ -42,14 +42,35 @@ function command(tool, action, policy) {
 }
 
 function validGuidance(d) {
-  if (d.clock != null) return false // Internal adapter metadata is never a public finding.
+  if (d.clock != null || d.site != null) return false // Internal adapter metadata.
   const g = d.guidance
-  return g == null || (d.id === 'FC012' && d.severity === 'error' && g.category === 'clock-read' &&
-    ['System.DateTime.Now', 'System.DateTime.UtcNow', 'System.DateTime.Today',
-      'System.DateTimeOffset.Now', 'System.DateTimeOffset.UtcNow'].includes(g.operation) &&
-    typeof d.message === 'string' && d.message.startsWith(`Restricted API: ${g.operation}. `) &&
-    ['member', 'evidence', 'possibleImpact', 'suggestedFix', 'example', 'suggestedTest']
-      .every(key => typeof g[key] === 'string' && g[key].trim()))
+  if (g == null) return true
+  if (typeof d.message !== 'string' || !['member', 'operation', 'evidence', 'possibleImpact',
+    'suggestedFix', 'example', 'suggestedTest'].every(key => typeof g[key] === 'string' && g[key].trim())) return false
+  const matches = reason => d.message.startsWith(`${reason}: ${g.operation}. `)
+  if (g.category === 'unresolved-call') {
+    return d.id === 'FC012U' && matches('Runtime dispatch') && g.operation.endsWith(')')
+  }
+  if (d.id !== 'FC012' || d.severity !== 'error') return false
+  switch (g.category) {
+    case 'clock-read':
+      return matches('Restricted API') && ['System.DateTime.Now', 'System.DateTime.UtcNow', 'System.DateTime.Today',
+        'System.DateTimeOffset.Now', 'System.DateTimeOffset.UtcNow'].includes(g.operation)
+    case 'id-generation':
+      return matches('Restricted API') && ['System.Guid.NewGuid()', 'System.Guid.CreateVersion7()',
+        'System.Guid.CreateVersion7(System.DateTimeOffset)'].includes(g.operation)
+    case 'randomness':
+      return matches('Restricted API') && g.operation.endsWith(')') && ['System.Random.Next', 'System.Random.NextInt64',
+        'System.Random.NextSingle', 'System.Random.NextDouble', 'System.Random.NextBytes'].includes(g.operation.split('(', 1)[0])
+    case 'external-mutation':
+      return matches('External collection mutation') && g.operation.startsWith('System.Collections.Generic.List<') &&
+        g.operation.endsWith(')')
+    case 'mutable-global-state':
+      return matches('Mutable global read') ||
+        (matches('Mutable static or external declaration') && g.member === g.operation && !g.operation.endsWith(')'))
+    default:
+      return false
+  }
 }
 
 function guidanceText(guide) {

@@ -49,6 +49,18 @@ async function main(feed, extension, host) {
     const review = await check()
     assert.equal(review.status, 'review')
     assert.equal(review.diagnostics[0].id, 'FC012U')
+    assert.equal(review.diagnostics[0].guidance.category, 'unresolved-call')
+    write(code, `public static class Pricing {
+      public static int Rate = 1;
+      public static void Add(System.Collections.Generic.List<int> items, System.Random random) {
+        var id = System.Guid.NewGuid();
+        items.Add(random.Next(Rate));
+      }
+    }`)
+    const extended = await check()
+    assert.equal(extended.status, 'block')
+    assert.deepEqual(extended.diagnostics.map(d => d.guidance.category).sort(),
+      ['external-mutation', 'id-generation', 'mutable-global-state', 'mutable-global-state', 'randomness'])
     write(code, clean.replace('n * 100', 'System.DateTime.UtcNow.Day'))
     const block = await check()
     assert.equal(block.status, 'block')

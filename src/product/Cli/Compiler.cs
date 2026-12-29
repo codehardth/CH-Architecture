@@ -15,7 +15,7 @@ internal sealed record Diagnostic(string Id, string Severity, string Message, st
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     Anchor? Anchor = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    ClockSite? Clock = null,
+    FindingSite? Site = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     Guidance? Guidance = null);
 // Findings in the output of one source generator. Forbidden counts those that are FC012 in ordinary source.
@@ -294,16 +294,18 @@ internal static class Compiler
                 diagnostic = diagnostic with { Anchor = Origin(metadata, diagnostic.File!) };
             }
             else diagnostic = Locate(row, id, severity);
-            if (id == "FC012" && row.TryGetProperty("properties", out var props) &&
+            if (row.TryGetProperty("properties", out var props) &&
                 props.TryGetProperty("customProperties", out var custom))
             {
-                if (entities.Length != 0 && custom.TryGetProperty("chSelfType", out var type) &&
+                if (id == "FC012" && entities.Length != 0 && custom.TryGetProperty("chSelfType", out var type) &&
                     type.GetString() is string name && entities.Contains(name))
                     diagnostic = diagnostic with { SelfType = name };
-                if (custom.TryGetProperty("chClock", out var clock) &&
-                    custom.TryGetProperty("chClockMember", out var member) &&
-                    clock.GetString() is { Length: > 0 } api && member.GetString() is { Length: > 0 } owner)
-                    diagnostic = diagnostic with { Clock = new(owner, api) };
+                if (custom.TryGetProperty("chCategory", out var category) &&
+                    custom.TryGetProperty("chOperation", out var operation) &&
+                    custom.TryGetProperty("chSiteMember", out var member) &&
+                    category.GetString() is { Length: > 0 } kind && operation.GetString() is { Length: > 0 } api &&
+                    member.GetString() is { Length: > 0 } owner)
+                    diagnostic = diagnostic with { Site = new(kind, owner, api) };
             }
             findings.Add(diagnostic);
         }
