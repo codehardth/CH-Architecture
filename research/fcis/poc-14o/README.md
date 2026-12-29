@@ -70,3 +70,19 @@ A fresh capture used the same solution, layer map, .NET 10.0.116 SDK, Release co
 The private comparison also counted complete invocation and path records with multiplicity, including locations and ordered path steps. There were zero additions and zero removals across 22,842 cross-project calls, 2,236 potential paths and 2,298 observed effect records. Named traces remain private.
 
 Both runs have partial coverage. AppHost still failed restore with NU1902 and NU1904. Its fallback compilation reported 14 binding errors. The other 16 projects had zero binding errors. The probe exited 2 as expected for this incomplete solution. This comparison cannot establish recall outside the ten labeled sites or validate the synthetic Billing assumptions on private business logic.
+
+## Phase 6 rerun against Phase 5
+
+The [strategic design study](../../ddd/poc-ddd03/results/observations.md) ran a separate zero-configuration source survey. The 14O control retained the prior private input archive, layer map, Release settings, enabled NuGet audit and .NET SDK 10.0.116. A fresh solution capture and probe passed the archive and source evidence checks. The manifest, full observations and seven-layer summary matched Phase 5 byte for byte.
+
+| Measurement | Phase 5 | Phase 6 |
+|---|---:|---:|
+| Original C# inputs | 2,188 | 2,188 |
+| Evaluated / built / rebound projects | 17 / 16 / 16 | 17 / 16 / 16 |
+| Cross-project calls | 22,842 | 22,842 |
+| Effect records | 2,298 | 2,298 |
+| Potential effect paths | 2,236 | 2,236 |
+| Matched original clock or ID clues | 1,911 / 1,911 | 1,911 / 1,911 |
+| Missed / labeled Domain sites | 0 / 10 | 0 / 10 |
+
+Multiset comparisons found zero additions and removals in each of the three call, effect and path inventories. Both runs are partial. AppHost restore failed with NU1902 and NU1904 and its fallback produced 14 binding errors and 123 unbound invocations. Tests had another eight unbound invocations. The probe returned 2. Unchanged observations do not imply complete coverage or validate business boundaries.
