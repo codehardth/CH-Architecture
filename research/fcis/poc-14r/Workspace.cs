@@ -45,9 +45,11 @@ sealed class Workspace
         }
     }
 
-    public Site At(SyntaxNode node)
+    public Site At(SyntaxNode node) => At(node.GetLocation());
+
+    public Site At(Location location)
     {
-        var start = node.GetLocation().GetLineSpan();
+        var start = location.GetLineSpan();
         return new(Path.GetRelativePath(Root, start.Path).Replace('\\', '/'), start.StartLinePosition.Line + 1, start.StartLinePosition.Character + 1);
     }
 

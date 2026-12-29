@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Fixtures are parsed as text. They are never compiled into this program or executed. -->
+    <Compile Include="*.cs;../poc-14r/Workspace.cs;../poc-14r/Discovery.cs" />
+    <ProjectReference Include="Core/Assessment.csproj" />
+    <ProjectReference Include="../poc-14r/Core/Contracts.csproj" />
+    <ProjectReference Include="../../../src/CH.Purity/CH.Purity.csproj" />
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+</Project>

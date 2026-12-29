@@ -1,0 +1,8 @@
+{
+  "attributes": [],
+  "projects": [
+    { "name": "Vendor", "files": ["fixtures/Vendor/Vendor.cs"], "opaque": true },
+    { "name": "Domain", "files": ["fixtures/Usings.cs", "fixtures/Domain/Clock.cs"] },
+    { "name": "Core", "files": ["fixtures/Usings.cs", "fixtures/Core/Plan.cs", "fixtures/Core/Callbacks.cs", "fixtures/Core/Ownership.cs", "fixtures/Core/Flow.cs"], "references": ["Vendor", "Domain"] }
+  ]
+}

@@ -1,0 +1,9 @@
+namespace Domain;
+
+public static class Clock
+{
+    public static int Double(int x) => x * 2;
+    public static DateTime Read() => DateTime.UtcNow; // @clock-in-domain
+    public static DateTime Indirect() => Read();
+    public static void Append(List<int> list) => list.Add(1); // @append-in-domain
+}

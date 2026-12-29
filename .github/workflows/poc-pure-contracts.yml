@@ -1,0 +1,59 @@
+name: Pure contract experiments
+on:
+  pull_request:
+    paths: &inputs
+      - 'research/fcis/poc-14[rsij]/**'
+      - 'src/CH.Purity/**'
+      - 'src/product/**'
+      - 'src/Directory.Build.props'
+      - 'eng/release.py'
+      - '.github/workflows/poc-pure-contracts.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/fcis
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.1xx
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet build -c Release
+        working-directory: research/fcis/poc-14r
+      - run: python3 -B poc-14r/verify.py
+      - run: dotnet build -c Release
+        working-directory: research/fcis/poc-14s
+      - run: python3 -B poc-14s/verify.py
+
+  # The packaged CLI must decide the same with and without a marker.
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.1xx
+            11.0.101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 eng/release.py pack dist --build "$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
+      - run: python3 -B research/fcis/poc-14s/policy.py dist 10
