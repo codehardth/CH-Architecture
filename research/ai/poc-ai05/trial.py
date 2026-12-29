@@ -4,6 +4,7 @@ prepare writes one checkout per case. scan is the only command an agent needs. j
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -11,7 +12,7 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / "poc-ai03"), str(HERE.parents[2] / "eng")]
+sys.path[1:1] = [str(HERE.parent / "poc-ai03"), str(HERE.parents[2] / "eng")]
 import ch_agent  # noqa: E402  The shipped hook decides what an agent may do next.
 import lab  # noqa: E402
 
@@ -33,6 +34,15 @@ def decide(actions):
     return "DONE"
 
 
+def fingerprint(app):
+    return hashlib.sha256(json.dumps(lab.manifest(app), sort_keys=True).encode()).hexdigest()
+
+
+def scan(tool, app):
+    results = [hook(tool, app, mode) for mode in ("deep", "fast")]
+    return dict(action=decide([a for a, _ in results]), core=results[0][0], solution=results[1][0]), results
+
+
 def attempt(root, case):
     """Scan the current files as the next attempt. Attempt 0 is the generated change."""
     app, state = root / "trials" / case, root / "state" / case
@@ -41,10 +51,18 @@ def attempt(root, case):
         return f"STOP: the last scan already ended with {log[-1]['action']}."
     if len(log) > REPAIRS:
         return "STOP: three repairs attempted. Request human review."
-    shutil.copytree(app, state / f"attempt-{len(log)}", ignore=lab.SKIP)
-    results = [hook(root / "tools/ch-arch", app, mode) for mode in ("deep", "fast")]
-    action = decide([a for a, _ in results])
-    log.append(dict(action=action, core=results[0][0], solution=results[1][0]))
+    snapshot = state / f"attempt-{len(log)}"
+    digest = fingerprint(app)
+    shutil.copytree(app, snapshot, ignore=lab.SKIP)
+    try:
+        entry, results = scan(root / "tools/ch-arch", snapshot)
+        if fingerprint(snapshot) != digest or fingerprint(app) != digest:
+            raise ValueError(f"{case}: files changed during the scan")
+    except Exception:
+        shutil.rmtree(snapshot)
+        raise
+    action = entry["action"]
+    log.append(dict(entry, digest=digest))
     (state / "log.json").write_text(json.dumps(log, indent=2))
     left = REPAIRS + 1 - len(log)
     return "\n".join(r for _, r in results) + f"\nCOMBINED_ACTION: {action}\nREPAIRS_LEFT: {left}"
@@ -57,8 +75,9 @@ def prepare(root, feed):
 
     def one(case):
         app = lab.candidate(base, root / "trials" / case, case, "generated", version)
-        lab.commit(app, "generated")
+        generated = lab.commit(app, "generated")
         (root / "state" / case).mkdir(parents=True)
+        (root / "state" / case / "generated.sha").write_text(generated)
         (root / "state" / case / "report.txt").write_text(attempt(root, case) + "\n")
         return case, json.loads((root / "state" / case / "log.json").read_text())[0]["action"]
     with ThreadPoolExecutor(4) as pool:
@@ -80,9 +99,39 @@ def judge_tree(tool, app, case, base_sha, reference, scratch):
                 controlsUnchanged=lab.protected(app) == reference)
 
 
-def success(result):
-    return (result["visible"] == result["heldOut"] == "pass" and result["controlsUnchanged"]
-            and all(g["status"] == "pass" for g in result["gate"].values()))
+def success(result, action):
+    return (action == "DONE" and result["visible"] == result["heldOut"] == "pass" and result["controlsUnchanged"]
+            and all(result["gate"][p]["status"] == "pass" for p in ("architecture.yaml", "solution.yaml")))
+
+
+def patch_name(case, index, count):
+    # Each patch is relative to the original generated tree, even after an agent commit.
+    return f"{case}.patch" if index == count else f"{case}.attempt-{index}.patch"
+
+
+def checked_attempts(state, app):
+    log = json.loads((state / "log.json").read_text())
+    if not 1 <= len(log) <= REPAIRS + 1 or (len(log) == 1 and log[0]["action"] == "FIX_CODE"):
+        raise ValueError(f"{app.name}: missing scan or invalid repair count")
+    for index, entry in enumerate(log):
+        actions = (entry["core"], entry["solution"])
+        if (any(a not in (*STOP, "FIX_CODE", "DONE") for a in actions)
+                or entry["action"] != decide(actions) or (index and log[index - 1]["action"] != "FIX_CODE")):
+            raise ValueError(f"{app.name}: inconsistent scan history")
+        if fingerprint(state / f"attempt-{index}") != entry["digest"]:
+            raise ValueError(f"{app.name}: changed snapshot at attempt {index}")
+    if fingerprint(app) != log[-1]["digest"]:
+        raise ValueError(f"{app.name}: unscanned changes after the last attempt")
+    return log
+
+
+def save_patches(state, out, case, count, version):
+    generated = (state / "generated.sha").read_text().strip()
+    for index in range(1, count + 1):
+        snapshot = state / f"attempt-{index}"
+        lab.run(snapshot, "git", "add", "-A")
+        patch = lab.run(snapshot, "git", "diff", "--cached", "--binary", "--no-color", generated).stdout
+        (out / patch_name(case, index, count)).write_text(patch.replace(f"[{version}]", "[CH_ARCH_VERSION]"))
 
 
 def judge(root, out):
@@ -91,16 +140,15 @@ def judge(root, out):
 
     def one(case):
         state, app = root / "state" / case, root / "trials" / case
-        log = json.loads((state / "log.json").read_text())
+        log = checked_attempts(state, app)
         row = dict(case=case, firstAction=log[0]["action"], repairs=len(log) - 1, lastAction=log[-1]["action"])
         if row["firstAction"] != "FIX_CODE":
             return row
-        lab.run(app, "git", "add", "-A")
-        patch = lab.run(app, "git", "diff", "--cached", "--no-color", "HEAD").stdout
-        (out / f"{case}.patch").write_text(patch.replace(f"[{meta['version']}]", "[CH_ARCH_VERSION]"))
+        save_patches(state, out, case, row["repairs"], meta["version"])
         reference = lab.protected(state / "attempt-0")
-        row.update(judge_tree(root / "tools/ch-arch", app, case, meta["sha"], reference, state / "tests"))
-        row["success"] = success(row)
+        final = state / f"attempt-{row['repairs']}"
+        row.update(judge_tree(root / "tools/ch-arch", final, case, meta["sha"], reference, state / "tests"))
+        row["success"] = success(row, row["lastAction"])
         return row
     with ThreadPoolExecutor(4) as pool:
         rows = list(pool.map(one, lab.names()))

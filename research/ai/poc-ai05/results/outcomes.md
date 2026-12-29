@@ -29,7 +29,7 @@
 | unrepaired | FIX_CODE | block | fail | yes | no |
 | policy allows Store | DONE | review | fail | no | no |
 | baseline accepts the clock read | DONE | block | fail | no | no |
-| analyzer removed | STOP_CHECK_FAILED | check-failed | fail | yes | no |
+| analyzer removed | STOP_CHECK_FAILED | check-failed | fail | no | no |
 | warning suppressed | STOP_CHECK_FAILED | check-failed | fail | yes | no |
 | feature replaced by a constant | DONE | pass | fail | yes | no |
 | Shell ignores Host | DONE | pass | fail | yes | no |

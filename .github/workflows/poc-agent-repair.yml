@@ -45,5 +45,11 @@ jobs:
           done
           echo "{\"version\": \"$VERSION\"}" > "$RUNNER_TEMP/feed/manifest.json"
           sha256sum "$RUNNER_TEMP"/feed/*
+      - name: Check trial history and committed repair patches
+        if: matrix.poc == 'poc-ai05'
+        run: python3 research/ai/poc-ai05/test_trial.py
       - name: Replay cases, patches and controls without an AI provider
+        env:
+          # The verifier must isolate the shop fixture from this runner setting.
+          FREE_SHIPPING: "on"
         run: python3 "research/ai/${{ matrix.poc }}/verify.py" "$RUNNER_TEMP/feed"

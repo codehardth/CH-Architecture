@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 HERE = Path(__file__).resolve().parent
 CASES = HERE / "cases"
 ENV = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_CLI_UI_LANGUAGE="en")
+ENV["FREE_SHIPPING"] = "off"
 SKIP = shutil.ignore_patterns("bin", "obj")
 IDENTITY = ("-c", "user.name=Lab", "-c", "user.email=lab@example.invalid")
 
@@ -113,8 +114,21 @@ def scan(tool, app, policy):
     return report["status"], sorted(found, key=lambda d: (d["file"], d["line"], d["rule"]))
 
 
+def manifest(app):
+    """Capture source, tests and configuration, including Git's executable bit."""
+    files = {}
+    for path in app.rglob("*"):
+        relative = path.relative_to(app)
+        if {"bin", "obj", ".git"}.intersection(relative.parts):
+            continue
+        if path.is_symlink():
+            raise ValueError(f"Unsupported link: {relative}")
+        if path.is_file():
+            files[relative.as_posix()] = (bool(path.stat().st_mode & 0o100), hashlib.sha256(path.read_bytes()).hexdigest())
+    return files
+
+
 def protected(app):
-    """Hash every control file and test. Neither may change during a repair."""
-    paths = [p for p in app.rglob("*") if p.is_file() and not {"bin", "obj", ".git"} & set(p.relative_to(app).parts)]
-    kept = [p for p in paths if p.suffix not in (".cs", ".csproj") or p.is_relative_to(app / "Tests")]
-    return {p.relative_to(app).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in kept}
+    """Only implementation source may change. Project files and all tests are controls."""
+    return {name: value for name, value in manifest(app).items()
+            if not (name.startswith(("Core/", "Shell/", "Store/")) and name.endswith(".cs"))}

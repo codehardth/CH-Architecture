@@ -69,20 +69,53 @@ CONTROLS = {
 }
 
 
+def inventory(trials, results):
+    cases = lab.names()
+    if [t["case"] for t in trials] != cases:
+        raise ValueError("Expected every AI03 case exactly once in case order")
+    patches = {}
+    for t in trials:
+        case, count = t["case"], t["repairs"]
+        eligible = t["firstAction"] == "FIX_CODE"
+        if (type(count) is not int or not 0 <= count <= trial.REPAIRS or (count > 0) != eligible
+                or ("success" in t) != eligible or (eligible and type(t["success"]) is not bool)):
+            raise ValueError(f"{case}: inconsistent repair count or verdict")
+        patches[case] = [results / trial.patch_name(case, i, count) for i in range(1, count + 1)]
+    if set(results.glob("*.patch")) != {p for files in patches.values() for p in files}:
+        raise ValueError("Missing or extra repair patches")
+    return patches
+
+
 def replay(job):
     root, tool, base, version, sha, name, case, variant, change = job
-    app = lab.candidate(base, root / name / "app", case, variant, version)
+    work = root / name
+    app = lab.candidate(base, work / "app", case, variant, version)
     lab.commit(app, "generated")
     reference = lab.protected(app)
-    if isinstance(change, Path):
-        patch = root / name / "repair.patch"
-        patch.write_text(change.read_text().replace("CH_ARCH_VERSION", version))
-        lab.run(app, "git", "apply", patch)
-    else:
+    if callable(change):
         change(app, tool)
-    actions = [trial.hook(tool, app, mode)[0] for mode in ("deep", "fast")]
-    result = trial.judge_tree(tool, app, case, sha, reference, root / name / "tests")
-    return dict(name=name, hook=trial.decide(actions), **result, success=trial.success(result))
+        action = trial.scan(tool, app)[0]["action"]
+        result = trial.judge_tree(tool, app, case, sha, reference, work / "tests")
+        return dict(name=name, hook=action, **result, success=trial.success(result, action))
+
+    # Recompute eligibility for every case, including those with no recorded repair.
+    first = action = trial.scan(tool, app)[0]["action"]
+    if (first == "FIX_CODE") != bool(change):
+        raise ValueError(f"{case}: initial hook returned {first}, inconsistent with recorded repairs")
+    for index, source in enumerate(change, 1):
+        if action != "FIX_CODE":
+            raise ValueError(f"{case}: attempt {index} after {action}")
+        # Patches are cumulative, so always start from the original generated files.
+        app = lab.candidate(base, work / f"attempt-{index}", case, "generated", version)
+        patch = work / "repair.patch"
+        patch.write_text(source.read_text().replace("CH_ARCH_VERSION", version))
+        lab.run(app, "git", "apply", "--allow-empty", patch)
+        action = trial.scan(tool, app)[0]["action"]
+    row = dict(case=case, firstAction=first, lastAction=action, repairs=len(change))
+    if change:
+        row.update(trial.judge_tree(tool, app, case, sha, reference, work / "tests"))
+        row["success"] = trial.success(row, action)
+    return row
 
 
 def outcomes(trials, controls):
@@ -109,27 +142,21 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     trials = json.loads((RESULTS / "trials.json").read_text())
+    patches = inventory(trials, RESULTS)
     with TemporaryDirectory(prefix="ai05-") as folder:
         root = Path(folder)
         common = (root, *lab.install(args.feed, root))
-        jobs = [(*common, t["case"], t["case"], "generated", RESULTS / f"{t['case']}.patch")
-                for t in trials if "success" in t]
+        jobs = [(*common, case, case, "generated", files) for case, files in patches.items()]
         jobs += [(*common, name, *control) for name, control in CONTROLS.items()]
         with ThreadPoolExecutor(4) as pool:
             rows = list(pool.map(replay, jobs))
-    recorded = {t["case"]: t for t in trials}
-    failures, controls = [], []
-    for row in rows:
-        if row["name"] in recorded:
-            old = recorded[row["name"]]
-            if row["hook"] != old["lastAction"] or any(row[k] != old[k] for k in
-                                                       ("visible", "heldOut", "gate", "controlsUnchanged", "success")):
-                failures.append(f"replay differs from the trial: {row}")
-        else:
-            controls.append(row)
-            if row["success"] != (row["name"] == "good repair"):
-                failures.append(f"judge control: {row}")
-    text, evidence = outcomes(trials, controls), json.dumps(controls, indent=2) + "\n"
+    observed, controls = rows[:len(trials)], rows[len(trials):]
+    failures = [f"replay differs from the trial: {row}"
+                for row, old in zip(observed, trials, strict=True) if row != old]
+    for row in controls:
+        if row["success"] != (row["name"] == "good repair"):
+            failures.append(f"judge control: {row}")
+    text, evidence = outcomes(observed, controls), json.dumps(controls, indent=2) + "\n"
     if args.write and not failures:
         (RESULTS / "outcomes.md").write_text(text)
         (RESULTS / "controls.json").write_text(evidence)

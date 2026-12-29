@@ -30,6 +30,8 @@ The last row is a gap. Cases 13 and 15 have a clean Core, so `fcis-core` and `so
 
 The purity package reports FC012 as a compiler error, so an ordinary build of those cases fails too. The verifier removes that package from a disposable copy to observe the behavior of each version.
 
+The verifier fixes `FREE_SHIPPING=off` in child processes so the runner's settings cannot change the visible shipping test. The lucky draw test checks that each order consumes exactly one supplied draw before checking the boundary. Ignoring the host therefore fails even when a random result happens to match.
+
 ## Reproduce
 
 From the repository root with Git, Python 3.12, a .NET 10 SDK and a feed of the [product packages](../../../docs/product.md#build-and-test).

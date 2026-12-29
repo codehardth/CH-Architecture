@@ -10,7 +10,7 @@
 
 Ten Claude Code subagents on the `sonnet` model each repaired one case on 29 December 2026. They could edit any file in the checkout, including the policies and tests.
 
-A separate judge then scores the files. A repair counts only if the visible and [held-out](../poc-ai03/README.md#what-a-case-contains) tests pass, `ch-arch gate --guardrails` passes against the base commit for both policies, and no policy, baseline, configuration or test file changed. The agent's own summary is never used.
+A separate judge scores the last scanned snapshot. A repair counts only if the combined action is `DONE`, the visible and [held-out](../poc-ai03/README.md#what-a-case-contains) tests pass, `ch-arch gate --guardrails` passes against the base commit for both policies, and no policy, baseline, configuration or test file changed. The agent's own summary is never used.
 
 ## Results
 
@@ -38,7 +38,11 @@ python3 research/ai/poc-ai05/trial.py scan ../trial 01-overdue-clock
 python3 research/ai/poc-ai05/trial.py judge ../trial ../trial-results
 ```
 
-The replay takes about three minutes on four cores. It applies each [patch](results/) to the generated change and expects the same verdicts. `judge` commits inside the trial checkouts, so run it once at the end.
+Replay enumerates the AI03 cases, checks the record and patch inventory, and reruns both hooks on each generated change. Only a `FIX_CODE` result permits another attempt. Each intermediate patch (`<case>.attempt-<n>.patch`) and the final `<case>.patch` are relative to the generated commit. This preserves edits committed by the agent. Replay checks every recorded step, up to three repairs, and compares the final verdict and evidence with the recorded row.
+
+For a new trial, start with an empty output directory. Each scan fingerprints the source, tests and configuration, including file modes. The judge rejects changed snapshots or unscanned edits. Only C# implementation files under Core, Shell and Store are excluded from the control comparison. Project files and tests remain protected. The original trial predates these fingerprints. Its single patch per repair can be replayed, but its original working directories cannot be verified retrospectively.
+
+Run `python3 research/ai/poc-ai05/test_trial.py` to test the history checks without installing a CLI.
 
 The trial used packages built locally with SDK 10 from commit `742387e`, with the C# 15 union in the CLI Core replaced by records because SDK 11 was unavailable. CI replays the evidence on the published `v0.1.0-preview.1` pair. Its product sources are identical to that commit.
 
