@@ -9,9 +9,10 @@ The [24 annotated cases](Cases.cs) produced 25 findings in each run. A single li
 | CLI policy | FC012 errors | FC012M state changes to review | FC012U other warnings | Overall |
 | --- | ---: | ---: | ---: | --- |
 | [Strict](strict.yaml) | 23 | 0 | 2 | block |
-| [Pragmatic](pragmatic.yaml) | 19 | 4 | 2 | block |
+| [Pragmatic](pragmatic.yaml), as measured | 19 | 4 | 2 | block |
+| Pragmatic since DEV-18C | 18 | 5 | 2 | block |
 
-The four changes were an auto-property assignment, an increment, a compound assignment and the assignment in `Total = DateTime.UtcNow.Day`. The clock read in that last expression still blocked the check. The harness compares file, line, column and multiplicity and checks the unchanged diagnostics.
+The recorded comparison holds the current row, which adds the inherited field described under [Policy decision](#policy-decision). The first four changes were an auto-property assignment, an increment, a compound assignment and the assignment in `Total = DateTime.UtcNow.Day`. The clock read in that last expression still blocked the check. The harness compares file, line, column and multiplicity and checks the unchanged diagnostics.
 
 On a separate project containing only a direct self-write, Strict blocked (exit 1) and Pragmatic requested review (exit 3). Both are nonzero. With `unresolved: block` both blocked. The scan always compiles with the original severities, so FC012 remains an error in its evidence. The CLI reports that exit under `purity.scanBuildExit` in JSON and `runs[0].properties.purity.scanBuildExit` in SARIF. Clean construction passed. Compilation errors and seven malformed policies failed the check (exit 2).
 

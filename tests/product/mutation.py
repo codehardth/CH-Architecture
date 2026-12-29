@@ -7,6 +7,8 @@ public abstract class Remote { protected int remote; public int Far { get; prote
 public sealed class Ledger { int n; public void operator +=(int x) { n += x; System.Console.WriteLine(); } public void operator ++() { n++; } }
 public interface ILedger { void operator +=(int x); }
 public readonly record struct Money(decimal Value) {
+    public static implicit operator decimal(Money m) { System.Console.WriteLine(); return m.Value; }
+    public static implicit operator Money(decimal m) { System.Console.WriteLine(); return new(m); }
     public static Money operator +(Money a, int b) { System.Console.WriteLine(); return new(a.Value + b); }
 }
 """
@@ -31,6 +33,13 @@ public abstract class Keyed<T> : Shared.Remote {
     protected Amount amount;
     protected string text;
     protected decimal rate;
+    protected DateTimeOffset seen;
+    protected System.Numerics.BigInteger big;
+    protected System.Numerics.Vector2 at;
+    protected int? maybe;
+    protected DayOfWeek day;
+    protected char letter;
+    protected List<Line> lines;
     protected ref int Alias => ref total;
     public void InBase() => total++;
 }
@@ -66,7 +75,10 @@ public sealed partial class Order : Keyed<string> {
     public void ExternalIncrement() { ledger++; }
     public void InterfaceOperator() { board += 1; }
     public void ExternalStatic() { price += 1; }
-    public void KnownOperators() { length += TimeSpan.Zero; due += length; amount += 1; text += "x"; rate += 1; }
+    public void KnownOperators() { length += TimeSpan.Zero; due += length; amount += 1; text += "x"; rate += 1; seen += length; big += 1; big++; at += at; maybe++; day++; letter++; rate++; }
+    public void ExternalConversion() { price++; }
+    public void FromEnd() { lines[^1] = null; }
+    public void InsideFromEnd() { lines[^1].Quantity = 1; }
     public void MaybeChild() { line?.Quantity = 1; }
     public int State { get; private set; }
     public partial int Part { get; set; }
@@ -104,9 +116,10 @@ BLOCKED = {
     "OtherProjectAuto": "own-member-write", "Late": "own-member-write", "Static": "static-write",
     "Child": "member-object-write", "Other": "other-object-write", "OtherInherited": "other-object-write",
     "Argument": "other-object-write", "MaybeChild": "member-object-write",
+    "FromEnd": "member-object-write", "InsideFromEnd": "member-object-write",
     # An instance operator changes the other object. An operator from another project is not analyzed.
     **{n: "member-object-write" for n in ("OwnOperator", "Operator", "ExternalOperator", "ExternalIncrement", "InterfaceOperator")},
-    "OwnExternal": "own-member-write", "ExternalStatic": "own-member-write",
+    "OwnExternal": "own-member-write", "ExternalStatic": "own-member-write", "ExternalConversion": "own-member-write",
 }
 OTHERS = {
     "Counter.set_Seen": "self-write", "Counter.Captured": "own-member-write", "Counter.CapturedObject": "member-object-write",

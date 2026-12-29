@@ -195,14 +195,27 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     // conversion without source here gets no finding of its own, so its write must not be reduced to a review.
     static bool WritesOnlyTarget(IOperation? write)
     {
+        var compilation = write?.SemanticModel?.Compilation;
         bool Verified(IMethodSymbol? method) => method == null || method.IsStatic && !method.IsAbstract && !method.IsVirtual &&
-            (PureApi.Known(method) || SymbolEqualityComparer.Default.Equals(method.ContainingAssembly,
-                write!.SemanticModel!.Compilation.Assembly));
+            (PureApi.Known(method) || SymbolEqualityComparer.Default.Equals(method.ContainingAssembly, compilation?.Assembly) ||
+             method.ContainingType.IsValueType && IsFramework(method.ContainingAssembly));
+        // DateTimeOffset, Int128, BigInteger and vectors compute a new value.
+        bool IsFramework(IAssemblySymbol assembly) => assembly.Name is "System.Runtime.Numerics" or "System.Numerics.Vectors" ||
+            SymbolEqualityComparer.Default.Equals(assembly, compilation?.GetSpecialType(SpecialType.System_Object).ContainingAssembly);
+        // Without an operator method, ++ can still run implicit conversions that the operation does not name.
+        static bool IsBuiltIn(ITypeSymbol? type) => type switch
+        {
+            INamedTypeSymbol { OriginalDefinition.SpecialType:SpecialType.System_Nullable_T } n => IsBuiltIn(n.TypeArguments[0]),
+            { TypeKind:TypeKind.Enum or TypeKind.Pointer } => true,
+            { SpecialType:SpecialType.System_Char or >= SpecialType.System_SByte and <= SpecialType.System_Double
+                or SpecialType.System_IntPtr or SpecialType.System_UIntPtr } => true,
+            _ => false
+        };
         return write switch
         {
             ICompoundAssignmentOperation c => Verified(c.OperatorMethod) && Verified(c.InConversion.MethodSymbol) &&
                 Verified(c.OutConversion.MethodSymbol),
-            IIncrementOrDecrementOperation i => Verified(i.OperatorMethod),
+            IIncrementOrDecrementOperation i => i.OperatorMethod == null ? IsBuiltIn(i.Target.Type) : Verified(i.OperatorMethod),
             _ => true
         };
     }
@@ -240,6 +253,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
                 IMemberReferenceOperation m => m.Instance,
                 IArrayElementReferenceOperation a => a.ArrayReference,
                 IInlineArrayAccessOperation a => a.Instance,
+                IImplicitIndexerReferenceOperation i => i.Instance,
                 IInvocationOperation i => i.Instance,
                 IConversionOperation { OperatorMethod:null } c => c.Operand,
                 IParenthesizedOperation p => p.Operand,
@@ -257,8 +271,8 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
             }
             if (from == null) return "other-object-write";
             if (at != target && at is not (IConversionOperation or IParenthesizedOperation or IConditionalAccessInstanceOperation
-                    or IInlineArrayAccessOperation or IFieldReferenceOperation { Type.IsValueType:true }) ||
-                at == target && at is IArrayElementReferenceOperation) outside = true;
+                    or IInlineArrayAccessOperation { Type.IsValueType:true } or IFieldReferenceOperation { Type.IsValueType:true }) ||
+                at == target && at is IArrayElementReferenceOperation or IImplicitIndexerReferenceOperation) outside = true;
             at = from;
         }
     }
