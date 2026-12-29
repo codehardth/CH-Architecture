@@ -16,7 +16,7 @@ internal static class AdoptionHtml
             .meter{display:grid;grid-template-columns:minmax(0,1fr) 28% minmax(4ch,auto);align-items:center;gap:4px 10px;padding:6px 0}
             .meter b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}progress{width:100%;accent-color:var(--accent)}
             table{width:100%;border-collapse:collapse;margin:8px 0}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);font-weight:400}
-            td,thead th{overflow-wrap:normal;word-break:normal}thead th{color:var(--muted);font-size:13px}h3{margin:18px 0 0}
+            td,th{overflow-wrap:normal;word-break:normal}thead th{color:var(--muted);font-size:13px}h3{margin:18px 0 0}
             .panel p+p,details,.list details p{margin-top:8px}
             summary{cursor:pointer;color:var(--accent)}.panel li+li{margin-top:10px}
             .panel ol{margin:0;padding-left:20px}
@@ -82,11 +82,12 @@ internal static class AdoptionHtml
                 """);
             foreach (var row in b.Changes)
             {
+                var kinds = FindingGroup.Kinds(row);
                 var delta = initial ? $"{row.Pending} in initial scan" : string.Join(" &middot; ",
                     new[] { (row.Existing, "existing"), (row.Added, "added"), (row.Resolved, "resolved") }
                         .Where(pair => pair.Item1 > 0).Select(pair => $"{pair.Item1} {pair.Item2}"));
                 output.Write($"<article class='{row.Key.Severity}'><div class=tags><strong>{Text(row.Key.Rule)}</strong>" +
-                    $"<span>{row.Key.Severity}</span></div><div><b>{delta}{(row.Category is { } c && c != row.Key.Rule ? " &middot; " + Text(c) : "")}</b><p>{Text(row.Message ?? row.Key.Subject)}</p>" +
+                    $"<span>{row.Key.Severity}</span></div><div><b>{delta}{(kinds == "" || kinds == row.Key.Rule ? "" : " &middot; " + Text(kinds))}</b><p>{Text(row.Message ?? row.Key.Subject)}</p>" +
                     $"<small><code>{Text(row.File ?? row.Key.File)}{(row.Line > 0 ? ":" + row.Line : "")} &middot; {Text(row.Key.Subject)}</code></small>");
                 if (row.Guidance is { } g)
                     output.Write($"<details><summary>{Text(g.Category)} &middot; Suggested fix and test</summary>" +

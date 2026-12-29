@@ -19,11 +19,12 @@ if (filters) {
     row, rule: row.querySelector('strong').textContent, text: row.textContent.toLowerCase()
   }))
   function filter() {
-    const term = query.value.trim().toLowerCase()
+    // Match every word, so that a label copied from a group finds its entries.
+    const terms = query.value.toLowerCase().split(/[\s\u00b7]+/).filter(Boolean)
     let count = 0
     for (const item of entries) {
       item.row.hidden = (rule.value && rule.value !== item.rule) ||
-        (severity.value && severity.value !== item.row.className) || !item.text.includes(term)
+        (severity.value && severity.value !== item.row.className) || !terms.every(term => item.text.includes(term))
       if (!item.row.hidden) count++
     }
     byId('matches').textContent = count + ' of ' + entries.length + ' entries'

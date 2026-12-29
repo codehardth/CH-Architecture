@@ -4,7 +4,7 @@ namespace Architecture.Policy;
 
 public sealed record EntitySignals(bool Identity, bool EntityMarker, bool Transition, bool Mapping,
     bool ValueMarker, bool Declared, bool Convention, bool Contract, bool Repository, bool Save, bool Owns,
-    int Owners, bool UnresolvedOwnership);
+    int Owners, bool UnresolvedOwnership, bool UnresolvedOwner = false);
 public sealed record EntityReview(int Score, string Classification, string RootStatus);
 
 public static partial class Engine
@@ -31,9 +31,14 @@ public static partial class Engine
     // A high score still leaves a decision to the reviewer. Say which one, without implying that points are proof.
     public static string? ExplainReview(EntitySignals s) =>
         RankEntity(s) is not { Score: >= 3 } r ? null
+        : s.Owners > 1 && !(s.Declared || s.Convention || s.Contract || s.Repository || s.Save)
+            ? "More than one type holds it. Decide which one owns it, or whether they share it."
         : OwnershipConflict(s) ? "The evidence conflicts. Decide whether this is a root or a child."
-        : s.UnresolvedOwnership ? "The score does not settle who owns it. Check the unresolved ownership."
+        : s.UnresolvedOwner ? "The score does not settle who owns it. Check the unresolved ownership."
+        : s.UnresolvedOwnership ? "The score does not show whether it owns the elements of its list. Check the unresolved ownership."
         : s.ValueMarker ? "It has entity evidence and a value object marker. Decide which one is right."
+        : r.RootStatus == "Uncertain" && (s.Contract || s.Repository || s.Save)
+            ? "It is saved on its own, but the other evidence for a root is incomplete."
         : r.RootStatus == "Uncertain" ? "The score counts signals, and none of them shows that this is a root."
         : "The score counts signals. It does not show whether other code shares an instance or whether each change keeps its rules.";
 

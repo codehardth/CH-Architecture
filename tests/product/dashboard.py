@@ -196,5 +196,5 @@ if __name__ == "__main__":
                         "--version", version, "--source", feed], cwd=folder, timeout=120, check=True)
         exercise(folder, folder / "tools/ch-arch", reports)
         accuracy.exercise(folder, folder / "tools/ch-arch", reports)
-        adoption_report.exercise(folder, folder / "tools/ch-arch", reports)
+        adoption_report.exercise(folder, folder / "tools/ch-arch", reports, feed)
     print("Team dashboard verified with installed CLI, product reports, failure cases and offline Chrome")

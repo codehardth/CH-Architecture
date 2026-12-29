@@ -165,7 +165,7 @@ def install(root, feed):
             if row["message"].startswith(("Non-local write", "Review direct state change")):
                 member = row["key"]["subject"].split("(")[0].removeprefix("M:Shop.")
                 assert member not in found or row["key"]["rule"] == found[member][0], row
-                found[member] = row["key"]["rule"], row.get("category")
+                found[member] = row["key"]["rule"], row["categories"][0]["category"] if row.get("categories") else None
         clocks = [r for r in report["baseline"]["changes"] if "UtcNow" in (r["message"] or "")]
         assert [r["key"]["rule"] for r in clocks] == ["FC012"] and clocks[0]["key"]["subject"] == "M:Shop.Order.SameLine"
         return found
