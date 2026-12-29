@@ -13,5 +13,8 @@ The fixture places price calculation and file persistence behind several entry p
 | Hidden | Price with a callback to Store | Review hidden I/O |
 | Mixed | Calls Price and Store directly | Review mixed responsibilities |
 | Unknown | A caller supplies the callback | Review unresolved dispatch |
+| Recursive | Calls itself and Price | Review unresolved recursion |
+
+The graph preserves the recursive call site as an unresolved effect. A probe verdict of `review` also requires review even if the graph reaches a known calculation.
 
 Queries inspect immediate calls, transitive targets and direct or nested effects. A callback argument and its invocation may identify the same method. Each entry gets an isolated graph so the fixed callback cannot inherit the Store target. The sample declares known calculation and persistence methods and shell scopes. It does not classify unfamiliar services from their names or establish purity for arbitrary dependencies.

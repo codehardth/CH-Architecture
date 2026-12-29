@@ -24,7 +24,7 @@ def capture(folder):
     subprocess.run([sys.executable, "-B", FCIS / "poc-14o/solution.py", solution, folder / "capture"],
                    cwd=folder, check=True, timeout=240)
     entries = []
-    for name in ("Calculate", "Persist", "Coordinate", "Fixed", "Hidden", "Mixed", "Unknown"):
+    for name in ("Calculate", "Persist", "Coordinate", "Fixed", "Hidden", "Mixed", "Unknown", "Recursive"):
         args = "System.Int32" + (",System.Func{System.Int32,System.Int32}" if name == "Unknown" else "")
         entries.append(dict(method=f"Services/M:BillingStudy.Services.{name}({args})",
                             scope="shell" if name in ("Persist", "Coordinate") else "decision"))

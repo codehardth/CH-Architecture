@@ -1,9 +1,9 @@
 {
   "graph": {
-    "nodes": 171,
-    "edges": 147,
-    "queries": 93,
-    "cases": 40
+    "nodes": 203,
+    "edges": 169,
+    "queries": 115,
+    "cases": 48
   },
   "cases": {
     "DDD10": {
@@ -54,6 +54,34 @@
           60,
           80
         ]
+      },
+      "insert": {
+        "verdict": "projection-write",
+        "revision": 1,
+        "amounts": [
+          50,
+          80
+        ],
+        "writes": [
+          "invoices"
+        ],
+        "invoiceIds": [
+          41,
+          99
+        ]
+      },
+      "delete": {
+        "verdict": "projection-write",
+        "revision": 1,
+        "amounts": [
+          50
+        ],
+        "writes": [
+          "lines"
+        ],
+        "invoiceIds": [
+          41
+        ]
       }
     },
     "DDD11": {
@@ -88,6 +116,11 @@
         "probe": "block"
       },
       "Unknown": {
+        "verdict": "review-unresolved",
+        "scope": "decision",
+        "probe": "review"
+      },
+      "Recursive": {
         "verdict": "review-unresolved",
         "scope": "decision",
         "probe": "review"
@@ -334,6 +367,78 @@
           "issue-41/v1"
         ],
         "mq06": []
+      },
+      "wrong-id": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "wrong-revision": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "missing-row": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
+      },
+      "stale": {
+        "verdict": "save-conflict",
+        "invoice": [
+          1,
+          "draft"
+        ],
+        "pending": 1,
+        "history": [
+          "raise",
+          "collect",
+          "save-conflict"
+        ],
+        "payments": [],
+        "outbox": [],
+        "mq06": [
+          "NotObserved"
+        ]
       }
     },
     "DDD14": {
@@ -531,6 +636,29 @@
         ]
       },
       "same-connection": {
+        "verdict": "partial-commit",
+        "stopped": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "final": [
+          2,
+          60,
+          60,
+          0
+        ],
+        "commits": [
+          [
+            "Invoice"
+          ],
+          [
+            "Customer"
+          ]
+        ]
+      },
+      "same-label": {
         "verdict": "partial-commit",
         "stopped": [
           2,

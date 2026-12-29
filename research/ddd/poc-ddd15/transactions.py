@@ -8,8 +8,10 @@ ROOTS = {"invoice": "Invoice", "customer": "Customer"}
 
 def connect(path, tx):
     db = sqlite3.connect(path)
-    # SQLite assigns the BEGIN boundary. Multiple commits on one connection must
-    # not collapse into one graph vertex even when the caller reuses a label.
+    # Allocate the connection identity before tracing any business transaction.
+    # Row IDs restart in each isolated trial, keeping repeated snapshots stable.
+    with db:
+        instance = db.execute("INSERT INTO connections DEFAULT VALUES").lastrowid
     ordinal = 0
 
     def trace(statement):
@@ -18,13 +20,14 @@ def connect(path, tx):
             ordinal += 1
 
     db.set_trace_callback(trace)
-    db.create_function("tx", 0, lambda: f"{tx}/{ordinal}")
+    db.create_function("tx", 0, lambda: f"{tx}/{instance}/{ordinal}")
     return db
 
 
 def initialize(path):
-    with closing(connect(path, "setup")) as db:
+    with closing(sqlite3.connect(path)) as db:
         db.executescript("""
+            CREATE TABLE connections(id INTEGER PRIMARY KEY);
             CREATE TABLE invoice(id PRIMARY KEY, revision, amount);
             CREATE TABLE customer(id PRIMARY KEY, used);
             CREATE TABLE pending(command PRIMARY KEY, amount);
@@ -83,7 +86,7 @@ def replay(folder, fixture, name, policy, fault=None):
             if interrupt == "rollback":
                 db.rollback()
                 return
-            if interrupt == "split":
+            if interrupt in ("split", "reconnect"):
                 return  # deliberately commit the invoice without credit or a durable handoff
             if interrupt == "two-commits":
                 db.commit()
@@ -93,6 +96,9 @@ def replay(folder, fixture, name, policy, fault=None):
                 apply_credit(db, "edit", edit["amount"])
 
     execute("first", fault)
+    if fault == "reconnect":
+        with closing(connect(path, "first")) as db, db:
+            apply_credit(db, "edit", edit["amount"])
     stop = observe(path)
     if fault in ("rollback", "split"):
         execute("retry")

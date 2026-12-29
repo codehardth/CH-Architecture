@@ -28,6 +28,7 @@ def replay(folder, name, issue, fault=None):
             CREATE TABLE payments(id, invoice, amount);
         """)
     pending = []
+    t.raised = issue["raised"]
     history = []
     publications, receipts = [], []
     if issue["raised"]:
@@ -52,12 +53,22 @@ def replay(folder, name, issue, fault=None):
     for raised in list(pending):
         history.append("collect")
         t.edge(DISPATCH, "Handles", EVENT, raised["commandKey"])
-        message = dict(id=raised["commandKey"] + "/v1", invoice=raised["invoiceId"], amount=raised["amount"],
+        message = dict(id=raised["commandKey"] + "/v1", invoice=raised["invoiceId"],
+                       revision=raised["revision"], amount=raised["amount"],
                        event="InvoiceIssued" if fault == "leak" else CONTRACT,
                        owner="Payments" if fault == "owner" else "Billing")
         with closing(sqlite3.connect(producer)) as db, db:
             row = issue["save"]
-            db.execute("UPDATE invoice SET revision=:revision, stage=:stage WHERE id=:id", row)
+            matches = (row is not None and row.get("stage") == "issued" and
+                       row.get("id") == raised["invoiceId"] and
+                       row.get("revision") == raised["revision"] and
+                       row.get("amount") == raised["amount"])
+            if not matches or db.execute(
+                    "UPDATE invoice SET revision=:revision, stage=:stage "
+                    "WHERE id=:id AND stage='draft' AND revision=:revision-1", row).rowcount != 1:
+                db.rollback()
+                history.append("save-conflict")
+                continue
             if fault != "lost":
                 db.execute("INSERT INTO outbox VALUES(?,?)", (message["id"], json.dumps(message)))
             if fault == "early":
@@ -72,9 +83,12 @@ def replay(folder, name, issue, fault=None):
             history.append("clear")
 
     with closing(sqlite3.connect(producer)) as db:
-        invoice = list(db.execute("SELECT revision,stage FROM invoice").fetchone())
+        invoice_id, revision, stage = db.execute("SELECT id,revision,stage FROM invoice").fetchone()
+        invoice = [revision, stage]
         rows = [json.loads(body) for body, in db.execute("SELECT body FROM outbox")]
     for message in rows:
+        check((invoice_id, revision, stage) == (message["invoice"], message["revision"], "issued"),
+              "outbox does not match committed invoice")
         send(message)
         if fault in ("redelivery", "duplicate"):
             send(message)
@@ -100,12 +114,18 @@ def assess(t):
     route, history = t.ends("published"), s["history"]
     if not t.ends("raised"):
         return "rejected" if not history and not s["payments"] and not s["outbox"] else "orphan"
+    if "save-conflict" in history:
+        check(not route and not s["outbox"] and not s["payments"] and s["pending"] == 1 and
+              s["invoice"] == [1, "draft"], "save conflict left side effects")
+        return "save-conflict"
     if "rollback" in history:
         if route or s["payments"]:
             return "premature-publication"
         return "rollback" if s["pending"] == 1 and not s["outbox"] and s["invoice"] == [1, "draft"] else "lost"
     if "publish" in history and history.index("publish") < history.index("commit"):
         return "premature-publication"
+    if s["invoice"] != [t.raised["revision"], "issued"]:
+        return "invoice-mismatch"
     if s["pending"] or history[:4] != ["raise", "collect", "commit", "clear"]:
         return "not-cleared"
     if not route or not s["outbox"]:
@@ -116,5 +136,7 @@ def assess(t):
         return "ownership"
     if len(s["payments"]) != 1:
         return "duplicate-effect"
-    check(s["payments"][0][0] == s["outbox"][0], "different event id")
+    key = t.raised["commandKey"] + "/v1"
+    check(s["outbox"] == [key] and s["payments"][0] == [key, t.raised["invoiceId"], t.raised["amount"]],
+          "payment or outbox does not match event")
     return "delivered"

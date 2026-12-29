@@ -2,7 +2,7 @@
 
 [SQLite trials](transactions.py) · [Evidence](../poc-ddd10/results/evidence.json) · [Run Phase 5](../poc-ddd10/README.md#run-phase-5)
 
-Each SQLite BEGIN receives a sequence number within a labeled connection. Triggers record updates to Invoice and Customer in the same transaction, so rolled-back writes leave no audit rows. For each surviving transaction the query `<PartOfTransaction Mutates` finds the changed roots. A separate connection checks both the stop point and the final state. Each array contains invoice revision, invoice amount, customer credit used and pending work count, in that order.
+The trial database assigns each connection an ID before tracing begins. The audit key combines the caller label, connection ID and sequence number of the SQLite BEGIN on that connection. Triggers record updates to Invoice and Customer in the same transaction, so rolled-back writes leave no audit rows. For each surviving transaction the query `<PartOfTransaction Mutates` finds the changed roots. A separate connection checks both the stop point and the final state. Each array contains invoice revision, invoice amount, customer credit used and pending work count, in that order.
 
 | Policy and scenario | Observation |
 |---|---|
@@ -11,6 +11,7 @@ Each SQLite BEGIN receives a sequence number within a labeled connection. Trigge
 | Rollback then retry | Both roots retain their original values at the stop point |
 | Split update then retry | Invoice changes before Customer. Retry hides the partial state |
 | Two commits on one connection | Final values agree with the allowed atomic case but there are two commit groups |
+| Two connections reuse a label | Separate commit groups expose the split despite matching final values |
 | Workflow, joint update | An atomic pair violates this fixture's separate-commit requirement |
 | Workflow, worker recovery | Invoice and pending work commit together. A failed worker rolls back. Retry consumes the work and duplicate delivery leaves credit unchanged |
 | Two guarded writers | The second update affects zero rows after the first advances the revision |

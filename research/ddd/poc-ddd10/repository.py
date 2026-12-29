@@ -22,7 +22,13 @@ def generic_save(db, key, row):
     adapters[key](db, row)
 
 
-def replay(folder, fixture, name, route, approved):
+def snapshot(path):
+    with closing(sqlite3.connect(path)) as db:
+        return (db.execute("SELECT id,revision FROM invoices ORDER BY id").fetchall(),
+                db.execute("SELECT id,invoice,amount FROM lines ORDER BY id").fetchall())
+
+
+def replay(folder, fixture, name, route, approved, fault=None):
     t = Trial("DDD10/" + name)
     path = folder / (name + ".db")
     t.edge(ROOT, "Owns", LINE, "root-only fixture", "Confirmed" if approved else "Inferred")
@@ -32,8 +38,11 @@ def replay(folder, fixture, name, route, approved):
     access = set()
 
     def observe(action, table, column, database, trigger):
-        if table in {"invoices", "lines"} and action in (sqlite3.SQLITE_UPDATE, sqlite3.SQLITE_READ):
-            access.add(("Writes" if action == sqlite3.SQLITE_UPDATE else "Reads", table))
+        if table in {"invoices", "lines"}:
+            if action in (sqlite3.SQLITE_INSERT, sqlite3.SQLITE_UPDATE, sqlite3.SQLITE_DELETE):
+                access.add(("Writes", table))
+            elif action == sqlite3.SQLITE_READ:
+                access.add(("Reads", table))
         return sqlite3.SQLITE_OK
 
     with closing(sqlite3.connect(path)) as db:
@@ -45,10 +54,15 @@ def replay(folder, fixture, name, route, approved):
         with db:
             db.execute("INSERT INTO invoices VALUES (:id,:revision)", fixture["draft"])
             db.execute("INSERT INTO lines VALUES (1,:id,:amount)", fixture["draft"])
+        t.before = snapshot(path)
         db.set_authorizer(observe)
         with db:
             if route == "projection":
                 check(db.execute("SELECT SUM(amount) FROM lines WHERE invoice=41").fetchone() == (50,), name)
+                if fault == "insert":
+                    db.execute("INSERT INTO invoices VALUES (99,1)")
+                elif fault == "delete":
+                    db.execute("DELETE FROM lines WHERE id=2")
             else:
                 target = ROOT if route == "root" else LINE
                 if route == "root":
@@ -62,10 +76,9 @@ def replay(folder, fixture, name, route, approved):
                     db.rollback()
     for relation, table in sorted(access):
         t.edge(repo, relation, "DatabaseTable:" + table, "SQLite authorization")
-    with closing(sqlite3.connect(path)) as db:
-        revision, = db.execute("SELECT revision FROM invoices WHERE id=41").fetchone()
-        amounts = [r[0] for r in db.execute("SELECT amount FROM lines ORDER BY id")]
-    t.state = dict(revision=revision, amounts=amounts)
+    t.after = snapshot(path)
+    invoices, lines = t.after
+    t.state = dict(revision=dict(invoices).get(41), amounts=[row[2] for row in lines])
     for key, pattern in [("owner", "Calls Persists <Owns"), ("writes", "Calls Writes"),
                          ("reads", "Calls Reads"), ("target", "Calls Persists")]:
         t.ask(key, "Handler:Edit", pattern)
@@ -73,7 +86,13 @@ def replay(folder, fixture, name, route, approved):
 
 
 def assess(t):
-    changed = t.state["amounts"] != [50, 80]
+    if not t.ends("target"):
+        if t.ends("writes") or t.after != t.before:
+            t.state["writes"] = sorted(t.ends("writes"))
+            t.state["invoiceIds"] = [row[0] for row in t.after[0]]
+            return "projection-write"
+        return "projection" if t.ends("reads") == {"lines"} else "review"
+    changed = t.after[1] != t.before[1]
     if t.ends("owner") and "lines" in t.ends("writes"):
         if t.review("owner") or not all(m["path"][-1]["origin"]["status"] == "Confirmed"
                                         for m in t.answers["owner"]):
@@ -81,6 +100,4 @@ def assess(t):
         return "child-commit" if changed else "child-attempt"
     if t.ends("target") == {"Invoice"} and t.ends("writes") == {"invoices", "lines"} and changed:
         return "root-save" if t.state["revision"] == 2 else "review"
-    if not changed and not t.ends("writes") and t.ends("reads") == {"lines"}:
-        return "projection"
     return "review"

@@ -60,7 +60,7 @@ class Trial:
 
 def analyze(trials, folder):
     check(len({t.scope for t in trials}) == len(trials), "duplicate case")
-    doc = dict(dataset="billing-phase5", revision="fixture-v1", complete=True,
+    doc = dict(dataset="billing-phase5", revision="fixture-v2", complete=True,
                nodes=[n for t in trials for n in t.nodes.values()], edges=[e for t in trials for e in t.edges])
     snapshot = cli(GRAPH, "pack", save(folder / "facts.json", doc))
     saved = save(folder / "snapshot.json", snapshot)

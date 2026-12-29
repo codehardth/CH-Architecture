@@ -1,6 +1,8 @@
 """Classify a bounded service sample by the methods and effects it can reach."""
 from study import Trial, check
 
+UNCERTAIN = {"recursive", "opaque", "mutable-capture", "mutable-field"}
+
 
 def graph(row):
     name = row["entry"].split("(")[0].split(".")[-1]
@@ -9,21 +11,24 @@ def graph(row):
     start = "Method:" + name
     for item in row["evidence"]:
         caller = start
-        for step in item["path"][1:]:
+        effect = item["effect"]
+        for i, step in enumerate(item["path"][1:], start=1):
             member = step["member"]
             if member == "definition":
                 break
             site = ("poc-ddd11/Services.cs", f"L{step['line']}:{step['column']}")
-            if member.startswith("BillingStudy.Services.") or member == "delegate.Invoke":
+            if effect in UNCERTAIN and i == len(item["path"]) - 1:
+                # A recursive trace ends on a method site, even for a self-call.
+                t.edge(caller, "HasEffect", "Effect:" + effect, member, "Unresolved", site)
+            elif member.startswith("BillingStudy.Services.") or member == "delegate.Invoke":
                 target = "Method:" + member.split("(")[0].split(".")[-1]
                 # The callback argument and invoke site can name the very same method.
                 if target != caller:
                     t.edge(caller, "Calls", target, member, site=site)
                 caller = target
             else:
-                check(item["effect"] in ("io", "opaque"), "unsupported terminal operation")
-                t.edge(caller, "HasEffect", "Effect:" + item["effect"], member,
-                       "Unresolved" if item["effect"] == "opaque" else "Observed", site)
+                check(effect == "io", "unsupported terminal operation")
+                t.edge(caller, "HasEffect", "Effect:io", member, site=site)
     t.ask("direct", start, "Calls")
     t.ask("targets", start, "Calls+")
     t.ask("effects", start, "Calls+ HasEffect")
@@ -34,7 +39,7 @@ def graph(row):
 def assess(t):
     direct, targets = t.ends("direct"), t.ends("targets")
     effects = t.ends("effects") | t.ends("local")
-    if t.review("effects") or t.review("local") or "opaque" in effects:
+    if t.state["probe"] == "review" or t.review("effects") or t.review("local") or effects & UNCERTAIN:
         return "review-unresolved"
     if "io" in effects:
         if "Price" in direct:

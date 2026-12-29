@@ -260,7 +260,7 @@ For each experiment, pair a known violation with an allowed control. Record the 
 
 [Phase 4](research/fcis/poc-14g/README.md) replays Billing commands twice with the same IDs and time on two hosts. It checks repository calls and committed SQLite rows separately, including an interrupted save and a prior-period draft. The fixture rejects editing the carried draft. [Domain-owner confirmation](research/ddd/poc-ddd13/README.md) of that assumption is pending. The [14O comparison](research/fcis/poc-14o/README.md#phase-4-comparison) measures solution coverage separately.
 
-[Phase 5](research/ddd/poc-ddd10/README.md) uses GRAPH01–03 for 40 synthetic cases and 93 queries. It checks the saved child against the approved owner, traces delegated I/O, separates domain events from integration messages, probes handler decisions and replays partial commits. [Recorded results](research/ddd/poc-ddd10/results/evidence.json) cover the fixture only. DDD16 still needs reviewed real cases.
+[Phase 5](research/ddd/poc-ddd10/README.md) uses GRAPH01–03 for 48 synthetic cases and 115 queries. It checks the saved child against the approved owner, traces delegated I/O, separates domain events from integration messages, probes handler decisions and replays partial commits. [Recorded results](research/ddd/poc-ddd10/results/evidence.json) cover the fixture only. DDD16 still needs reviewed real cases.
 
 ### Architecture graph track
 

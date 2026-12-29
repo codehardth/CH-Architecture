@@ -19,4 +19,5 @@ public static class Services
     public static int Hidden(int units) => With(Price(units), Store);
     public static int Mixed(int units) => Store(Price(units));
     public static int Unknown(int units, Func<int, int> next) => With(Price(units), next);
+    public static int Recursive(int units) => units > 0 ? Recursive(units - 1) : Price(units);
 }
