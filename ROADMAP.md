@@ -56,7 +56,7 @@ These versions describe planned scope. A completed development item can be avail
 <a id="research"></a>
 ## R&D
 
-[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Cross-layer FCIS](#cross-layer-fcis-validation) · [DDD](#domain-driven-design-track) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
+[Research sequence](#research-sequence) · [FCIS](#fcis-validation) · [Cross-layer FCIS](#cross-layer-fcis-validation) · [Method purity](#method-purity-contracts-and-inference) · [DDD](#domain-driven-design-track) · [Framework](#framework-implementation) · [AI](#ai-coding-and-architecture-governance) · [Database](#database-track) · [Messaging](#messaging-track) · [IAM](#identity-and-access-management-track) · [Discovery](#architecture-discovery-track) · [SonarQube](#sonarqube-community-build-track)
 
 ### Research sequence
 
@@ -157,6 +157,42 @@ A handler can supply a fixed timestamp while a nested domain method reads the cl
 | POC-14O · Real-world Solution Architecture Validation | High | Extend POC-14H to a complete solution. Compare evaluated references with observed type usage and call paths. Report coverage, restore failures and missed violations separately for each layer. | DDD16 |
 | POC-14P · Transaction & Persistence Boundary Analysis | High | Inject a failure between delete and insert, then retry. Verify persisted rows and outbox state after rollback and commit. Compare with [POC-MQ03](research/messaging/poc-mq03/README.md) and [POC-DB06](#database-track). A save call alone cannot prove a commit. | DDD10, DDD15 |
 | POC-14Q · Temporal Consistency Across Layers | Medium | Extend POC-14G with a fixed command instant and stable IDs. Replay across a business month boundary in two host zones. Detect a second clock read and verify each date against its declared calendar. | DDD13 |
+
+#### Method purity contracts and inference
+
+A method marked `[Pure]` can still return a new ID on every call. Track the declaration and the observed behavior separately. For these experiments, a Core method must give the same result for the same explicit inputs and leave externally visible state unchanged. A purity assessment covers only the paths the analyzer can verify.
+
+| Planned experiment | Priority | Acceptance criteria |
+|---|---|---|
+| POC-14R · Pure Attribute Discovery | High | Recognize `System.Diagnostics.Contracts.PureAttribute` without configuration. Resolve aliases and optional custom markers by Roslyn symbol and assembly identity. Record the declaration location. Test a namesake in another namespace and an ambiguous match across assemblies. Neither may establish a contract. |
+| POC-14S · Pure Contract Verification | Critical | Check a marked calculation, a direct `Guid.NewGuid()` call, a helper that reads `DateTime.UtcNow` and a write to a caller's list. Trace the first violation back to the marked method with source locations. Preserve `FC012U` for an unresolved delegate. |
+| POC-14T · Cross-Assembly Purity Contracts | High | Compare a project reference with a DLL built from the same source, with and without `CONTRACTS_FULL`. Record whether [PureAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.contracts.pureattribute?view=net-10.0) appears in each assembly’s metadata. A missing marker cannot establish impurity. A marker alone cannot verify an opaque implementation or an interface target. |
+| POC-14U · Automatic Purity Inference | High | Remove the markers and repeat the same cases. Infer purity only when all reachable calls are accounted for. Contrast local mutation with an external write, a fixed callback with one capturing mutable state, and a resolved call with an unknown target. Report the last verified call on incomplete paths. |
+
+Start with 14R. Use [14K and 14L](#cross-layer-fcis-validation) to trace helpers and callbacks in 14S. Compare source and metadata in 14T, then run 14U against the same fixtures. Reuse [14J](research/fcis/poc-14j/README.md) for collection ownership.
+
+**Expected method assessments under Strict.** Keep the declaration separate from the policy decision. A confirmed violation takes precedence over an unresolved path. Retain both in the report.
+
+| Evidence | With a resolved `[Pure]` declaration | Without a declaration |
+|---|---|---|
+| All analyzed paths satisfy the contract and coverage is complete | Verified | Inferred pure |
+| A forbidden operation or external write is confirmed | Contract violation · retain `FC012` | Retain `FC012` |
+| A required call target or body remains unknown | Unverified · retain `FC012U` | Unresolved · retain `FC012U` |
+
+**Proposed research configuration.** The [Product v1 schema](src/product/schemas/architecture.v1.schema.json) supports `purity.profile` and `purity.entities` only. The proposed `attributes` list extends the default marker set. The installed CLI does not accept the three additional keys below.
+
+```yaml
+purity:
+  profile: strict
+  attributes:
+    - System.Diagnostics.Contracts.PureAttribute
+    - JetBrains.Annotations.PureAttribute
+    - MyCompany.Domain.PureAttribute
+  verifyImplementation: true
+  trustExternalAttributes: false
+```
+
+Replay the [14H benchmark](#benchmark-and-acceptance-criteria) with and without declarations. Match findings by rule, member and operation even when inserting an attribute shifts line numbers. Count false positives, missed violations and unresolved calls. Record untested projects separately. Adding a marker alone must preserve diagnostics, baseline identities and gate decisions under both `unresolved: review` and `unresolved: block`.
 
 ### Domain-driven design track
 
