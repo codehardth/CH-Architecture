@@ -81,8 +81,8 @@ internal static class Compiler
     }
 
     // Adoption is observational. Never use its bundled analyzer for check, gate or baseline.
-    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled, bool compareInputs) =>
-        Compile(policy, true, markers, bundled, compareInputs);
+    internal static Task<Assessment> Assess(Policy policy, Marker[] markers, bool bundled, bool compareInputs, string[] proposed) =>
+        Compile(policy, true, markers, bundled, compareInputs, proposed);
 
     // Compare the selected project's Release inputs even if a conditional import changes
     // only files with no findings. The ordinary recheck does not load discovery.
@@ -100,8 +100,9 @@ internal static class Compiler
             JsonSerializer.Serialize(references.Paths), JsonSerializer.Serialize(sources));
     }
 
+    // Proposed entities only label their own writes in the receipt. The policy in use still decides.
     private static async Task<Assessment> Compile(Policy policy, bool baseline, Marker[]? markers, bool bundled,
-        bool compareInputs)
+        bool compareInputs, string[]? proposed = null)
     {
         var (project, entities) = (policy.Project, policy.ReviewEntities);
         var checkReferences = policy.AllowedProjects != null || markers != null || compareInputs;
@@ -140,7 +141,7 @@ internal static class Compiler
                     "Check package restore, the selected target and dotnet build -c Release."));
             using var doc = JsonDocument.Parse(File.ReadAllText(report));
             var run = doc.RootElement.GetProperty("runs").EnumerateArray().Single();
-            var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name)], baseline);
+            var receipt = Read(run, project, child.ExitCode, [.. entities.Select(e => e.Name), .. proposed ?? []], baseline);
             if (!File.Exists(evaluated)) throw new Problem("AR006", "Missing build-time analyzer inventory.");
             using var inventory = JsonDocument.Parse(File.ReadAllText(evaluated));
             var items = inventory.RootElement.GetProperty("Items");

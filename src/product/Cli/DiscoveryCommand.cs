@@ -192,7 +192,7 @@ internal static class DiscoveryCommand
             // An existing strict analyzer may block the exact mutation under review. Never suppress it.
             var errors = rows.Where(r => r.GetProperty("level").GetString() == "error").ToArray();
             if (child.ExitCode != 0 && errors.Length == 0 ||
-                errors.Any(e => e.GetProperty("ruleId").GetString() != "FC012") ||
+                errors.Any(e => e.GetProperty("ruleId").GetString() is not ("FC012" or "FC012U")) ||
                 rows.Any(r => r.GetProperty("ruleId").GetString() == "AD0001")) throw failure;
             using var built = JsonDocument.Parse(File.ReadAllBytes(evaluated));
             return (ReadInventory(rows, failure), Compiler.References(built.RootElement.GetProperty("Items")).Paths);
@@ -235,6 +235,7 @@ internal static class DiscoveryCommand
         {
             Console.WriteLine("Pragmatic changes eligible self-writes to review. Ordinary builds become advisory. Enforce with ch-arch check.");
             Console.WriteLine(change.Diff);
+            if (!change.Applied) Console.WriteLine("Run ch-arch adopt with the same --entity options to compare the findings under both policies.");
             Console.WriteLine(change.Applied ? $"Updated {report.Policy}" :
                 "Review the pragmatic policy change. Repeat with --approve " + change.Approval);
         }

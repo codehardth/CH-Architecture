@@ -11,7 +11,7 @@ internal sealed record Readiness(string Framework, string Assembly, string[] Ref
 internal sealed record FindingGroup(string Rule, string Severity, string Category, int Count);
 internal sealed record AdoptionReport(string Project, string Policy, Readiness Assessment, string Status, int Exit,
     string[] Covered, FindingGroup[] Groups, ExceptionEvidence[] Exceptions, DiscoveryReport Discovery,
-    Baseline.Preview Baseline, string[] NextSteps, string GateCommand)
+    PolicyImpact? Impact, Baseline.Preview Baseline, string[] NextSteps, string GateCommand)
 {
     public string Schema => "ch.architecture/adoption/1";
     public string Operation => "adopt";
@@ -113,13 +113,20 @@ internal static class Adoption
             throw new Problem("ADOPT002", "Approval requires an initialized project and a new baseline path.");
 
         var canCreate = ready && !exists && selected.Length == 0;
-        var build = await Compiler.Assess(policy, root == null ? [] : DiscoveryPolicy.Markers(root), !installed, canCreate);
+        var build = await Compiler.Assess(policy, root == null ? [] : DiscoveryPolicy.Markers(root), !installed, canCreate, selected);
         var inventory = build.Inventory!;
         var scan = Adapter.Evaluate(policy, build.Receipt, build.Receipt.Rules);
         scan = Exceptions.Apply(scan, policy.Permissions, policy.Unresolved);
         if (scan.Exit == 2) throw new Problem("ADOPT001", "Incomplete initial scan.");
         var discovery = DiscoveryCommand.Review(project, present ? policyFile : null, root, policy, bytes, selected, inventory,
             build.Receipt.References!.Paths, null);
+        PolicyImpact? impact = null;
+        if (discovery.Proposal is { } proposal)
+        {
+            var proposed = Configuration.Core(Node.Parse(proposal.After.TrimStart('\uFEFF')), policyFile);
+            var projected = Exceptions.Apply(Adapter.Evaluate(proposed, build.Receipt, build.Receipt.Rules), proposed.Permissions, proposed.Unresolved);
+            impact = PolicyImpact.Compare(scan, projected, selected, policy.Unresolved);
+        }
         var assessment = new Readiness(build.Framework, inventory.Assembly, build.Receipt.References!.Paths,
             present, installed, Configuration.Version, scan.Purity?.Profile ?? "strict", policy.Unresolved == Unresolved.Block ? "block" : "review");
         var context = canCreate ? Baseline.Digest(Configuration.Version,
@@ -149,7 +156,7 @@ internal static class Adoption
         var policyArg = selectedPolicy == null ? "" : " --policy " + Quote(policyFile);
         var gate = "ch-arch gate --base \"$BASE_SHA\" --head \"$HEAD_SHA\"" + policyArg;
         return new(project, policyFile, assessment, scan.Status, scan.Exit, scan.Covered, [.. groups], scan.Exceptions ?? [],
-            discovery, preview, Steps(options, assessment, discovery.Proposal, preview, policyArg), gate);
+            discovery, impact, preview, Steps(options, assessment, discovery.Proposal, preview, policyArg), gate);
     }
 
     // Generated examples target a POSIX shell. Paths are data, including quotes and command substitutions.
@@ -192,6 +199,19 @@ internal static class Adoption
         if (r.Discovery.Proposal is { } change)
         {
             Console.WriteLine("Current policy scanned. Pragmatic makes ordinary builds advisory. Enforce with ch-arch check.");
+            var i = r.Impact!;
+            foreach (var (name, v) in new[] { ("current", i.Current), ("proposed", i.Proposed) })
+                Console.WriteLine($"{name} · {v.Profile} · {v.Status} · {v.Blocking} blocking · {v.Review} review · {v.Unresolved} unresolved");
+            Console.WriteLine($"{i.Changes.Length} changed severity · {i.Added.Length} added · {i.Removed.Length} removed · {i.Unchanged} unchanged");
+            foreach (var e in i.Entities)
+            {
+                Console.WriteLine($"{e.Type} · {e.ToReview} to review{(e.Removed > 0 ? $" · {e.Removed} removed" : "")}");
+                foreach (var left in e.Remaining) Console.WriteLine($"  still {left.Severity} · {left.Count} × {left.Rule} · {left.Category}");
+            }
+            foreach (var c in i.Changes)
+                Console.WriteLine($"  {c.Current.File}({c.Current.Line}) {c.Current.Rule} {c.Current.Severity} → {c.Proposed.Rule} {c.Proposed.Severity} · {c.Reason}");
+            foreach (var (sign, rows) in new[] { ("+", i.Added), ("-", i.Removed) })
+                foreach (var f in rows) Console.WriteLine($"  {sign} {f.File}({f.Line}) {f.Rule} {f.Severity} · {f.Message}");
             Console.WriteLine(change.Diff);
         }
         else if (r.Discovery.Entities.Any(t => t.Selectable))
