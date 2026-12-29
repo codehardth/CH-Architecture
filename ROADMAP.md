@@ -179,10 +179,12 @@ Start with [architecture discovery](#architecture-discovery-track) and no config
 | Experiment | Priority | Acceptance criteria and evidence |
 |---|---|---|
 | [POC-DDD01 · Bounded Context Discovery](research/ddd/poc-ddd01/README.md) | Critical | 13 synthetic assignments verified, including shared and split assemblies. Domain-owner confirmation remains open. |
-| POC-DDD02 · Bounded Context Dependency | Critical | Check allowed directions against the reviewed map. Detect a direct model import, an indirect call and a data access path that bypass the declared contract. Reuse [POC-DB05](#database-track) for storage ownership. |
-| POC-DDD03 · Context Mapping | High | Draw upstream and downstream relationships with their contracts and source evidence. Change a producer or consumer and show the affected edges. Leave relationship types unknown when the code cannot establish them. |
-| POC-DDD04 · Ubiquitous Language Consistency | Medium | Compare commands, events and types with a per-context glossary. Flag conflicting meanings within a context and preserve intentional differences between contexts. Have a domain owner label the suggestions. |
-| POC-DDD05 · Anti-Corruption Layer Validation | High | Trace external DTOs and vendor codes into the model. Detect a bypass of the agreed translation boundary, accept an explicit mapping and test the handling of an unknown external value. |
+| [POC-DDD02 · Bounded Context Dependency](research/ddd/poc-ddd02/README.md) · Fixture verified | Critical | Check allowed directions against the reviewed map. Detect a direct model import, an indirect call and a data access path that bypass the declared contract. Reuse [POC-DB05](#database-track) for storage ownership. |
+| [POC-DDD03 · Context Mapping](research/ddd/poc-ddd03/README.md) · Fixture verified | High | Draw upstream and downstream relationships with their contracts and source evidence. Change a producer or consumer and show the affected edges. Leave relationship types unknown when the code cannot establish them. |
+| [POC-DDD04 · Ubiquitous Language Consistency](research/ddd/poc-ddd04/README.md) · Fixture verified | Medium | Compare commands, events and types with a per-context glossary. Flag conflicting meanings within a context and preserve intentional differences between contexts. Have a domain owner label the suggestions. |
+| [POC-DDD05 · Anti-Corruption Layer Validation](research/ddd/poc-ddd05/README.md) · Fixture verified | High | Trace external DTOs and vendor codes into the model. Detect a bypass of the agreed translation boundary, accept an explicit mapping and test the handling of an unknown external value. |
+
+[Phase 6](research/ddd/poc-ddd03/README.md) exercises 39 cases in DDD02–05 and DB05. GRAPH01–03 preserve version 1 snapshots and support the extended version 2 model. The [private survey summary](research/ddd/poc-ddd03/results/observations.md) reports candidate dependencies only. Domain review, effective server permissions and real glossary labels remain open.
 
 #### Tactical design and benchmark
 
@@ -328,7 +330,7 @@ Verify the same policy in CI with machine-readable JSON and SARIF. POC-15 will t
 | POC-DB02 | RDBMS schema and migration compatibility | Can PostgreSQL and other relational migrations preserve constraints and support old and new readers and writers? |
 | POC-DB03 | NoSQL document and schema validation | Do MongoDB collection validators, stored documents and writers agree across versions? |
 | POC-DB04 | Cache, Redis and key ownership | Do key prefixes, ACLs, encodings and expiry policies match the owning service? |
-| POC-DB05 | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
+| [POC-DB05](research/database/poc-db05/README.md) · SQLite fixture verified | Cross-bounded-context data ownership | Do effective roles and query paths preserve declared ownership of tables and collections? |
 | POC-DB06 | Transaction boundaries and data consistency | Which guarantees survive failures, retries and concurrent updates across stores? |
 
 ### Messaging track

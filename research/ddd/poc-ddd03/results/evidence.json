@@ -1,0 +1,131 @@
+{
+  "DDD03": {
+    "metrics": {
+      "cases": 6,
+      "unknown": 1,
+      "TP": 3,
+      "FP": 0,
+      "TN": 2,
+      "FN": 0,
+      "coverage": 0.8333333333333334
+    },
+    "graph": {
+      "nodes": 96,
+      "edges": 101,
+      "queries": 64
+    },
+    "outcomes": {
+      "contract": "flag",
+      "reverse": "clear",
+      "producer-moved": "flag",
+      "consumer-moved": "flag",
+      "without-contract": "clear",
+      "single-layer": "unknown"
+    }
+  },
+  "DDD02": {
+    "metrics": {
+      "cases": 9,
+      "unknown": 1,
+      "TP": 5,
+      "FP": 0,
+      "TN": 3,
+      "FN": 0,
+      "coverage": 0.8888888888888888
+    },
+    "graph": {
+      "nodes": 31,
+      "edges": 23,
+      "queries": 11
+    },
+    "outcomes": {
+      "direct": "flag",
+      "indirect": "flag",
+      "approved": "clear",
+      "local": "clear",
+      "unreviewed": "unknown",
+      "reversed": "flag",
+      "cycle": "flag",
+      "storage": "flag",
+      "shared": "clear"
+    }
+  },
+  "DDD05": {
+    "metrics": {
+      "cases": 6,
+      "unknown": 1,
+      "TP": 3,
+      "FP": 0,
+      "TN": 2,
+      "FN": 0,
+      "coverage": 0.8333333333333334
+    },
+    "graph": {
+      "nodes": 7,
+      "edges": 4,
+      "queries": 5
+    },
+    "outcomes": {
+      "Raw": "flag",
+      "RawStatus": "flag",
+      "Leak": "flag",
+      "Accepted": "clear",
+      "translation": "clear",
+      "new-code": "unknown"
+    }
+  },
+  "DB05": {
+    "metrics": {
+      "cases": 10,
+      "unknown": 1,
+      "TP": 5,
+      "FP": 0,
+      "TN": 4,
+      "FN": 0,
+      "coverage": 0.9
+    },
+    "graph": {
+      "nodes": 71,
+      "edges": 50,
+      "queries": 30
+    },
+    "outcomes": {
+      "own": "clear",
+      "isolated": "clear",
+      "shared": "clear",
+      "read": "flag",
+      "view": "flag",
+      "write": "flag",
+      "denied": "denied",
+      "other-table": "flag",
+      "shared-write": "flag",
+      "unknown": "unknown"
+    }
+  },
+  "DDD04": {
+    "metrics": {
+      "cases": 8,
+      "unknown": 2,
+      "TP": 3,
+      "FP": 0,
+      "TN": 3,
+      "FN": 0,
+      "coverage": 0.75
+    },
+    "graph": {
+      "nodes": 14,
+      "edges": 16,
+      "queries": 8
+    },
+    "outcomes": {
+      "Billing.OpenAccount": "clear",
+      "Billing.PayInvoice": "flag",
+      "Billing.AccountClosed": "flag",
+      "Billing.CreditIssued": "unknown",
+      "Billing.Invoice": "clear",
+      "Billing.Account": "flag",
+      "Access.Account": "clear",
+      "Access.LockAccount": "unknown"
+    }
+  }
+}
