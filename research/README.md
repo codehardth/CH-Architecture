@@ -85,7 +85,12 @@ POC-01 preserves the original analyzer snapshot. All three candidates fell short
 | [POC-DDD06C · Generic inheritance](ddd/poc-ddd06c/README.md) | Does marker identity survive project boundaries? | Same discovery run | [Three projects](ddd/poc-ddd06c/fixtures/) |
 | [POC-DDD08 · Entity lifecycle](ddd/poc-ddd08/README.md) | Does identity survive reload and rollback? | Same Billing run as 14G | [13 steps](fcis/poc-14g/results/evidence.json) |
 | [POC-DDD09 · Value objects](ddd/poc-ddd09/README.md) | Where can construction and immutability fail? | Same run + Vogen 8.0.5 | [ID and collection controls](ddd/poc-ddd09/Values.cs) |
+| [POC-DDD10 · Repository boundaries](ddd/poc-ddd10/README.md) | Can an adapter persist a child independently of its root? | 10.0.1xx + Python 3.12 + SQLite | [Six cases](ddd/poc-ddd10/results/evidence.json) |
+| [POC-DDD11 · Domain services](ddd/poc-ddd11/README.md) | Which callbacks hide I/O inside a calculation? | Same Phase 5 run | [Seven service probes](ddd/poc-ddd11/Services.cs) |
+| [POC-DDD12 · Event lifecycle](ddd/poc-ddd12/README.md) | Which events survive rollback and redelivery? | Same Phase 5 run | [Ten event cases](ddd/poc-ddd12/events.py) |
 | [POC-DDD13 · Domain invariants](ddd/poc-ddd13/README.md) | Can another writer bypass an amount guard? | Same Billing run as 14G | [Three routes](fcis/poc-14g/results/evidence.json) |
+| [POC-DDD14 · Anemic model detection](ddd/poc-ddd14/README.md) | Does a handler honor a changed domain decision? | Same Phase 5 run | [Eight handlers](ddd/poc-ddd14/Handlers.cs) |
+| [POC-DDD15 · Cross-aggregate transactions](ddd/poc-ddd15/README.md) | Which roots actually committed together? | Same Phase 5 run | [Nine schedules](ddd/poc-ddd15/transactions.py) |
 
 ## Architecture graph
 
